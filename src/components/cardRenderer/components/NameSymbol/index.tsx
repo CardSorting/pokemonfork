@@ -7,7 +7,9 @@ import { Wrapper } from './styles';
 
 const NameSymbol: FC = () => {
   const { nameSymbol } = useCardStyles();
-  const imgSrc = useBase64Img(nameSymbol && Routes.Assets.Symbol(nameSymbol));
+  const imgSrc = useBase64Img(
+    nameSymbol && Routes.Assets.Symbols.Name(nameSymbol),
+  );
 
   if (!imgSrc) return null;
 
