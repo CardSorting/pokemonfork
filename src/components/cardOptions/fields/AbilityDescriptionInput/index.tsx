@@ -13,6 +13,7 @@ const AbilityDescriptionInput: FC = () => {
       InputLabelProps={{
         shrink: true,
       }}
+      multiline
       label="Description"
       value={ability.description}
       onChange={e =>
