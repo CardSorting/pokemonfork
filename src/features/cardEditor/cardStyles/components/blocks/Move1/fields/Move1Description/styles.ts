@@ -9,4 +9,5 @@ export const MoveDescriptionText = styled(CardText)`
   white-space: pre-wrap;
   text-align: justify;
   line-height: 1.05em;
+  min-height: 2.45em;
 `;

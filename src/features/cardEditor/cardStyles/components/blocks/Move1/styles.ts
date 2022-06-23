@@ -1,10 +1,15 @@
-import { styled } from '@css';
+import { css, styled } from '@css';
 
-export const Wrapper = styled('div')`
+export const Wrapper = styled('div')<{ $hasMove2: boolean }>`
   display: flex;
   flex-direction: column;
   gap: 0.2em;
-  margin-top: 3.2em;
+
+  ${({ $hasMove2 }) =>
+    !$hasMove2 &&
+    css`
+      margin: auto 0;
+    `}
 `;
 
 export const TitleBar = styled('div')`

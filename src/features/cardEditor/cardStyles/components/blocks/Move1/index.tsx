@@ -9,12 +9,12 @@ import { TextContainer, TitleBar, Wrapper } from './styles';
 
 const Move1: FC = () => {
   const { hasMoves } = useCardLogic();
-  const { move1 } = useCardOptions();
+  const { move1, hasMove2, move2 } = useCardOptions();
 
   if (!hasMoves || !move1?.name) return null;
 
   return (
-    <Wrapper>
+    <Wrapper $hasMove2={hasMove2 && !!move2?.name}>
       <TitleBar>
         <Move1EnergyCost />
         <Move1Name />
