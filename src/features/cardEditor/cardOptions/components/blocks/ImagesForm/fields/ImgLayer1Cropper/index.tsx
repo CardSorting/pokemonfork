@@ -1,4 +1,5 @@
 import { useCardOptions } from '@cardEditor/cardOptions/hooks';
+import { useCardStyles } from '@cardEditor/cardStyles';
 import ImgCropper from '@components/ImgCropper';
 import FileUploader from '@components/inputs/FileUploader';
 import { FC } from 'react';
@@ -8,6 +9,7 @@ const DEFAULT_CROP: Area = { height: 0, width: 0, x: 0, y: 0 };
 
 const ImgLayer1Cropper: FC = () => {
   const { imgLayer1, setImgLayer1 } = useCardOptions();
+  const { cardImgSrc } = useCardStyles();
 
   return (
     <>
@@ -24,6 +26,8 @@ const ImgLayer1Cropper: FC = () => {
       {imgLayer1?.src && (
         <ImgCropper
           src={imgLayer1?.src}
+          overlayImgSrc={cardImgSrc}
+          overlayImgZIndex={1}
           onChange={croppedArea =>
             setImgLayer1({
               src: imgLayer1.src,
