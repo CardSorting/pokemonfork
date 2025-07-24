@@ -1,44 +1,5 @@
 import { RequiredIsh } from '@interfaces/utils';
-import { swordAndShield } from './baseSet';
-import { energy, pokemon, trainer } from './supertype';
-import {
-  base,
-  colorless,
-  dark,
-  dragon,
-  fairy,
-  fighting,
-  fire,
-  grass,
-  item,
-  lightning,
-  metal,
-  psychic,
-  special,
-  supporter,
-  water,
-} from './type';
-import { basic, stage1, stage2, tool, v, vmax, vstar } from './subtype';
-import { swordAndShield as baseSet } from './setIcon';
-import { d } from './rotationIcon';
-import { common } from './rarityIcon';
-import { dynamax } from './variation';
-import { CardInterface, RelationsInterface } from '..';
-
-export const defaultRelations: RelationsInterface = {
-  baseSet: swordAndShield,
-  supertype: pokemon,
-  type: grass,
-  subtype: basic,
-  rarity: undefined,
-  variation: undefined,
-  weaknessType: water,
-  resistanceType: undefined,
-  setIcon: baseSet,
-  rotationIcon: d,
-  rarityIcon: common,
-  typeImg: colorless,
-};
+import { CardInterface } from '..';
 
 export const defaultCardOptions: RequiredIsh<CardInterface> = {
   name: '',
@@ -82,58 +43,58 @@ export const defaultCardOptions: RequiredIsh<CardInterface> = {
     energyCost: [],
   },
   // Relations
-  baseSetId: defaultRelations.baseSet.id,
-  supertypeId: defaultRelations.supertype.id,
-  typeId: defaultRelations.type.id,
-  subtypeId: defaultRelations.subtype?.id,
-  rarityId: defaultRelations.rarity?.id,
-  variationId: defaultRelations.variation?.id,
-  weaknessTypeId: defaultRelations.weaknessType?.id,
-  resistanceTypeId: defaultRelations.resistanceType?.id,
-  setIconId: defaultRelations.setIcon?.id,
-  rotationIconId: defaultRelations.rotationIcon?.id,
-  rarityIconId: defaultRelations.rarityIcon?.id,
-  typeImgId: defaultRelations.typeImg?.id,
+  baseSetId: 1,
+  supertypeId: 1,
+  typeId: 1,
+  subtypeId: 1,
+  rarityId: undefined,
+  variationId: undefined,
+  weaknessTypeId: 3,
+  resistanceTypeId: undefined,
+  setIconId: 1,
+  rotationIconId: 1,
+  rarityIconId: 1,
+  typeImgId: 11,
 };
 
 export const defaultSupertypeTypes: {
   [supertypeId: number]: number;
 } = {
-  [pokemon.id]: grass.id,
-  [trainer.id]: supporter.id,
-  [energy.id]: base.id,
+  1: 1,
+  2: 13,
+  3: 15,
 };
 
-const defaultPokemonTypeSubtype = basic.id;
+const defaultPokemonTypeSubtype = 1;
 
 export const defaultTypeSubtypes: {
   [typeId: number]: number | undefined;
 } = {
-  [grass.id]: defaultPokemonTypeSubtype,
-  [fire.id]: defaultPokemonTypeSubtype,
-  [water.id]: defaultPokemonTypeSubtype,
-  [lightning.id]: defaultPokemonTypeSubtype,
-  [psychic.id]: defaultPokemonTypeSubtype,
-  [fighting.id]: defaultPokemonTypeSubtype,
-  [dark.id]: defaultPokemonTypeSubtype,
-  [metal.id]: defaultPokemonTypeSubtype,
-  [dragon.id]: defaultPokemonTypeSubtype,
-  [fairy.id]: defaultPokemonTypeSubtype,
-  [colorless.id]: defaultPokemonTypeSubtype,
-  [item.id]: undefined,
-  [supporter.id]: undefined,
-  [base.id]: undefined,
-  [special.id]: undefined,
+  1: defaultPokemonTypeSubtype,
+  2: defaultPokemonTypeSubtype,
+  3: defaultPokemonTypeSubtype,
+  4: defaultPokemonTypeSubtype,
+  5: defaultPokemonTypeSubtype,
+  6: defaultPokemonTypeSubtype,
+  7: defaultPokemonTypeSubtype,
+  8: defaultPokemonTypeSubtype,
+  9: defaultPokemonTypeSubtype,
+  10: defaultPokemonTypeSubtype,
+  11: defaultPokemonTypeSubtype,
+  12: undefined,
+  13: undefined,
+  15: undefined,
+  16: undefined,
 };
 
 export const defaultSubtypeVariations: {
   [subtypeId: number]: number | undefined;
 } = {
-  [basic.id]: undefined,
-  [stage1.id]: undefined,
-  [stage2.id]: undefined,
-  [v.id]: undefined,
-  [vmax.id]: dynamax.id,
-  [vstar.id]: undefined,
-  [tool.id]: undefined,
+  1: undefined,
+  2: undefined,
+  3: undefined,
+  4: undefined,
+  5: 1,
+  6: undefined,
+  7: undefined,
 };

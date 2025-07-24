@@ -14,12 +14,12 @@ const useType = () => {
   const { supertype, type } = useCardRelations();
 
   const pokemonTypes = useMemo<Type[]>(
-    () => types.filter(t => t.logic?.isPokemonType),
+    () => types?.filter(t => t.logic?.isPokemonType) || [],
     [],
   );
 
   const attackCostTypes = useMemo<Type[]>(
-    () => types.filter(t => t.logic?.isAttackCostType),
+    () => types?.filter(t => t.logic?.isAttackCostType) || [],
     [],
   );
 
@@ -28,19 +28,22 @@ const useType = () => {
     [stateSetter],
   );
 
-  const getTypeById = useCallback((id: number) => findById(types, id), []);
+  const getTypeById = useCallback(
+    (id: number) => findById(types || [], id),
+    [],
+  );
 
   useEffect(() => {
-    if (!type.supertypes.includes(supertype.id)) {
+    if (type && supertype && !type.supertypes?.includes(supertype.id)) {
       setType(defaultSupertypeTypes[supertype.id]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setType, supertype]);
+  }, [setType, supertype, type]);
 
   return {
     attackCostTypes,
     pokemonTypes,
-    types,
+    types: types || [],
     type,
     setType,
     getTypeById,

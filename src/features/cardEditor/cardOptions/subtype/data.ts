@@ -8,34 +8,10 @@ import {
   goldenFullArt,
   promo,
 } from '../rarity';
-import {
-  colorless,
-  dark,
-  dragon,
-  fairy,
-  fighting,
-  fire,
-  grass,
-  item,
-  lightning,
-  metal,
-  psychic,
-  water,
-} from '../type';
 
-const defaultPokemonTypes: number[] = [
-  grass.id,
-  fire.id,
-  water.id,
-  lightning.id,
-  psychic.id,
-  fighting.id,
-  dark.id,
-  metal.id,
-  colorless.id,
-];
+const defaultPokemonTypes: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 11];
 
-const allPokemonTypes: number[] = [...defaultPokemonTypes, dragon.id, fairy.id];
+const allPokemonTypes: number[] = [...defaultPokemonTypes, 9, 10];
 
 export const basic: Subtype = {
   id: 1,
@@ -53,11 +29,11 @@ export const basic: Subtype = {
       rarities: [promo.id, goldStar.id, characterRare.id],
     })),
     {
-      type: dragon.id,
+      type: 9,
       rarities: [characterRare.id],
     },
     {
-      type: fairy.id,
+      type: 10,
       rarities: [gilded.id, characterRare.id],
     },
   ],
@@ -80,11 +56,11 @@ export const stage1: Subtype = {
       rarities: [characterRare.id],
     })),
     {
-      type: dragon.id,
+      type: 9,
       rarities: [characterRare.id],
     },
     {
-      type: fairy.id,
+      type: 10,
       rarities: [gilded.id, characterRare.id],
     },
   ],
@@ -107,11 +83,11 @@ export const stage2: Subtype = {
       rarities: [characterRare.id],
     })),
     {
-      type: dragon.id,
+      type: 9,
       rarities: [characterRare.id],
     },
     {
-      type: fairy.id,
+      type: 10,
       rarities: [gilded.id, characterRare.id],
     },
   ],
@@ -142,11 +118,11 @@ export const v: Subtype = {
       rarities: [fullArt.id, goldenFullArt.id],
     })),
     {
-      type: dragon.id,
+      type: 9,
       rarities: [],
     },
     {
-      type: fairy.id,
+      type: 10,
       rarities: [],
     },
   ],
@@ -234,7 +210,7 @@ export const tool: Subtype = {
   },
   relations: [
     {
-      type: item.id,
+      type: 12,
       rarities: [],
     },
   ],

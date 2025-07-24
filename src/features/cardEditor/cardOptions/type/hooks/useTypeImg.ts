@@ -1,7 +1,8 @@
 import { CardInterface, RelationsInterface } from '@cardEditor';
 import findById from '@utils/findById';
 import { useMemo } from 'react';
-import { defaultRelations, useCardOptions } from '@cardEditor/cardOptions';
+import { useCardOptions } from '@cardEditor/cardOptions';
+import { colorless } from '../data';
 import useType from './useType';
 
 const useTypeImg = () => {
@@ -10,7 +11,7 @@ const useTypeImg = () => {
   const { pokemonTypes } = useType();
 
   const typeImg = useMemo<RelationsInterface['typeImg']>(
-    () => findById(pokemonTypes, typeImgId, defaultRelations.typeImg),
+    () => findById(pokemonTypes, typeImgId, colorless),
     [pokemonTypes, typeImgId],
   );
 

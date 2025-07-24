@@ -4,9 +4,9 @@ import { Box } from '@mui/system';
 import { FC } from 'react';
 
 const NewFeatureHelpText: FC = ({ children }) => (
-  <Box display="flex" alignItems="center" mt={0.5}>
+  <Box component="span" display="flex" alignItems="center" mt={0.5}>
     <StarIcon color="primary" fontSize="inherit" />
-    <Typography color="black" variant="caption" lineHeight={0}>
+    <Typography component="span" color="black" variant="caption" lineHeight={0}>
       {children}
     </Typography>
   </Box>

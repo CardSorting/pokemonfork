@@ -13,15 +13,15 @@ const useRarity = () => {
   );
 
   useEffect(() => {
-    if (!rarityId) return;
+    if (!rarityId || !type) return;
     if (
-      !type.rarities.includes(rarityId) &&
+      !type.rarities?.includes(rarityId) &&
       (variation
-        ? !variation.rarities.includes(rarityId)
+        ? !variation.rarities?.includes(rarityId)
         : !subtype ||
           !subtype.relations
-            .find(r => r.type === type.id)
-            ?.rarities.includes(rarityId))
+            ?.find(r => r.type === type.id)
+            ?.rarities?.includes(rarityId))
     ) {
       setRarity(undefined);
     }
@@ -29,7 +29,7 @@ const useRarity = () => {
   }, [setRarity, subtype, type, variation]);
 
   return {
-    rarities,
+    rarities: rarities || [],
     rarity,
     setRarity,
   };

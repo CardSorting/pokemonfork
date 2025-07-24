@@ -1,14 +1,14 @@
 import { CardInterface, RelationsInterface } from '@cardEditor';
 import findById from '@utils/findById';
 import { useMemo } from 'react';
-import { defaultRelations, useCardOptions } from '@cardEditor/cardOptions';
-import { setIcons } from '../data';
+import { useCardOptions } from '@cardEditor/cardOptions';
+import { setIcons, swordAndShield } from '../data';
 
 const useSetIcon = () => {
   const { setIconId, stateSetter, customSetIconSrc } = useCardOptions();
 
   const setIcon = useMemo<RelationsInterface['setIcon']>(
-    () => findById(setIcons, setIconId, defaultRelations.setIcon),
+    () => findById(setIcons, setIconId, swordAndShield),
     [setIconId],
   );
 

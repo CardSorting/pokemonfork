@@ -1,15 +1,14 @@
 import { CardInterface, RelationsInterface } from '@cardEditor';
 import findById from '@utils/findById';
 import { useMemo } from 'react';
-import { defaultRelations, useCardOptions } from '@cardEditor/cardOptions';
-import { rotationIcons } from '../data';
+import { useCardOptions } from '@cardEditor/cardOptions';
+import { d, rotationIcons } from '../data';
 
 const useRotationIcon = () => {
   const { rotationIconId, stateSetter } = useCardOptions();
 
   const rotationIcon = useMemo<RelationsInterface['rotationIcon']>(
-    () =>
-      findById(rotationIcons, rotationIconId, defaultRelations.rotationIcon),
+    () => findById(rotationIcons, rotationIconId, d),
     [rotationIconId],
   );
 

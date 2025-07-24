@@ -1,7 +1,8 @@
 import { CardInterface, RelationsInterface } from '@cardEditor';
 import findById from '@utils/findById';
 import { useMemo } from 'react';
-import { defaultRelations, useCardOptions } from '@cardEditor/cardOptions';
+import { useCardOptions } from '@cardEditor/cardOptions';
+import { water } from '../data';
 import useType from './useType';
 
 const useWeaknessType = () => {
@@ -9,8 +10,7 @@ const useWeaknessType = () => {
   const { attackCostTypes } = useType();
 
   const weaknessType = useMemo<RelationsInterface['weaknessType']>(
-    () =>
-      findById(attackCostTypes, weaknessTypeId, defaultRelations.weaknessType),
+    () => findById(attackCostTypes, weaknessTypeId, water),
     [attackCostTypes, weaknessTypeId],
   );
 

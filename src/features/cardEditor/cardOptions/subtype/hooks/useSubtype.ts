@@ -17,14 +17,17 @@ const useSubtype = () => {
   );
 
   useEffect(() => {
-    if (!subtype || !subtype.relations.find(r => r.type === type.id)) {
+    if (
+      type &&
+      (!subtype || !subtype.relations?.find(r => r.type === type.id))
+    ) {
       setSubtype(defaultTypeSubtypes[type.id]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setSubtype, type]);
 
   return {
-    subtypes,
+    subtypes: subtypes || [],
     subtype,
     setSubtype,
   };

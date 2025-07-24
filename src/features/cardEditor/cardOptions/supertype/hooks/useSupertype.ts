@@ -13,7 +13,7 @@ const useSupertype = () => {
   );
 
   return {
-    supertypes,
+    supertypes: supertypes || [],
     supertype,
     setSupertype,
   };

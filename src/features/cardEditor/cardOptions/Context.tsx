@@ -7,13 +7,19 @@ import React, {
   useState,
 } from 'react';
 import findById from '@utils/findById';
-import { defaultCardOptions, defaultRelations } from '@cardEditor/cardOptions';
-import { baseSets } from '@cardEditor/cardOptions/baseSet';
+import { defaultCardOptions } from '@cardEditor/cardOptions';
+import { baseSets, swordAndShield } from '@cardEditor/cardOptions/baseSet';
 import { rarities } from '@cardEditor/cardOptions/rarity';
-import { subtypes } from '@cardEditor/cardOptions/subtype';
-import { supertypes } from '@cardEditor/cardOptions/supertype';
+import { common } from '@cardEditor/cardOptions/rarityIcon';
+import { d, rotationIcons } from '@cardEditor/cardOptions/rotationIcon';
+import {
+  swordAndShield as baseSetIcon,
+  setIcons,
+} from '@cardEditor/cardOptions/setIcon';
+import { basic, subtypes } from '@cardEditor/cardOptions/subtype';
+import { pokemon, supertypes } from '@cardEditor/cardOptions/supertype';
+import { colorless, grass, types, water } from '@cardEditor/cardOptions/type';
 import { variations } from '@cardEditor/cardOptions/variation';
-import { types } from '@cardEditor/cardOptions/type';
 
 export type CardOptionsState = CardInterface;
 
@@ -24,6 +30,22 @@ interface CardOptionsContextInterface {
 }
 
 const initialState: CardOptionsState = defaultCardOptions;
+
+// Create default relations locally to avoid circular dependencies
+const defaultRelations: RelationsInterface = {
+  baseSet: swordAndShield,
+  supertype: pokemon,
+  type: grass,
+  subtype: basic,
+  rarity: undefined,
+  variation: undefined,
+  weaknessType: water,
+  resistanceType: undefined,
+  setIcon: baseSetIcon,
+  rotationIcon: d,
+  rarityIcon: common,
+  typeImg: colorless,
+};
 
 export const CardOptionsContext = createContext<CardOptionsContextInterface>({
   state: initialState,
@@ -64,6 +86,42 @@ export const CardOptionsProvider: React.FC = ({ children }) => {
     [state.rarityId],
   );
 
+  const weaknessType = useMemo<RelationsInterface['weaknessType']>(
+    () => findById(types, state.weaknessTypeId, defaultRelations.weaknessType),
+    [state.weaknessTypeId],
+  );
+
+  const resistanceType = useMemo<RelationsInterface['resistanceType']>(
+    () =>
+      findById(types, state.resistanceTypeId, defaultRelations.resistanceType),
+    [state.resistanceTypeId],
+  );
+
+  const setIcon = useMemo<RelationsInterface['setIcon']>(
+    () => findById(setIcons, state.setIconId, defaultRelations.setIcon),
+    [state.setIconId],
+  );
+
+  const rotationIcon = useMemo<RelationsInterface['rotationIcon']>(
+    () =>
+      findById(
+        rotationIcons,
+        state.rotationIconId,
+        defaultRelations.rotationIcon,
+      ),
+    [state.rotationIconId],
+  );
+
+  const rarityIcon = useMemo<RelationsInterface['rarityIcon']>(
+    () => findById(rarities, state.rarityIconId, defaultRelations.rarityIcon),
+    [state.rarityIconId],
+  );
+
+  const typeImg = useMemo<RelationsInterface['typeImg']>(
+    () => findById(types, state.typeImgId, defaultRelations.typeImg),
+    [state.typeImgId],
+  );
+
   return (
     <CardOptionsContext.Provider
       value={{
@@ -76,6 +134,12 @@ export const CardOptionsProvider: React.FC = ({ children }) => {
           subtype,
           variation,
           rarity,
+          weaknessType,
+          resistanceType,
+          setIcon,
+          rotationIcon,
+          rarityIcon,
+          typeImg,
         },
       }}
     >
