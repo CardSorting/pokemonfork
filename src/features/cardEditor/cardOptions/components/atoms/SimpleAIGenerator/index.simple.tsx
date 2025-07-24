@@ -1,13 +1,11 @@
 import { FC, useCallback, useState } from 'react';
 import { Button } from '@mui/material';
 import AccordionForm from '@components/AccordionForm';
-import FileUploader from '@components/inputs/FileUploader';
 import TextInput from '@components/inputs/TextInput';
 import { useCardOptions } from '@cardEditor/cardOptions/hooks';
 import { populateCardFromAI } from './utils';
 
 const SimpleAIGenerator: FC = () => {
-  const [uploadedImage, setUploadedImage] = useState<string>();
   const [pokemonName, setPokemonName] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string>();
@@ -16,7 +14,7 @@ const SimpleAIGenerator: FC = () => {
   const cardOptions = useCardOptions();
 
   const handleGenerate = useCallback(async () => {
-    if (!uploadedImage || !pokemonName.trim()) return;
+    if (!pokemonName.trim()) return;
 
     setIsGenerating(true);
     setError(undefined);
@@ -48,17 +46,10 @@ const SimpleAIGenerator: FC = () => {
     } finally {
       setIsGenerating(false);
     }
-  }, [uploadedImage, pokemonName, cardOptions]);
+  }, [pokemonName, cardOptions]);
 
   return (
     <AccordionForm slug="simpleAI" header="🤖 AI Card Generator">
-      <FileUploader
-        label="Upload Pokemon Image"
-        slug="pokemon-image"
-        file={uploadedImage}
-        onChange={setUploadedImage}
-      />
-
       <TextInput
         label="Pokemon Name"
         slug="pokemon-name"
@@ -69,7 +60,7 @@ const SimpleAIGenerator: FC = () => {
       <Button
         variant="contained"
         onClick={handleGenerate}
-        disabled={!uploadedImage || !pokemonName.trim() || isGenerating}
+        disabled={!pokemonName.trim() || isGenerating}
         fullWidth
         sx={{ mt: 2 }}
       >
