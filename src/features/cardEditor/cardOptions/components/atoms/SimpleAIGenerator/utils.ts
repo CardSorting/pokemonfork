@@ -1,4 +1,4 @@
-import { useCardOptions } from '@cardEditor/cardOptions/hooks';
+import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
 import { AICardData } from './types';
 
 export const generateCompleteCardPrompt = (pokemonName: string) => `
@@ -73,15 +73,8 @@ Create an authentic, balanced, and fun-to-play Pokemon card!
 
 export const populateCardFromAI = (
   aiData: AICardData,
-  uploadedImage: string,
   cardOptions: ReturnType<typeof useCardOptions>,
 ) => {
-  // Set uploaded image as background
-  cardOptions.setBackgroundImg({
-    src: uploadedImage,
-    croppedArea: undefined,
-  });
-
   // Basic info
   cardOptions.setName(aiData.name);
   cardOptions.setSubname(aiData.subname || '');

@@ -40,7 +40,7 @@ const SimpleAIGenerator: FC = () => {
       const cardData = await response.json();
 
       // Populate ALL card fields
-      populateCardFromAI(cardData, uploadedImage, cardOptions);
+      populateCardFromAI(cardData, cardOptions);
 
       setSuccess(true);
     } catch (err) {

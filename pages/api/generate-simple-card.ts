@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI } from '@google/genai';
 
 const generateCompleteCardPrompt = (pokemonName: string) => `
 You are a Pokemon Trading Card Game expert. Create a COMPLETE Pokemon card for "${pokemonName}".
@@ -73,7 +73,7 @@ Create an authentic, balanced, and fun-to-play Pokemon card!
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -95,7 +95,7 @@ export default async function handler(
     });
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-lite",
+      model: 'gemini-2.5-flash-lite',
       contents: generateCompleteCardPrompt(pokemonName.trim()),
     });
 
@@ -104,15 +104,15 @@ export default async function handler(
     }
 
     let responseText = response.text.trim();
-    
+
     // Clean up response - remove any non-JSON text
     const jsonStart = responseText.indexOf('{');
     const jsonEnd = responseText.lastIndexOf('}') + 1;
-    
+
     if (jsonStart === -1 || jsonEnd === 0) {
       throw new Error('No JSON found in AI response');
     }
-    
+
     responseText = responseText.substring(jsonStart, jsonEnd);
 
     let cardData;
@@ -128,11 +128,11 @@ export default async function handler(
     if (!cardData.name || !cardData.hitpoints || !cardData.supertypeId) {
       throw new Error('AI response missing required fields');
     }
-    
-    res.status(200).json(cardData);
+
+    return res.status(200).json(cardData);
   } catch (error) {
     console.error('AI generation error:', error);
-    
+
     let errorMessage = 'Failed to generate card. Please try again.';
     if (error instanceof Error) {
       if (error.message.includes('API key')) {
@@ -143,7 +143,7 @@ export default async function handler(
         errorMessage = 'AI service temporarily unavailable. Please try again.';
       }
     }
-    
-    res.status(500).json({ error: errorMessage });
+
+    return res.status(500).json({ error: errorMessage });
   }
 }
