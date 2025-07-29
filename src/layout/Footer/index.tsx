@@ -19,12 +19,6 @@ const Footer: FC = () => (
     <Box ml={2.5} mr={1} py={1}>
       <FooterDivider />
     </Box>
-    <IconButton color="inherit" target="_blank" href={Routes.GitHub.Home}>
-      <GitHubIcon />
-    </IconButton>
-    <Box mr={2.5} ml={1} py={1}>
-      <FooterDivider />
-    </Box>
     <NextLink passHref href={Routes.PrivacyPolicy}>
       <Typography
         variant="h6"
