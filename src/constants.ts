@@ -10,4 +10,4 @@ export const cropperHeight = (cropperWidth / cardImgWidth) * cardImgHeight;
 export const maxFileSize = 5_242_880;
 
 export const siteDescription =
-  'Pokécardmaker.net lets you create your own custom Pokémon cards in the modern Sword and Shield format, including Pokémon-V, V-Max and Full Art Trainers!';
+  'PlayMoreTCG.com lets you create your own custom Pokémon cards in the modern Sword and Shield format, including Pokémon-V, V-Max and Full Art Trainers!';

@@ -30,7 +30,7 @@ const Header: FC = () => (
     <NextLink href={Routes.Home} passHref legacyBehavior>
       <Link color="white" underline="none">
         <Typography variant="h1" component="h1" color="inherit">
-          Pokécardmaker.net
+          PlayMoreTCG
         </Typography>
       </Link>
     </NextLink>

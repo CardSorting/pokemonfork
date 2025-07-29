@@ -10,11 +10,11 @@ const Routes = {
   PrivacyPolicy: '/privacy-policy',
   CookiePolicy: '/cookie-policy',
   GitHub: {
-    Home: 'https://github.com/lvandernoll/pokecardmaker.net',
+    Home: 'https://github.com/lvandernoll/playmoretcg.com',
     Discussions: {
-      Home: 'https://github.com/lvandernoll/pokecardmaker.net/discussions',
+      Home: 'https://github.com/lvandernoll/playmoretcg.com/discussions',
       Ideas:
-        'https://github.com/lvandernoll/pokecardmaker.net/discussions/categories/ideas',
+        'https://github.com/lvandernoll/playmoretcg.com/discussions/categories/ideas',
     },
   },
   Assets: {

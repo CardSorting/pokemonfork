@@ -21,17 +21,17 @@ const ShareButton: FC<ShareButtonProps> = ({ cardId, ...props }) => {
 
     canvas.toBlob(blob => {
       if (!blob) return;
-      const file = new File([blob], `${name || 'Pokécardmaker.net'}.png`, {
+      const file = new File([blob], `${name || 'PlayMoreTCG.com'}.png`, {
         type: 'image/png',
       });
 
       const shareData: ShareData = {
-        title: 'Pokécardmaker.net',
+        title: 'PlayMoreTCG.com',
         files: [file],
         text: `Check out this custom ${
           name ? `'${name}'` : 'Pokémon'
         } card that I made!`,
-        url: 'https://pokecardmaker.net',
+        url: 'https://playmoretcg.com',
       };
       if (!navigator.share) return;
       if (!!navigator.canShare && !navigator.canShare(shareData)) return;

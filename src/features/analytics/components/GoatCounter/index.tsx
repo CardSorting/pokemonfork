@@ -3,7 +3,7 @@ import { FC } from 'react';
 
 const GoatCounter: FC = () => (
   <Script
-    data-goatcounter="https://pokecardmaker.goatcounter.com/count"
+    data-goatcounter="https://playmoretcg.goatcounter.com/count"
     src="//gc.zgo.at/count.js"
     // For debugging
     // data-goatcounter-settings='{"allow_local": true}'

@@ -1,7 +1,7 @@
 # 🤖 AI Pokemon Card Generator Setup
 
 ## Overview
-This implementation adds ultra-simplified AI card generation to the Pokemon Card Maker. Users just upload an image, type a Pokemon name, and get a complete authentic Pokemon card in seconds.
+This implementation adds ultra-simplified AI card generation to PlayMoreTCG.com. Users just upload an image, type a Pokemon name, and get a complete authentic Pokemon card in seconds.
 
 ## Features
 - **Ultra-Simple UX**: Upload image + Pokemon name = instant complete card

@@ -17,7 +17,7 @@ const Home: FC = () => {
   return (
     <>
       <SEO
-        fullTitle="Pokécardmaker.net | Create modern custom Sword & Shield cards"
+        fullTitle="PlayMoreTCG.com | Create modern custom Sword & Shield cards"
         description={siteDescription}
       />
       <Box gap={4} display="flex" flexDirection="column">

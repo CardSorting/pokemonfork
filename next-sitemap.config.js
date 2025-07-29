@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: 'https://pokecardmaker.net',
+  siteUrl: 'https://playmoretcg.com',
   generateRobotsTxt: true,
   changefreq: 'monthly',
 }

@@ -11,7 +11,7 @@ interface SEOProps {
 const SEO: FC<SEOProps> = ({
   description,
   title,
-  siteTitle = 'Pokécardmaker.net',
+  siteTitle = 'PlayMoreTCG.com',
   fullTitle,
 }) => {
   const finalTitle = useMemo<string>(
@@ -30,14 +30,14 @@ const SEO: FC<SEOProps> = ({
       {/* TODO: Change this image to avoid cropping */}
       <meta
         property="og:image"
-        content="https://pokecardmaker.net/assets/images/metaImage.png"
+        content="https://playmoretcg.com/assets/images/metaImage.png"
       />
       <meta property="twitter:card" content="summary" />
       <meta property="twitter:title" content={finalTitle} />
       <meta property="twitter:description" content={description} />
       <meta
         property="twitter:image"
-        content="https://pokecardmaker.net/assets/images/metaImage.png"
+        content="https://playmoretcg.com/assets/images/metaImage.png"
       />
     </Head>
   );

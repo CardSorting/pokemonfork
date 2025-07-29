@@ -3,7 +3,7 @@ User-agent: *
 Allow: /
 
 # Host
-Host: https://pokecardmaker.net
+Host: https://playmoretcg.com
 
 # Sitemaps
-Sitemap: https://pokecardmaker.net/sitemap.xml
+Sitemap: https://playmoretcg.com/sitemap.xml

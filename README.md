@@ -1,7 +1,7 @@
-# Pokécardmaker.net
-Pokécardmaker.net lets you create your own custom Pokémon cards in the modern Sword and Shield format, including Pokémon-V, V-Max and Full Art Trainers!
+# PlayMoreTCG.com
+PlayMoreTCG.com lets you create your own custom Pokémon cards in the modern Sword and Shield format, including Pokémon-V, V-Max and Full Art Trainers!
 
-### [Use the tool on https://pokécardmaker.net](https://pokecardmaker.net)
+### [Use the tool on https://playmoretcg.com](https://playmoretcg.com)
 \
 ![Screenshot of application](./docs/screenshot1.png)
 

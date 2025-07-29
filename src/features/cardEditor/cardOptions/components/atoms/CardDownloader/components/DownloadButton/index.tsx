@@ -19,7 +19,7 @@ const DownloadButton: FC<DownloadButtonProps> = ({ cardId, ...props }) => {
 
       const link = document.createElement('a');
       link.href = pngUrl;
-      link.download = `${name || 'Pokécardmaker.net'}.png`;
+      link.download = `${name || 'PlayMoreTCG.com'}.png`;
       document.body.appendChild(link);
       link.dispatchEvent(
         new MouseEvent('click', {

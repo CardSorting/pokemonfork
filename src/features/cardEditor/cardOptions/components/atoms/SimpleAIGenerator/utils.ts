@@ -20,7 +20,7 @@ Return this exact JSON structure:
   "weaknessTypeId": 3,
   "resistanceTypeId": null,
   "retreatCost": 2,
-  "illustrator": "AI Generated",
+  "illustrator": "PlayMore TCG",
   "cardNumber": "001",
   "totalInSet": "150",
   "dexStats": "Height: 1'04\\" Weight: 13.2 lbs",
