@@ -17,7 +17,7 @@ interface CardDebugContextInterface {
   setPrevolveImgSrc: Dispatch<SetStateAction<string | undefined>>;
 }
 
-const showDebug = process.env.NODE_ENV === 'development';
+const showDebug = false;
 
 export const CardDebugContext = createContext<CardDebugContextInterface>({
   showDebug,

@@ -10,6 +10,11 @@ export const Wrapper = styled('div')`
   height: calc(100% - 8px);
   top: 4px;
   left: 4px;
+  transform-style: preserve-3d;
+  transform: translateZ(-10px);
+  
+  /* Subtle depth with shadowbox effect */
+  filter: blur(0.5px) brightness(0.95);
 `;
 
 export const StyledCroppedImg = styled(CroppedImg)`
