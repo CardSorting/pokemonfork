@@ -14,7 +14,7 @@ const Footer: FC = () => (
     flexWrap="wrap"
   >
     <Typography variant="h6" align="center" alignSelf="center">
-      © {new Date().getFullYear()} PlayMoreTCG
+      © {new Date().getFullYear()} PlayMore TCG
     </Typography>
     <Box ml={2.5} mr={1} py={1}>
       <FooterDivider />

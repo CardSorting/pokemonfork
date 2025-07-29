@@ -207,40 +207,25 @@ export const ShadowboxBackground = styled('div')<{
   $isHovering: boolean;
 }>`
   position: absolute;
-  top: -15px;
-  left: -15px;
-  right: -15px;
-  bottom: -15px;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
   background: linear-gradient(
     145deg,
-    #f8f9fa 0%,
-    #e9ecef 30%,
-    #dee2e6 70%,
-    #ced4da 100%
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(248, 249, 250, 0.6) 50%,
+    rgba(233, 236, 239, 0.4) 100%
   );
   border-radius: 3px;
   transform: translateZ(-80px);
   pointer-events: none;
   z-index: -30;
   
-  /* Shadowbox backing material texture */
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image: 
-      radial-gradient(circle at 25% 25%, rgba(0, 0, 0, 0.015) 0%, transparent 50%),
-      radial-gradient(circle at 75% 75%, rgba(0, 0, 0, 0.008) 0%, transparent 50%);
-    border-radius: inherit;
-  }
-  
-  /* Reduced shadowbox shadow */
+  /* Subtle shadowbox backing */
   box-shadow: 
-    inset 0 0 15px rgba(0, 0, 0, 0.08),
-    inset 0 3px 6px rgba(0, 0, 0, 0.04);
+    inset 0 0 10px rgba(0, 0, 0, 0.03),
+    inset 0 2px 4px rgba(0, 0, 0, 0.02);
 `;
 
 export const CardContent = styled('div')<{
