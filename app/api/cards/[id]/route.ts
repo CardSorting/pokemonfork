@@ -5,13 +5,14 @@ import type { UpdateCardRequest } from '../../../../src/db/types';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Validate database connection
     dbUtils.validateEnv();
 
-    const cardId = parseInt(params.id, 10);
+    const { id } = await params;
+    const cardId = parseInt(id, 10);
     if (Number.isNaN(cardId)) {
       return NextResponse.json(
         { error: 'Card ID must be a number' },
@@ -43,13 +44,14 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Validate database connection
     dbUtils.validateEnv();
 
-    const cardId = parseInt(params.id, 10);
+    const { id } = await params;
+    const cardId = parseInt(id, 10);
     if (Number.isNaN(cardId)) {
       return NextResponse.json(
         { error: 'Card ID must be a number' },
@@ -97,13 +99,14 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Validate database connection
     dbUtils.validateEnv();
 
-    const cardId = parseInt(params.id, 10);
+    const { id } = await params;
+    const cardId = parseInt(id, 10);
     if (Number.isNaN(cardId)) {
       return NextResponse.json(
         { error: 'Card ID must be a number' },

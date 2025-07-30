@@ -1,6 +1,6 @@
 'use client';
 
-import { CacheProvider, EmotionCache, ThemeProvider } from '@emotion/react';
+import { CacheProvider, ThemeProvider } from '@emotion/react';
 import { CssBaseline } from '@mui/material';
 import { FC, ReactNode, useEffect } from 'react';
 import theme from '@utils/theme';
@@ -23,13 +23,12 @@ const clientSideCache = createEmotionCache();
 
 interface RootLayoutProps {
   children: ReactNode;
-  emotionCache?: EmotionCache;
 }
 
 const RootLayout: FC<RootLayoutProps> = ({
   children,
-  emotionCache = clientSideCache,
 }) => {
+  const emotionCache = clientSideCache;
   const pathname = usePathname();
 
   useEffect(() => {

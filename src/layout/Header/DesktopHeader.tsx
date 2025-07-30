@@ -2,13 +2,13 @@ import { Forward as ForwardIcon } from '@mui/icons-material';
 import { Button, Link } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
-import { useRouter } from 'next/router';
+import { usePathname } from 'next/navigation';
 import { FC } from 'react';
 import { NavItems } from './styles';
 
 // TODO: Style this
 const DesktopHeader: FC = () => {
-  const { pathname } = useRouter();
+  const pathname = usePathname();
 
   if (pathname !== Routes.Home) return null;
 
