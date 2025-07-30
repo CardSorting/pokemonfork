@@ -1,0 +1,85 @@
+'use client';
+
+import { CacheProvider, EmotionCache, ThemeProvider } from '@emotion/react';
+import { CssBaseline } from '@mui/material';
+import { FC, ReactNode, useEffect } from 'react';
+import theme from '@utils/theme';
+import { createEmotionCache } from '@css';
+import { CardOptionsProvider } from '@cardEditor/cardOptions';
+import { CardStylesProvider } from '@cardEditor/cardStyles';
+import { CardLogicProvider } from '@cardEditor/cardLogic';
+import { CardDebugProvider } from '@cardEditor/cardDebug';
+import { Footer, Header } from '@layout';
+import { AnalyticsProvider } from '@features/analytics';
+import CookieConsent from '@components/CookieConsent';
+import GoatCounter from '@features/analytics/components/GoatCounter';
+import { GoogleTagManagerScript } from '@features/analytics/components/GTM';
+import { usePathname } from 'next/navigation';
+import { Background, MainContainer } from './styles';
+import { StackProvider, StackTheme } from "@stackframe/stack";
+import { stackServerApp } from "../stack";
+
+const clientSideCache = createEmotionCache();
+
+interface RootLayoutProps {
+  children: ReactNode;
+  emotionCache?: EmotionCache;
+}
+
+const RootLayout: FC<RootLayoutProps> = ({
+  children,
+  emotionCache = clientSideCache,
+}) => {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const handleRouteChange = () => {
+      window.goatcounter?.count();
+    };
+
+    // Count page view on pathname change
+    handleRouteChange();
+  }, [pathname]);
+
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </head>
+      <body>
+        <StackProvider app={stackServerApp}>
+          <StackTheme>
+            <CacheProvider value={emotionCache}>
+              <ThemeProvider theme={theme}>
+                <CardOptionsProvider>
+                  <CardDebugProvider>
+                    <CardLogicProvider>
+                      <CardStylesProvider>
+                        <AnalyticsProvider>
+                          <GoogleTagManagerScript />
+                          <GoatCounter />
+                          <CssBaseline />
+                          <Background>
+                            <CookieConsent />
+                            <Header />
+                            <MainContainer as="main">
+                              {children}
+                            </MainContainer>
+                            <Footer />
+                          </Background>
+                        </AnalyticsProvider>
+                      </CardStylesProvider>
+                    </CardLogicProvider>
+                  </CardDebugProvider>
+                </CardOptionsProvider>
+              </ThemeProvider>
+            </CacheProvider>
+          </StackTheme>
+        </StackProvider>
+      </body>
+    </html>
+  );
+};
+
+export default RootLayout;

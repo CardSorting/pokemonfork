@@ -1,3 +1,5 @@
+'use client';
+
 import { Forward as ForwardIcon } from '@mui/icons-material';
 import { SEO } from '@layout';
 import { Button, Typography } from '@mui/material';
@@ -6,7 +8,7 @@ import Image from 'next/image';
 import { FC } from 'react';
 import { siteDescription } from 'src/constants';
 import notFoundImage from '@assets/images/psyduck404.png';
-import NextLink from 'next/link';
+import Link from 'next/link';
 import Routes from '@routes';
 
 const NotFoundPage: FC = () => (
@@ -23,8 +25,8 @@ const NotFoundPage: FC = () => (
       <Typography variant="h1" component="h2">
         Oh no! Page not found!
       </Typography>
-      <Image src={notFoundImage} />
-      <NextLink href={Routes.Home} passHref>
+      <Image src={notFoundImage} alt="Psyduck 404 error" />
+      <Link href={Routes.Home}>
         <Button
           variant="contained"
           fullWidth
@@ -32,7 +34,7 @@ const NotFoundPage: FC = () => (
         >
           Go back home
         </Button>
-      </NextLink>
+      </Link>
     </Box>
   </>
 );

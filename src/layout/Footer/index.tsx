@@ -1,5 +1,4 @@
-import { GitHub as GitHubIcon } from '@mui/icons-material';
-import { Box, IconButton, Link, Typography } from '@mui/material';
+import { Box, Link, Typography } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
 import { FC } from 'react';

@@ -1,0 +1,144 @@
+# Database Setup with Drizzle ORM and Neon
+
+This project uses Drizzle ORM with Neon PostgreSQL for database management.
+
+## 🚀 Quick Start
+
+1. **Set up your database URL**:
+   ```bash
+   cp .env.example .env.local
+   # Add your Neon database URL to .env.local
+   ```
+
+2. **Push the schema to your database**:
+   ```bash
+   npm run db:push
+   ```
+
+3. **Test the setup**:
+   ```bash
+   npx tsx scripts/test-db.ts
+   ```
+
+## 📊 Database Schema
+
+### Cards Table
+- `id` - Primary key
+- `name` - Card name
+- `description` - Card description
+- `type` - Pokemon type (Fire, Water, etc.)
+- `subtype` - Card subtype (Basic, Stage 1, etc.)
+- `supertype` - Card supertype (Pokémon, Trainer, Energy)
+- `rarity` - Card rarity
+- `hitpoints` - HP value
+- `cardNumber` - Card number in set
+- `totalInSet` - Total cards in set
+- `illustrator` - Artist name
+- `dexEntry` - Pokedex entry
+- `dexStats` - Height, weight, category (JSON)
+- `moves` - Attack moves (JSON array)
+- `ability` - Pokemon ability (JSON)
+- `weakness` - Type weakness (JSON)
+- `resistance` - Type resistance (JSON)
+- `retreatCost` - Retreat cost
+- `imageData` - Image URLs and crop data (JSON)
+- `userId` - Owner user ID
+- `isPublic` - Whether card is publicly visible
+- `createdAt` - Creation timestamp
+- `updatedAt` - Last update timestamp
+
+### Users Table
+- `id` - Primary key
+- `userId` - Unique user identifier
+- `email` - User email
+- `username` - Display name
+- `isActive` - Account status
+- `createdAt` - Creation timestamp
+- `updatedAt` - Last update timestamp
+
+## 🛠 Available Commands
+
+- `npm run db:generate` - Generate migration files
+- `npm run db:migrate` - Run pending migrations
+- `npm run db:push` - Push schema changes directly (development)
+- `npm run db:studio` - Open Drizzle Studio
+
+## 📡 API Endpoints
+
+### Cards
+- `GET /api/cards` - List cards with filters
+- `POST /api/cards` - Create new card
+- `GET /api/cards/[id]` - Get specific card
+- `PUT /api/cards/[id]` - Update card
+- `DELETE /api/cards/[id]` - Delete card
+
+### Database Status
+- `GET /api/db/status` - Check database connection
+
+## 🔍 Query Examples
+
+```typescript
+import { cardQueries, userQueries } from './src/db/queries';
+
+// Create a new card
+const newCard = await cardQueries.create({
+  name: 'Pikachu',
+  type: 'Lightning',
+  supertype: 'Pokémon',
+  hitpoints: 60,
+  userId: 'user123',
+  isPublic: true
+});
+
+// Get public cards
+const publicCards = await cardQueries.getPublicCards(20, 0);
+
+// Search cards by name
+const searchResults = await cardQueries.searchByName('Pikachu');
+
+// Create or update user
+const user = await userQueries.upsert({
+  userId: 'user123',
+  email: 'user@example.com',
+  username: 'pokefan'
+});
+```
+
+## 🔧 Development Tips
+
+1. **Use Drizzle Studio** for visual database management:
+   ```bash
+   npm run db:studio
+   ```
+
+2. **Generate migrations** when changing schema:
+   ```bash
+   npm run db:generate
+   npm run db:migrate
+   ```
+
+3. **For quick prototyping**, use `db:push` to sync schema directly
+
+4. **Test your setup** with the provided test script:
+   ```bash
+   npx tsx scripts/test-db.ts
+   ```
+
+## 🌐 Neon Integration
+
+This setup includes Neon MCP server integration for Claude Code:
+- Database management through Claude Code
+- OAuth authentication flow
+- Direct database operations
+
+To authenticate with Neon in Claude Code:
+```bash
+/mcp
+```
+
+## 🔒 Security Notes
+
+- Never commit `.env.local` to version control
+- Use different databases for development/production
+- Validate all user inputs before database operations
+- Use parameterized queries (Drizzle handles this automatically)

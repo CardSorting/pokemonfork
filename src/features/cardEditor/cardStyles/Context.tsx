@@ -24,7 +24,9 @@ export const CardStylesContext = createContext<CardStylesContextInterface>({
   cardImgSrc: fallbackCard.src,
 });
 
-export const CardStylesProvider: React.FC = ({ children }) => {
+export const CardStylesProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const { baseSet, supertype, type, subtype, variation, rarity } =
     useCardRelations();
 

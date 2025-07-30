@@ -74,7 +74,8 @@ let theme = createTheme({
     },
   },
   typography: {
-    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    fontFamily:
+      '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     fontSize: 16,
     fontWeightLight: 300,
     fontWeightRegular: 400,
@@ -243,11 +244,13 @@ theme = createTheme(theme, {
           backgroundColor: 'rgba(255, 255, 255, 0.85)',
           backdropFilter: 'blur(20px)',
           border: '1px solid rgba(0, 0, 0, 0.06)',
-          boxShadow: '0 2px 16px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.1)',
+          boxShadow:
+            '0 2px 16px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.1)',
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           '&:hover': {
             transform: 'translateY(-2px)',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.14)',
+            boxShadow:
+              '0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.14)',
           },
         },
       },
@@ -262,7 +265,8 @@ theme = createTheme(theme, {
           backgroundColor: 'rgba(255, 255, 255, 0.85)',
           backdropFilter: 'blur(20px)',
           border: '1px solid rgba(0, 0, 0, 0.06)',
-          boxShadow: '0 2px 16px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.1)',
+          boxShadow:
+            '0 2px 16px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.1)',
         },
       },
     },
@@ -384,9 +388,11 @@ theme = createTheme(theme, {
     MuiFab: {
       styleOverrides: {
         root: {
-          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.16)',
+          boxShadow:
+            '0 4px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.16)',
           '&:hover': {
-            boxShadow: '0 6px 20px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.2)',
+            boxShadow:
+              '0 6px 20px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.2)',
           },
         },
       },

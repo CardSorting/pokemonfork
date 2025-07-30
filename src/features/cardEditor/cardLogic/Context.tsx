@@ -17,7 +17,9 @@ export const CardLogicContext = createContext<CardLogicContextInterface>({
   greatestEnergyCost: 0,
 });
 
-export const CardLogicProvider: React.FC = ({ children }) => {
+export const CardLogicProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const { baseSet, supertype, type, subtype, variation, rarity } =
     useCardRelations();
   const { move1, move2 } = useCardOptions();

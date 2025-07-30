@@ -15,22 +15,20 @@ export const CardContainer = styled('div')<{
   cursor: pointer;
   transform-style: preserve-3d;
   perspective: 2000px;
-  
+
   /* Card with original positioning preserved */
-  transform: ${({ $tiltX, $tiltY, $isHovering }) => 
-    $isHovering 
+  transform: ${({ $tiltX, $tiltY, $isHovering }) =>
+    $isHovering
       ? `rotateX(${$tiltX}deg) rotateY(${$tiltY}deg) scale3d(1.05, 1.05, 1.05) translateZ(40px)`
-      : 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)'
-  };
-  filter: ${({ $isHovering }) => 
-    $isHovering 
+      : 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)'};
+  filter: ${({ $isHovering }) =>
+    $isHovering
       ? 'brightness(1.12) contrast(1.08) saturate(1.12)'
-      : 'brightness(1) contrast(1) saturate(1)'
-  };
-  
+      : 'brightness(1) contrast(1) saturate(1)'};
+
   /* Contained shadowbox depth shadows */
-  box-shadow: ${({ $tiltX, $tiltY, $isHovering }) => 
-    $isHovering 
+  box-shadow: ${({ $tiltX, $tiltY, $isHovering }) =>
+    $isHovering
       ? `
         /* Contained shadowbox shadow on background */
         ${$tiltY * 3}px ${$tiltX * 3 + 20}px 50px rgba(0, 0, 0, 0.35),
@@ -65,8 +63,7 @@ export const CardContainer = styled('div')<{
         
         /* Subtle shadowbox lighting */
         inset 0 1px 3px rgba(255, 255, 255, 0.08)
-      `
-  };
+      `};
 
   &,
   & * {
@@ -121,7 +118,7 @@ export const ShadowboxFrame = styled('div')<{
   transform: translateZ(100px);
   pointer-events: none;
   z-index: 200;
-  
+
   /* Shadowbox frame edges */
   &::before {
     content: '';
@@ -133,14 +130,12 @@ export const ShadowboxFrame = styled('div')<{
     border: 4px solid #2a2a2a;
     border-radius: 6px;
     box-shadow: 
-      /* Frame depth shadow */
-      inset 0 0 0 1px #1a1a1a,
+      /* Frame depth shadow */ inset 0 0 0 1px #1a1a1a,
       inset 0 0 0 2px #333,
-      /* Frame outer shadow */
-      0 5px 15px rgba(0, 0, 0, 0.3),
+      /* Frame outer shadow */ 0 5px 15px rgba(0, 0, 0, 0.3),
       0 2px 8px rgba(0, 0, 0, 0.2);
   }
-  
+
   /* Frame inner bevel */
   &::after {
     content: '';
@@ -151,11 +146,10 @@ export const ShadowboxFrame = styled('div')<{
     bottom: 4px;
     border: 1px solid #444;
     border-radius: 1px;
-    box-shadow: 
-      inset 0 1px 2px rgba(255, 255, 255, 0.08),
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.08),
       inset 0 -1px 2px rgba(0, 0, 0, 0.2);
   }
-  
+
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
 `;
 
@@ -175,7 +169,7 @@ export const TransparentGlass = styled('div')<{
   transform: translateZ(90px);
   pointer-events: none;
   z-index: 150;
-  
+
   /* Subtle glass reflection only */
   &::before {
     content: '';
@@ -184,8 +178,8 @@ export const TransparentGlass = styled('div')<{
     left: 6px;
     right: 85%;
     bottom: 85%;
-    background: ${({ $tiltX, $tiltY, $isHovering }) => 
-      $isHovering 
+    background: ${({ $tiltX, $tiltY, $isHovering }) =>
+      $isHovering
         ? `linear-gradient(
             ${135 + $tiltY * 2}deg,
             rgba(255, 255, 255, 0.25) 0%,
@@ -195,10 +189,9 @@ export const TransparentGlass = styled('div')<{
             135deg,
             rgba(255, 255, 255, 0.12) 0%,
             transparent 60%
-          )`
-    };
+          )`};
     border-radius: 15px;
-    opacity: ${({ $isHovering }) => $isHovering ? 0.6 : 0.3};
+    opacity: ${({ $isHovering }) => ($isHovering ? 0.6 : 0.3)};
     transition: all 0.3s ease;
   }
 `;
@@ -221,10 +214,9 @@ export const ShadowboxBackground = styled('div')<{
   transform: translateZ(-80px);
   pointer-events: none;
   z-index: -30;
-  
+
   /* Subtle shadowbox backing */
-  box-shadow: 
-    inset 0 0 10px rgba(0, 0, 0, 0.03),
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.03),
     inset 0 2px 4px rgba(0, 0, 0, 0.02);
 `;
 
@@ -242,11 +234,11 @@ export const HolographicShine = styled('div')<{
   border-radius: 30px;
   pointer-events: none;
   z-index: 50;
-  opacity: ${({ $isVisible }) => $isVisible ? 1 : 0};
+  opacity: ${({ $isVisible }) => ($isVisible ? 1 : 0)};
   transform-style: preserve-3d;
   transform: translateZ(35px);
   overflow: hidden;
-  
+
   /* Tilt-reactive holographic overlay */
   background: linear-gradient(
     ${({ $tiltX, $tiltY }) => 45 + $tiltY * 2 + $tiltX * 1.5}deg,
@@ -256,11 +248,10 @@ export const HolographicShine = styled('div')<{
     rgba(150, 0, 255, 0.2) 75%,
     rgba(255, 0, 150, 0.15) 100%
   );
-  
-  opacity: ${({ $isVisible, $isHovering }) => 
-    $isVisible ? ($isHovering ? 0.8 : 0.4) : 0
-  };
-  
+
+  opacity: ${({ $isVisible, $isHovering }) =>
+    $isVisible ? ($isHovering ? 0.8 : 0.4) : 0};
+
   transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 `;
 
@@ -277,14 +268,15 @@ export const CardContent = styled('div')<{
   z-index: 10;
   transform-style: preserve-3d;
   transform: translateZ(30px);
-  
+
   /* Subtle lighting effect on content layer */
-  filter: ${({ $isHovering, $tiltX = 0, $tiltY = 0 }) => 
-    $isHovering 
-      ? `drop-shadow(${$tiltY * 0.3}px ${$tiltX * 0.3 + 2}px 8px rgba(0, 0, 0, 0.15))`
-      : 'drop-shadow(0 1px 3px rgba(0, 0, 0, 0.08))'
-  };
-  
+  filter: ${({ $isHovering, $tiltX = 0, $tiltY = 0 }) =>
+    $isHovering
+      ? `drop-shadow(${$tiltY * 0.3}px ${
+          $tiltX * 0.3 + 2
+        }px 8px rgba(0, 0, 0, 0.15))`
+      : 'drop-shadow(0 1px 3px rgba(0, 0, 0, 0.08))'};
+
   /* Add subtle texture and material feel */
   &::before {
     content: '';
@@ -293,20 +285,19 @@ export const CardContent = styled('div')<{
     left: 0;
     right: 0;
     bottom: 0;
-    background: ${({ $isHovering, $tiltX = 0, $tiltY = 0 }) => 
-      $isHovering 
+    background: ${({ $isHovering, $tiltX = 0, $tiltY = 0 }) =>
+      $isHovering
         ? `linear-gradient(
             ${135 + $tiltY * 1.5}deg, 
             rgba(255, 255, 255, 0.08) 0%, 
             transparent 40%, 
             rgba(0, 0, 0, 0.02) 100%
           )`
-        : 'transparent'
-    };
+        : 'transparent'};
     border-radius: 30px;
     pointer-events: none;
     z-index: 1;
-    opacity: ${({ $isHovering }) => $isHovering ? 1 : 0};
+    opacity: ${({ $isHovering }) => ($isHovering ? 1 : 0)};
     transition: opacity 0.3s ease;
   }
 `;

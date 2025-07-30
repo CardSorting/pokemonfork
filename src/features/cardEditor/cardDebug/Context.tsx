@@ -31,7 +31,9 @@ export const CardDebugContext = createContext<CardDebugContextInterface>({
   setPrevolveImgSrc: () => null,
 });
 
-export const CardDebugProvider: React.FC = ({ children }) => {
+export const CardDebugProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [showCardOverlay, setShowCardOverlay] = useState<boolean>(true);
   const [overlayOpacity, setOverlayOpacity] = useState<number>(50);
   const [overlayImgSrc, setOverlayImgSrc] = useState<string | undefined>(

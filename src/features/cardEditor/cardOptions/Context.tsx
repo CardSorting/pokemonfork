@@ -53,7 +53,9 @@ export const CardOptionsContext = createContext<CardOptionsContextInterface>({
   relations: defaultRelations,
 });
 
-export const CardOptionsProvider: React.FC = ({ children }) => {
+export const CardOptionsProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [state, setState] = useState<CardOptionsState>(initialState);
 
   const baseSet = useMemo<RelationsInterface['baseSet']>(

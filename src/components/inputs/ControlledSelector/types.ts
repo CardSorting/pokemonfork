@@ -7,5 +7,6 @@ export interface ControlledSelectorProps {
   value?: number | '';
   gap?: number;
   helpText?: ReactNode;
+  children?: ReactNode;
   onChange: (event: SelectChangeEvent) => void;
 }

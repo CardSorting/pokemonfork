@@ -14,7 +14,9 @@ export const AnalyticsContext = createContext<AnalyticsContextInterface>({
   trackCardCreatorEvent: () => null,
 });
 
-export const AnalyticsProvider: React.FC = ({ children }) => {
+export const AnalyticsProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const { baseSet, supertype, type, subtype, variation, rarity } =
     useCardRelations();
   const cardDataRef = useRef(

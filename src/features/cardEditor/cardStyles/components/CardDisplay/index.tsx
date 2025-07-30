@@ -4,7 +4,7 @@ import {
   cardImgAspect,
   cardImgWidth,
 } from '@cardEditor/cardStyles/constants';
-import { FC, useMemo, useState, useCallback } from 'react';
+import { FC, useCallback, useMemo, useState } from 'react';
 import { useDebounce, useElementSize } from 'usehooks-ts';
 import { useRarityIcon } from '@cardEditor/cardOptions/rarityIcon';
 import CardInfo from '../blocks/CardInfo';
@@ -23,7 +23,14 @@ import PrevolveImg from '../fields/PrevolveImg';
 import PrevolveName from '../fields/PrevolveName';
 import SvgHelpers from '../fields/SvgHelpers';
 import TypeImg from '../fields/TypeImg';
-import { CardContainer, CardContent, ShadowboxFrame, TransparentGlass, ShadowboxBackground, HolographicShine } from './styles';
+import {
+  CardContainer,
+  CardContent,
+  HolographicShine,
+  ShadowboxBackground,
+  ShadowboxFrame,
+  TransparentGlass,
+} from './styles';
 
 const CardDisplay: FC = () => {
   const [cardElement, setCardElement] = useState<HTMLDivElement | null>(null);
@@ -46,33 +53,36 @@ const CardDisplay: FC = () => {
     [debouncedWidth],
   );
 
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardElement) return;
-    
-    const rect = cardElement.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    
-    const deltaX = e.clientX - centerX;
-    const deltaY = e.clientY - centerY;
-    
-    // Enhanced tilt calculation with exponential curve for organic feel
-    const normalizedX = deltaX / (rect.width / 2);
-    const normalizedY = deltaY / (rect.height / 2);
-    
-    // Apply organic easing curve with slight asymmetry for natural feel
-    const easedX = Math.sign(normalizedX) * Math.pow(Math.abs(normalizedX), 0.75);
-    const easedY = Math.sign(normalizedY) * Math.pow(Math.abs(normalizedY), 0.8);
-    
-    // Add subtle card flex - more tilt at edges for organic bend effect
-    const flexMultiplierX = 1 + Math.abs(normalizedX) * 0.2;
-    const flexMultiplierY = 1 + Math.abs(normalizedY) * 0.15;
-    
-    const rotateX = easedY * -28 * flexMultiplierY; // Organic flex
-    const rotateY = easedX * 28 * flexMultiplierX;
-    
-    setTilt({ x: rotateX, y: rotateY });
-  }, [cardElement]);
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!cardElement) return;
+
+      const rect = cardElement.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      const deltaX = e.clientX - centerX;
+      const deltaY = e.clientY - centerY;
+
+      // Enhanced tilt calculation with exponential curve for organic feel
+      const normalizedX = deltaX / (rect.width / 2);
+      const normalizedY = deltaY / (rect.height / 2);
+
+      // Apply organic easing curve with slight asymmetry for natural feel
+      const easedX = Math.sign(normalizedX) * Math.abs(normalizedX) ** 0.75;
+      const easedY = Math.sign(normalizedY) * Math.abs(normalizedY) ** 0.8;
+
+      // Add subtle card flex - more tilt at edges for organic bend effect
+      const flexMultiplierX = 1 + Math.abs(normalizedX) * 0.2;
+      const flexMultiplierY = 1 + Math.abs(normalizedY) * 0.15;
+
+      const rotateX = easedY * -28 * flexMultiplierY; // Organic flex
+      const rotateY = easedX * 28 * flexMultiplierX;
+
+      setTilt({ x: rotateX, y: rotateY });
+    },
+    [cardElement],
+  );
 
   const handleMouseEnter = useCallback(() => {
     setIsHovering(true);
@@ -83,10 +93,13 @@ const CardDisplay: FC = () => {
     setTilt({ x: 0, y: 0 });
   }, []);
 
-  const combinedRef = useCallback((node: HTMLDivElement | null) => {
-    setCardElement(node);
-    squareRef(node);
-  }, [squareRef]);
+  const combinedRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setCardElement(node);
+      squareRef(node);
+    },
+    [squareRef],
+  );
 
   return (
     <CardContainer
@@ -103,21 +116,21 @@ const CardDisplay: FC = () => {
     >
       {/* Shadowbox background - deepest layer */}
       <ShadowboxBackground $isHovering={isHovering} />
-      
+
       {/* Shadowbox frame - front layer */}
       <ShadowboxFrame
         $tiltX={tilt.x}
         $tiltY={tilt.y}
         $isHovering={isHovering}
       />
-      
+
       {/* Transparent protective glass */}
       <TransparentGlass
         $tiltX={tilt.x}
         $tiltY={tilt.y}
         $isHovering={isHovering}
       />
-      
+
       {/* Holographic shine for rare cards */}
       {rarityIcon && (
         <HolographicShine
@@ -127,14 +140,10 @@ const CardDisplay: FC = () => {
           $isHovering={isHovering}
         />
       )}
-      
+
       <Debug />
       <SvgHelpers />
-      <CardContent
-        $tiltX={tilt.x}
-        $tiltY={tilt.y}
-        $isHovering={isHovering}
-      >
+      <CardContent $tiltX={tilt.x} $tiltY={tilt.y} $isHovering={isHovering}>
         <NameBar />
         <Hitpoints />
         <PrevolveName />

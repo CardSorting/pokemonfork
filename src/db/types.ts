@@ -1,0 +1,96 @@
+// Database-related types and interfaces
+
+export interface CardMove {
+  name: string;
+  energyCost: string[];
+  damage?: string;
+  description?: string;
+}
+
+export interface CardAbility {
+  name: string;
+  description: string;
+  type?: 'normal' | 'v' | 'vstar';
+}
+
+export interface CardWeakness {
+  type: string;
+  value?: string;
+}
+
+export interface CardResistance {
+  type: string;
+  value?: string;
+}
+
+export interface DexStats {
+  height?: string;
+  weight?: string;
+  category?: string;
+}
+
+export interface CardImageData {
+  backgroundImg?: string;
+  imgLayer1?: string;
+  imgLayer2?: string;
+  prevolveImg?: string;
+  cropData?: {
+    backgroundImg?: any;
+    imgLayer1?: any;
+    imgLayer2?: any;
+  };
+}
+
+// API Request/Response types
+export interface CreateCardRequest {
+  name: string;
+  description?: string;
+  type: string;
+  subtype?: string;
+  supertype: string;
+  rarity?: string;
+  hitpoints?: number;
+  cardNumber?: string;
+  totalInSet?: number;
+  illustrator?: string;
+  dexEntry?: string;
+  dexStats?: DexStats;
+  moves?: CardMove[];
+  ability?: CardAbility;
+  weakness?: CardWeakness;
+  resistance?: CardResistance;
+  retreatCost?: number;
+  imageData?: CardImageData;
+  isPublic?: boolean;
+  userId?: string;
+}
+
+export interface UpdateCardRequest extends Partial<CreateCardRequest> {
+  id: number;
+}
+
+export interface CardFilters {
+  isPublic?: boolean;
+  userId?: string;
+  type?: string;
+  supertype?: string;
+  rarity?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
+
+// Database connection status
+export interface DbStatus {
+  connected: boolean;
+  error?: string;
+  timestamp: Date;
+}

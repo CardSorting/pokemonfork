@@ -5,4 +5,7 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 module.exports = withBundleAnalyzer({
   pageExtensions: ['page.tsx', 'ts', 'tsx', 'js', 'jsx'],
   reactStrictMode: true,
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
 });

@@ -12,7 +12,7 @@ export const Wrapper = styled('div')`
   left: 4px;
   transform-style: preserve-3d;
   transform: translateZ(-10px);
-  
+
   /* Subtle depth with shadowbox effect */
   filter: blur(0.5px) brightness(0.95);
 `;
