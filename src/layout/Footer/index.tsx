@@ -1,4 +1,4 @@
-import { Box, Link, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
 import { FC } from 'react';
@@ -18,29 +18,27 @@ const Footer: FC = () => (
     <Box ml={2.5} mr={1} py={1}>
       <FooterDivider />
     </Box>
-    <NextLink passHref href={Routes.PrivacyPolicy}>
-      <Typography
-        variant="h6"
-        align="center"
-        alignSelf="center"
-        component={Link}
-      >
-        Privacy Policy
-      </Typography>
-    </NextLink>
+    <Typography
+      variant="h6"
+      align="center"
+      alignSelf="center"
+      component={NextLink}
+      href={Routes.PrivacyPolicy}
+    >
+      Privacy Policy
+    </Typography>
     <Box mx={2.5} py={1}>
       <FooterDivider />
     </Box>
-    <NextLink passHref href={Routes.CookiePolicy}>
-      <Typography
-        variant="h6"
-        align="center"
-        alignSelf="center"
-        component={Link}
-      >
-        Cookie Policy
-      </Typography>
-    </NextLink>
+    <Typography
+      variant="h6"
+      align="center"
+      alignSelf="center"
+      component={NextLink}
+      href={Routes.CookiePolicy}
+    >
+      Cookie Policy
+    </Typography>
     {process.env.NEXT_PUBLIC_ENVIRONMENT !== 'production' && (
       <>
         <Box mx={2.5} py={1}>

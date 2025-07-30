@@ -24,7 +24,7 @@ const NotFoundPage: FC = () => (
         Oh no! Page not found!
       </Typography>
       <Image src={notFoundImage} alt="Psyduck 404 error" />
-      <NextLink href={Routes.Home} passHref>
+      <NextLink href={Routes.Home} passHref legacyBehavior>
         <Button
           variant="contained"
           fullWidth

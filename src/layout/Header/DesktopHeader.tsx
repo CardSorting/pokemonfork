@@ -1,5 +1,5 @@
 import { Forward as ForwardIcon } from '@mui/icons-material';
-import { Button, Link } from '@mui/material';
+import { Button } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -15,11 +15,14 @@ const DesktopHeader: FC = () => {
   return (
     <>
       <NavItems>
-        <NextLink href={Routes.Creator} passHref>
-          <Button component={Link} color="inherit" endIcon={<ForwardIcon />}>
-            Get started now
-          </Button>
-        </NextLink>
+        <Button
+          component={NextLink}
+          href={Routes.Creator}
+          color="inherit"
+          endIcon={<ForwardIcon />}
+        >
+          Get started now
+        </Button>
       </NavItems>
     </>
   );

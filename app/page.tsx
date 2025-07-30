@@ -55,7 +55,6 @@ const HomePage: FC = () => {
         fullTitle="PlayMoreTCG.com | AI-Powered Pokémon Card Creator"
         description="Create stunning custom Pokémon cards in seconds with AI. Professional templates, authentic styling, and instant generation."
       />
-
       {/* Hero Section */}
       <Box
         sx={{
@@ -95,25 +94,25 @@ const HomePage: FC = () => {
                 and customize to perfection.
               </Typography>
 
-              <Link href={Routes.Creator} passHref>
-                <Button
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    px: 4,
-                    py: 1.5,
-                    fontSize: '1.1rem',
-                    borderRadius: 3,
-                    background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-                    '&:hover': {
-                      transform: 'translateY(-2px)',
-                      transition: 'transform 0.2s ease-in-out',
-                    },
-                  }}
-                >
-                  Start Creating
-                </Button>
-              </Link>
+              <Button
+                component={Link}
+                href={Routes.Creator}
+                variant="contained"
+                size="large"
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontSize: '1.1rem',
+                  borderRadius: 3,
+                  background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                  '&:hover': {
+                    transform: 'translateY(-2px)',
+                    transition: 'transform 0.2s ease-in-out',
+                  },
+                }}
+              >
+                Start Creating
+              </Button>
             </Grid>
 
             <Grid item xs={12} md={6}>
@@ -138,7 +137,6 @@ const HomePage: FC = () => {
           </Grid>
         </Container>
       </Box>
-
       {/* Features Section */}
       <Container maxWidth="lg" sx={{ py: 8 }}>
         <Typography
@@ -197,7 +195,6 @@ const HomePage: FC = () => {
           ))}
         </Grid>
       </Container>
-
       {/* CTA Section */}
       <Box
         sx={{
@@ -226,21 +223,21 @@ const HomePage: FC = () => {
             Join thousands of creators making amazing Pokémon cards
           </Typography>
 
-          <Link href={Routes.Creator} passHref>
-            <Button
-              variant="contained"
-              size="large"
-              sx={{
-                px: 6,
-                py: 2,
-                fontSize: '1.1rem',
-                borderRadius: 3,
-                background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-              }}
-            >
-              Get Started Free
-            </Button>
-          </Link>
+          <Button
+            component={Link}
+            href={Routes.Creator}
+            variant="contained"
+            size="large"
+            sx={{
+              px: 6,
+              py: 2,
+              fontSize: '1.1rem',
+              borderRadius: 3,
+              background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+            }}
+          >
+            Get Started Free
+          </Button>
         </Container>
       </Box>
     </>

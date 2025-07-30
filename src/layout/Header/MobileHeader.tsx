@@ -43,11 +43,9 @@ const MobileHeader: FC = () => {
             </AppBar>
           </Box>
           <List sx={{ py: 0 }}>
-            <Link href="/" passHref>
-              <ListItemButton>
-                <ListItemText primary="Homepage" />
-              </ListItemButton>
-            </Link>
+            <ListItemButton component={Link} href="/">
+              <ListItemText primary="Homepage" />
+            </ListItemButton>
           </List>
         </Box>
       </SwipeableDrawer>

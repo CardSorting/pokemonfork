@@ -17,11 +17,12 @@ import Routes from '@routes';
 import { ActionWrapper, Content } from './styles';
 
 const CookieConsent: FC = () => {
-  const [consentChosen, setConsentChosen] = useState(
-    hasCookie(ConsentCookie.Analytics),
-  );
+  const [consentChosen, setConsentChosen] = useState(true); // Initialize as true to prevent hydration mismatch
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+    setConsentChosen(hasCookie(ConsentCookie.Analytics));
     initializeCookieConsent();
   }, []);
 
@@ -34,6 +35,10 @@ const CookieConsent: FC = () => {
     },
     [setConsentChosen],
   );
+
+  if (!mounted) {
+    return null; // Prevent hydration mismatch
+  }
 
   return (
     <Snackbar
@@ -59,9 +64,13 @@ const CookieConsent: FC = () => {
             <span>
               <span>We use cookies only for analytical purposes</span>
               <br />
-              <NextLink passHref href={Routes.CookiePolicy}>
-                <Link color="inherit">Read about our cookie policy here</Link>
-              </NextLink>
+              <Link
+                component={NextLink}
+                href={Routes.CookiePolicy}
+                color="inherit"
+              >
+                Read about our cookie policy here
+              </Link>
             </span>
             <ActionWrapper>
               <Button

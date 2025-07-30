@@ -26,15 +26,15 @@ const NotFoundPage: FC = () => (
         Oh no! Page not found!
       </Typography>
       <Image src={notFoundImage} alt="Psyduck 404 error" />
-      <Link href={Routes.Home}>
-        <Button
-          variant="contained"
-          fullWidth
-          startIcon={<ForwardIcon sx={{ transform: 'rotate(180deg)' }} />}
-        >
-          Go back home
-        </Button>
-      </Link>
+      <Button
+        component={Link}
+        href={Routes.Home}
+        variant="contained"
+        fullWidth
+        startIcon={<ForwardIcon sx={{ transform: 'rotate(180deg)' }} />}
+      >
+        Go back home
+      </Button>
     </Box>
   </>
 );

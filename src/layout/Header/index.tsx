@@ -27,13 +27,16 @@ const DesktopOnly = styled('div')(({ theme }) => ({
 
 const Header: FC = () => (
   <HeaderContainer>
-    <NextLink href={Routes.Home} passHref legacyBehavior>
-      <Link color="white" underline="none">
-        <Typography variant="h1" component="h1" color="inherit">
-          PlayMore TCG
-        </Typography>
-      </Link>
-    </NextLink>
+    <Link
+      component={NextLink}
+      href={Routes.Home}
+      color="white"
+      underline="none"
+    >
+      <Typography variant="h1" component="h1" color="inherit">
+        PlayMore TCG
+      </Typography>
+    </Link>
     <DesktopOnly>
       <DesktopHeader />
     </DesktopOnly>

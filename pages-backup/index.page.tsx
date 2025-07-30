@@ -438,7 +438,6 @@ const Home: FC = () => {
         fullTitle="PlayMoreTCG.com | AI-Powered Pokémon Card Creator"
         description="Create stunning custom Pokémon cards in seconds with AI. Professional templates, authentic styling, and instant generation. Try the future of card creation."
       />
-
       {/* Hero Section */}
       <HeroSection>
         {/* Advanced Floating Particles */}
@@ -625,7 +624,7 @@ const Home: FC = () => {
                   </Typography>
 
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} sx={{ mb: 6 }}>
-                    <NextLink href={Routes.Creator} passHref>
+                    <NextLink href={Routes.Creator} passHref legacyBehavior>
                       <Button
                         size="large"
                         endIcon={<PlayArrow />}
@@ -870,7 +869,6 @@ const Home: FC = () => {
           </Grid>
         </Container>
       </HeroSection>
-
       {/* Premium Stats Section */}
       <Box 
         sx={{ 
@@ -966,8 +964,7 @@ const Home: FC = () => {
         </Grid>
       </Container>
     </Box>
-
-    {/* Premium Features Section */}
+      {/* Premium Features Section */}
       <Box 
         sx={{ 
           background: `
@@ -1264,7 +1261,6 @@ const Home: FC = () => {
           </Grid>
         </Container>
       </Box>
-
       {/* Premium Process Section */}
       <Box 
         sx={{ 
@@ -1535,8 +1531,7 @@ const Home: FC = () => {
         </Grid>
       </Container>
     </Box>
-
-    {/* Premium CTA Section */}
+      {/* Premium CTA Section */}
       <Box
         sx={{
           background: `
@@ -1737,7 +1732,7 @@ const Home: FC = () => {
             Join <Box component="span" sx={{ color: '#FFD700', fontWeight: 600 }}>thousands of creators</Box> who've already discovered the magic of AI-powered card creation. Start your journey today – it's completely free!
           </Typography>
           
-          <NextLink href={Routes.Creator} passHref>
+          <NextLink href={Routes.Creator} passHref legacyBehavior>
             <Button
               size="large"
               endIcon={<ArrowForward />}
