@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       cardData.description = dbUtils.sanitizeString(cardData.description, 1000);
     }
 
-    const newCard = await cardQueries.create(cardData);
+    const newCard = await cardQueries.create(cardData as any);
 
     return NextResponse.json(
       {

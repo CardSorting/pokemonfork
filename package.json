@@ -10,7 +10,7 @@
     "dev": "npm run start",
     "prebuild": "npm run create:data",
     "build": "next build",
-    "postbuild": "next-sitemap && next export",
+    "postbuild": "next-sitemap",
     "lint": "eslint --ext .ts,.tsx src",
     "lint:fix": "eslint --ext .ts,.tsx src --fix",
     "typecheck": "npx tsc",

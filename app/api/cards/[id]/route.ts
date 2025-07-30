@@ -75,7 +75,7 @@ export async function PUT(
       );
     }
 
-    const updatedCard = await cardQueries.update(cardId, updateData);
+    const updatedCard = await cardQueries.update(cardId, updateData as any);
 
     if (!updatedCard) {
       return NextResponse.json({ error: 'Card not found' }, { status: 404 });
