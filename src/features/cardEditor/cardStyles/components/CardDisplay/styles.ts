@@ -247,44 +247,19 @@ export const HolographicShine = styled('div')<{
   transform: translateZ(35px);
   overflow: hidden;
   
-  /* Cascading gradient overlay */
+  /* Tilt-reactive holographic overlay */
   background: linear-gradient(
-    180deg,
-    rgba(255, 0, 150, 0.4) 0%,
-    rgba(0, 255, 255, 0.3) 25%,
-    rgba(255, 255, 0, 0.2) 50%,
-    rgba(150, 0, 255, 0.3) 75%,
-    rgba(255, 0, 150, 0.4) 100%
+    ${({ $tiltX, $tiltY }) => 45 + $tiltY * 2 + $tiltX * 1.5}deg,
+    rgba(255, 0, 150, 0.15) 0%,
+    rgba(0, 255, 255, 0.2) 25%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(150, 0, 255, 0.2) 75%,
+    rgba(255, 0, 150, 0.15) 100%
   );
-  background-size: 100% 200%;
   
-  /* Cascading animation from top to bottom */
-  animation: ${({ $isVisible }) => 
-    $isVisible ? 'holographicCascade 2.5s ease-in-out infinite' : 'none'
+  opacity: ${({ $isVisible, $isHovering }) => 
+    $isVisible ? ($isHovering ? 0.8 : 0.4) : 0
   };
-  
-  @keyframes holographicCascade {
-    0% { 
-      opacity: 0.2;
-      background-position: 0% 0%;
-    }
-    25% { 
-      opacity: 0.6;
-      background-position: 0% 25%;
-    }
-    50% { 
-      opacity: 0.8;
-      background-position: 0% 50%;
-    }
-    75% { 
-      opacity: 0.6;
-      background-position: 0% 75%;
-    }
-    100% { 
-      opacity: 0.2;
-      background-position: 0% 100%;
-    }
-  }
   
   transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 `;
