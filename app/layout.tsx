@@ -17,7 +17,7 @@ import { GoogleTagManagerScript } from '@features/analytics/components/GTM';
 import { usePathname } from 'next/navigation';
 import { Background, MainContainer } from './styles';
 import { StackProvider, StackTheme } from "@stackframe/stack";
-import { stackServerApp } from "../stack";
+import { stackClientApp } from "../stack-client";
 
 const clientSideCache = createEmotionCache();
 
@@ -47,7 +47,7 @@ const RootLayout: FC<RootLayoutProps> = ({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
       <body>
-        <StackProvider app={stackServerApp}>
+        <StackProvider app={stackClientApp}>
           <StackTheme>
             <CacheProvider value={emotionCache}>
               <ThemeProvider theme={theme}>
