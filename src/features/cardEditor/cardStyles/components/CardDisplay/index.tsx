@@ -6,6 +6,7 @@ import {
 } from '@cardEditor/cardStyles/constants';
 import { FC, useMemo, useState, useCallback } from 'react';
 import { useDebounce, useElementSize } from 'usehooks-ts';
+import { useRarityIcon } from '@cardEditor/cardOptions/rarityIcon';
 import CardInfo from '../blocks/CardInfo';
 import Debug from '../blocks/Debug';
 import Moves from '../blocks/Moves';
@@ -22,7 +23,7 @@ import PrevolveImg from '../fields/PrevolveImg';
 import PrevolveName from '../fields/PrevolveName';
 import SvgHelpers from '../fields/SvgHelpers';
 import TypeImg from '../fields/TypeImg';
-import { CardContainer, CardContent, ShadowboxFrame, TransparentGlass, ShadowboxBackground } from './styles';
+import { CardContainer, CardContent, ShadowboxFrame, TransparentGlass, ShadowboxBackground, HolographicShine } from './styles';
 
 const CardDisplay: FC = () => {
   const [cardElement, setCardElement] = useState<HTMLDivElement | null>(null);
@@ -30,6 +31,7 @@ const CardDisplay: FC = () => {
   const debouncedWidth = useDebounce<number>(width, 250);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
+  const { rarityIcon } = useRarityIcon();
 
   const fontSize = useMemo<number>(
     () =>
@@ -115,6 +117,16 @@ const CardDisplay: FC = () => {
         $tiltY={tilt.y}
         $isHovering={isHovering}
       />
+      
+      {/* Holographic shine for rare cards */}
+      {rarityIcon && (
+        <HolographicShine
+          $isVisible={!!rarityIcon}
+          $tiltX={tilt.x}
+          $tiltY={tilt.y}
+          $isHovering={isHovering}
+        />
+      )}
       
       <Debug />
       <SvgHelpers />
