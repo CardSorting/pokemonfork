@@ -3,6 +3,7 @@ import Routes from '@routes';
 import NextLink from 'next/link';
 import { FC } from 'react';
 import DesktopHeader from './DesktopHeader';
+import MobileHeader from './MobileHeader';
 
 const HeaderContainer = styled('header')(({ theme }) => ({
   position: 'relative',
@@ -25,6 +26,13 @@ const DesktopOnly = styled('div')(({ theme }) => ({
   },
 }));
 
+const MobileOnly = styled('div')(({ theme }) => ({
+  display: 'block',
+  [theme.breakpoints.up('md')]: {
+    display: 'none',
+  },
+}));
+
 const Header: FC = () => (
   <HeaderContainer>
     <Link
@@ -40,6 +48,9 @@ const Header: FC = () => (
     <DesktopOnly>
       <DesktopHeader />
     </DesktopOnly>
+    <MobileOnly>
+      <MobileHeader />
+    </MobileOnly>
   </HeaderContainer>
 );
 

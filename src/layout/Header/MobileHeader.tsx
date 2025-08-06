@@ -1,19 +1,24 @@
 import { FC, useState } from 'react';
 import HamburgerIcon from '@mui/icons-material/Menu';
+import { Collections as GalleryIcon, Create as CreateIcon } from '@mui/icons-material';
 import {
   AppBar,
   Box,
   List,
   ListItemButton,
   ListItemText,
+  ListItemIcon,
   SwipeableDrawer,
   Typography,
 } from '@mui/material';
 import Link from 'next/link';
+import { useUser } from '@stackframe/stack';
+import Routes from '@routes';
 import { HamburgerFab } from './styles';
 
 const MobileHeader: FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const user = useUser();
 
   return (
     <>
@@ -46,6 +51,20 @@ const MobileHeader: FC = () => {
             <ListItemButton component={Link} href="/">
               <ListItemText primary="Homepage" />
             </ListItemButton>
+            <ListItemButton component={Link} href={Routes.Creator}>
+              <ListItemIcon>
+                <CreateIcon />
+              </ListItemIcon>
+              <ListItemText primary="Create Card" />
+            </ListItemButton>
+            {user && (
+              <ListItemButton component={Link} href={Routes.Gallery}>
+                <ListItemIcon>
+                  <GalleryIcon />
+                </ListItemIcon>
+                <ListItemText primary="My Gallery" />
+              </ListItemButton>
+            )}
           </List>
         </Box>
       </SwipeableDrawer>

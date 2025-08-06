@@ -7,6 +7,7 @@ const symbols = `${assets}/symbols`;
 const Routes = {
   Home: '/',
   Creator: '/creator',
+  Gallery: '/gallery',
   PrivacyPolicy: '/privacy-policy',
   CookiePolicy: '/cookie-policy',
   GitHub: {
