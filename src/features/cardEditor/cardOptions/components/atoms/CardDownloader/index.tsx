@@ -3,7 +3,7 @@ import { FC } from 'react';
 import { Box } from '@mui/system';
 import { CardDownloaderProps } from './types';
 import { TempDiv } from './styles';
-import DownloadButton from './components/DownloadButton';
+import SaveToGalleryButton from './components/SaveToGalleryButton';
 import ShareButton from './components/ShareButton';
 
 const CardDownloader: FC<CardDownloaderProps> = ({
@@ -12,7 +12,7 @@ const CardDownloader: FC<CardDownloaderProps> = ({
   <div>
     <TempDiv id="temp" />
     <Box display="flex" flexDirection={['column', 'row']} gap={1}>
-      <DownloadButton cardId={cardId} />
+      <SaveToGalleryButton cardId={cardId} />
       <ShareButton cardId={cardId} />
     </Box>
   </div>

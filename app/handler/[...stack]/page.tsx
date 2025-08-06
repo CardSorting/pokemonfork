@@ -1,5 +1,3 @@
-'use server';
-
 import { StackHandler } from "@stackframe/stack";
 import { stackServerApp } from "../../../stack";
 

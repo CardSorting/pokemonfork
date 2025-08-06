@@ -7,6 +7,7 @@ export enum AnalyticsEvent {
   RarityChange = 'rarity_change',
   CardDownload = 'card_download',
   CardShare = 'card_share',
+  CardSaveToGallery = 'card_save_to_gallery',
 }
 
 export enum ConsentCookie {
