@@ -16,7 +16,7 @@ import {
   useTheme,
   Chip
 } from '@mui/material';
-import { Download as DownloadIcon, Share as ShareIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Share as ShareIcon } from '@mui/icons-material';
 import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Link from 'next/link';
@@ -70,16 +70,6 @@ const GalleryPage: FC = () => {
     fetchUserCards();
   }, [user]);
 
-  const downloadCard = (card: UserCard) => {
-    if (!card.imageData?.dataUrl) return;
-    
-    const link = document.createElement('a');
-    link.href = card.imageData.dataUrl;
-    link.download = `${card.name || 'Card'}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   const shareCard = (card: UserCard) => {
     if (navigator.share && card.imageData?.dataUrl) {
@@ -93,10 +83,19 @@ const GalleryPage: FC = () => {
             text: `I created this ${card.name} Pokemon card using PlayMore TCG`,
             files: [file],
           });
+        })
+        .catch(err => {
+          console.error('Sharing failed:', err);
+          alert('Sharing is not supported on this device');
         });
     } else {
-      // Fallback: copy to clipboard or download
-      downloadCard(card);
+      // Fallback: copy link or show message
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(`Check out my ${card.name} Pokemon card created with PlayMore TCG!`);
+        alert('Card description copied to clipboard!');
+      } else {
+        alert('Sharing is not supported on this device');
+      }
     }
   };
 
@@ -247,17 +246,10 @@ const GalleryPage: FC = () => {
                   <CardActions>
                     <Button 
                       size="small" 
-                      onClick={() => downloadCard(card)}
-                      startIcon={<DownloadIcon />}
-                      disabled={!card.imageData?.dataUrl}
-                    >
-                      Download
-                    </Button>
-                    <Button 
-                      size="small" 
                       onClick={() => shareCard(card)}
                       startIcon={<ShareIcon />}
                       disabled={!card.imageData?.dataUrl}
+                      fullWidth
                     >
                       Share
                     </Button>
