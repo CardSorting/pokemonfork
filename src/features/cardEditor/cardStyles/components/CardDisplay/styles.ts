@@ -6,6 +6,7 @@ export const CardContainer = styled('div')<{
   $tiltX: number;
   $tiltY: number;
   $isHovering: boolean;
+  $showFrame?: boolean;
 }>`
   position: relative;
   z-index: 1;
@@ -27,8 +28,8 @@ export const CardContainer = styled('div')<{
       : 'brightness(1) contrast(1) saturate(1)'};
 
   /* Contained shadowbox depth shadows */
-  box-shadow: ${({ $tiltX, $tiltY, $isHovering }) =>
-    $isHovering
+  box-shadow: ${({ $tiltX, $tiltY, $isHovering, $showFrame = true }) =>
+    $showFrame && $isHovering
       ? `
         /* Contained shadowbox shadow on background */
         ${$tiltY * 3}px ${$tiltX * 3 + 20}px 50px rgba(0, 0, 0, 0.35),
@@ -51,7 +52,8 @@ export const CardContainer = styled('div')<{
         /* Card edge highlight */
         0 0 0 1px rgba(255, 255, 255, 0.18)
       `
-      : `
+      : $showFrame
+      ? `
         /* Resting shadowbox shadows */
         0 8px 20px rgba(0, 0, 0, 0.18),
         0 4px 10px rgba(0, 0, 0, 0.12),
@@ -63,11 +65,12 @@ export const CardContainer = styled('div')<{
         
         /* Subtle shadowbox lighting */
         inset 0 1px 3px rgba(255, 255, 255, 0.08)
-      `};
+      `
+      : 'none'};
 
   &,
   & * {
-    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), filter 0.25s ease, box-shadow 0.25s ease;
   }
 
   &::before {
@@ -76,7 +79,7 @@ export const CardContainer = styled('div')<{
     content: '';
     position: absolute;
     background: white;
-    border-radius: 30px;
+    border-radius: ${({ $showFrame = true }) => ($showFrame ? '30px' : '0px')};
     /* Space a bit away from the borders so it's not visible outside of the card */
     width: calc(100% - 8px);
     height: calc(100% - 8px);
@@ -93,12 +96,12 @@ export const CardContainer = styled('div')<{
     left: 3px;
     right: 3px;
     bottom: 3px;
-    border-radius: 31px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: ${({ $showFrame = true }) => ($showFrame ? '31px' : '0px')};
+    border: ${({ $showFrame = true }) => ($showFrame ? '1px solid rgba(255, 255, 255, 0.2)' : 'none')};
     pointer-events: none;
     z-index: -9;
     transform-style: preserve-3d;
-    transform: translateZ(-4px);
+    transform: ${({ $showFrame = true }) => ($showFrame ? 'translateZ(-4px)' : 'none')};
   }
 `;
 

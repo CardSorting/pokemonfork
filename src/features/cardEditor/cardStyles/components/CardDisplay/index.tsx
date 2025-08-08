@@ -4,7 +4,7 @@ import {
   cardImgAspect,
   cardImgWidth,
 } from '@cardEditor/cardStyles/constants';
-import { FC, useCallback, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDebounce, useElementSize } from 'usehooks-ts';
 import { useRarityIcon } from '@cardEditor/cardOptions/rarityIcon';
 import CardInfo from '../blocks/CardInfo';
@@ -23,22 +23,50 @@ import PrevolveImg from '../fields/PrevolveImg';
 import PrevolveName from '../fields/PrevolveName';
 import SvgHelpers from '../fields/SvgHelpers';
 import TypeImg from '../fields/TypeImg';
-import {
-  CardContainer,
-  CardContent,
-  HolographicShine,
-  ShadowboxBackground,
-  ShadowboxFrame,
-  TransparentGlass,
-} from './styles';
+import { CardContainer, CardContent, HolographicShine, ShadowboxBackground, ShadowboxFrame, TransparentGlass } from './styles';
 
-const CardDisplay: FC = () => {
+type CardDisplayProps = {
+  showFrame?: boolean;
+};
+
+const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true }) => {
   const [cardElement, setCardElement] = useState<HTMLDivElement | null>(null);
   const [squareRef, { width }] = useElementSize();
   const debouncedWidth = useDebounce<number>(width, 250);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const { rarityIcon } = useRarityIcon();
+
+  // Smooth parallax state
+  const targetTiltRef = useRef({ x: 0, y: 0 });
+  const currentTiltRef = useRef({ x: 0, y: 0 });
+  const rafRef = useRef<number | null>(null);
+
+  const startAnimationLoop = useCallback(() => {
+    if (rafRef.current !== null) return; // already running
+    const animate = () => {
+      const smoothing = 0.12; // lerp factor per frame
+      const tx = targetTiltRef.current.x;
+      const ty = targetTiltRef.current.y;
+      const cx = currentTiltRef.current.x + (tx - currentTiltRef.current.x) * smoothing;
+      const cy = currentTiltRef.current.y + (ty - currentTiltRef.current.y) * smoothing;
+      currentTiltRef.current = { x: cx, y: cy };
+
+      // Update React state only if significant change to reduce re-renders
+      if (Math.abs(cx - tilt.x) > 0.2 || Math.abs(cy - tilt.y) > 0.2) {
+        setTilt({ x: cx, y: cy });
+      }
+
+      // Stop loop when near target and not hovering
+      const nearTarget = Math.abs(tx - cx) < 0.2 && Math.abs(ty - cy) < 0.2;
+      if (!isHovering && nearTarget && Math.abs(cx) < 0.2 && Math.abs(cy) < 0.2) {
+        rafRef.current = null;
+        return;
+      }
+      rafRef.current = requestAnimationFrame(animate);
+    };
+    rafRef.current = requestAnimationFrame(animate);
+  }, [isHovering, tilt.x, tilt.y]);
 
   const fontSize = useMemo<number>(
     () =>
@@ -64,33 +92,42 @@ const CardDisplay: FC = () => {
       const deltaX = e.clientX - centerX;
       const deltaY = e.clientY - centerY;
 
-      // Enhanced tilt calculation with exponential curve for organic feel
       const normalizedX = deltaX / (rect.width / 2);
       const normalizedY = deltaY / (rect.height / 2);
 
-      // Apply organic easing curve with slight asymmetry for natural feel
-      const easedX = Math.sign(normalizedX) * Math.abs(normalizedX) ** 0.75;
-      const easedY = Math.sign(normalizedY) * Math.abs(normalizedY) ** 0.8;
+      // Deadzone near center to avoid jitter
+      const deadzone = 0.05;
+      const nx = Math.abs(normalizedX) < deadzone ? 0 : normalizedX;
+      const ny = Math.abs(normalizedY) < deadzone ? 0 : normalizedY;
 
-      // Add subtle card flex - more tilt at edges for organic bend effect
-      const flexMultiplierX = 1 + Math.abs(normalizedX) * 0.2;
-      const flexMultiplierY = 1 + Math.abs(normalizedY) * 0.15;
+      // Clamp & soften with mild easing
+      const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+      const easedX = Math.sign(nx) * Math.pow(Math.abs(nx), 0.6);
+      const easedY = Math.sign(ny) * Math.pow(Math.abs(ny), 0.6);
+      const maxRotation = 14; // degrees
+      const rotateY = clamp(easedX * maxRotation, -maxRotation, maxRotation);
+      const rotateX = clamp(easedY * -maxRotation, -maxRotation, maxRotation);
 
-      const rotateX = easedY * -28 * flexMultiplierY; // Organic flex
-      const rotateY = easedX * 28 * flexMultiplierX;
-
-      setTilt({ x: rotateX, y: rotateY });
+      targetTiltRef.current = { x: rotateX, y: rotateY };
+      startAnimationLoop();
     },
-    [cardElement],
+    [cardElement, startAnimationLoop],
   );
 
   const handleMouseEnter = useCallback(() => {
     setIsHovering(true);
-  }, []);
+    startAnimationLoop();
+  }, [startAnimationLoop]);
 
   const handleMouseLeave = useCallback(() => {
     setIsHovering(false);
-    setTilt({ x: 0, y: 0 });
+    targetTiltRef.current = { x: 0, y: 0 };
+    startAnimationLoop();
+  }, [startAnimationLoop]);
+
+  // Ensure RAF is cleaned up on unmount
+  useEffect(() => () => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
   }, []);
 
   const combinedRef = useCallback(
@@ -109,27 +146,20 @@ const CardDisplay: FC = () => {
       $tiltX={tilt.x}
       $tiltY={tilt.y}
       $isHovering={isHovering}
+      $showFrame={showFrame}
       ref={combinedRef}
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Shadowbox background - deepest layer */}
-      <ShadowboxBackground $isHovering={isHovering} />
-
-      {/* Shadowbox frame - front layer */}
-      <ShadowboxFrame
-        $tiltX={tilt.x}
-        $tiltY={tilt.y}
-        $isHovering={isHovering}
-      />
-
-      {/* Transparent protective glass */}
-      <TransparentGlass
-        $tiltX={tilt.x}
-        $tiltY={tilt.y}
-        $isHovering={isHovering}
-      />
+      {/* Optional frame/box layers */}
+      {showFrame && <ShadowboxBackground $isHovering={isHovering} />}
+      {showFrame && (
+        <ShadowboxFrame $tiltX={tilt.x} $tiltY={tilt.y} $isHovering={isHovering} />
+      )}
+      {showFrame && (
+        <TransparentGlass $tiltX={tilt.x} $tiltY={tilt.y} $isHovering={isHovering} />
+      )}
 
       {/* Holographic shine for rare cards */}
       {rarityIcon && (

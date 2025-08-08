@@ -13,16 +13,19 @@ const HeaderContainer = styled('header')(({ theme }) => ({
   alignItems: 'center',
   minHeight: '64px',
   paddingLeft: theme.spacing(3),
-  paddingRight: theme.spacing(3),
-  [theme.breakpoints.up('sm')]: {
-    minHeight: '64px',
+  paddingRight: theme.spacing(10),
+  [theme.breakpoints.up('md')]: {
+    paddingRight: theme.spacing(3),
   },
 }));
 
 const DesktopOnly = styled('div')(({ theme }) => ({
   display: 'none',
   [theme.breakpoints.up('md')]: {
-    display: 'block',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginLeft: 'auto',
   },
 }));
 
@@ -41,7 +44,7 @@ const Header: FC = () => (
       color="white"
       underline="none"
     >
-      <Typography variant="h1" component="h1" color="inherit">
+      <Typography variant="h1" component="h1" color="inherit" noWrap sx={{ flexShrink: 0 }}>
         PlayMore TCG
       </Typography>
     </Link>

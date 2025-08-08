@@ -2,7 +2,7 @@
 
 import { CacheProvider, ThemeProvider } from '@emotion/react';
 import { CssBaseline } from '@mui/material';
-import { FC, ReactNode, useEffect } from 'react';
+import { FC, ReactNode, Suspense, useEffect } from 'react';
 import theme from '@utils/theme';
 import { createEmotionCache } from '@css';
 import { CardOptionsProvider } from '@cardEditor/cardOptions';
@@ -61,7 +61,9 @@ const RootLayout: FC<RootLayoutProps> = ({
                           <CssBaseline />
                           <Background>
                             <CookieConsent />
-                            <Header />
+                            <Suspense fallback={null}>
+                              <Header />
+                            </Suspense>
                             <MainContainer as="main">
                               {children}
                             </MainContainer>

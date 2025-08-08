@@ -1,6 +1,5 @@
 import { FC, useState } from 'react';
 import HamburgerIcon from '@mui/icons-material/Menu';
-import { Collections as GalleryIcon, Create as CreateIcon } from '@mui/icons-material';
 import {
   AppBar,
   Box,
@@ -42,28 +41,33 @@ const MobileHeader: FC = () => {
             <AppBar position="relative" color="primary" enableColorOnDark>
               <Box px={2}>
                 <Typography variant="h4" fontWeight="bold">
-                  PlayMoreTCG.com
+                  PlayMoreTCG
                 </Typography>
               </Box>
             </AppBar>
           </Box>
           <List sx={{ py: 0 }}>
-            <ListItemButton component={Link} href="/">
-              <ListItemText primary="Homepage" />
-            </ListItemButton>
-            <ListItemButton component={Link} href={Routes.Creator}>
-              <ListItemIcon>
-                <CreateIcon />
-              </ListItemIcon>
-              <ListItemText primary="Create Card" />
-            </ListItemButton>
-            {user && (
-              <ListItemButton component={Link} href={Routes.Gallery}>
-                <ListItemIcon>
-                  <GalleryIcon />
-                </ListItemIcon>
-                <ListItemText primary="My Gallery" />
-              </ListItemButton>
+            {!!user ? (
+              <>
+                <ListItemButton component={Link} href="/">
+                  <ListItemText primary="Homepage" />
+                </ListItemButton>
+                <ListItemButton component={Link} href={Routes.Creator}>
+                  <ListItemText primary="Create Card" />
+                </ListItemButton>
+                <ListItemButton component={Link} href={Routes.Booster}>
+                  <ListItemText primary="Booster" />
+                </ListItemButton>
+                <ListItemButton component={Link} href={Routes.Gallery}>
+                  <ListItemText primary="My Gallery" />
+                </ListItemButton>
+              </>
+            ) : (
+              <>
+                <ListItemButton component={Link} href={Routes.Login}>
+                  <ListItemText primary="Sign in" />
+                </ListItemButton>
+              </>
             )}
           </List>
         </Box>

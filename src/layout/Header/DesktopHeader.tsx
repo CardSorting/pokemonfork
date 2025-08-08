@@ -1,5 +1,4 @@
-import { Forward as ForwardIcon, Collections as GalleryIcon, Create as CreateIcon } from '@mui/icons-material';
-import { Button, Box } from '@mui/material';
+import { Button } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -15,48 +14,49 @@ const DesktopHeader: FC = () => {
   return (
     <>
       <NavItems>
-        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', marginLeft: 'auto' }}>
-          {pathname !== Routes.Creator && (
-            <Button
-              component={NextLink}
-              href={Routes.Creator}
-              color="inherit"
-              startIcon={<CreateIcon />}
-            >
-              Create Card
+        {!!user ? (
+          <>
+            {pathname !== Routes.Creator && (
+              <Button component={NextLink} href={Routes.Creator} color="inherit">
+                Create Card
+              </Button>
+            )}
+            <Button component={NextLink} href={Routes.Booster} color="inherit">
+              Booster
             </Button>
-          )}
-          
-          {user && (
-            <Button
-              component={NextLink}
-              href={Routes.Gallery}
-              color="inherit"
-              startIcon={<GalleryIcon />}
-            >
+            <Button component={NextLink} href={Routes.Gallery} color="inherit">
               My Gallery
             </Button>
-          )}
-          
-          {pathname === Routes.Home && (
-            <Button
-              component={NextLink}
-              href={Routes.Creator}
-              color="inherit"
-              endIcon={<ForwardIcon />}
-              variant="outlined"
+          </>
+        ) : (
+          <>
+            <Button component={NextLink} href={Routes.Login} color="inherit" variant="outlined"
               sx={{ 
                 borderColor: 'white',
-                '&:hover': {
-                  borderColor: 'white',
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)'
-                }
+                '&:hover': { borderColor: 'white', backgroundColor: 'rgba(255, 255, 255, 0.1)' }
               }}
             >
-              Get started now
+              Sign in
             </Button>
-          )}
-        </Box>
+          </>
+        )}
+        {pathname === Routes.Home && !!user && (
+          <Button
+            component={NextLink}
+            href={Routes.Creator}
+            color="inherit"
+            variant="outlined"
+            sx={{ 
+              borderColor: 'white',
+              '&:hover': {
+                borderColor: 'white',
+                backgroundColor: 'rgba(255, 255, 255, 0.1)'
+              }
+            }}
+          >
+            Get started now
+          </Button>
+        )}
       </NavItems>
     </>
   );

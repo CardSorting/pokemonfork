@@ -7,7 +7,10 @@ const symbols = `${assets}/symbols`;
 const Routes = {
   Home: '/',
   Creator: '/creator',
+  Booster: '/booster',
   Gallery: '/gallery',
+  // Stack Auth handler routes
+  Login: '/handler/sign-in',
   PrivacyPolicy: '/privacy-policy',
   CookiePolicy: '/cookie-policy',
   GitHub: {
