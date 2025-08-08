@@ -1,7 +1,10 @@
 'use client';
 
-import { FC, useCallback, useMemo, useRef, useState } from 'react';
-import { Box, Button, Card as MuiCard, CardContent, CircularProgress, Grid, Stack, Typography } from '@mui/material';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Button, Card as MuiCard, CardContent, CircularProgress, Grid, LinearProgress, Stack, Typography } from '@mui/material';
+import Link from 'next/link';
+import Routes from '@routes';
+import { useUser } from '@stackframe/stack';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { SEO } from '@layout';
 import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
@@ -41,26 +44,62 @@ type GeneratedCard = {
   move2?: GeneratedMove | null;
 };
 
-type BoosterCard = {
-  index: number;
-  slot: BoosterSlot;
-  pokemonName: string;
-  card?: GeneratedCard;
-  image?: string | null; // data URL
-  error?: string;
+type BoosterJobStatus = 'queued' | 'processing' | 'completed' | 'failed' | 'canceled';
+type BoosterItemStatus = 'queued' | 'generating_card' | 'generating_image' | 'saving' | 'completed' | 'failed';
+
+type BoosterJob = {
+  id: number;
+  userId: string;
+  status: BoosterJobStatus;
+  totalItems: number;
+  completedItems: number;
+  error?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
-type BoosterResponse = {
-  success: boolean;
-  openedAt: string;
-  packSize: number;
-  cards: BoosterCard[];
+type BoosterJobItem = {
+  id: number;
+  jobId: number;
+  index: number;
+  slot: BoosterSlot | string;
+  pokemonName: string;
+  status: BoosterItemStatus;
+  cardJson?: GeneratedCard | null;
+  imageDataUrl?: string | null;
+  createdCardId?: number | null;
+  error?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 const rarityLabelMap: Record<BoosterSlot, string> = {
   common: 'Common',
   uncommon: 'Uncommon',
   rare: 'Rare',
+};
+
+const TYPE_ID_TO_NAME: Record<number, string> = {
+  1: 'Grass',
+  2: 'Fire',
+  3: 'Water',
+  4: 'Lightning',
+  5: 'Psychic',
+  6: 'Fighting',
+  7: 'Dark',
+  8: 'Metal',
+  9: 'Dragon',
+  10: 'Fairy',
+  11: 'Colorless',
+};
+
+const SUBTYPE_ID_TO_NAME: Record<number, string> = {
+  1: 'Basic',
+  2: 'Stage1',
+  3: 'Stage2',
+  4: 'V',
+  5: 'VMAX',
+  6: 'VSTAR',
 };
 
 function useApplyCardToEditor() {
@@ -158,63 +197,119 @@ function useApplyCardToEditor() {
 }
 
 const BoosterPage: FC = () => {
-  const [loading, setLoading] = useState(false);
-  const [revealing, setRevealing] = useState(false);
+  const user = useUser();
+  const [creating, setCreating] = useState(false);
+  const [polling, setPolling] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pack, setPack] = useState<BoosterResponse | null>(null);
+  const [job, setJob] = useState<BoosterJob | null>(null);
+  const [items, setItems] = useState<BoosterJobItem[]>([]);
   const [revealedIndexes, setRevealedIndexes] = useState<number[]>([]);
   const applyCardToEditor = useApplyCardToEditor();
-  const abortRef = useRef<{ aborted: boolean }>({ aborted: false });
+  const intervalRef = useRef<number | null>(null);
+  const appliedItemIdsRef = useRef<Set<number>>(new Set());
 
-  const sortedCards = useMemo(() => pack?.cards ?? [], [pack?.cards]);
+  const sortedItems = useMemo(() => {
+    return [...items].sort((a, b) => a.index - b.index);
+  }, [items]);
 
-  const openPack = useCallback(async () => {
+  const clearPolling = useCallback(() => {
+    if (intervalRef.current) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    setPolling(false);
+  }, []);
+
+  const createJob = useCallback(async () => {
+    if (!user?.id) {
+      setError('Please sign in to open a pack.');
+      return;
+    }
     try {
       setError(null);
-      setLoading(true);
+      setCreating(true);
       setRevealedIndexes([]);
-      abortRef.current.aborted = false;
-      const res = await fetch('/api/booster-pack', {
+      appliedItemIdsRef.current.clear();
+      setJob(null);
+      setItems([]);
+
+      const res = await fetch('/api/booster-jobs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ packSize: 10, includeImages: true }),
+        body: JSON.stringify({ packSize: 10 }),
         cache: 'no-store',
       });
-      if (!res.ok) throw new Error(`Failed to open pack: ${res.status}`);
-      const json = (await res.json()) as BoosterResponse;
-      setPack(json);
+      if (!res.ok) throw new Error(`Failed to create job: ${res.status}`);
+      const json = (await res.json()) as { success: boolean; jobId: number };
+      if (!json?.jobId) throw new Error('Invalid job response');
+
+      // Immediately load first status and start polling
+      const loadStatus = async () => {
+        const s = await fetch(`/api/booster-jobs?jobId=${json.jobId}`, { cache: 'no-store' });
+        if (s.ok) {
+          const sj = (await s.json()) as { job: BoosterJob; items: BoosterJobItem[] };
+          setJob(sj.job);
+          setItems(sj.items);
+        }
+      };
+      await loadStatus();
+
+      setPolling(true);
+      intervalRef.current = window.setInterval(async () => {
+        try {
+          // advance one item
+          await fetch(`/api/booster-jobs/${json.jobId}/tick`, { method: 'POST', cache: 'no-store' });
+          // then fetch latest status
+          const statusRes = await fetch(`/api/booster-jobs?jobId=${json.jobId}`, { cache: 'no-store' });
+          if (!statusRes.ok) return;
+          const statusJson = (await statusRes.json()) as { job: BoosterJob; items: BoosterJobItem[] };
+          setJob(statusJson.job);
+          setItems(statusJson.items);
+
+          // Auto-apply any newly completed items to the editor, in index order
+          const newlyCompleted = statusJson.items
+            .filter((i) => i.status === 'completed' && !appliedItemIdsRef.current.has(i.id))
+            .sort((a, b) => a.index - b.index);
+
+          for (const it of newlyCompleted) {
+            appliedItemIdsRef.current.add(it.id);
+            if (typeof it.index === 'number') {
+              setRevealedIndexes((prev) => (prev.includes(it.index) ? prev : [...prev, it.index]));
+            }
+            // apply to editor
+            applyCardToEditor(it.cardJson as any, it.imageDataUrl || undefined);
+          }
+
+          if (statusJson.job.status === 'completed' || statusJson.job.status === 'failed') {
+            clearPolling();
+          }
+        } catch (e) {
+          // swallow transient errors; show only once
+        }
+      }, 1000);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unknown error');
     } finally {
-      setLoading(false);
+      setCreating(false);
     }
-  }, []);
+  }, [user?.id, applyCardToEditor, clearPolling]);
 
-  const revealSequentially = useCallback(async () => {
-    if (!pack?.cards?.length) return;
-    setRevealing(true);
-    setRevealedIndexes([]);
-    abortRef.current.aborted = false;
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => clearPolling();
+  }, [clearPolling]);
 
-    for (let i = 0; i < pack.cards.length; i += 1) {
-      if (abortRef.current.aborted) break;
-      const c = pack.cards[i];
-      applyCardToEditor(c.card, c.image);
-      setRevealedIndexes((prev) => (prev.includes(i) ? prev : [...prev, i]));
-      // Small delay for reveal effect
-      // eslint-disable-next-line no-await-in-loop
-      await new Promise((r) => setTimeout(r, 700));
-    }
-
-    setRevealing(false);
-  }, [pack?.cards, applyCardToEditor]);
-
-  const stopReveal = useCallback(() => {
-    abortRef.current.aborted = true;
-    setRevealing(false);
-  }, []);
+  const stopPolling = useCallback(() => {
+    clearPolling();
+  }, [clearPolling]);
 
   const currentIndex = useMemo(() => (revealedIndexes.length ? revealedIndexes[revealedIndexes.length - 1] : -1), [revealedIndexes]);
+  const progressPercent = useMemo(() => {
+    if (!job) return 0;
+    if (!job.totalItems) return 0;
+    const clamped = Math.max(0, Math.min(job.totalItems, job.completedItems));
+    return (clamped / job.totalItems) * 100;
+  }, [job]);
 
   return (
     <>
@@ -226,19 +321,13 @@ const BoosterPage: FC = () => {
               <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
                 <Typography variant="h5">Booster Pack</Typography>
                 <Stack direction="row" spacing={1}>
-                  <Button variant="contained" onClick={openPack} disabled={loading || revealing}>
-                    {loading ? 'Opening…' : 'Open Pack'}
+                  <Button variant="contained" onClick={createJob} disabled={creating || polling || !user?.id}>
+                    {creating ? 'Starting…' : 'Open Pack'}
                   </Button>
-                  <Button
-                    variant="outlined"
-                    onClick={revealSequentially}
-                    disabled={revealing || !pack || loading}
-                  >
-                    Reveal Sequentially
-                  </Button>
-                  {revealing && (
-                    <Button color="error" variant="text" onClick={stopReveal}>Stop</Button>
+                  {polling && (
+                    <Button color="error" variant="outlined" onClick={stopPolling}>Stop</Button>
                   )}
+                  <Button component={Link} href="/booster/collection" variant="text">My Booster Collection</Button>
                 </Stack>
               </Stack>
 
@@ -247,13 +336,12 @@ const BoosterPage: FC = () => {
               )}
 
               <Box sx={{ position: 'relative', px: { xs: 2, md: 6 } }}>
-                {!pack && !loading && (
+                {!job && !creating && (
                   <Typography variant="body1" color="text.secondary">
-                    Click "Open Pack" to generate a new booster. Then "Reveal Sequentially" to render each card
-                    on the live canvas.
+                    Click "Open Pack" to begin a queued booster generation job. Cards will complete one-by-one and be applied to the live canvas.
                   </Typography>
                 )}
-                {(loading || revealing) && (
+                {(creating || polling) && (
                   <Box sx={{ position: 'absolute', top: 8, right: 8 }}>
                     <CircularProgress size={24} />
                   </Box>
@@ -268,15 +356,22 @@ const BoosterPage: FC = () => {
         <Grid item xs={12} md={5} lg={4}>
           <MuiCard sx={{ height: '100%' }}>
             <CardContent>
-              <Typography variant="h6" sx={{ mb: 2 }}>Pack Contents</Typography>
-              {!pack && <Typography variant="body2" color="text.secondary">No pack opened yet.</Typography>}
-              {pack && (
-                <Stack spacing={1}>
-                  {sortedCards.map((c) => {
-                    const isRevealed = revealedIndexes.includes(c.index);
+              <Typography variant="h6" sx={{ mb: 1.5 }}>Pack Contents</Typography>
+              {!job && <Typography variant="body2" color="text.secondary">No pack opened yet.</Typography>}
+              {job && (
+                <Stack spacing={1.25}>
+                  <Box>
+                    <LinearProgress variant="determinate" value={progressPercent} sx={{ mb: 0.5 }} />
+                    <Typography variant="caption" color="text.secondary">
+                      {job.completedItems}/{job.totalItems} completed — Status: {job.status}
+                    </Typography>
+                  </Box>
+                  {sortedItems.map((it) => {
+                    const isRevealed = revealedIndexes.includes(it.index);
+                    const statusLabel = it.status.replace(/_/g, ' ');
                     return (
                       <Box
-                        key={c.index}
+                        key={it.id}
                         sx={{
                           p: 1.5,
                           borderRadius: 1,
@@ -284,23 +379,28 @@ const BoosterPage: FC = () => {
                           borderColor: isRevealed ? 'primary.main' : 'divider',
                           backgroundColor: isRevealed ? 'action.hover' : 'transparent',
                           transition: 'all 200ms ease',
-                          cursor: 'pointer',
+                          cursor: it.status === 'completed' ? 'pointer' : 'default',
+                          opacity: it.status === 'failed' ? 0.6 : 1,
                         }}
                         onClick={() => {
-                          applyCardToEditor(c.card, c.image);
-                          if (!isRevealed) setRevealedIndexes((prev) => [...prev, c.index]);
+                          if (it.status === 'completed') {
+                            applyCardToEditor(it.cardJson as any, it.imageDataUrl || undefined);
+                            if (!isRevealed) setRevealedIndexes((prev) => [...prev, it.index]);
+                          }
                         }}
                       >
                         <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
                           <Stack>
-                            <Typography variant="subtitle2">{c.pokemonName}</Typography>
+                            <Typography variant="subtitle2">{it.pokemonName}</Typography>
                             <Typography variant="caption" color="text.secondary">
-                              {rarityLabelMap[c.slot]}
+                              {rarityLabelMap[(it.slot as BoosterSlot) || 'common']}
                             </Typography>
                           </Stack>
                           <Stack direction="row" spacing={1} alignItems="center">
-                            {!isRevealed && <Typography variant="caption">Hidden</Typography>}
-                            {isRevealed && <Typography variant="caption" color="primary">Revealed</Typography>}
+                            <Typography variant="caption" color={it.status === 'completed' ? 'primary' : 'text.secondary'}>{statusLabel}</Typography>
+                            {isRevealed && it.status === 'completed' && (
+                              <Typography variant="caption" color="primary">Revealed</Typography>
+                            )}
                           </Stack>
                         </Stack>
                       </Box>
