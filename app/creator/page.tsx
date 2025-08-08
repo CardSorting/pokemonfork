@@ -14,7 +14,7 @@ const Creator: FC = () => (
     <Wrapper>
       <CardOptionsForm />
       <CardWrapper>
-        <CardDisplay />
+        <CardDisplay disableParallax />
         <CardDownloader />
       </CardWrapper>
     </Wrapper>

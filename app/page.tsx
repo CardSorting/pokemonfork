@@ -22,9 +22,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Routes from '@routes';
 import banner from '@assets/images/banner.png';
+import { useUser } from '@stackframe/stack';
 
 const HomePage: FC = () => {
   const theme = useTheme();
+  const user = useUser();
 
   const features = [
     {
@@ -96,7 +98,7 @@ const HomePage: FC = () => {
 
               <Button
                 component={Link}
-                href={Routes.Creator}
+                href={user ? Routes.Creator : Routes.Login}
                 variant="contained"
                 size="large"
                 sx={{
@@ -225,7 +227,7 @@ const HomePage: FC = () => {
 
           <Button
             component={Link}
-            href={Routes.Creator}
+            href={user ? Routes.Creator : Routes.Login}
             variant="contained"
             size="large"
             sx={{

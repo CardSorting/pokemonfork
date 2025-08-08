@@ -5,7 +5,10 @@ import { Avatar, Box, Button, Card as MuiCard, CardContent, CircularProgress, Gr
 import Link from 'next/link';
 import { useUser } from '@stackframe/stack';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
+import { makeCanvas } from '@cardEditor/cardOptions/components/atoms/CardDownloader/utils';
+import { cardId } from '@cardEditor/cardStyles';
 import { SEO } from '@layout';
+import Routes from '@routes';
 import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
 
 type BoosterSlot = 'common' | 'uncommon' | 'rare';
@@ -252,6 +255,27 @@ const BoosterPage: FC = () => {
     setSnackText(`${json.pokemonName} • ${rarityLabelMap[json.rarity]}`);
     setSnackOpen(true);
     setPendingReveal(null);
+
+    // After applying to editor, render full card canvas and persist to gallery entry
+    if (json.createdCardId) {
+      // Allow DOM to update before snapshotting
+      setTimeout(async () => {
+        try {
+          const canvas = await makeCanvas(cardId);
+          if (!canvas) return;
+          const dataUrl = canvas.toDataURL('image/png', 1);
+          await fetch(`/api/cards/${json.createdCardId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageData: { dataUrl, width: canvas.width, height: canvas.height },
+            }),
+          });
+        } catch (e) {
+          // Silent fail; leave original image
+        }
+      }, 50);
+    }
   }, [pendingReveal, applyCardToEditor]);
 
   // Keyboard shortcuts: Space to open, Enter to reveal
@@ -292,7 +316,7 @@ const BoosterPage: FC = () => {
                       )}
                     </span>
                   </Tooltip>
-                  <Button component={Link} href="/booster/collection" variant="text">My Booster Collection</Button>
+                  <Button component={Link} href={Routes.Gallery} variant="text">My Gallery</Button>
                 </Stack>
               </Stack>
 

@@ -112,6 +112,7 @@ export async function POST(request: NextRequest) {
       type: typeName,
       supertype: supertypeName,
       subtype: undefined,
+      rarity: 'Character Rare',
       hitpoints: cardJson.hitpoints,
       illustrator: cardJson.illustrator || 'PlayMore TCG',
       dexEntry: cardJson.dexEntry,

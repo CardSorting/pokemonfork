@@ -10,7 +10,11 @@ const CroppedImg: FC<CroppedImgProps> = ({
   croppedArea = DEFAULT_CROP,
   ...props
 }) => {
+  const hasCrop =
+    !!croppedArea && croppedArea.width > 0 && croppedArea.height > 0;
+
   const transform = useMemo(() => {
+    if (!hasCrop) return null;
     const scale = 100 / croppedArea.width;
 
     return {
@@ -19,17 +23,24 @@ const CroppedImg: FC<CroppedImgProps> = ({
       scale,
       width: 'calc(100% + 0.5px)',
       height: 'auto',
-    };
-  }, [croppedArea]);
+    } as const;
+  }, [croppedArea, hasCrop]);
 
-  const style = useMemo(
-    () => ({
-      transform: `translate3d(${transform.x}, ${transform.y}, 0) scale3d(${transform.scale}, ${transform.scale}, 1)`,
-      width: transform.width,
-      height: transform.height,
-    }),
-    [transform],
-  );
+  const style = useMemo(() => {
+    if (transform) {
+      return {
+        transform: `translate3d(${transform.x}, ${transform.y}, 0) scale3d(${transform.scale}, ${transform.scale}, 1)`,
+        width: transform.width,
+        height: transform.height,
+      } as React.CSSProperties;
+    }
+    // Fallback: no crop provided → cover entire wrapper area
+    return {
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+    } as React.CSSProperties;
+  }, [transform]);
 
   return (
     <Wrapper {...props}>

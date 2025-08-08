@@ -27,9 +27,10 @@ import { CardContainer, CardContent, HolographicShine, ShadowboxBackground, Shad
 
 type CardDisplayProps = {
   showFrame?: boolean;
+  disableParallax?: boolean;
 };
 
-const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true }) => {
+const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true, disableParallax = true }) => {
   const [cardElement, setCardElement] = useState<HTMLDivElement | null>(null);
   const [squareRef, { width }] = useElementSize();
   const debouncedWidth = useDebounce<number>(width, 250);
@@ -147,18 +148,19 @@ const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true }) => {
       $tiltY={tilt.y}
       $isHovering={isHovering}
       $showFrame={showFrame}
+      $disableParallax={disableParallax}
       ref={combinedRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onMouseMove={disableParallax ? undefined : handleMouseMove}
+      onMouseEnter={disableParallax ? undefined : handleMouseEnter}
+      onMouseLeave={disableParallax ? undefined : handleMouseLeave}
     >
       {/* Optional frame/box layers */}
       {showFrame && <ShadowboxBackground $isHovering={isHovering} />}
       {showFrame && (
-        <ShadowboxFrame $tiltX={tilt.x} $tiltY={tilt.y} $isHovering={isHovering} />
+        <ShadowboxFrame $tiltX={tilt.x} $tiltY={tilt.y} $isHovering={isHovering} $disableParallax={disableParallax} />
       )}
       {showFrame && (
-        <TransparentGlass $tiltX={tilt.x} $tiltY={tilt.y} $isHovering={isHovering} />
+        <TransparentGlass $tiltX={tilt.x} $tiltY={tilt.y} $isHovering={isHovering} $disableParallax={disableParallax} />
       )}
 
       {/* Holographic shine for rare cards */}
@@ -168,6 +170,7 @@ const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true }) => {
           $tiltX={tilt.x}
           $tiltY={tilt.y}
           $isHovering={isHovering}
+          $disableParallax={disableParallax}
         />
       )}
 

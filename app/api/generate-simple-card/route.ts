@@ -130,6 +130,12 @@ export async function POST(request: NextRequest) {
       throw new Error('AI response missing required fields');
     }
 
+    // Enforce booster requirements: Pokemon supertype and Character Rare rarity
+    // Supertype: Pokemon (id: 1)
+    cardData.supertypeId = 1;
+    // Rarity: Character Rare (id: 8)
+    cardData.rarityId = 8;
+
     return NextResponse.json(cardData);
   } catch (error) {
     console.error('AI generation error:', error);

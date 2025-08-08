@@ -7,23 +7,28 @@ export const CardContainer = styled('div')<{
   $tiltY: number;
   $isHovering: boolean;
   $showFrame?: boolean;
+  $disableParallax?: boolean;
 }>`
   position: relative;
   z-index: 1;
   font-size: ${({ $fontSize }) => `${$fontSize}px`};
   height: ${({ $height }) => `${$height}px`};
   overflow: visible;
-  cursor: pointer;
-  transform-style: preserve-3d;
-  perspective: 2000px;
+  cursor: ${({ $disableParallax }) => ($disableParallax ? 'default' : 'pointer')};
+  transform-style: ${({ $disableParallax }) => ($disableParallax ? 'flat' : 'preserve-3d')};
+  perspective: ${({ $disableParallax }) => ($disableParallax ? 'none' : '2000px')};
 
   /* Card with original positioning preserved */
-  transform: ${({ $tiltX, $tiltY, $isHovering }) =>
-    $isHovering
+  transform: ${({ $tiltX, $tiltY, $isHovering, $disableParallax }) =>
+    $disableParallax
+      ? 'none'
+      : $isHovering
       ? `rotateX(${$tiltX}deg) rotateY(${$tiltY}deg) scale3d(1.05, 1.05, 1.05) translateZ(40px)`
       : 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateZ(0px)'};
-  filter: ${({ $isHovering }) =>
-    $isHovering
+  filter: ${({ $isHovering, $disableParallax }) =>
+    $disableParallax
+      ? 'none'
+      : $isHovering
       ? 'brightness(1.12) contrast(1.08) saturate(1.12)'
       : 'brightness(1) contrast(1) saturate(1)'};
 
@@ -101,7 +106,8 @@ export const CardContainer = styled('div')<{
     pointer-events: none;
     z-index: -9;
     transform-style: preserve-3d;
-    transform: ${({ $showFrame = true }) => ($showFrame ? 'translateZ(-4px)' : 'none')};
+    transform: ${({ $showFrame = true, $disableParallax }) =>
+      $disableParallax ? 'none' : $showFrame ? 'translateZ(-4px)' : 'none'};
   }
 `;
 
@@ -109,6 +115,7 @@ export const ShadowboxFrame = styled('div')<{
   $tiltX: number;
   $tiltY: number;
   $isHovering: boolean;
+  $disableParallax?: boolean;
 }>`
   position: absolute;
   top: -12px;
@@ -118,7 +125,7 @@ export const ShadowboxFrame = styled('div')<{
   border-radius: 6px;
   background: transparent;
   transform-style: preserve-3d;
-  transform: translateZ(100px);
+  transform: ${({ $disableParallax }) => ($disableParallax ? 'none' : 'translateZ(100px)')};
   pointer-events: none;
   z-index: 200;
 
@@ -160,6 +167,7 @@ export const TransparentGlass = styled('div')<{
   $tiltX: number;
   $tiltY: number;
   $isHovering: boolean;
+  $disableParallax?: boolean;
 }>`
   position: absolute;
   top: -8px;
@@ -169,7 +177,7 @@ export const TransparentGlass = styled('div')<{
   border-radius: 32px;
   background: transparent;
   transform-style: preserve-3d;
-  transform: translateZ(90px);
+  transform: ${({ $disableParallax }) => ($disableParallax ? 'none' : 'translateZ(90px)')};
   pointer-events: none;
   z-index: 150;
 
@@ -228,6 +236,7 @@ export const HolographicShine = styled('div')<{
   $tiltX: number;
   $tiltY: number;
   $isHovering: boolean;
+  $disableParallax?: boolean;
 }>`
   position: absolute;
   top: 0;
@@ -239,7 +248,7 @@ export const HolographicShine = styled('div')<{
   z-index: 50;
   opacity: ${({ $isVisible }) => ($isVisible ? 1 : 0)};
   transform-style: preserve-3d;
-  transform: translateZ(35px);
+  transform: ${({ $disableParallax }) => ($disableParallax ? 'none' : 'translateZ(35px)')};
   overflow: hidden;
 
   /* Tilt-reactive holographic overlay */
