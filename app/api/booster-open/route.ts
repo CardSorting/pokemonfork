@@ -1,0 +1,142 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '../../../src/db';
+import { boosterUserState, cards } from '../../../src/db/schema';
+import { eq } from 'drizzle-orm';
+import { stackServerApp } from '../../../stack';
+
+type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
+
+function buildDistribution(total: number): BoosterCardSlot[] {
+  const DEFAULT = { common: 6, uncommon: 3, rare: 1 };
+  const defaultTotal = DEFAULT.common + DEFAULT.uncommon + DEFAULT.rare;
+  if (total <= 0) return [];
+  if (total === defaultTotal) {
+    return [
+      ...Array(DEFAULT.common).fill('common' as const),
+      ...Array(DEFAULT.uncommon).fill('uncommon' as const),
+      ...Array(DEFAULT.rare).fill('rare' as const),
+    ];
+  }
+  const commons = Math.max(0, Math.floor(total * 0.6));
+  const uncommons = Math.max(0, Math.floor(total * 0.3));
+  let rares = Math.max(0, total - commons - uncommons);
+  if (total >= 5 && rares === 0) rares = 1;
+  const slots: BoosterCardSlot[] = [
+    ...Array(commons).fill('common'),
+    ...Array(uncommons).fill('uncommon'),
+    ...Array(rares).fill('rare'),
+  ];
+  for (let i = slots.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [slots[i], slots[j]] = [slots[j], slots[i]];
+  }
+  return slots;
+}
+
+async function getPokemonPool(baseUrl: string): Promise<string[]> {
+  const sourceUrl = process.env.POKEDEX_SPECIES_URL || `${baseUrl}/api/pokedex-cache`;
+  try {
+    const res = await fetch(sourceUrl, { cache: 'no-store' });
+    const json = await res.json();
+    if (Array.isArray(json.names) && json.names.length > 0) return json.names as string[];
+  } catch {}
+  return ['Pikachu','Charmander','Bulbasaur','Squirtle','Eevee','Gengar','Mewtwo'];
+}
+
+function chooseRandom<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
+
+export async function POST(request: NextRequest) {
+  try {
+    const currentUser = await stackServerApp.getUser({ tokenStore: request });
+    if (!currentUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const baseUrl = new URL('/', request.url).origin;
+
+    // Load or initialize user booster state
+    const existing = await db.select().from(boosterUserState).where(eq(boosterUserState.userId, currentUser.id));
+    let state = existing[0];
+    let rarityQueue = (state?.rarityQueue || null) as string[] | null;
+    let queueIndex = typeof state?.queueIndex === 'number' ? state!.queueIndex : 0;
+    if (!rarityQueue || queueIndex >= rarityQueue.length) {
+      rarityQueue = buildDistribution(10);
+      queueIndex = 0;
+      if (!state) {
+        const [created] = await db.insert(boosterUserState).values({ userId: currentUser.id, rarityQueue, queueIndex }).returning();
+        state = created as any;
+      } else {
+        await db.update(boosterUserState).set({ rarityQueue, queueIndex, updatedAt: new Date() }).where(eq(boosterUserState.id, state.id));
+      }
+    }
+
+    const slot = (rarityQueue[queueIndex] as BoosterCardSlot) || 'common';
+    const nextIndex = queueIndex + 1;
+
+    // Determine Pokémon name
+    const pool = await getPokemonPool(baseUrl);
+    const pokemonName = chooseRandom(pool);
+
+    // 1) Generate card JSON
+    const cardRes = await fetch(`${baseUrl}/api/generate-simple-card`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pokemonName }),
+      cache: 'no-store',
+    });
+    if (!cardRes.ok) {
+      // Advance index anyway to avoid getting stuck
+      await db.update(boosterUserState).set({ queueIndex: nextIndex, updatedAt: new Date() }).where(eq(boosterUserState.userId, currentUser.id));
+      return NextResponse.json({ error: 'Card generation failed' }, { status: 500 });
+    }
+    const cardJson = await cardRes.json();
+
+    // 2) Generate image (simple prompt with rarity flavor)
+    const rarityFinish = slot === 'rare' ? 'premium holofoil look' : slot === 'uncommon' ? 'semi-gloss look' : 'matte print look';
+    const prompt = `${cardJson.name} trading card illustration, ${rarityFinish}, dynamic lighting, high detail`;
+    const imgRes = await fetch(`${baseUrl}/api/generate-images`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, numberOfImages: 1 }),
+      cache: 'no-store',
+    });
+    let imageDataUrl: string | null = null;
+    if (imgRes.ok) {
+      const imgJson = await imgRes.json();
+      if (Array.isArray(imgJson.images) && imgJson.images[0]) imageDataUrl = imgJson.images[0];
+    }
+
+    // 3) Save card server-side
+    const typeName = 'Colorless';
+    const supertypeName = 'Pokémon';
+    const [created] = await db.insert(cards).values({
+      name: cardJson.name,
+      type: typeName,
+      supertype: supertypeName,
+      subtype: undefined,
+      hitpoints: cardJson.hitpoints,
+      illustrator: cardJson.illustrator || 'PlayMore TCG',
+      dexEntry: cardJson.dexEntry,
+      description: 'Opened from Booster (single draw)',
+      imageData: imageDataUrl ? { dataUrl: imageDataUrl } : null,
+      isPublic: false,
+      userId: currentUser.id,
+    }).returning();
+
+    // Advance queue index after successful save
+    await db.update(boosterUserState).set({ queueIndex: nextIndex, updatedAt: new Date() }).where(eq(boosterUserState.userId, currentUser.id));
+
+    return NextResponse.json({
+      success: true,
+      rarity: slot,
+      pokemonName,
+      card: cardJson,
+      image: imageDataUrl,
+      createdCardId: created.id,
+      nextIndex,
+      totalInQueue: rarityQueue.length,
+    });
+  } catch (e) {
+    return NextResponse.json({ error: 'Failed to open booster card' }, { status: 500 });
+  }
+}
+
+
