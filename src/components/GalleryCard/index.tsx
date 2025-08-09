@@ -9,9 +9,12 @@ import {
   Button,
   Typography,
   Chip,
-  useTheme
+  useTheme,
+  IconButton,
+  Tooltip
 } from '@mui/material';
-import { Share as ShareIcon } from '@mui/icons-material';
+import { Share as ShareIcon, Visibility as VisibilityIcon } from '@mui/icons-material';
+import { useRouter } from 'next/navigation';
 import { CardOptionsProvider } from '@cardEditor/cardOptions';
 import { CardOptionsContext } from '@cardEditor/cardOptions/Context';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
@@ -42,6 +45,7 @@ interface GalleryCardProps {
 
 const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
   const theme = useTheme();
+  const router = useRouter();
   const [cardState, setCardState] = useState<any>(null);
 
   useEffect(() => {
@@ -79,10 +83,20 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
     );
   };
 
-  const handleShare = () => {
+  const handleShare = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card click navigation
     if (onShare) {
       onShare(card);
     }
+  };
+
+  const handleCardClick = () => {
+    router.push(`/gallery/${card.id}`);
+  };
+
+  const handleViewDetails = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card click navigation
+    router.push(`/gallery/${card.id}`);
   };
 
   if (!cardState) {
@@ -106,10 +120,12 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
 
   return (
     <Card 
+      onClick={handleCardClick}
       sx={{ 
         height: '100%', 
         display: 'flex', 
         flexDirection: 'column',
+        cursor: 'pointer',
         transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
         '&:hover': {
           transform: 'translateY(-4px)',
@@ -211,16 +227,27 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
       </CardContent>
       
       {/* Actions */}
-      <CardActions>
+      <CardActions sx={{ pt: 1 }}>
         <Button 
           size="small" 
-          onClick={handleShare}
-          startIcon={<ShareIcon />}
-          disabled={!getPrimaryImageUrl()}
+          onClick={handleViewDetails}
+          startIcon={<VisibilityIcon />}
+          variant="contained"
           fullWidth
+          sx={{ mr: 1 }}
         >
-          Share
+          View Details
         </Button>
+        <Tooltip title="Share Card">
+          <IconButton 
+            onClick={handleShare}
+            disabled={!getPrimaryImageUrl()}
+            color="primary"
+            size="small"
+          >
+            <ShareIcon />
+          </IconButton>
+        </Tooltip>
       </CardActions>
     </Card>
   );
