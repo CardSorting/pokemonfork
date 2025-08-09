@@ -168,6 +168,7 @@ const BoosterPage: FC = () => {
   const [queueProgress, setQueueProgress] = useState<{ nextIndex: number; totalInQueue: number } | null>(null);
   const [lastRarity, setLastRarity] = useState<BoosterSlot | null>(null);
   const [pendingReveal, setPendingReveal] = useState<SingleDrawResponse | null>(null);
+  const [isRevealing, setIsRevealing] = useState(false);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackText, setSnackText] = useState<string>('');
   const [loadingPhase, setLoadingPhase] = useState<'idle' | 'opening' | 'generating' | 'ready'>('idle');
@@ -247,8 +248,9 @@ const BoosterPage: FC = () => {
   // Start progressive loading animation
   const startProgressiveLoading = useCallback((phase: 'opening' | 'generating') => {
     const messages = loadingMessages[phase];
-    const totalDuration = phase === 'opening' ? 800 : 3000; // Approximate API call time
-    const progressSteps = 100;
+    const totalDuration = phase === 'opening' ? 800 : 8000; // Extended generating time to prevent premature completion
+    const maxProgress = phase === 'generating' ? 90 : 100; // Stop at 90% for generating to wait for API
+    const progressSteps = maxProgress;
     const progressInterval = totalDuration / progressSteps;
     const messageInterval = totalDuration / messages.length;
     
@@ -264,7 +266,7 @@ const BoosterPage: FC = () => {
       currentProgress += 1;
       setLoadingProgress(currentProgress);
       
-      if (currentProgress >= 100) {
+      if (currentProgress >= maxProgress) {
         clearInterval(progressIntervalRef.current!);
         progressIntervalRef.current = null;
       }
@@ -288,24 +290,35 @@ const BoosterPage: FC = () => {
     startProgressiveLoading('opening');
     
     // Opening pack animation phase
-    setTimeout(() => {
+    const openingTimeout = setTimeout(() => {
       clearIntervals();
       setLoadingPhase('generating');
       startProgressiveLoading('generating');
     }, 800);
     
-    const json = await drawOnce();
-    
-    clearIntervals();
-    if (json) {
-      setLoadingPhase('ready');
-      setLoadingProgress(100);
-      setDynamicMessage('Your card is ready to reveal!');
-      setPendingReveal(json);
-    } else {
+    try {
+      const json = await drawOnce();
+      
+      // Clear the opening timeout if API completes quickly
+      clearTimeout(openingTimeout);
+      clearIntervals();
+      
+      if (json) {
+        setLoadingPhase('ready');
+        setLoadingProgress(100);
+        setDynamicMessage('Your card is ready to reveal!');
+        setPendingReveal(json);
+      } else {
+        setLoadingPhase('idle');
+        setLoadingProgress(0);
+      }
+    } catch (error) {
+      clearTimeout(openingTimeout);
+      clearIntervals();
       setLoadingPhase('idle');
       setLoadingProgress(0);
     }
+    
     setDrawing(false);
   }, [drawOnce, startProgressiveLoading, clearIntervals]);
 
@@ -338,33 +351,40 @@ const BoosterPage: FC = () => {
   }, [history]);
 
   const revealPending = useCallback(() => {
-    if (!pendingReveal) return;
-    const json = pendingReveal;
-    applyCardToEditor(json.card, json.image);
-    appliedCountRef.current += 1;
-    setLastRarity(json.rarity);
-    setHistory((prev) => [
-      { index: appliedCountRef.current, rarity: json.rarity, pokemonName: json.pokemonName, image: json.image, card: json.card, createdCardId: json.createdCardId, ts: Date.now() },
-      ...prev,
-    ].slice(0, 20));
-    setQueueProgress({ nextIndex: json.nextIndex, totalInQueue: json.totalInQueue });
-    setSnackText(`${json.pokemonName} • ${rarityLabelMap[json.rarity]}`);
-    setSnackOpen(true);
-    setPendingReveal(null);
-    setLoadingPhase('idle');
-    setLoadingProgress(0);
-    setDynamicMessage('');
-    clearIntervals();
+    if (!pendingReveal || isRevealing) return;
+    
+    setIsRevealing(true);
+    
+    // Add a delay to show the flip animation
+    setTimeout(() => {
+      const json = pendingReveal;
+      applyCardToEditor(json.card, json.image);
+      appliedCountRef.current += 1;
+      setLastRarity(json.rarity);
+      setHistory((prev) => [
+        { index: appliedCountRef.current, rarity: json.rarity, pokemonName: json.pokemonName, image: json.image, card: json.card, createdCardId: json.createdCardId, ts: Date.now() },
+        ...prev,
+      ].slice(0, 20));
+      setQueueProgress({ nextIndex: json.nextIndex, totalInQueue: json.totalInQueue });
+      setSnackText(`${json.pokemonName} • ${rarityLabelMap[json.rarity]}`);
+      setSnackOpen(true);
+      setPendingReveal(null);
+      setIsRevealing(false);
+      setLoadingPhase('idle');
+      setLoadingProgress(0);
+      setDynamicMessage('');
+      clearIntervals();
+    }, 800); // Delay for flip animation
 
     // After applying to editor, render full card canvas and persist to gallery entry
-    if (json.createdCardId) {
+    if (pendingReveal.createdCardId) {
       // Allow DOM to update before snapshotting
       setTimeout(async () => {
         try {
           const canvas = await makeCanvas(cardId);
           if (!canvas) return;
           const dataUrl = canvas.toDataURL('image/png', 1);
-          await fetch(`/api/cards/${json.createdCardId}`, {
+          await fetch(`/api/cards/${pendingReveal.createdCardId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -376,7 +396,7 @@ const BoosterPage: FC = () => {
         }
       }, 50);
     }
-  }, [pendingReveal, applyCardToEditor]);
+  }, [pendingReveal, applyCardToEditor, isRevealing]);
 
   // Cleanup intervals on unmount
   useEffect(() => {
@@ -391,14 +411,14 @@ const BoosterPage: FC = () => {
       if (e.code === 'Space' && !isBusy && !pendingReveal) {
         e.preventDefault();
         openSingle();
-      } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && pendingReveal) {
+      } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && pendingReveal && !isRevealing) {
         e.preventDefault();
         revealPending();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openSingle, isBusy, pendingReveal, revealPending]);
+  }, [openSingle, isBusy, pendingReveal, revealPending, isRevealing]);
 
   return (
     <>
@@ -410,14 +430,15 @@ const BoosterPage: FC = () => {
               <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
                 <Typography variant="h5">Booster Pack</Typography>
                 <Stack direction="row" spacing={1}>
-                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (pendingReveal ? 'Reveal the card (Enter)' : 'Open a single card (Space)')}>
+                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (pendingReveal ? (isRevealing ? 'Revealing...' : 'Reveal the card (Enter)') : 'Open a single card (Space)')}>
                     <span>
                       {pendingReveal ? (
                         <Button 
                           color="secondary" 
                           variant="contained" 
                           onClick={revealPending} 
-                          disabled={!user?.id}
+                          disabled={!user?.id || isRevealing}
+                          startIcon={isRevealing ? <CircularProgress size={16} color="inherit" /> : null}
                           sx={{
                             minWidth: 120,
                             boxShadow: '0 4px 16px rgba(156, 39, 176, 0.3)',
@@ -425,9 +446,12 @@ const BoosterPage: FC = () => {
                               boxShadow: '0 6px 20px rgba(156, 39, 176, 0.4)',
                               transform: 'translateY(-1px)',
                             },
+                            '&:disabled': {
+                              opacity: 0.7,
+                            },
                           }}
                         >
-                          🎴 Reveal
+                          {isRevealing ? 'Revealing...' : '🎴 Reveal'}
                         </Button>
                       ) : (
                         <Button 
@@ -726,71 +750,149 @@ const BoosterPage: FC = () => {
                     <Box sx={{ position: 'relative' }}>
                       <CardDisplay showFrame={false} />
                       {pendingReveal && (
-                        <Fade in={!!pendingReveal}>
-                          <Box
-                            onClick={revealPending}
-                            sx={{
-                              position: 'absolute', 
-                              inset: 0, 
-                              display: 'flex', 
-                              alignItems: 'center', 
-                              justifyContent: 'center',
-                              background: 'linear-gradient(45deg, rgba(25, 118, 210, 0.9), rgba(156, 39, 176, 0.9))',
-                              backdropFilter: 'blur(8px)',
-                              color: '#fff',
-                              cursor: 'pointer',
-                              textAlign: 'center',
-                              borderRadius: 2,
-                              transition: 'all 0.3s ease',
-                              '&:hover': {
-                                background: 'linear-gradient(45deg, rgba(25, 118, 210, 0.95), rgba(156, 39, 176, 0.95))',
-                                transform: 'scale(1.02)',
+                        <Box
+                          onClick={revealPending}
+                          sx={{
+                            position: 'absolute',
+                            inset: 0,
+                            cursor: isRevealing ? 'default' : 'pointer',
+                            borderRadius: 2,
+                            transformStyle: 'preserve-3d',
+                            transition: 'transform 0.8s ease-in-out',
+                            transform: isRevealing ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                          }}
+                        >
+                          {/* Card Back */}
+                          <Fade in={!isRevealing}>
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                inset: 0,
+                                backfaceVisibility: 'hidden',
+                                borderRadius: 2,
+                                overflow: 'hidden',
+                                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%)',
                                 boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
-                              },
-                            }}
-                          >
-                            <Stack spacing={2} alignItems="center">
+                                transition: 'all 0.3s ease',
+                                '&:hover': {
+                                  transform: 'scale(1.02) translateZ(10px)',
+                                  boxShadow: '0 12px 40px rgba(0,0,0,0.4)',
+                                },
+                                '&::before': {
+                                  content: '""',
+                                  position: 'absolute',
+                                  inset: 0,
+                                  background:
+                                    'radial-gradient(circle at 25% 25%, rgba(255,255,255,0.4), transparent 50%), radial-gradient(circle at 75% 75%, rgba(255,255,255,0.3), transparent 60%)',
+                                },
+                                '&::after': {
+                                  content: '""',
+                                  position: 'absolute',
+                                  top: 0,
+                                  left: '-80%',
+                                  width: '60%',
+                                  height: '100%',
+                                  transform: 'skewX(-15deg)',
+                                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)',
+                                  animation: isRevealing ? 'none' : 'sheen 3s ease-in-out infinite',
+                                  '@keyframes sheen': {
+                                    '0%': { left: '-80%' },
+                                    '50%': { left: '120%' },
+                                    '100%': { left: '120%' },
+                                  },
+                                },
+                              }}
+                            >
                               <Box
                                 sx={{
-                                  width: 80,
-                                  height: 80,
-                                  borderRadius: '50%',
-                                  background: 'rgba(255,255,255,0.2)',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontSize: '2rem',
-                                  animation: 'pulse 2s infinite',
-                                  '@keyframes pulse': {
-                                    '0%': { transform: 'scale(1)', opacity: 1 },
-                                    '50%': { transform: 'scale(1.1)', opacity: 0.8 },
-                                    '100%': { transform: 'scale(1)', opacity: 1 },
-                                  },
+                                  position: 'absolute',
+                                  top: '50%',
+                                  left: '50%',
+                                  transform: 'translate(-50%, -50%)',
+                                  textAlign: 'center',
+                                  color: '#fff',
+                                  zIndex: 1,
                                 }}
                               >
-                                🎴
+                                <Stack spacing={2} alignItems="center">
+                                  <Box
+                                    sx={{
+                                      width: 100,
+                                      height: 100,
+                                      borderRadius: '50%',
+                                      background: 'rgba(255,255,255,0.15)',
+                                      backdropFilter: 'blur(10px)',
+                                      border: '3px solid rgba(255,255,255,0.3)',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      fontSize: '3rem',
+                                      animation: isRevealing ? 'none' : 'cardPulse 2s ease-in-out infinite',
+                                      '@keyframes cardPulse': {
+                                        '0%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,255,255,0.4)' },
+                                        '50%': { transform: 'scale(1.05)', boxShadow: '0 0 0 10px rgba(255,255,255,0)' },
+                                        '100%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,255,255,0)' },
+                                      },
+                                    }}
+                                  >
+                                    🎴
+                                  </Box>
+                                  <Stack spacing={1} alignItems="center">
+                                    <Typography variant="h4" sx={{ 
+                                      fontWeight: 800, 
+                                      textShadow: '2px 2px 8px rgba(0,0,0,0.6)',
+                                      background: 'linear-gradient(45deg, #ffffff, #f0f0f0)',
+                                      WebkitBackgroundClip: 'text',
+                                      WebkitTextFillColor: 'transparent',
+                                    }}>
+                                      {isRevealing ? 'Revealing...' : 'Ready to Reveal!'}
+                                    </Typography>
+                                    {!isRevealing && (
+                                      <>
+                                        <Typography variant="body1" sx={{ opacity: 0.9, textShadow: '1px 1px 3px rgba(0,0,0,0.6)' }}>
+                                          Press Enter or click to reveal
+                                        </Typography>
+                                        <Typography variant="caption" sx={{ 
+                                          opacity: 0.8, 
+                                          animation: 'blink 1.5s infinite',
+                                          '@keyframes blink': {
+                                            '0%, 50%': { opacity: 0.8 },
+                                            '75%': { opacity: 0.4 },
+                                          },
+                                        }}>
+                                          ✨ Your card awaits ✨
+                                        </Typography>
+                                      </>
+                                    )}
+                                  </Stack>
+                                </Stack>
+                                
+                                {/* Floating sparkles */}
+                                {!isRevealing && [...Array(8)].map((_, i) => (
+                                  <Box
+                                    key={i}
+                                    sx={{
+                                      position: 'absolute',
+                                      width: 4,
+                                      height: 4,
+                                      borderRadius: '50%',
+                                      background: 'rgba(255,255,255,0.8)',
+                                      top: `${10 + Math.random() * 80}%`,
+                                      left: `${10 + Math.random() * 80}%`,
+                                      animation: `sparkle${i} ${2 + Math.random() * 3}s ease-in-out infinite`,
+                                      animationDelay: `${Math.random() * 2}s`,
+                                      [`@keyframes sparkle${i}`]: {
+                                        '0%, 100%': { transform: 'translateY(0px) scale(0)', opacity: 0 },
+                                        '25%': { transform: 'translateY(-20px) scale(1)', opacity: 1 },
+                                        '75%': { transform: 'translateY(-10px) scale(0.8)', opacity: 0.8 },
+                                      },
+                                    }}
+                                  />
+                                ))}
                               </Box>
-                              <Stack spacing={1} alignItems="center">
-                                <Typography variant="h5" sx={{ fontWeight: 700, textShadow: '2px 2px 4px rgba(0,0,0,0.5)' }}>
-                                  Ready to Reveal!
-                                </Typography>
-                                <Typography variant="body2" sx={{ opacity: 0.9, textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}>
-                                  Press Enter or click to reveal your card
-                                </Typography>
-                                <Typography variant="caption" sx={{ 
-                                  opacity: 0.7, 
-                                  animation: 'blink 1.5s infinite',
-                                  '@keyframes blink': {
-                                    '0%, 50%': { opacity: 0.7 },
-                                    '75%': { opacity: 0.3 },
-                                  },
-                                }}>
-                                  ✨ Tap to discover ✨
-                                </Typography>
-                              </Stack>
-                            </Stack>
-                          </Box>
-                        </Fade>
+                            </Box>
+                          </Fade>
+                        </Box>
                       )}
                       {lastRarity === 'rare' && (
                         <Zoom in={lastRarity === 'rare'} timeout={800}>
