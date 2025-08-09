@@ -49,20 +49,98 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
   const [cardState, setCardState] = useState<any>(null);
 
   useEffect(() => {
+    console.log('=== GalleryCard Debug Info ===');
+    console.log('Card ID:', card.id);
+    console.log('Card Name:', card.name);
+    console.log('Has cardEditorState:', !!card.cardEditorState);
+    console.log('cardEditorState keys:', card.cardEditorState ? Object.keys(card.cardEditorState) : 'none');
+    console.log('Has imageData:', !!card.imageData);
+    console.log('imageData structure:', card.imageData ? {
+      hasDataUrl: !!card.imageData.dataUrl,
+      dataUrlLength: card.imageData.dataUrl ? card.imageData.dataUrl.length : 0,
+      hasGenerated: !!card.imageData.generated,
+      generatedCount: Array.isArray(card.imageData.generated) ? card.imageData.generated.length : 0,
+      width: card.imageData.width,
+      height: card.imageData.height
+    } : 'none');
+    console.log('Full card object:', JSON.stringify(card, null, 2));
+    
     // Restore card editor state from database
     if (card.cardEditorState) {
-      // Ensure backgroundImg is properly set from generated images if available
-      const stateWithImage = {
+      console.log('Using cardEditorState for card:', card.name);
+      
+      // Create a complete state by merging defaults with saved state
+      const completeState = {
+        // Start with all defaults
+        name: '',
+        subname: '',
+        backgroundImg: undefined,
+        imgLayer1: undefined,
+        imgLayer2: undefined,
+        customSetIconSrc: undefined,
+        prevolveImgSrc: undefined,
+        customTypeImgSrc: undefined,
+        typeImgAmount: 1,
+        cardNumber: '',
+        totalInSet: '',
+        hitpoints: '',
+        illustrator: '',
+        weaknessAmount: 2,
+        resistanceAmount: 30,
+        retreatCost: 1,
+        prevolveName: undefined,
+        dexStats: '',
+        dexEntry: '',
+        description: '',
+        hasAbility: false,
+        ability: {
+          name: '',
+          description: '',
+        },
+        move1: {
+          name: '',
+          description: '',
+          damageAmount: '',
+          damageModifier: undefined,
+          energyCost: [],
+        },
+        hasMove2: true,
+        move2: {
+          name: '',
+          description: '',
+          damageAmount: '',
+          damageModifier: undefined,
+          energyCost: [],
+        },
+        // Relations
+        baseSetId: 1,
+        supertypeId: 1,
+        typeId: 1,
+        subtypeId: 1,
+        rarityId: undefined,
+        variationId: undefined,
+        weaknessTypeId: 3,
+        resistanceTypeId: undefined,
+        setIconId: 1,
+        rotationIconId: 1,
+        rarityIconId: 1,
+        typeImgId: 11,
+        
+        // Override with saved state
         ...card.cardEditorState,
-        // Always try to restore the background image from generated images
+        
+        // Ensure background image is set from generated images
         ...(card.imageData?.generated?.[0] && {
           backgroundImg: {
             src: card.imageData.generated[0]
           }
         })
       };
-      setCardState(stateWithImage);
+      
+      console.log('Complete reconstructed state:', completeState);
+      setCardState(completeState);
     } else {
+      console.log('No cardEditorState, using fallback for card:', card.name);
       // Fallback: create basic state from available card data
       setCardState({
         name: card.name,
@@ -162,22 +240,8 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
             aspectRatio: `747/1038`, // Card aspect ratio
           }}
         >
-          {card.imageData?.dataUrl ? (
-            // Show the final rendered card with frame (now includes frame since booster fix)
-            <Box
-              component="img"
-              src={card.imageData.dataUrl}
-              alt={card.name}
-              sx={{
-                width: '100%',
-                height: 'auto',
-                borderRadius: 2,
-                boxShadow: theme.shadows[4],
-                objectFit: 'contain'
-              }}
-            />
-          ) : cardState ? (
-            // Render live card using CardDisplay with proper frame and state
+          {cardState ? (
+            // TEMPORARILY: Always render live card using CardDisplay - ignore dataUrl for debugging
             <CardOptionsProvider initialState={cardState}>
               <CardDisplay showFrame={true} disableParallax={true} />
             </CardOptionsProvider>

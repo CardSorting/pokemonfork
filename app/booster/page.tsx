@@ -88,11 +88,21 @@ function useApplyCardToEditor() {
 
   return useCallback(
     (generated: GeneratedCard | undefined, imageDataUrl?: string | null) => {
+      console.log('=== APPLYING CARD TO EDITOR ===');
+      console.log('Generated card data:', generated);
+      console.log('Image data URL length:', imageDataUrl ? imageDataUrl.length : 0);
+      
       if (!generated) return;
 
       // Relations - IDs
-      if (generated.supertypeId) stateSetter('supertypeId')(generated.supertypeId);
-      if (generated.typeId) stateSetter('typeId')(generated.typeId);
+      if (generated.supertypeId) {
+        console.log('Setting supertypeId:', generated.supertypeId);
+        stateSetter('supertypeId')(generated.supertypeId);
+      }
+      if (generated.typeId) {
+        console.log('Setting typeId:', generated.typeId);
+        stateSetter('typeId')(generated.typeId);
+      }
       if (generated.subtypeId != null) stateSetter('subtypeId')(generated.subtypeId || undefined);
       if (generated.variationId != null) stateSetter('variationId')(generated.variationId || undefined);
       if (generated.rarityId != null) stateSetter('rarityId')(generated.rarityId || undefined);
@@ -102,9 +112,15 @@ function useApplyCardToEditor() {
         stateSetter('resistanceTypeId')(generated.resistanceTypeId || undefined);
 
       // Primary fields
-      if (generated.name) setName(generated.name);
+      if (generated.name) {
+        console.log('Setting name:', generated.name);
+        setName(generated.name);
+      }
       setSubname(generated.subname || undefined);
-      if (typeof generated.hitpoints === 'number') setHitpoints(generated.hitpoints);
+      if (typeof generated.hitpoints === 'number') {
+        console.log('Setting hitpoints:', generated.hitpoints);
+        setHitpoints(generated.hitpoints);
+      }
       if (typeof generated.retreatCost === 'number') stateSetter('retreatCost')(generated.retreatCost);
       if (generated.illustrator) setIllustrator(generated.illustrator);
       if (generated.cardNumber) setCardNumber(generated.cardNumber);
@@ -137,7 +153,12 @@ function useApplyCardToEditor() {
       } as any);
 
       // Image background
-      if (imageDataUrl) setBackgroundImg({ src: imageDataUrl });
+      if (imageDataUrl) {
+        console.log('Setting background image with length:', imageDataUrl.length);
+        setBackgroundImg({ src: imageDataUrl });
+      }
+      
+      console.log('=== FINISHED APPLYING CARD TO EDITOR ===');
     },
     [
       setName,
@@ -382,46 +403,76 @@ const BoosterPage: FC = () => {
       // Allow DOM to update before snapshotting - increased delay to ensure editor state is fully applied
       setTimeout(async () => {
         try {
-          const canvas = await makeCanvas(cardId);
-          if (!canvas) return;
-          const dataUrl = canvas.toDataURL('image/png', 1);
+          console.log('Attempting to create canvas for cardId:', cardId);
+          console.log('Looking for elements:', {
+            tempElement: !!document.querySelector('#temp'),
+            cardElement: !!document.querySelector(`#${cardId}`),
+            cardElementContent: document.querySelector(`#${cardId}`) ? 'Found' : 'Not found'
+          });
           
-          // Get the complete card editor state from context
+          const canvas = await makeCanvas(cardId);
+          if (!canvas) {
+            console.error('makeCanvas returned null/undefined');
+            return;
+          }
+          console.log('Canvas created successfully:', { width: canvas.width, height: canvas.height });
+          
+          const dataUrl = canvas.toDataURL('image/png', 1);
+          console.log('DataURL generated, length:', dataUrl.length);
+          
+          // Build the card editor state directly from the generated card data
+          // This ensures we capture the actual applied data instead of waiting for React state updates
+          const generated = pendingReveal.card;
           const cardEditorState = {
-            name: cardOptions.name,
-            subname: cardOptions.subname,
-            backgroundImg: cardOptions.backgroundImg,
+            name: generated.name || '',
+            subname: generated.subname || '',
+            backgroundImg: pendingReveal.image ? { src: pendingReveal.image } : cardOptions.backgroundImg,
             imgLayer1: cardOptions.imgLayer1,
             imgLayer2: cardOptions.imgLayer2,
             customSetIconSrc: cardOptions.customSetIconSrc,
             customTypeImgSrc: cardOptions.customTypeImgSrc,
             typeImgAmount: cardOptions.typeImgAmount,
-            cardNumber: cardOptions.cardNumber,
-            totalInSet: cardOptions.totalInSet,
-            hitpoints: cardOptions.hitpoints,
-            illustrator: cardOptions.illustrator,
+            cardNumber: generated.cardNumber || '',
+            totalInSet: generated.totalInSet || '',
+            hitpoints: generated.hitpoints || '',
+            illustrator: generated.illustrator || '',
             weaknessAmount: cardOptions.weaknessAmount,
             resistanceAmount: cardOptions.resistanceAmount,
-            retreatCost: cardOptions.retreatCost,
+            retreatCost: generated.retreatCost || cardOptions.retreatCost,
             prevolveName: cardOptions.prevolveName,
             prevolveImgSrc: cardOptions.prevolveImgSrc,
-            dexStats: cardOptions.dexStats,
-            dexEntry: cardOptions.dexEntry,
-            description: cardOptions.description,
-            hasAbility: cardOptions.hasAbility,
-            ability: cardOptions.ability,
-            move1: cardOptions.move1,
-            hasMove2: cardOptions.hasMove2,
-            move2: cardOptions.move2,
-            // Relations
+            dexStats: generated.dexStats || '',
+            dexEntry: generated.dexEntry || '',
+            description: generated.description || '',
+            hasAbility: !!generated?.hasAbility && !!generated?.ability,
+            ability: generated.ability ? {
+              name: generated.ability.name,
+              description: generated.ability.description,
+            } : { name: '', description: '' },
+            move1: generated.move1 ? {
+              name: generated.move1.name,
+              description: generated.move1.description,
+              damageAmount: generated.move1.damageAmount ?? '',
+              damageModifier: generated.move1.damageModifier || undefined,
+              energyCost: generated.move1.energyCost || [],
+            } : { name: '', description: '', damageAmount: '', energyCost: [] },
+            hasMove2: !!generated?.hasMove2 && !!generated?.move2,
+            move2: (!!generated?.hasMove2 && generated.move2) ? {
+              name: generated.move2.name,
+              description: generated.move2.description,
+              damageAmount: generated.move2.damageAmount ?? '',
+              damageModifier: generated.move2.damageModifier || undefined,
+              energyCost: generated.move2.energyCost || [],
+            } : { name: '', description: '', damageAmount: '', energyCost: [] },
+            // Relations - use generated data if available, fallback to current context
             baseSetId: cardOptions.baseSetId,
-            supertypeId: cardOptions.supertypeId,
-            typeId: cardOptions.typeId,
-            subtypeId: cardOptions.subtypeId,
-            rarityId: cardOptions.rarityId,
-            variationId: cardOptions.variationId,
-            weaknessTypeId: cardOptions.weaknessTypeId,
-            resistanceTypeId: cardOptions.resistanceTypeId,
+            supertypeId: generated.supertypeId || cardOptions.supertypeId,
+            typeId: generated.typeId || cardOptions.typeId,
+            subtypeId: generated.subtypeId || cardOptions.subtypeId,
+            rarityId: generated.rarityId || cardOptions.rarityId,
+            variationId: generated.variationId || cardOptions.variationId,
+            weaknessTypeId: generated.weaknessTypeId || cardOptions.weaknessTypeId,
+            resistanceTypeId: generated.resistanceTypeId || cardOptions.resistanceTypeId,
             setIconId: cardOptions.setIconId,
             typeImgId: cardOptions.typeImgId,
             rotationIconId: cardOptions.rotationIconId,
@@ -433,7 +484,19 @@ const BoosterPage: FC = () => {
             generated: pendingReveal.images || [pendingReveal.image]
           } : {};
           
-          await fetch(`/api/cards/${pendingReveal.createdCardId}`, {
+          console.log('=== BOOSTER CARD UPDATE DEBUG ===');
+          console.log('cardOptions object keys:', Object.keys(cardOptions));
+          console.log('cardOptions.name:', cardOptions.name);
+          console.log('cardOptions.backgroundImg:', cardOptions.backgroundImg);
+          console.log('cardEditorState being prepared:', cardEditorState);
+          console.log('cardEditorState keys:', Object.keys(cardEditorState));
+          console.log('About to save card update:', {
+            cardId: pendingReveal.createdCardId,
+            imageDataSize: dataUrl ? dataUrl.length : 0,
+            cardEditorStateSize: JSON.stringify(cardEditorState).length
+          });
+
+          const updateResponse = await fetch(`/api/cards/${pendingReveal.createdCardId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -448,6 +511,16 @@ const BoosterPage: FC = () => {
               cardEditorState: cardEditorState
             }),
           });
+
+          if (!updateResponse.ok) {
+            console.error('Card update failed:', updateResponse.status, updateResponse.statusText);
+            const errorText = await updateResponse.text();
+            console.error('Error response:', errorText);
+          } else {
+            const updateResult = await updateResponse.json();
+            console.log('Card update result:', updateResult);
+            console.log('Update successful - cardEditorState should now be saved');
+          }
         } catch (e) {
           console.error('Failed to update card image:', e);
           // Silent fail; leave original image
