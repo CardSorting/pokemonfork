@@ -52,6 +52,7 @@ type SingleDrawResponse = {
   pokemonName: string;
   card: GeneratedCard;
   image: string | null;
+  images?: string[];
   createdCardId: number;
   nextIndex: number;
   totalInQueue: number;
@@ -325,6 +326,8 @@ const BoosterPage: FC = () => {
               )}
 
               <Box sx={{ position: 'relative', px: { xs: 2, md: 6 } }}>
+                {/* Hidden container used by makeCanvas to snapshot the card */}
+                <Box id="temp" sx={{ overflow: 'hidden', height: 0 }} />
                 {!queueProgress && !drawing && (
                   <Typography variant="body1" color="text.secondary">
                     Click "Open Booster Card" to draw a single card with pack-like rarity distribution over time.

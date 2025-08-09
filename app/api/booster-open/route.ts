@@ -98,10 +98,14 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({ prompt, numberOfImages: 1 }),
       cache: 'no-store',
     });
+    let generatedImages: string[] = [];
     let imageDataUrl: string | null = null;
     if (imgRes.ok) {
       const imgJson = await imgRes.json();
-      if (Array.isArray(imgJson.images) && imgJson.images[0]) imageDataUrl = imgJson.images[0];
+      if (Array.isArray(imgJson.images) && imgJson.images.length > 0) {
+        generatedImages = imgJson.images as string[];
+        imageDataUrl = generatedImages[0] || null;
+      }
     }
 
     // 3) Save card server-side
@@ -116,8 +120,24 @@ export async function POST(request: NextRequest) {
       hitpoints: cardJson.hitpoints,
       illustrator: cardJson.illustrator || 'PlayMore TCG',
       dexEntry: cardJson.dexEntry,
-      description: 'Opened from Booster (single draw)',
-      imageData: imageDataUrl ? { dataUrl: imageDataUrl } : null,
+      description: cardJson.description || 'Opened from Booster (single draw)',
+      // Preserve more of the generated card JSON into DB for later editing/viewing
+      dexStats: cardJson.dexStats || null,
+      moves: {
+        move1: cardJson.move1 || null,
+        move2: (cardJson.hasMove2 && cardJson.move2) ? cardJson.move2 : null,
+      },
+      ability: cardJson.hasAbility && cardJson.ability ? cardJson.ability : null,
+      retreatCost: typeof cardJson.retreatCost === 'number' ? cardJson.retreatCost : null,
+      weakness: cardJson.weaknessTypeId != null ? { typeId: cardJson.weaknessTypeId } : null,
+      resistance: cardJson.resistanceTypeId != null ? { typeId: cardJson.resistanceTypeId } : null,
+      // Store all generated images (array) and also the first one for backward compatibility
+      imageData: (imageDataUrl || generatedImages.length)
+        ? {
+            dataUrl: imageDataUrl,
+            generated: generatedImages,
+          }
+        : null,
       isPublic: false,
       userId: currentUser.id,
     }).returning();
@@ -131,6 +151,7 @@ export async function POST(request: NextRequest) {
       pokemonName,
       card: cardJson,
       image: imageDataUrl,
+      images: generatedImages,
       createdCardId: created.id,
       nextIndex,
       totalInQueue: rarityQueue.length,

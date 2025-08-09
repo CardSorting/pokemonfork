@@ -75,6 +75,20 @@ export async function PUT(
       );
     }
 
+    // If updating imageData, merge with existing to preserve generated images array
+    if (updateData.imageData) {
+      const existing = await cardQueries.getById(cardId);
+      if (existing && typeof existing.imageData === 'object' && existing.imageData !== null) {
+        const existingImageData = existing.imageData as any;
+        const incomingImageData = updateData.imageData as any;
+        updateData.imageData = {
+          ...existingImageData,
+          ...incomingImageData,
+          generated: incomingImageData.generated ?? existingImageData.generated,
+        } as any;
+      }
+    }
+
     const updatedCard = await cardQueries.update(cardId, updateData as any);
 
     if (!updatedCard) {

@@ -32,9 +32,10 @@ interface UserCard {
   hitpoints?: number;
   isPublic: boolean;
   imageData?: {
-    dataUrl: string;
-    width: number;
-    height: number;
+    dataUrl?: string;
+    width?: number;
+    height?: number;
+    generated?: string[];
   };
   createdAt: string;
 }
@@ -71,10 +72,19 @@ const GalleryPage: FC = () => {
   }, [user]);
 
 
+  const getPrimaryImageUrl = (card: UserCard): string | undefined => {
+    return (
+      card.imageData?.dataUrl ||
+      (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]) ||
+      undefined
+    );
+  };
+
   const shareCard = (card: UserCard) => {
-    if (navigator.share && card.imageData?.dataUrl) {
+    const primaryImage = getPrimaryImageUrl(card);
+    if (navigator.share && primaryImage) {
       // Convert data URL to blob for sharing
-      fetch(card.imageData.dataUrl)
+      fetch(primaryImage)
         .then(res => res.blob())
         .then(blob => {
           const file = new File([blob], `${card.name || 'Card'}.png`, { type: 'image/png' });
@@ -184,11 +194,11 @@ const GalleryPage: FC = () => {
                     }
                   }}
                 >
-                  {card.imageData?.dataUrl && (
+                  {getPrimaryImageUrl(card) && (
                     <CardMedia
                       component="img"
                       height="280"
-                      image={card.imageData.dataUrl}
+                      image={getPrimaryImageUrl(card)!}
                       alt={card.name}
                       sx={{ objectFit: 'contain', backgroundColor: '#f5f5f5' }}
                     />
@@ -248,7 +258,7 @@ const GalleryPage: FC = () => {
                       size="small" 
                       onClick={() => shareCard(card)}
                       startIcon={<ShareIcon />}
-                      disabled={!card.imageData?.dataUrl}
+                      disabled={!getPrimaryImageUrl(card)}
                       fullWidth
                     >
                       Share
