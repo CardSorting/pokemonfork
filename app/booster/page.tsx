@@ -452,7 +452,7 @@ const BoosterPage: FC = () => {
           console.error('Failed to update card image:', e);
           // Silent fail; leave original image
         }
-      }, 1000); // Increased delay to ensure card editor state is fully rendered
+      }, 1500); // Further increased delay to ensure card editor state is fully rendered
     }
   }, [pendingReveal, applyCardToEditor, isRevealing, cardOptions]);
 

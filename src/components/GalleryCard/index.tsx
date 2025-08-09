@@ -51,8 +51,20 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
   useEffect(() => {
     // Restore card editor state from database
     if (card.cardEditorState) {
-      setCardState(card.cardEditorState);
+      console.log('Loading card editor state for card:', card.name, card.cardEditorState);
+      // Ensure backgroundImg is properly set from generated images if available
+      const stateWithImage = {
+        ...card.cardEditorState,
+        ...(card.imageData?.generated?.[0] && !card.cardEditorState.backgroundImg?.src && {
+          backgroundImg: {
+            src: card.imageData.generated[0]
+          }
+        })
+      };
+      console.log('Final state with image:', stateWithImage);
+      setCardState(stateWithImage);
     } else {
+      console.log('No cardEditorState found, using fallback for card:', card.name);
       // Fallback: create basic state from available card data
       setCardState({
         name: card.name,
@@ -152,26 +164,38 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
             aspectRatio: `747/1038`, // Card aspect ratio
           }}
         >
-          {getPrimaryImageUrl() ? (
-            // Show the final rendered card if available
-            <Box
-              component="img"
-              src={getPrimaryImageUrl()!}
-              alt={card.name}
-              sx={{
-                width: '100%',
-                height: 'auto',
-                borderRadius: 2,
-                boxShadow: theme.shadows[4],
-                objectFit: 'contain'
-              }}
-            />
-          ) : (
-            // Render live card using CardDisplay if we have editor state
-            <CardOptionsProvider initialState={cardState}>
-              <CardDisplay showFrame={true} disableParallax={true} />
-            </CardOptionsProvider>
-          )}
+          {(() => {
+            console.log('Card imageData for', card.name, ':', card.imageData);
+            console.log('Has dataUrl:', !!card.imageData?.dataUrl);
+            console.log('Has generated images:', card.imageData?.generated?.length);
+            
+            if (card.imageData?.dataUrl) {
+              console.log('Rendering with dataUrl');
+              return (
+                // Show the final rendered card if available (preferred)
+                <Box
+                  component="img"
+                  src={card.imageData.dataUrl}
+                  alt={card.name}
+                  sx={{
+                    width: '100%',
+                    height: 'auto',
+                    borderRadius: 2,
+                    boxShadow: theme.shadows[4],
+                    objectFit: 'contain'
+                  }}
+                />
+              );
+            } else {
+              console.log('Rendering with CardDisplay and state:', cardState);
+              return (
+                // Render live card using CardDisplay with proper frame and state
+                <CardOptionsProvider initialState={cardState}>
+                  <CardDisplay showFrame={true} disableParallax={true} />
+                </CardOptionsProvider>
+              );
+            }
+          })()}
         </Box>
       </Box>
 
