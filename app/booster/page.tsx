@@ -816,7 +816,7 @@ const BoosterPage: FC = () => {
                         maxWidth: 400,
                         aspectRatio: `${cardImgWidth}/${cardImgHeight}`, // Card aspect ratio from constants
                       }}>
-                        <CardDisplay showFrame={false} />
+                        <CardDisplay showFrame={true} />
                       </Box>
                       {pendingReveal && (
                         <Box
