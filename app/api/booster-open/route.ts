@@ -111,6 +111,64 @@ export async function POST(request: NextRequest) {
     // 3) Save card server-side
     const typeName = 'Colorless';
     const supertypeName = 'Pokémon';
+    
+    // Build complete card editor state for proper gallery rendering
+    const cardEditorState = {
+      name: cardJson.name,
+      subname: '',
+      backgroundImg: imageDataUrl ? { src: imageDataUrl } : undefined,
+      imgLayer1: undefined,
+      imgLayer2: undefined,
+      customSetIconSrc: undefined,
+      prevolveImgSrc: undefined,
+      customTypeImgSrc: undefined,
+      typeImgAmount: 1,
+      cardNumber: '001',
+      totalInSet: '150',
+      hitpoints: cardJson.hitpoints?.toString() || '70',
+      illustrator: cardJson.illustrator || 'PlayMore TCG',
+      weaknessAmount: 2,
+      resistanceAmount: 30,
+      retreatCost: cardJson.retreatCost || 1,
+      prevolveName: undefined,
+      dexStats: cardJson.dexStats || '',
+      dexEntry: cardJson.dexEntry || '',
+      description: cardJson.description || 'Opened from Booster (single draw)',
+      hasAbility: !!cardJson.ability,
+      ability: cardJson.ability || {
+        name: '',
+        description: '',
+      },
+      move1: cardJson.move1 || {
+        name: 'Tackle',
+        description: 'A basic physical attack.',
+        damageAmount: '20',
+        damageModifier: undefined,
+        energyCost: [{ typeId: 11, amount: 1 }],
+      },
+      hasMove2: !!cardJson.move2,
+      move2: cardJson.move2 || {
+        name: 'Quick Attack',
+        description: 'A swift attack that may strike first.',
+        damageAmount: '30',
+        damageModifier: undefined,
+        energyCost: [{ typeId: 11, amount: 2 }],
+      },
+      // Relations - using default values for booster cards
+      baseSetId: 1,
+      supertypeId: 1,
+      typeId: 11, // Colorless
+      subtypeId: 1,
+      rarityId: 5, // Character Rare
+      variationId: 1,
+      weaknessTypeId: cardJson.weaknessTypeId || 3, // Fighting
+      resistanceTypeId: cardJson.resistanceTypeId || undefined,
+      setIconId: 1,
+      rotationIconId: 1,
+      rarityIconId: 1,
+      typeImgId: 11,
+    };
+
     const [created] = await db.insert(cards).values({
       name: cardJson.name,
       type: typeName,
@@ -138,6 +196,7 @@ export async function POST(request: NextRequest) {
             generated: generatedImages,
           }
         : null,
+      cardEditorState: cardEditorState,
       isPublic: false,
       userId: currentUser.id,
     }).returning();
@@ -160,5 +219,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Failed to open booster card' }, { status: 500 });
   }
 }
-
-

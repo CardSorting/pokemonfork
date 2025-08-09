@@ -289,7 +289,6 @@ const CardDetailPage: FC = () => {
         <Button
           component={Link}
           href="/gallery"
-          startIcon={<ArrowBackIcon />}
           variant="outlined"
         >
           Back to Gallery
@@ -319,7 +318,6 @@ const CardDetailPage: FC = () => {
             <Button
               component={Link}
               href="/gallery"
-              startIcon={<ArrowBackIcon />}
               variant="text"
               sx={{ 
                 color: 'text.primary',
@@ -671,19 +669,6 @@ const CardDetailPage: FC = () => {
                   >
                     Download Image
                   </Button>
-                  
-                  {isOwner && (
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      size="large"
-                      startIcon={<EditIcon />}
-                      component={Link}
-                      href={Routes.Creator}
-                    >
-                      Edit Card
-                    </Button>
-                  )}
                 </Stack>
               </Paper>
 

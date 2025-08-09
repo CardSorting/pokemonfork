@@ -49,26 +49,8 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
   const [cardState, setCardState] = useState<any>(null);
 
   useEffect(() => {
-    console.log('=== GalleryCard Debug Info ===');
-    console.log('Card ID:', card.id);
-    console.log('Card Name:', card.name);
-    console.log('Has cardEditorState:', !!card.cardEditorState);
-    console.log('cardEditorState keys:', card.cardEditorState ? Object.keys(card.cardEditorState) : 'none');
-    console.log('Has imageData:', !!card.imageData);
-    console.log('imageData structure:', card.imageData ? {
-      hasDataUrl: !!card.imageData.dataUrl,
-      dataUrlLength: card.imageData.dataUrl ? card.imageData.dataUrl.length : 0,
-      hasGenerated: !!card.imageData.generated,
-      generatedCount: Array.isArray(card.imageData.generated) ? card.imageData.generated.length : 0,
-      width: card.imageData.width,
-      height: card.imageData.height
-    } : 'none');
-    console.log('Full card object:', JSON.stringify(card, null, 2));
-    
     // Restore card editor state from database
     if (card.cardEditorState) {
-      console.log('Using cardEditorState for card:', card.name);
-      
       // Create a complete state by merging defaults with saved state
       const completeState = {
         // Start with all defaults
@@ -137,10 +119,8 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
         })
       };
       
-      console.log('Complete reconstructed state:', completeState);
       setCardState(completeState);
     } else {
-      console.log('No cardEditorState, using fallback for card:', card.name);
       // Fallback: create basic state from available card data
       setCardState({
         name: card.name,
