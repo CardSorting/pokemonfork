@@ -171,8 +171,13 @@ const BoosterPage: FC = () => {
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackText, setSnackText] = useState<string>('');
   const [loadingPhase, setLoadingPhase] = useState<'idle' | 'opening' | 'generating' | 'ready'>('idle');
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingStep, setLoadingStep] = useState(0);
+  const [dynamicMessage, setDynamicMessage] = useState('');
   const applyCardToEditor = useApplyCardToEditor();
   const appliedCountRef = useRef<number>(0);
+  const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const messageIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const isBusy = drawing;
 
   // Persist recent history locally for UX continuity
@@ -208,23 +213,101 @@ const BoosterPage: FC = () => {
     }
   }, [user?.id]);
 
+  // Dynamic loading messages for each phase
+  const loadingMessages = {
+    opening: [
+      'Unsealing the foil wrapper...',
+      'Revealing the card pack...',
+      'Opening with care...',
+      'Almost ready to peek inside...'
+    ],
+    generating: [
+      'AI analyzing card parameters...',
+      'Generating unique Pokémon...',
+      'Creating artwork and stats...',
+      'Adding special abilities...',
+      'Finalizing card design...',
+      'Applying finishing touches...',
+      'Card generation complete!'
+    ]
+  };
+
+  // Clean up intervals
+  const clearIntervals = useCallback(() => {
+    if (progressIntervalRef.current) {
+      clearInterval(progressIntervalRef.current);
+      progressIntervalRef.current = null;
+    }
+    if (messageIntervalRef.current) {
+      clearInterval(messageIntervalRef.current);
+      messageIntervalRef.current = null;
+    }
+  }, []);
+
+  // Start progressive loading animation
+  const startProgressiveLoading = useCallback((phase: 'opening' | 'generating') => {
+    const messages = loadingMessages[phase];
+    const totalDuration = phase === 'opening' ? 800 : 3000; // Approximate API call time
+    const progressSteps = 100;
+    const progressInterval = totalDuration / progressSteps;
+    const messageInterval = totalDuration / messages.length;
+    
+    let currentProgress = 0;
+    let currentMessageIndex = 0;
+    
+    setLoadingProgress(0);
+    setLoadingStep(0);
+    setDynamicMessage(messages[0]);
+    
+    // Progress animation
+    progressIntervalRef.current = setInterval(() => {
+      currentProgress += 1;
+      setLoadingProgress(currentProgress);
+      
+      if (currentProgress >= 100) {
+        clearInterval(progressIntervalRef.current!);
+        progressIntervalRef.current = null;
+      }
+    }, progressInterval);
+    
+    // Message rotation
+    messageIntervalRef.current = setInterval(() => {
+      currentMessageIndex = (currentMessageIndex + 1) % messages.length;
+      setDynamicMessage(messages[currentMessageIndex]);
+      setLoadingStep(currentMessageIndex);
+    }, messageInterval);
+    
+  }, [loadingMessages]);
+
   const openSingle = useCallback(async () => {
     setDrawing(true);
     setLoadingPhase('opening');
     setError(null);
     
+    // Start opening phase animation
+    startProgressiveLoading('opening');
+    
     // Opening pack animation phase
-    setTimeout(() => setLoadingPhase('generating'), 800);
+    setTimeout(() => {
+      clearIntervals();
+      setLoadingPhase('generating');
+      startProgressiveLoading('generating');
+    }, 800);
     
     const json = await drawOnce();
+    
+    clearIntervals();
     if (json) {
       setLoadingPhase('ready');
+      setLoadingProgress(100);
+      setDynamicMessage('Your card is ready to reveal!');
       setPendingReveal(json);
     } else {
       setLoadingPhase('idle');
+      setLoadingProgress(0);
     }
     setDrawing(false);
-  }, [drawOnce]);
+  }, [drawOnce, startProgressiveLoading, clearIntervals]);
 
   // multi-open intentionally omitted to preserve 1-at-a-time flow
 
@@ -269,6 +352,9 @@ const BoosterPage: FC = () => {
     setSnackOpen(true);
     setPendingReveal(null);
     setLoadingPhase('idle');
+    setLoadingProgress(0);
+    setDynamicMessage('');
+    clearIntervals();
 
     // After applying to editor, render full card canvas and persist to gallery entry
     if (json.createdCardId) {
@@ -291,6 +377,13 @@ const BoosterPage: FC = () => {
       }, 50);
     }
   }, [pendingReveal, applyCardToEditor]);
+
+  // Cleanup intervals on unmount
+  useEffect(() => {
+    return () => {
+      clearIntervals();
+    };
+  }, [clearIntervals]);
 
   // Keyboard shortcuts: Space to open, Enter to reveal
   useEffect(() => {
@@ -320,12 +413,45 @@ const BoosterPage: FC = () => {
                   <Tooltip title={!user?.id ? 'Sign in to open cards' : (pendingReveal ? 'Reveal the card (Enter)' : 'Open a single card (Space)')}>
                     <span>
                       {pendingReveal ? (
-                        <Button color="secondary" variant="contained" onClick={revealPending} disabled={!user?.id}>
-                          Reveal
+                        <Button 
+                          color="secondary" 
+                          variant="contained" 
+                          onClick={revealPending} 
+                          disabled={!user?.id}
+                          sx={{
+                            minWidth: 120,
+                            boxShadow: '0 4px 16px rgba(156, 39, 176, 0.3)',
+                            '&:hover': {
+                              boxShadow: '0 6px 20px rgba(156, 39, 176, 0.4)',
+                              transform: 'translateY(-1px)',
+                            },
+                          }}
+                        >
+                          🎴 Reveal
                         </Button>
                       ) : (
-                        <Button variant="contained" onClick={openSingle} disabled={isBusy || !user?.id}>
-                          {drawing ? 'Opening…' : 'Open Card'}
+                        <Button 
+                          variant="contained" 
+                          onClick={openSingle} 
+                          disabled={isBusy || !user?.id}
+                          startIcon={drawing ? <CircularProgress size={16} color="inherit" /> : null}
+                          sx={{
+                            minWidth: 120,
+                            boxShadow: '0 4px 16px rgba(25, 118, 210, 0.3)',
+                            '&:hover': {
+                              boxShadow: '0 6px 20px rgba(25, 118, 210, 0.4)',
+                              transform: 'translateY(-1px)',
+                            },
+                            '&:disabled': {
+                              opacity: 0.7,
+                            },
+                          }}
+                        >
+                          {drawing ? (
+                            loadingPhase === 'opening' ? 'Opening…' :
+                            loadingPhase === 'generating' ? 'Generating…' :
+                            'Processing…'
+                          ) : '🎴 Open Card'}
                         </Button>
                       )}
                     </span>
@@ -342,18 +468,34 @@ const BoosterPage: FC = () => {
                 </Fade>
               )}
 
-              {/* Loading Phase Indicator */}
+              {/* Enhanced Loading Phase Indicator */}
               {drawing && (
                 <Fade in={drawing}>
-                  <Box sx={{ mb: 3, textAlign: 'center' }}>
-                    <Stack spacing={2} alignItems="center">
+                  <Box sx={{ mb: 4, textAlign: 'center' }}>
+                    <Stack spacing={3} alignItems="center">
+                      {/* Progress Circle with Percentage */}
                       <Box sx={{ position: 'relative' }}>
                         <CircularProgress 
-                          size={60} 
-                          thickness={4}
+                          variant="determinate"
+                          value={loadingProgress}
+                          size={100} 
+                          thickness={3}
                           sx={{ 
                             color: loadingPhase === 'opening' ? 'primary.main' : 
-                                   loadingPhase === 'generating' ? 'secondary.main' : 'success.main'
+                                   loadingPhase === 'generating' ? 'secondary.main' : 'success.main',
+                            '& .MuiCircularProgress-circle': {
+                              transition: 'stroke-dashoffset 0.3s ease-in-out',
+                            },
+                          }}
+                        />
+                        <CircularProgress 
+                          size={100} 
+                          thickness={3}
+                          sx={{ 
+                            color: 'rgba(255,255,255,0.1)',
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
                           }}
                         />
                         <Box
@@ -364,27 +506,82 @@ const BoosterPage: FC = () => {
                             bottom: 0,
                             right: 0,
                             display: 'flex',
+                            flexDirection: 'column',
                             alignItems: 'center',
                             justifyContent: 'center',
                           }}
                         >
-                          <Typography variant="caption" sx={{ fontWeight: 'bold' }}>
+                          <Typography 
+                            variant="h4" 
+                            sx={{ 
+                              fontWeight: 'bold',
+                              fontSize: '1.8rem',
+                              animation: loadingPhase === 'generating' ? 'bounce 1s infinite' : 'none',
+                              '@keyframes bounce': {
+                                '0%, 100%': { transform: 'scale(1)' },
+                                '50%': { transform: 'scale(1.1)' },
+                              },
+                            }}
+                          >
                             {loadingPhase === 'opening' ? '📦' : 
                              loadingPhase === 'generating' ? '✨' : '🎴'}
                           </Typography>
+                          <Typography variant="caption" sx={{ fontWeight: 600, mt: 0.5 }}>
+                            {Math.round(loadingProgress)}%
+                          </Typography>
                         </Box>
                       </Box>
-                      <Stack spacing={0.5} alignItems="center">
-                        <Typography variant="h6" sx={{ fontWeight: 600 }}>
+
+                      {/* Dynamic Status Information */}
+                      <Stack spacing={1.5} alignItems="center" sx={{ minHeight: 80 }}>
+                        <Typography variant="h5" sx={{ 
+                          fontWeight: 700,
+                          background: loadingPhase === 'opening' ? 'linear-gradient(45deg, #1976d2, #42a5f5)' : 
+                                     loadingPhase === 'generating' ? 'linear-gradient(45deg, #9c27b0, #e1bee7)' : 
+                                     'linear-gradient(45deg, #2e7d32, #66bb6a)',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                        }}>
                           {loadingPhase === 'opening' ? 'Opening Pack...' : 
                            loadingPhase === 'generating' ? 'Generating Card...' : 
                            'Ready to Reveal!'}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {loadingPhase === 'opening' ? 'Unsealing the foil wrapper' : 
-                           loadingPhase === 'generating' ? 'AI is creating your unique card' : 
-                           'Your card is ready'}
-                        </Typography>
+                        
+                        <Fade in={!!dynamicMessage} key={dynamicMessage}>
+                          <Typography variant="body1" color="text.secondary" sx={{ 
+                            fontWeight: 500,
+                            textAlign: 'center',
+                            minHeight: 24,
+                            display: 'flex',
+                            alignItems: 'center',
+                            animation: 'fadeInUp 0.5s ease-out',
+                            '@keyframes fadeInUp': {
+                              '0%': { opacity: 0, transform: 'translateY(10px)' },
+                              '100%': { opacity: 1, transform: 'translateY(0)' },
+                            },
+                          }}>
+                            {dynamicMessage}
+                          </Typography>
+                        </Fade>
+
+                        {/* Step Indicators */}
+                        {loadingPhase === 'generating' && (
+                          <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
+                            {loadingMessages.generating.map((_, index) => (
+                              <Box
+                                key={index}
+                                sx={{
+                                  width: 8,
+                                  height: 8,
+                                  borderRadius: '50%',
+                                  backgroundColor: index <= loadingStep ? 'secondary.main' : 'rgba(255,255,255,0.2)',
+                                  transition: 'all 0.3s ease',
+                                  transform: index === loadingStep ? 'scale(1.3)' : 'scale(1)',
+                                }}
+                              />
+                            ))}
+                          </Box>
+                        )}
                       </Stack>
                     </Stack>
                   </Box>
@@ -406,6 +603,123 @@ const BoosterPage: FC = () => {
                     </Box>
                   </Fade>
                 )}
+                {/* Skeleton Card Loading State */}
+                {drawing && loadingPhase === 'generating' && (
+                  <Fade in={true}>
+                    <Box sx={{ 
+                      display: 'flex', 
+                      justifyContent: 'center', 
+                      mb: 3,
+                      position: 'relative',
+                    }}>
+                      <Box sx={{
+                        width: { xs: 280, md: 350 },
+                        height: { xs: 390, md: 490 },
+                        borderRadius: 3,
+                        background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(255,255,255,0.2)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        p: 2,
+                        position: 'relative',
+                        overflow: 'hidden',
+                        '&::before': {
+                          content: '""',
+                          position: 'absolute',
+                          top: 0,
+                          left: '-100%',
+                          width: '100%',
+                          height: '100%',
+                          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+                          animation: 'shimmer 2s infinite linear',
+                        },
+                        '@keyframes shimmer': {
+                          '0%': { left: '-100%' },
+                          '100%': { left: '100%' },
+                        },
+                      }}>
+                        {/* Card Header Skeleton */}
+                        <Stack spacing={1.5}>
+                          <Box sx={{ 
+                            height: 24, 
+                            background: 'linear-gradient(90deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 100%)',
+                            borderRadius: 1,
+                            width: '70%',
+                          }} />
+                          
+                          {/* Card Image Area Skeleton */}
+                          <Box sx={{
+                            height: { xs: 200, md: 250 },
+                            background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 100%)',
+                            borderRadius: 2,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            position: 'relative',
+                          }}>
+                            <Typography sx={{ 
+                              fontSize: { xs: '3rem', md: '4rem' },
+                              opacity: 0.3,
+                              animation: 'pulse 2s infinite',
+                              '@keyframes pulse': {
+                                '0%, 100%': { opacity: 0.3 },
+                                '50%': { opacity: 0.1 },
+                              },
+                            }}>
+                              🎴
+                            </Typography>
+                          </Box>
+                          
+                          {/* Card Stats Skeleton */}
+                          <Stack spacing={1}>
+                            <Box sx={{ 
+                              height: 16, 
+                              background: 'linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%)',
+                              borderRadius: 1,
+                              width: '50%',
+                            }} />
+                            <Box sx={{ 
+                              height: 12, 
+                              background: 'linear-gradient(90deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)',
+                              borderRadius: 1,
+                              width: '80%',
+                            }} />
+                            <Box sx={{ 
+                              height: 12, 
+                              background: 'linear-gradient(90deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)',
+                              borderRadius: 1,
+                              width: '60%',
+                            }} />
+                          </Stack>
+                        </Stack>
+                        
+                        {/* Floating generation particles */}
+                        {[...Array(8)].map((_, i) => (
+                          <Box
+                            key={i}
+                            sx={{
+                              position: 'absolute',
+                              width: 4,
+                              height: 4,
+                              borderRadius: '50%',
+                              background: 'rgba(255,255,255,0.6)',
+                              top: `${10 + Math.random() * 80}%`,
+                              left: `${10 + Math.random() * 80}%`,
+                              animation: `float ${1 + Math.random() * 2}s ease-in-out infinite`,
+                              animationDelay: `${Math.random() * 2}s`,
+                              '@keyframes float': {
+                                '0%, 100%': { transform: 'translateY(0px) scale(1)', opacity: 0.6 },
+                                '50%': { transform: 'translateY(-20px) scale(1.5)', opacity: 0.2 },
+                              },
+                            }}
+                          />
+                        ))}
+                      </Box>
+                    </Box>
+                  </Fade>
+                )}
+
                 {/* Live card canvas or placeholder */}
                 {showCanvas ? (
                   <Zoom in={showCanvas} timeout={600}>
