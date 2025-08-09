@@ -17,42 +17,47 @@ export const cardQueries = {
     offset?: number;
   }): Promise<Card[]> => {
     const conditions = [];
-
     if (filters?.isPublic !== undefined) {
       conditions.push(eq(cards.isPublic, filters.isPublic));
     }
-
     if (filters?.userId) {
       conditions.push(eq(cards.userId, filters.userId));
     }
 
-    const queryParts: any = {
-      orderBy: desc(cards.createdAt),
-    };
-
-    if (filters?.limit) {
-      queryParts.limit = filters.limit;
-    }
-
-    if (filters?.offset) {
-      queryParts.offset = filters.offset;
-    }
-
-    if (conditions.length === 0) {
-      return db.select().from(cards).orderBy(desc(cards.createdAt));
-    }
-    if (conditions.length === 1) {
-      return db
-        .select()
-        .from(cards)
-        .where(conditions[0])
-        .orderBy(desc(cards.createdAt));
-    }
-    return db
-      .select()
+    const query = db
+      .select({
+        id: cards.id,
+        name: cards.name,
+        description: cards.description,
+        type: cards.type,
+        subtype: cards.subtype,
+        supertype: cards.supertype,
+        rarity: cards.rarity,
+        hitpoints: cards.hitpoints,
+        cardNumber: cards.cardNumber,
+        totalInSet: cards.totalInSet,
+        illustrator: cards.illustrator,
+        dexEntry: cards.dexEntry,
+        dexStats: cards.dexStats,
+        moves: cards.moves,
+        ability: cards.ability,
+        weakness: cards.weakness,
+        resistance: cards.resistance,
+        retreatCost: cards.retreatCost,
+        imageData: cards.imageData,
+        cardEditorState: cards.cardEditorState,
+        createdAt: cards.createdAt,
+        updatedAt: cards.updatedAt,
+        isPublic: cards.isPublic,
+        userId: cards.userId,
+      })
       .from(cards)
       .where(and(...conditions))
-      .orderBy(desc(cards.createdAt));
+      .orderBy(desc(cards.createdAt))
+      .limit(filters?.limit || 50)
+      .offset(filters?.offset || 0);
+
+    return query;
   },
 
   // Get a card by ID

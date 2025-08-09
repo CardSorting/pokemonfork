@@ -687,16 +687,18 @@ const CardDetailPage: FC = () => {
                       <ListItemText
                         primary="Type"
                         secondary={
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                          <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
                             <Box 
+                              component="span"
                               sx={{ 
+                                display: 'inline-block',
                                 width: 12, 
                                 height: 12, 
                                 borderRadius: '50%', 
                                 backgroundColor: getCardTypeColor(card.type) 
                               }} 
                             />
-                            {card.type}
+                            <Box component="span">{card.type}</Box>
                           </Box>
                         }
                       />

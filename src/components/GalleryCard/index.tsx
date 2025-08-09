@@ -49,96 +49,21 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
   const [cardState, setCardState] = useState<any>(null);
 
   useEffect(() => {
-    // Restore card editor state from database
     if (card.cardEditorState) {
-      // Create a complete state by merging defaults with saved state
-      const completeState = {
-        // Start with all defaults
-        name: '',
-        subname: '',
-        backgroundImg: undefined,
-        imgLayer1: undefined,
-        imgLayer2: undefined,
-        customSetIconSrc: undefined,
-        prevolveImgSrc: undefined,
-        customTypeImgSrc: undefined,
-        typeImgAmount: 1,
-        cardNumber: '',
-        totalInSet: '',
-        hitpoints: '',
-        illustrator: '',
-        weaknessAmount: 2,
-        resistanceAmount: 30,
-        retreatCost: 1,
-        prevolveName: undefined,
-        dexStats: '',
-        dexEntry: '',
-        description: '',
-        hasAbility: false,
-        ability: {
-          name: '',
-          description: '',
-        },
-        move1: {
-          name: '',
-          description: '',
-          damageAmount: '',
-          damageModifier: undefined,
-          energyCost: [],
-        },
-        hasMove2: true,
-        move2: {
-          name: '',
-          description: '',
-          damageAmount: '',
-          damageModifier: undefined,
-          energyCost: [],
-        },
-        // Relations
-        baseSetId: 1,
-        supertypeId: 1,
-        typeId: 1,
-        subtypeId: 1,
-        rarityId: undefined,
-        variationId: undefined,
-        weaknessTypeId: 3,
-        resistanceTypeId: undefined,
-        setIconId: 1,
-        rotationIconId: 1,
-        rarityIconId: 1,
-        typeImgId: 11,
-        
-        // Override with saved state
-        ...card.cardEditorState,
-        
-        // Ensure background image is set from generated images
-        ...(card.imageData?.generated?.[0] && {
-          backgroundImg: {
-            src: card.imageData.generated[0]
-          }
-        })
-      };
-      
-      setCardState(completeState);
+      setCardState(card.cardEditorState);
     } else {
-      // Fallback: create basic state from available card data
+      // Fallback for older cards
       setCardState({
         name: card.name,
         hitpoints: card.hitpoints || 100,
-        supertypeId: 1, // Pokemon
-        typeId: 11, // Colorless
-        subtypeId: 1, // Basic
-        hasAbility: false,
-        hasMove2: false,
+        supertypeId: 1,
+        typeId: 11,
+        subtypeId: 1,
         baseSetId: 1,
         illustrator: 'PlayMore TCG',
-        cardNumber: '001',
-        totalInSet: '150',
         ...(card.imageData?.generated?.[0] && {
-          backgroundImg: {
-            src: card.imageData.generated[0]
-          }
-        })
+          backgroundImg: { src: card.imageData.generated[0] },
+        }),
       });
     }
   }, [card]);
@@ -217,16 +142,26 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
           sx={{
             width: 200,
             maxWidth: 200,
-            aspectRatio: `747/1038`, // Card aspect ratio
+            aspectRatio: '747/1038',
+            position: 'relative',
           }}
         >
-          {cardState ? (
-            // TEMPORARILY: Always render live card using CardDisplay - ignore dataUrl for debugging
+          {getPrimaryImageUrl() ? (
+            <img
+              src={getPrimaryImageUrl()}
+              alt={card.name}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                borderRadius: '10px',
+              }}
+            />
+          ) : cardState ? (
             <CardOptionsProvider initialState={cardState}>
               <CardDisplay showFrame={true} disableParallax={true} />
             </CardOptionsProvider>
           ) : (
-            // Loading placeholder
             <Box
               sx={{
                 width: '100%',
@@ -236,11 +171,10 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
                 justifyContent: 'center',
                 backgroundColor: '#f5f5f5',
                 borderRadius: 2,
-                minHeight: 280
               }}
             >
               <Typography variant="body2" color="text.secondary">
-                Loading card...
+                Loading...
               </Typography>
             </Box>
           )}
