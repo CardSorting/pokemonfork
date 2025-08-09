@@ -194,14 +194,40 @@ const GalleryPage: FC = () => {
                     }
                   }}
                 >
-                  {getPrimaryImageUrl(card) && (
-                    <CardMedia
-                      component="img"
-                      height="280"
-                      image={getPrimaryImageUrl(card)!}
-                      alt={card.name}
-                      sx={{ objectFit: 'contain', backgroundColor: '#f5f5f5' }}
-                    />
+                  {getPrimaryImageUrl(card) ? (
+                    <Box
+                      sx={{
+                        height: 280,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: '#f5f5f5',
+                        overflow: 'hidden'
+                      }}
+                    >
+                      <img
+                        src={getPrimaryImageUrl(card)!}
+                        alt={card.name}
+                        style={{
+                          maxWidth: '100%',
+                          maxHeight: '100%',
+                          objectFit: 'contain'
+                        }}
+                      />
+                    </Box>
+                  ) : (
+                    <Box
+                      sx={{
+                        height: 280,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: '#f5f5f5',
+                        color: 'text.secondary'
+                      }}
+                    >
+                      <Typography variant="body2">No image available</Typography>
+                    </Box>
                   )}
                   <CardContent sx={{ flexGrow: 1 }}>
                     <Typography variant="h6" component="h2" gutterBottom>

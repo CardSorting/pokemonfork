@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useUser } from '@stackframe/stack';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { makeCanvas } from '@cardEditor/cardOptions/components/atoms/CardDownloader/utils';
-import { cardId } from '@cardEditor/cardStyles';
+import { cardId, cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { SEO } from '@layout';
 import Routes from '@routes';
 import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
@@ -176,6 +176,7 @@ const BoosterPage: FC = () => {
   const [loadingStep, setLoadingStep] = useState(0);
   const [dynamicMessage, setDynamicMessage] = useState('');
   const applyCardToEditor = useApplyCardToEditor();
+  const cardOptions = useCardOptions();
   const appliedCountRef = useRef<number>(0);
   const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const messageIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -376,27 +377,84 @@ const BoosterPage: FC = () => {
       clearIntervals();
     }, 800); // Delay for flip animation
 
-    // After applying to editor, render full card canvas and persist to gallery entry
+    // After applying to editor, render full card canvas and persist complete card state to gallery
     if (pendingReveal.createdCardId) {
-      // Allow DOM to update before snapshotting
+      // Allow DOM to update before snapshotting - increased delay to ensure editor state is fully applied
       setTimeout(async () => {
         try {
           const canvas = await makeCanvas(cardId);
           if (!canvas) return;
           const dataUrl = canvas.toDataURL('image/png', 1);
+          
+          // Get the complete card editor state from context
+          const cardEditorState = {
+            name: cardOptions.name,
+            subname: cardOptions.subname,
+            backgroundImg: cardOptions.backgroundImg,
+            imgLayer1: cardOptions.imgLayer1,
+            imgLayer2: cardOptions.imgLayer2,
+            customSetIconSrc: cardOptions.customSetIconSrc,
+            customTypeImgSrc: cardOptions.customTypeImgSrc,
+            typeImgAmount: cardOptions.typeImgAmount,
+            cardNumber: cardOptions.cardNumber,
+            totalInSet: cardOptions.totalInSet,
+            hitpoints: cardOptions.hitpoints,
+            illustrator: cardOptions.illustrator,
+            weaknessAmount: cardOptions.weaknessAmount,
+            resistanceAmount: cardOptions.resistanceAmount,
+            retreatCost: cardOptions.retreatCost,
+            prevolveName: cardOptions.prevolveName,
+            prevolveImgSrc: cardOptions.prevolveImgSrc,
+            dexStats: cardOptions.dexStats,
+            dexEntry: cardOptions.dexEntry,
+            description: cardOptions.description,
+            hasAbility: cardOptions.hasAbility,
+            ability: cardOptions.ability,
+            move1: cardOptions.move1,
+            hasMove2: cardOptions.hasMove2,
+            move2: cardOptions.move2,
+            // Relations
+            baseSetId: cardOptions.baseSetId,
+            supertypeId: cardOptions.supertypeId,
+            typeId: cardOptions.typeId,
+            subtypeId: cardOptions.subtypeId,
+            rarityId: cardOptions.rarityId,
+            variationId: cardOptions.variationId,
+            weaknessTypeId: cardOptions.weaknessTypeId,
+            resistanceTypeId: cardOptions.resistanceTypeId,
+            setIconId: cardOptions.setIconId,
+            typeImgId: cardOptions.typeImgId,
+            rotationIconId: cardOptions.rotationIconId,
+            rarityIconId: cardOptions.rarityIconId,
+          };
+          
+          // Update card with complete rendered card image, preserve generated images, and save card editor state
+          const existingImageData = pendingReveal.image ? {
+            generated: pendingReveal.images || [pendingReveal.image]
+          } : {};
+          
           await fetch(`/api/cards/${pendingReveal.createdCardId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              imageData: { dataUrl, width: canvas.width, height: canvas.height },
+              // Save the complete final rendered card image
+              imageData: { 
+                ...existingImageData,
+                dataUrl, 
+                width: canvas.width, 
+                height: canvas.height 
+              },
+              // Save complete card editor state for reconstruction
+              cardEditorState: cardEditorState
             }),
           });
         } catch (e) {
+          console.error('Failed to update card image:', e);
           // Silent fail; leave original image
         }
-      }, 50);
+      }, 1000); // Increased delay to ensure card editor state is fully rendered
     }
-  }, [pendingReveal, applyCardToEditor, isRevealing]);
+  }, [pendingReveal, applyCardToEditor, isRevealing, cardOptions]);
 
   // Cleanup intervals on unmount
   useEffect(() => {
@@ -747,8 +805,19 @@ const BoosterPage: FC = () => {
                 {/* Live card canvas or placeholder */}
                 {showCanvas ? (
                   <Zoom in={showCanvas} timeout={600}>
-                    <Box sx={{ position: 'relative' }}>
-                      <CardDisplay showFrame={false} />
+                    <Box sx={{ 
+                      position: 'relative',
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                      <Box sx={{
+                        width: { xs: 280, sm: 350, md: 400 },
+                        maxWidth: 400,
+                        aspectRatio: `${cardImgWidth}/${cardImgHeight}`, // Card aspect ratio from constants
+                      }}>
+                        <CardDisplay showFrame={false} />
+                      </Box>
                       {pendingReveal && (
                         <Box
                           onClick={revealPending}

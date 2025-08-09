@@ -29,6 +29,7 @@ export const cards = pgTable('cards', {
   resistance: json('resistance'),
   retreatCost: integer('retreat_cost'),
   imageData: json('image_data'),
+  cardEditorState: json('card_editor_state'),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
   isPublic: boolean('is_public').default(false),

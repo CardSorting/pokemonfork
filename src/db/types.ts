@@ -67,6 +67,7 @@ export interface CreateCardRequest {
 
 export interface UpdateCardRequest extends Partial<CreateCardRequest> {
   id: number;
+  cardEditorState?: any; // Full card editor state for complete reconstruction
 }
 
 export interface CardFilters {
