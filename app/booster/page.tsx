@@ -188,8 +188,6 @@ const BoosterPage: FC = () => {
   const [history, setHistory] = useState<Array<{ index: number; rarity: BoosterSlot; pokemonName: string; image?: string | null; card?: GeneratedCard; createdCardId?: number; ts: number }>>([]);
   const [queueProgress, setQueueProgress] = useState<{ nextIndex: number; totalInQueue: number } | null>(null);
   const [lastRarity, setLastRarity] = useState<BoosterSlot | null>(null);
-  const [pendingReveal, setPendingReveal] = useState<SingleDrawResponse | null>(null);
-  const [isRevealing, setIsRevealing] = useState(false);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackText, setSnackText] = useState<string>('');
   const [loadingPhase, setLoadingPhase] = useState<'idle' | 'opening' | 'generating' | 'ready'>('idle');
@@ -328,8 +326,111 @@ const BoosterPage: FC = () => {
       if (json) {
         setLoadingPhase('ready');
         setLoadingProgress(100);
-        setDynamicMessage('Your card is ready to reveal!');
-        setPendingReveal(json);
+        setDynamicMessage('Your card is ready!');
+        
+        // Directly process the card
+        applyCardToEditor(json.card, json.image);
+        appliedCountRef.current += 1;
+        setLastRarity(json.rarity);
+        setHistory((prev) => [
+          { index: appliedCountRef.current, rarity: json.rarity, pokemonName: json.pokemonName, image: json.image, card: json.card, createdCardId: json.createdCardId, ts: Date.now() },
+          ...prev,
+        ].slice(0, 20));
+        setQueueProgress({ nextIndex: json.nextIndex, totalInQueue: json.totalInQueue });
+        setSnackText(`${json.pokemonName} • ${rarityLabelMap[json.rarity]}`);
+        setSnackOpen(true);
+        setLoadingPhase('idle');
+        setLoadingProgress(0);
+        setDynamicMessage('');
+        clearIntervals();
+
+        // After applying to editor, render full card canvas and persist complete card state to gallery
+        if (json.createdCardId) {
+          // Allow DOM to update before snapshotting
+          setTimeout(async () => {
+            try {
+              const canvas = await makeCanvas(cardId);
+              if (!canvas) return;
+              const dataUrl = canvas.toDataURL('image/png', 1);
+              
+              const generated = json.card;
+              const cardEditorState = {
+                name: generated.name || '',
+                subname: generated.subname || '',
+                backgroundImg: json.image ? { src: json.image } : cardOptions.backgroundImg,
+                imgLayer1: cardOptions.imgLayer1,
+                imgLayer2: cardOptions.imgLayer2,
+                customSetIconSrc: cardOptions.customSetIconSrc,
+                customTypeImgSrc: cardOptions.customTypeImgSrc,
+                typeImgAmount: cardOptions.typeImgAmount,
+                cardNumber: generated.cardNumber || '',
+                totalInSet: generated.totalInSet || '',
+                hitpoints: generated.hitpoints || '',
+                illustrator: generated.illustrator || '',
+                weaknessAmount: cardOptions.weaknessAmount,
+                resistanceAmount: cardOptions.resistanceAmount,
+                retreatCost: generated.retreatCost || cardOptions.retreatCost,
+                prevolveName: cardOptions.prevolveName,
+                prevolveImgSrc: cardOptions.prevolveImgSrc,
+                dexStats: generated.dexStats || '',
+                dexEntry: generated.dexEntry || '',
+                description: generated.description || '',
+                hasAbility: !!generated?.hasAbility && !!generated?.ability,
+                ability: generated.ability ? {
+                  name: generated.ability.name,
+                  description: generated.ability.description,
+                } : { name: '', description: '' },
+                move1: generated.move1 ? {
+                  name: generated.move1.name,
+                  description: generated.move1.description,
+                  damageAmount: generated.move1.damageAmount ?? '',
+                  damageModifier: generated.move1.damageModifier || undefined,
+                  energyCost: generated.move1.energyCost || [],
+                } : { name: '', description: '', damageAmount: '', energyCost: [] },
+                hasMove2: !!generated?.hasMove2 && !!generated?.move2,
+                move2: (!!generated?.hasMove2 && generated.move2) ? {
+                  name: generated.move2.name,
+                  description: generated.move2.description,
+                  damageAmount: generated.move2.damageAmount ?? '',
+                  damageModifier: generated.move2.damageModifier || undefined,
+                  energyCost: generated.move2.energyCost || [],
+                } : { name: '', description: '', damageAmount: '', energyCost: [] },
+                baseSetId: cardOptions.baseSetId,
+                supertypeId: generated.supertypeId || cardOptions.supertypeId,
+                typeId: generated.typeId || cardOptions.typeId,
+                subtypeId: generated.subtypeId || cardOptions.subtypeId,
+                rarityId: generated.rarityId || cardOptions.rarityId,
+                variationId: generated.variationId || cardOptions.variationId,
+                weaknessTypeId: generated.weaknessTypeId || cardOptions.weaknessTypeId,
+                resistanceTypeId: generated.resistanceTypeId || cardOptions.resistanceTypeId,
+                setIconId: cardOptions.setIconId,
+                typeImgId: cardOptions.typeImgId,
+                rotationIconId: cardOptions.rotationIconId,
+                rarityIconId: cardOptions.rarityIconId,
+              };
+              
+              const existingImageData = json.image ? {
+                generated: json.images || [json.image]
+              } : {};
+
+              await fetch(`/api/cards/${json.createdCardId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  imageData: { 
+                    ...existingImageData,
+                    dataUrl, 
+                    width: canvas.width, 
+                    height: canvas.height 
+                  },
+                  cardEditorState: cardEditorState
+                }),
+              });
+            } catch (e) {
+              console.error('Failed to update card image:', e);
+            }
+          }, 1500);
+        }
       } else {
         setLoadingPhase('idle');
         setLoadingProgress(0);
@@ -342,7 +443,7 @@ const BoosterPage: FC = () => {
     }
     
     setDrawing(false);
-  }, [drawOnce, startProgressiveLoading, clearIntervals]);
+  }, [drawOnce, startProgressiveLoading, clearIntervals, applyCardToEditor, cardOptions]);
 
   // multi-open intentionally omitted to preserve 1-at-a-time flow
 
@@ -372,162 +473,6 @@ const BoosterPage: FC = () => {
     return { ...totals, sinceRare };
   }, [history]);
 
-  const revealPending = useCallback(() => {
-    if (!pendingReveal || isRevealing) return;
-    
-    setIsRevealing(true);
-    
-    // Add a delay to show the flip animation
-    setTimeout(() => {
-      const json = pendingReveal;
-      applyCardToEditor(json.card, json.image);
-      appliedCountRef.current += 1;
-      setLastRarity(json.rarity);
-      setHistory((prev) => [
-        { index: appliedCountRef.current, rarity: json.rarity, pokemonName: json.pokemonName, image: json.image, card: json.card, createdCardId: json.createdCardId, ts: Date.now() },
-        ...prev,
-      ].slice(0, 20));
-      setQueueProgress({ nextIndex: json.nextIndex, totalInQueue: json.totalInQueue });
-      setSnackText(`${json.pokemonName} • ${rarityLabelMap[json.rarity]}`);
-      setSnackOpen(true);
-      setPendingReveal(null);
-      setIsRevealing(false);
-      setLoadingPhase('idle');
-      setLoadingProgress(0);
-      setDynamicMessage('');
-      clearIntervals();
-    }, 800); // Delay for flip animation
-
-    // After applying to editor, render full card canvas and persist complete card state to gallery
-    if (pendingReveal.createdCardId) {
-      // Allow DOM to update before snapshotting - increased delay to ensure editor state is fully applied
-      setTimeout(async () => {
-        try {
-          console.log('Attempting to create canvas for cardId:', cardId);
-          console.log('Looking for elements:', {
-            tempElement: !!document.querySelector('#temp'),
-            cardElement: !!document.querySelector(`#${cardId}`),
-            cardElementContent: document.querySelector(`#${cardId}`) ? 'Found' : 'Not found'
-          });
-          
-          const canvas = await makeCanvas(cardId);
-          if (!canvas) {
-            console.error('makeCanvas returned null/undefined');
-            return;
-          }
-          console.log('Canvas created successfully:', { width: canvas.width, height: canvas.height });
-          
-          const dataUrl = canvas.toDataURL('image/png', 1);
-          console.log('DataURL generated, length:', dataUrl.length);
-          
-          // Build the card editor state directly from the generated card data
-          // This ensures we capture the actual applied data instead of waiting for React state updates
-          const generated = pendingReveal.card;
-          const cardEditorState = {
-            name: generated.name || '',
-            subname: generated.subname || '',
-            backgroundImg: pendingReveal.image ? { src: pendingReveal.image } : cardOptions.backgroundImg,
-            imgLayer1: cardOptions.imgLayer1,
-            imgLayer2: cardOptions.imgLayer2,
-            customSetIconSrc: cardOptions.customSetIconSrc,
-            customTypeImgSrc: cardOptions.customTypeImgSrc,
-            typeImgAmount: cardOptions.typeImgAmount,
-            cardNumber: generated.cardNumber || '',
-            totalInSet: generated.totalInSet || '',
-            hitpoints: generated.hitpoints || '',
-            illustrator: generated.illustrator || '',
-            weaknessAmount: cardOptions.weaknessAmount,
-            resistanceAmount: cardOptions.resistanceAmount,
-            retreatCost: generated.retreatCost || cardOptions.retreatCost,
-            prevolveName: cardOptions.prevolveName,
-            prevolveImgSrc: cardOptions.prevolveImgSrc,
-            dexStats: generated.dexStats || '',
-            dexEntry: generated.dexEntry || '',
-            description: generated.description || '',
-            hasAbility: !!generated?.hasAbility && !!generated?.ability,
-            ability: generated.ability ? {
-              name: generated.ability.name,
-              description: generated.ability.description,
-            } : { name: '', description: '' },
-            move1: generated.move1 ? {
-              name: generated.move1.name,
-              description: generated.move1.description,
-              damageAmount: generated.move1.damageAmount ?? '',
-              damageModifier: generated.move1.damageModifier || undefined,
-              energyCost: generated.move1.energyCost || [],
-            } : { name: '', description: '', damageAmount: '', energyCost: [] },
-            hasMove2: !!generated?.hasMove2 && !!generated?.move2,
-            move2: (!!generated?.hasMove2 && generated.move2) ? {
-              name: generated.move2.name,
-              description: generated.move2.description,
-              damageAmount: generated.move2.damageAmount ?? '',
-              damageModifier: generated.move2.damageModifier || undefined,
-              energyCost: generated.move2.energyCost || [],
-            } : { name: '', description: '', damageAmount: '', energyCost: [] },
-            // Relations - use generated data if available, fallback to current context
-            baseSetId: cardOptions.baseSetId,
-            supertypeId: generated.supertypeId || cardOptions.supertypeId,
-            typeId: generated.typeId || cardOptions.typeId,
-            subtypeId: generated.subtypeId || cardOptions.subtypeId,
-            rarityId: generated.rarityId || cardOptions.rarityId,
-            variationId: generated.variationId || cardOptions.variationId,
-            weaknessTypeId: generated.weaknessTypeId || cardOptions.weaknessTypeId,
-            resistanceTypeId: generated.resistanceTypeId || cardOptions.resistanceTypeId,
-            setIconId: cardOptions.setIconId,
-            typeImgId: cardOptions.typeImgId,
-            rotationIconId: cardOptions.rotationIconId,
-            rarityIconId: cardOptions.rarityIconId,
-          };
-          
-          // Update card with complete rendered card image, preserve generated images, and save card editor state
-          const existingImageData = pendingReveal.image ? {
-            generated: pendingReveal.images || [pendingReveal.image]
-          } : {};
-          
-          console.log('=== BOOSTER CARD UPDATE DEBUG ===');
-          console.log('cardOptions object keys:', Object.keys(cardOptions));
-          console.log('cardOptions.name:', cardOptions.name);
-          console.log('cardOptions.backgroundImg:', cardOptions.backgroundImg);
-          console.log('cardEditorState being prepared:', cardEditorState);
-          console.log('cardEditorState keys:', Object.keys(cardEditorState));
-          console.log('About to save card update:', {
-            cardId: pendingReveal.createdCardId,
-            imageDataSize: dataUrl ? dataUrl.length : 0,
-            cardEditorStateSize: JSON.stringify(cardEditorState).length
-          });
-
-          const updateResponse = await fetch(`/api/cards/${pendingReveal.createdCardId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              // Save the complete final rendered card image
-              imageData: { 
-                ...existingImageData,
-                dataUrl, 
-                width: canvas.width, 
-                height: canvas.height 
-              },
-              // Save complete card editor state for reconstruction
-              cardEditorState: cardEditorState
-            }),
-          });
-
-          if (!updateResponse.ok) {
-            console.error('Card update failed:', updateResponse.status, updateResponse.statusText);
-            const errorText = await updateResponse.text();
-            console.error('Error response:', errorText);
-          } else {
-            const updateResult = await updateResponse.json();
-            console.log('Card update result:', updateResult);
-            console.log('Update successful - cardEditorState should now be saved');
-          }
-        } catch (e) {
-          console.error('Failed to update card image:', e);
-          // Silent fail; leave original image
-        }
-      }, 1500); // Further increased delay to ensure card editor state is fully rendered
-    }
-  }, [pendingReveal, applyCardToEditor, isRevealing, cardOptions]);
 
   // Cleanup intervals on unmount
   useEffect(() => {
@@ -536,20 +481,17 @@ const BoosterPage: FC = () => {
     };
   }, [clearIntervals]);
 
-  // Keyboard shortcuts: Space to open, Enter to reveal
+  // Keyboard shortcuts: Space to open
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !isBusy && !pendingReveal) {
+      if (e.code === 'Space' && !isBusy) {
         e.preventDefault();
         openSingle();
-      } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && pendingReveal && !isRevealing) {
-        e.preventDefault();
-        revealPending();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openSingle, isBusy, pendingReveal, revealPending, isRevealing]);
+  }, [openSingle, isBusy]);
 
   return (
     <>
@@ -561,54 +503,31 @@ const BoosterPage: FC = () => {
               <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
                 <Typography variant="h5">Booster Pack</Typography>
                 <Stack direction="row" spacing={1}>
-                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (pendingReveal ? (isRevealing ? 'Revealing...' : 'Reveal the card (Enter)') : 'Open a single card (Space)')}>
+                  <Tooltip title={!user?.id ? 'Sign in to open cards' : 'Open a single card (Space)'}>
                     <span>
-                      {pendingReveal ? (
-                        <Button 
-                          color="secondary" 
-                          variant="contained" 
-                          onClick={revealPending} 
-                          disabled={!user?.id || isRevealing}
-                          startIcon={isRevealing ? <CircularProgress size={16} color="inherit" /> : null}
-                          sx={{
-                            minWidth: 120,
-                            boxShadow: '0 4px 16px rgba(156, 39, 176, 0.3)',
-                            '&:hover': {
-                              boxShadow: '0 6px 20px rgba(156, 39, 176, 0.4)',
-                              transform: 'translateY(-1px)',
-                            },
-                            '&:disabled': {
-                              opacity: 0.7,
-                            },
-                          }}
-                        >
-                          {isRevealing ? 'Revealing...' : '🎴 Reveal'}
-                        </Button>
-                      ) : (
-                        <Button 
-                          variant="contained" 
-                          onClick={openSingle} 
-                          disabled={isBusy || !user?.id}
-                          startIcon={drawing ? <CircularProgress size={16} color="inherit" /> : null}
-                          sx={{
-                            minWidth: 120,
-                            boxShadow: '0 4px 16px rgba(25, 118, 210, 0.3)',
-                            '&:hover': {
-                              boxShadow: '0 6px 20px rgba(25, 118, 210, 0.4)',
-                              transform: 'translateY(-1px)',
-                            },
-                            '&:disabled': {
-                              opacity: 0.7,
-                            },
-                          }}
-                        >
-                          {drawing ? (
-                            loadingPhase === 'opening' ? 'Opening…' :
-                            loadingPhase === 'generating' ? 'Generating…' :
-                            'Processing…'
-                          ) : '🎴 Open Card'}
-                        </Button>
-                      )}
+                      <Button 
+                        variant="contained" 
+                        onClick={openSingle} 
+                        disabled={isBusy || !user?.id}
+                        startIcon={drawing ? <CircularProgress size={16} color="inherit" /> : null}
+                        sx={{
+                          minWidth: 120,
+                          boxShadow: '0 4px 16px rgba(25, 118, 210, 0.3)',
+                          '&:hover': {
+                            boxShadow: '0 6px 20px rgba(25, 118, 210, 0.4)',
+                            transform: 'translateY(-1px)',
+                          },
+                          '&:disabled': {
+                            opacity: 0.7,
+                          },
+                        }}
+                      >
+                        {drawing ? (
+                          loadingPhase === 'opening' ? 'Opening…' :
+                          loadingPhase === 'generating' ? 'Generating…' :
+                          'Processing…'
+                        ) : '🎴 Open Card'}
+                      </Button>
                     </span>
                   </Tooltip>
                   <Button component={Link} href={Routes.Gallery} variant="text">My Gallery</Button>
@@ -699,7 +618,7 @@ const BoosterPage: FC = () => {
                         }}>
                           {loadingPhase === 'opening' ? 'Opening Pack...' : 
                            loadingPhase === 'generating' ? 'Generating Card...' : 
-                           'Ready to Reveal!'}
+                           'Card Ready!'}
                         </Typography>
                         
                         <Fade in={!!dynamicMessage} key={dynamicMessage}>
@@ -891,151 +810,6 @@ const BoosterPage: FC = () => {
                       }}>
                         <CardDisplay showFrame={true} />
                       </Box>
-                      {pendingReveal && (
-                        <Box
-                          onClick={revealPending}
-                          sx={{
-                            position: 'absolute',
-                            inset: 0,
-                            cursor: isRevealing ? 'default' : 'pointer',
-                            borderRadius: 2,
-                            transformStyle: 'preserve-3d',
-                            transition: 'transform 0.8s ease-in-out',
-                            transform: isRevealing ? 'rotateY(180deg)' : 'rotateY(0deg)',
-                          }}
-                        >
-                          {/* Card Back */}
-                          <Fade in={!isRevealing}>
-                            <Box
-                              sx={{
-                                position: 'absolute',
-                                inset: 0,
-                                backfaceVisibility: 'hidden',
-                                borderRadius: 2,
-                                overflow: 'hidden',
-                                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%)',
-                                boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
-                                transition: 'all 0.3s ease',
-                                '&:hover': {
-                                  transform: 'scale(1.02) translateZ(10px)',
-                                  boxShadow: '0 12px 40px rgba(0,0,0,0.4)',
-                                },
-                                '&::before': {
-                                  content: '""',
-                                  position: 'absolute',
-                                  inset: 0,
-                                  background:
-                                    'radial-gradient(circle at 25% 25%, rgba(255,255,255,0.4), transparent 50%), radial-gradient(circle at 75% 75%, rgba(255,255,255,0.3), transparent 60%)',
-                                },
-                                '&::after': {
-                                  content: '""',
-                                  position: 'absolute',
-                                  top: 0,
-                                  left: '-80%',
-                                  width: '60%',
-                                  height: '100%',
-                                  transform: 'skewX(-15deg)',
-                                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)',
-                                  animation: isRevealing ? 'none' : 'sheen 3s ease-in-out infinite',
-                                  '@keyframes sheen': {
-                                    '0%': { left: '-80%' },
-                                    '50%': { left: '120%' },
-                                    '100%': { left: '120%' },
-                                  },
-                                },
-                              }}
-                            >
-                              <Box
-                                sx={{
-                                  position: 'absolute',
-                                  top: '50%',
-                                  left: '50%',
-                                  transform: 'translate(-50%, -50%)',
-                                  textAlign: 'center',
-                                  color: '#fff',
-                                  zIndex: 1,
-                                }}
-                              >
-                                <Stack spacing={2} alignItems="center">
-                                  <Box
-                                    sx={{
-                                      width: 100,
-                                      height: 100,
-                                      borderRadius: '50%',
-                                      background: 'rgba(255,255,255,0.15)',
-                                      backdropFilter: 'blur(10px)',
-                                      border: '3px solid rgba(255,255,255,0.3)',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      fontSize: '3rem',
-                                      animation: isRevealing ? 'none' : 'cardPulse 2s ease-in-out infinite',
-                                      '@keyframes cardPulse': {
-                                        '0%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,255,255,0.4)' },
-                                        '50%': { transform: 'scale(1.05)', boxShadow: '0 0 0 10px rgba(255,255,255,0)' },
-                                        '100%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,255,255,0)' },
-                                      },
-                                    }}
-                                  >
-                                    🎴
-                                  </Box>
-                                  <Stack spacing={1} alignItems="center">
-                                    <Typography variant="h4" sx={{ 
-                                      fontWeight: 800, 
-                                      textShadow: '2px 2px 8px rgba(0,0,0,0.6)',
-                                      background: 'linear-gradient(45deg, #ffffff, #f0f0f0)',
-                                      WebkitBackgroundClip: 'text',
-                                      WebkitTextFillColor: 'transparent',
-                                    }}>
-                                      {isRevealing ? 'Revealing...' : 'Ready to Reveal!'}
-                                    </Typography>
-                                    {!isRevealing && (
-                                      <>
-                                        <Typography variant="body1" sx={{ opacity: 0.9, textShadow: '1px 1px 3px rgba(0,0,0,0.6)' }}>
-                                          Press Enter or click to reveal
-                                        </Typography>
-                                        <Typography variant="caption" sx={{ 
-                                          opacity: 0.8, 
-                                          animation: 'blink 1.5s infinite',
-                                          '@keyframes blink': {
-                                            '0%, 50%': { opacity: 0.8 },
-                                            '75%': { opacity: 0.4 },
-                                          },
-                                        }}>
-                                          ✨ Your card awaits ✨
-                                        </Typography>
-                                      </>
-                                    )}
-                                  </Stack>
-                                </Stack>
-                                
-                                {/* Floating sparkles */}
-                                {!isRevealing && [...Array(8)].map((_, i) => (
-                                  <Box
-                                    key={i}
-                                    sx={{
-                                      position: 'absolute',
-                                      width: 4,
-                                      height: 4,
-                                      borderRadius: '50%',
-                                      background: 'rgba(255,255,255,0.8)',
-                                      top: `${10 + Math.random() * 80}%`,
-                                      left: `${10 + Math.random() * 80}%`,
-                                      animation: `sparkle${i} ${2 + Math.random() * 3}s ease-in-out infinite`,
-                                      animationDelay: `${Math.random() * 2}s`,
-                                      [`@keyframes sparkle${i}`]: {
-                                        '0%, 100%': { transform: 'translateY(0px) scale(0)', opacity: 0 },
-                                        '25%': { transform: 'translateY(-20px) scale(1)', opacity: 1 },
-                                        '75%': { transform: 'translateY(-10px) scale(0.8)', opacity: 0.8 },
-                                      },
-                                    }}
-                                  />
-                                ))}
-                              </Box>
-                            </Box>
-                          </Fade>
-                        </Box>
-                      )}
                       {lastRarity === 'rare' && (
                         <Zoom in={lastRarity === 'rare'} timeout={800}>
                           <Box sx={{ 
@@ -1065,10 +839,9 @@ const BoosterPage: FC = () => {
                 ) : (
                   <Fade in={!showCanvas && loadingPhase === 'idle'}>
                     <Box
-                      onClick={pendingReveal ? revealPending : undefined}
                       sx={{
                         userSelect: 'none',
-                        cursor: pendingReveal ? 'pointer' : 'default',
+                        cursor: 'default',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -1277,5 +1050,3 @@ const BoosterPage: FC = () => {
 };
 
 export default BoosterPage;
-
-
