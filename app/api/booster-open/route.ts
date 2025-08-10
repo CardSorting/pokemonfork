@@ -13,7 +13,8 @@ export async function POST(request: NextRequest) {
     const [job] = await db.insert(boosterJobs).values({ userId: currentUser.id }).returning();
 
     const baseUrl = new URL('/', request.url).origin;
-    addJobToQueue({ id: job.id, userId: currentUser.id, baseUrl });
+    // Default priority is 10. Lower is higher priority.
+    addJobToQueue({ id: job.id, userId: currentUser.id, baseUrl, priority: 10, retries: 3 });
 
     return NextResponse.json({ jobId: job.id });
   } catch (e) {
