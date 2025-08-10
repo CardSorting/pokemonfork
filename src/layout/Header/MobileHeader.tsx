@@ -72,6 +72,9 @@ const AuthenticatedMobileHeader: FC = () => {
                   />
                 </ListItemButton>
                 <Divider />
+                <ListItemButton component={Link} href={Routes.Booster} onClick={() => setMenuOpen(false)} sx={{ my: 1, borderRadius: 1, backgroundColor: 'primary.main' }}>
+                  <ListItemText primary={<Typography fontWeight={700}>Open a Pack</Typography>} />
+                </ListItemButton>
                 <ListItemButton component={Link} href={Routes.Gallery} onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>
                     <AccountCircleIcon />
@@ -93,11 +96,8 @@ const AuthenticatedMobileHeader: FC = () => {
               </>
             ) : (
               <>
-                <ListItemButton component={Link} href={Routes.Gallery} onClick={() => setMenuOpen(false)}>
-                  <ListItemIcon>
-                    <AccountCircleIcon />
-                  </ListItemIcon>
-                  <ListItemText primary="My Gallery" />
+                <ListItemButton component={Link} href={Routes.Booster} onClick={() => setMenuOpen(false)} sx={{ my: 1, borderRadius: 1, backgroundColor: 'primary.main' }}>
+                  <ListItemText primary={<Typography fontWeight={700}>Open a Pack</Typography>} />
                 </ListItemButton>
                 <ListItemButton component={Link} href={Routes.Login} onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>
