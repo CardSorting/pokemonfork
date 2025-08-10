@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
 
     const baseUrl = new URL('/', request.url).origin;
     // Default priority is 10. Lower is higher priority.
-    addJobToQueue({ id: job.id, userId: currentUser.id, baseUrl, priority: 10, retries: 3 });
+    addJobToQueue({ id: job.id, userId: currentUser.id, baseUrl, priority: 10, retries: 3, addedAt: Date.now() });
 
     return NextResponse.json({ jobId: job.id });
   } catch (e) {
