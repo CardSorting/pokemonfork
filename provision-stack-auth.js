@@ -19,7 +19,8 @@ console.log('🚀 Stack Auth Provisioning for Pokemon Card Maker');
 console.log('Neon Project: ep-shiny-resonance-aekjlcx5\n');
 
 // Configuration
-const PROJECT_ID = 'ep-shiny-resonance-aekjlcx5';
+// Use the actual Neon project ID (not the endpoint id from connection string)
+const PROJECT_ID = 'restless-lab-19561088';
 const DATABASE_NAME = 'neondb';
 const ROLE_NAME = 'neondb_owner';
 

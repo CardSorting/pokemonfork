@@ -2,12 +2,12 @@ import { StackHandler } from "@stackframe/stack";
 import { stackServerApp } from "../../../stack";
 
 export default function Handler(props: { params: any; searchParams: any }) {
-  // Newer versions of StackHandler accept params/searchParams directly
+  // Next.js 15 requires using routeProps instead of spreading props
   return (
     <StackHandler
       app={stackServerApp}
-      params={props.params}
-      searchParams={props.searchParams}
+      routeProps={props}
+      fullPage
     />
   );
 }

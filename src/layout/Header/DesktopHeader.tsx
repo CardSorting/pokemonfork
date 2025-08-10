@@ -1,59 +1,90 @@
-import { Button } from '@mui/material';
+import { Button, Avatar, Menu, MenuItem, Typography } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FC } from 'react';
+import { FC, useState, useMemo } from 'react';
 import { useUser } from '@stackframe/stack';
 import { NavItems } from './styles';
 
-// TODO: Style this
-const DesktopHeaderInner: FC = () => {
+const AuthenticatedDesktopHeader: FC = () => {
   const pathname = usePathname();
   const user = useUser();
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+
+  const handleAvatarClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleSignOut = async () => {
+    handleClose();
+    await user?.signOut();
+  };
 
   return (
     <>
       <NavItems>
-        {!!user ? (
-          <>
-            <Button component={NextLink} href={Routes.Booster} color="inherit">
-              Open Boosters
-            </Button>
-            <Button component={NextLink} href={Routes.Gallery} color="inherit">
-              My Collection
-            </Button>
-          </>
-        ) : (
+        {user ? (
           <>
             <Button
-              component={NextLink}
-              href={Routes.Login}
+              onClick={handleAvatarClick}
               color="inherit"
-              variant="outlined"
               sx={{
-                borderColor: 'white',
-                '&:hover': { borderColor: 'white', backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                textTransform: 'none',
+                '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
               }}
             >
-              Sign in
+              <Avatar
+                src={user.profileImageUrl || undefined}
+                alt={user.displayName || 'User'}
+                sx={{ width: 32, height: 32 }}
+              >
+                {user.displayName?.charAt(0) || user.primaryEmail?.charAt(0) || 'U'}
+              </Avatar>
+              <Typography variant="body2" color="inherit">
+                {user.displayName || user.primaryEmail}
+              </Typography>
             </Button>
+            <Menu
+              anchorEl={anchorEl}
+              open={open}
+              onClose={handleClose}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
+            >
+              <MenuItem onClick={handleClose}>
+                <Typography variant="body2">Profile</Typography>
+              </MenuItem>
+              <MenuItem onClick={handleSignOut}>
+                <Typography variant="body2">Sign Out</Typography>
+              </MenuItem>
+            </Menu>
           </>
-        )}
-        {pathname === Routes.Home && !!user && (
+        ) : (
           <Button
             component={NextLink}
-            href={Routes.Booster}
+            href={Routes.Login}
             color="inherit"
             variant="outlined"
             sx={{
               borderColor: 'white',
-              '&:hover': {
-                borderColor: 'white',
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-              },
+              '&:hover': { borderColor: 'white', backgroundColor: 'rgba(255, 255, 255, 0.1)' },
             }}
           >
-            Open Boosters
+            Sign in
           </Button>
         )}
       </NavItems>
@@ -61,20 +92,41 @@ const DesktopHeaderInner: FC = () => {
   );
 };
 
+const SimpleDesktopHeader: FC = () => {
+  const pathname = usePathname();
+
+  return (
+    <>
+      <NavItems>
+        <Button
+          component={NextLink}
+          href={Routes.Login}
+          color="inherit"
+          variant="outlined"
+          sx={{
+            borderColor: 'white',
+            '&:hover': { borderColor: 'white', backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+          }}
+        >
+          Sign in
+        </Button>
+      </NavItems>
+    </>
+  );
+};
+
 const DesktopHeader: FC = () => {
-  const isConfigured =
-    typeof window !== 'undefined' &&
+  const isStackConfigured = useMemo(() => 
     Boolean(
+      typeof window !== 'undefined' &&
+      (window as any).__STACK_CLIENT_APP__ &&
       process.env.NEXT_PUBLIC_STACK_PROJECT_ID &&
-        process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
-    );
+      process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
+    ),
+    [],
+  );
 
-  if (!isConfigured) {
-    // If Stack is not configured, render no auth-dependent nav to avoid client fetches
-    return null;
-  }
-
-  return <DesktopHeaderInner />;
+  return isStackConfigured ? <AuthenticatedDesktopHeader /> : <SimpleDesktopHeader />;
 };
 
 export default DesktopHeader;

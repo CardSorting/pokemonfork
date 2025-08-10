@@ -1,5 +1,7 @@
-import { FC, useState } from 'react';
+import { FC, useState, useMemo } from 'react';
 import HamburgerIcon from '@mui/icons-material/Menu';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import {
   AppBar,
   Box,
@@ -9,15 +11,97 @@ import {
   ListItemIcon,
   SwipeableDrawer,
   Typography,
+  Avatar,
+  Divider,
 } from '@mui/material';
 import Link from 'next/link';
 import { useUser } from '@stackframe/stack';
 import Routes from '@routes';
 import { HamburgerFab } from './styles';
 
-const MobileHeaderInner: FC = () => {
+const AuthenticatedMobileHeader: FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const user = useUser();
+
+  const handleSignOut = async () => {
+    setMenuOpen(false);
+    await user?.signOut();
+  };
+
+  return (
+    <>
+      <HamburgerFab color="primary" onClick={() => setMenuOpen(true)}>
+        <HamburgerIcon />
+      </HamburgerFab>
+      <SwipeableDrawer
+        anchor="top"
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onOpen={() => setMenuOpen(true)}
+      >
+        <Box
+          component="nav"
+          sx={{ width: 'auto' }}
+          role="presentation"
+        >
+          <Box component={Link} textTransform="uppercase" href="/" onClick={() => setMenuOpen(false)}>
+            <AppBar position="relative" color="primary" enableColorOnDark>
+              <Box px={2}>
+                <Typography variant="h4" fontWeight="bold">
+                  PlayMoreTCG
+                </Typography>
+              </Box>
+            </AppBar>
+          </Box>
+          <List sx={{ py: 0 }}>
+            {user ? (
+              <>
+                <ListItemButton>
+                  <ListItemIcon>
+                    <Avatar
+                      src={user.profileImageUrl || undefined}
+                      alt={user.displayName || 'User'}
+                      sx={{ width: 32, height: 32 }}
+                    >
+                      {user.displayName?.charAt(0) || user.primaryEmail?.charAt(0) || 'U'}
+                    </Avatar>
+                  </ListItemIcon>
+                  <ListItemText 
+                    primary={user.displayName || user.primaryEmail} 
+                    secondary="Signed in"
+                  />
+                </ListItemButton>
+                <Divider />
+                <ListItemButton onClick={() => setMenuOpen(false)}>
+                  <ListItemIcon>
+                    <AccountCircleIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Profile" />
+                </ListItemButton>
+                <ListItemButton onClick={handleSignOut}>
+                  <ListItemIcon>
+                    <ExitToAppIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Sign Out" />
+                </ListItemButton>
+              </>
+            ) : (
+              <ListItemButton component={Link} href={Routes.Login} onClick={() => setMenuOpen(false)}>
+                <ListItemIcon>
+                  <AccountCircleIcon />
+                </ListItemIcon>
+                <ListItemText primary="Sign in" />
+              </ListItemButton>
+            )}
+          </List>
+        </Box>
+      </SwipeableDrawer>
+    </>
+  );
+};
+
+const SimpleMobileHeader: FC = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <>
@@ -47,25 +131,12 @@ const MobileHeaderInner: FC = () => {
             </AppBar>
           </Box>
           <List sx={{ py: 0 }}>
-            {!!user ? (
-              <>
-                <ListItemButton component={Link} href="/">
-                  <ListItemText primary="Homepage" />
-                </ListItemButton>
-                <ListItemButton component={Link} href={Routes.Booster}>
-                  <ListItemText primary="Open Boosters" />
-                </ListItemButton>
-                <ListItemButton component={Link} href={Routes.Gallery}>
-                  <ListItemText primary="My Collection" />
-                </ListItemButton>
-              </>
-            ) : (
-              <>
-                <ListItemButton component={Link} href={Routes.Login}>
-                  <ListItemText primary="Sign in" />
-                </ListItemButton>
-              </>
-            )}
+            <ListItemButton component={Link} href={Routes.Login}>
+              <ListItemIcon>
+                <AccountCircleIcon />
+              </ListItemIcon>
+              <ListItemText primary="Sign in" />
+            </ListItemButton>
           </List>
         </Box>
       </SwipeableDrawer>
@@ -74,18 +145,17 @@ const MobileHeaderInner: FC = () => {
 };
 
 const MobileHeader: FC = () => {
-  const isConfigured =
-    typeof window !== 'undefined' &&
+  const isStackConfigured = useMemo(() =>
     Boolean(
+      typeof window !== 'undefined' &&
+      (window as any).__STACK_CLIENT_APP__ &&
       process.env.NEXT_PUBLIC_STACK_PROJECT_ID &&
-        process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
-    );
+      process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
+    ),
+    [],
+  );
 
-  if (!isConfigured) {
-    return null;
-  }
-
-  return <MobileHeaderInner />;
+  return isStackConfigured ? <AuthenticatedMobileHeader /> : <SimpleMobileHeader />;
 };
 
 export default MobileHeader;
