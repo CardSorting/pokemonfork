@@ -13,11 +13,14 @@ import {
   Alert,
   Fade,
   Stack,
-  Chip
+  Chip,
+  Paper
 } from '@mui/material';
 import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Link from 'next/link';
+import OpenPackButton from '../../src/components/OpenPackButton';
+import BoosterCardBackSkeleton from '../../src/components/BoosterCardBack/Skeleton';
 import Routes from '@routes';
 import NextDynamic from 'next/dynamic';
 import GalleryCardSkeleton from '../../src/components/GalleryCard/Skeleton';
@@ -226,18 +229,42 @@ const ClientGalleryPage: FC = () => {
 
         {!loading && !error && cards.length === 0 && (
           <Fade in={true}>
-            <Box textAlign="center" py={8}>
-              <Typography variant="h5" gutterBottom color="text.secondary">
-                No cards in your collection yet
-              </Typography>
-              <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 500, mx: 'auto' }}>
-                Create your first custom Pokemon card or open booster packs to start building your collection!
-              </Typography>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center">
-                <Button component={Link} href={Routes.Creator} variant="contained" size="large">Create Your First Card</Button>
-                <Button component={Link} href="/booster" variant="outlined" size="large">Open Booster Pack</Button>
-              </Stack>
-            </Box>
+            <Paper
+              variant="outlined"
+              sx={{
+                p: { xs: 4, md: 6 },
+                borderStyle: 'dashed',
+                borderColor: 'divider',
+                bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : 'grey.50'),
+              }}
+            >
+              <Grid container spacing={4} alignItems="center" justifyContent="center">
+                <Grid item xs={12} md={5}>
+                  <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                    <BoosterCardBackSkeleton />
+                  </Box>
+                </Grid>
+                <Grid item xs={12} md={7}>
+                  <Box textAlign={{ xs: 'center', md: 'left' }}>
+                    <Typography variant="overline" color="text.secondary">
+                      Empty gallery
+                    </Typography>
+                    <Typography variant="h4" component="h2" gutterBottom>
+                      Start your collection
+                    </Typography>
+                    <Typography variant="body1" color="text.secondary" sx={{ mb: 3, maxWidth: 700 }}>
+                      Open a booster pack to reveal a set of randomized cards and begin building your personal gallery.
+                    </Typography>
+                    <Stack direction="row" spacing={1} sx={{ mb: 3, flexWrap: 'wrap' }} justifyContent={{ xs: 'center', md: 'flex-start' }}>
+                      <Chip label="Randomized pulls" size="small" variant="outlined" />
+                      <Chip label="Collect & share" size="small" variant="outlined" />
+                      <Chip label="Fast & fun" size="small" variant="outlined" />
+                    </Stack>
+                    <OpenPackButton label="Open a Booster Pack" variant="contained" size="large" />
+                  </Box>
+                </Grid>
+              </Grid>
+            </Paper>
           </Fade>
         )}
 

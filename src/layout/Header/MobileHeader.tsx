@@ -76,7 +76,7 @@ const AuthenticatedMobileHeader: FC = () => {
                   <ListItemIcon>
                     <AccountCircleIcon />
                   </ListItemIcon>
-                    <ListItemText primary="My Gallery" />
+                    <ListItemText primary="My Collection" />
                 </ListItemButton>
                 <ListItemButton onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>
