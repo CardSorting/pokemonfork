@@ -204,10 +204,26 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
       typeImgId: 11,
     };
     
+    // Map numeric typeId to human-readable type string for DB summary views
+    const TYPE_DISPLAY: Record<number, string> = {
+      1: 'Grass',
+      2: 'Fire',
+      3: 'Water',
+      4: 'Lightning',
+      5: 'Psychic',
+      6: 'Fighting',
+      7: 'Dark',
+      8: 'Metal',
+      9: 'Dragon',
+      10: 'Fairy',
+      11: 'Colorless',
+    };
+    const typeString = TYPE_DISPLAY[cardJson.typeId as number] || 'Colorless';
+
     // Insert the card
     const [created] = await db.insert(cards).values({
       name: cardJson.name,
-      type: 'Colorless',
+      type: typeString,
       supertype: 'Pokémon',
       rarity: 'Character Rare',
       hitpoints: cardJson.hitpoints,

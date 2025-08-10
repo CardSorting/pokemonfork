@@ -132,9 +132,24 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     typeImgId: 11,
   };
 
+  const TYPE_DISPLAY: Record<number, string> = {
+    1: 'Grass',
+    2: 'Fire',
+    3: 'Water',
+    4: 'Lightning',
+    5: 'Psychic',
+    6: 'Fighting',
+    7: 'Dark',
+    8: 'Metal',
+    9: 'Dragon',
+    10: 'Fairy',
+    11: 'Colorless',
+  };
+  const typeString = TYPE_DISPLAY[cardJson.typeId as number] || 'Colorless';
+
   const [created] = await db.insert(cards).values({
     name: cardJson.name,
-    type: 'Colorless',
+    type: typeString,
     supertype: 'Pokémon',
     rarity: 'Character Rare',
     hitpoints: cardJson.hitpoints,
