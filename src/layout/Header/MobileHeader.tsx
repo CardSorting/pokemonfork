@@ -15,7 +15,7 @@ import { useUser } from '@stackframe/stack';
 import Routes from '@routes';
 import { HamburgerFab } from './styles';
 
-const MobileHeader: FC = () => {
+const MobileHeaderInner: FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const user = useUser();
 
@@ -71,6 +71,21 @@ const MobileHeader: FC = () => {
       </SwipeableDrawer>
     </>
   );
+};
+
+const MobileHeader: FC = () => {
+  const isConfigured =
+    typeof window !== 'undefined' &&
+    Boolean(
+      process.env.NEXT_PUBLIC_STACK_PROJECT_ID &&
+        process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
+    );
+
+  if (!isConfigured) {
+    return null;
+  }
+
+  return <MobileHeaderInner />;
 };
 
 export default MobileHeader;
