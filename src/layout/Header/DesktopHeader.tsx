@@ -16,16 +16,11 @@ const DesktopHeader: FC = () => {
       <NavItems>
         {!!user ? (
           <>
-            {pathname !== Routes.Creator && (
-              <Button component={NextLink} href={Routes.Creator} color="inherit">
-                Create Card
-              </Button>
-            )}
             <Button component={NextLink} href={Routes.Booster} color="inherit">
-              Booster
+              Open Boosters
             </Button>
             <Button component={NextLink} href={Routes.Gallery} color="inherit">
-              My Gallery
+              My Collection
             </Button>
           </>
         ) : (
@@ -43,7 +38,7 @@ const DesktopHeader: FC = () => {
         {pathname === Routes.Home && !!user && (
           <Button
             component={NextLink}
-            href={Routes.Creator}
+            href={Routes.Booster}
             color="inherit"
             variant="outlined"
             sx={{ 
@@ -54,7 +49,7 @@ const DesktopHeader: FC = () => {
               }
             }}
           >
-            Get started now
+            Open Boosters
           </Button>
         )}
       </NavItems>

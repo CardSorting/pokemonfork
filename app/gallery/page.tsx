@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useEffect, useState } from 'react';
+import { FC, useEffect, useState, useCallback, useRef } from 'react';
 import { 
   Box, 
   Container, 
@@ -17,7 +17,12 @@ import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import Routes from '@routes';
-import GalleryCard from '../../src/components/GalleryCard';
+import dynamic from 'next/dynamic';
+import GalleryCardSkeleton from '../../src/components/GalleryCard/Skeleton';
+
+const GalleryCard = dynamic(() => import('../../src/components/GalleryCard'), {
+  loading: () => <GalleryCardSkeleton />,
+});
 
 interface UserCard {
   id: number;
@@ -44,30 +49,48 @@ const GalleryPage: FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'public' | 'private'>('all');
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const observer = useRef<IntersectionObserver>();
+
+  const fetchUserCards = useCallback(async () => {
+    if (!user || !hasMore) return;
+    setLoading(true);
+    try {
+      const limit = 20;
+      const response = await fetch(`/api/cards?userId=${user.id}&limit=${limit}&offset=${page * limit}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch cards');
+      }
+      const data = await response.json();
+      setCards(prev => {
+        const existingIds = new Set(prev.map(c => c.id));
+        const newCards = data.data.filter((c: UserCard) => !existingIds.has(c.id));
+        return [...prev, ...newCards];
+      });
+      setHasMore(data.data.length === limit);
+      setPage(prev => prev + 1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load cards');
+    } finally {
+      setLoading(false);
+    }
+  }, [user, page, hasMore]);
 
   useEffect(() => {
-    const fetchUserCards = async () => {
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const response = await fetch(`/api/cards?userId=${user.id}`);
-        if (!response.ok) {
-          throw new Error('Failed to fetch cards');
-        }
-        const data = await response.json();
-        setCards(data.data || []);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load cards');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchUserCards();
   }, [user]);
+
+  const lastCardElementRef = useCallback((node: HTMLElement | null) => {
+    if (loading) return;
+    if (observer.current) observer.current.disconnect();
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasMore) {
+        fetchUserCards();
+      }
+    });
+    if (node) observer.current.observe(node);
+  }, [loading, hasMore, fetchUserCards]);
 
   const handleShareCard = (card: UserCard) => {
     const primaryImage = card.imageData?.dataUrl || 
@@ -116,7 +139,7 @@ const GalleryPage: FC = () => {
     return (
       <>
         <SEO
-          title="My Gallery - Login Required"
+          title="My Colelction - Login Required"
           description="View and manage your custom Pokemon card collection"
         />
         <Container maxWidth="md" sx={{ py: 8, textAlign: 'center' }}>
@@ -124,7 +147,7 @@ const GalleryPage: FC = () => {
             Login Required
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-            You need to be logged in to view your card gallery.
+            You need to be logged in to view your card collection.
           </Typography>
           <Button
             component={Link}
@@ -149,7 +172,7 @@ const GalleryPage: FC = () => {
         {/* Header */}
         <Box sx={{ mb: 4 }}>
           <Typography variant="h3" component="h1" gutterBottom>
-            My Card Gallery
+            My Card Collection
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
             Your collection of custom Pokemon cards with complete styling and frames
@@ -216,15 +239,14 @@ const GalleryPage: FC = () => {
         </Box>
 
         {/* Loading State */}
-        {loading && (
-          <Box display="flex" justifyContent="center" alignItems="center" py={8}>
-            <Stack spacing={2} alignItems="center">
-              <CircularProgress size={48} />
-              <Typography variant="body1" color="text.secondary">
-                Loading your card collection...
-              </Typography>
-            </Stack>
-          </Box>
+        {loading && cards.length === 0 && (
+          <Grid container spacing={3}>
+            {Array.from(new Array(8)).map((_, index) => (
+              <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
+                <GalleryCardSkeleton />
+              </Grid>
+            ))}
+          </Grid>
         )}
 
         {/* Error State */}
@@ -242,7 +264,7 @@ const GalleryPage: FC = () => {
                 🎴
               </Typography>
               <Typography variant="h5" gutterBottom color="text.secondary">
-                No cards in your gallery yet
+                No cards in your collection yet
               </Typography>
               <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 500, mx: 'auto' }}>
                 Create your first custom Pokemon card or open booster packs to start building your collection!
@@ -270,16 +292,35 @@ const GalleryPage: FC = () => {
         )}
 
         {/* Cards Grid */}
-        {!loading && filteredCards.length > 0 && (
+        {filteredCards.length > 0 && (
           <Fade in={true}>
             <Grid container spacing={3}>
-              {filteredCards.map((card) => (
-                <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-                  <GalleryCard card={card} onShare={handleShareCard} />
-                </Grid>
-              ))}
+              {filteredCards.map((card, index) => {
+                if (filteredCards.length === index + 1) {
+                  return (
+                    <Grid item xs={12} sm={6} md={4} lg={3} key={card.id} ref={lastCardElementRef}>
+                      <GalleryCard card={card} onShare={handleShareCard} />
+                    </Grid>
+                  );
+                } else {
+                  return (
+                    <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+                      <GalleryCard card={card} onShare={handleShareCard} />
+                    </Grid>
+                  );
+                }
+              })}
             </Grid>
           </Fade>
+        )}
+        {loading && cards.length > 0 && (
+          <Grid container spacing={3} sx={{ mt: 3 }}>
+            {Array.from(new Array(4)).map((_, index) => (
+              <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
+                <GalleryCardSkeleton />
+              </Grid>
+            ))}
+          </Grid>
         )}
 
         {/* Filtered Empty State */}

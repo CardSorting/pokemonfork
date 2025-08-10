@@ -89,9 +89,26 @@ export async function POST(request: NextRequest) {
     }
     const cardJson = await cardRes.json();
 
-    // 2) Generate image (simple prompt with rarity flavor)
-    const rarityFinish = slot === 'rare' ? 'premium holofoil look' : slot === 'uncommon' ? 'semi-gloss look' : 'matte print look';
-    const prompt = `${cardJson.name} trading card illustration, ${rarityFinish}, dynamic lighting, high detail`;
+    // 2) Generate image
+    const promptRes = await fetch(`${baseUrl}/api/generate-image-prompt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pokemonName: cardJson.name,
+        typeId: cardJson.typeId,
+        rarity: slot,
+      }),
+      cache: 'no-store',
+    });
+
+    if (!promptRes.ok) {
+      // Advance index anyway to avoid getting stuck
+      await db.update(boosterUserState).set({ queueIndex: nextIndex, updatedAt: new Date() }).where(eq(boosterUserState.userId, currentUser.id));
+      return NextResponse.json({ error: 'Prompt generation failed' }, { status: 500 });
+    }
+
+    const { prompt } = await promptRes.json();
+
     const imgRes = await fetch(`${baseUrl}/api/generate-images`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

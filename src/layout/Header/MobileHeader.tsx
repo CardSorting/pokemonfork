@@ -52,14 +52,11 @@ const MobileHeader: FC = () => {
                 <ListItemButton component={Link} href="/">
                   <ListItemText primary="Homepage" />
                 </ListItemButton>
-                <ListItemButton component={Link} href={Routes.Creator}>
-                  <ListItemText primary="Create Card" />
-                </ListItemButton>
                 <ListItemButton component={Link} href={Routes.Booster}>
-                  <ListItemText primary="Booster" />
+                  <ListItemText primary="Open Boosters" />
                 </ListItemButton>
                 <ListItemButton component={Link} href={Routes.Gallery}>
-                  <ListItemText primary="My Gallery" />
+                  <ListItemText primary="My Collection" />
                 </ListItemButton>
               </>
             ) : (

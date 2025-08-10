@@ -291,7 +291,7 @@ const CardDetailPage: FC = () => {
           href="/gallery"
           variant="outlined"
         >
-          Back to Gallery
+          Back to My Collection
         </Button>
       </Container>
     );
@@ -326,7 +326,7 @@ const CardDetailPage: FC = () => {
                 }
               }}
             >
-              Back to Gallery
+              Back to My Collection
             </Button>
             
             <Stack direction="row" spacing={1}>

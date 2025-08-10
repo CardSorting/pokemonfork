@@ -31,31 +31,31 @@ const HomePage: FC = () => {
   const features = [
     {
       icon: <AutoAwesome />,
-      title: 'AI-Powered Generation',
-      description: 'Create authentic Pokémon cards with intelligent AI assistance',
+      title: 'Instant Booster Packs',
+      description: 'Open digital booster packs and discover what cards you\'ll get.',
     },
     {
       icon: <Speed />,
       title: 'Lightning Fast',
-      description: 'Generate professional cards in seconds, not hours',
+      description: 'Get your cards in seconds, not hours.',
     },
     {
       icon: <Palette />,
-      title: 'Full Customization',
-      description: 'Complete control over every aspect of your card design',
+      title: 'Build Your Collection',
+      description: 'Collect your favorite cards and build your dream deck.',
     },
     {
       icon: <Share />,
       title: 'Easy Sharing',
-      description: 'Export high-quality images and share instantly',
+      description: 'Show off your pulls to your friends with a single click.',
     },
   ];
 
   return (
     <>
       <SEO
-        fullTitle="PlayMoreTCG.com | AI-Powered Pokémon Card Creator"
-        description="Create stunning custom Pokémon cards in seconds with AI. Professional templates, authentic styling, and instant generation."
+        fullTitle="PlayMoreTCG.com | AI-Powered Pokémon Booster Pack Opener"
+        description="Open stunning custom Pokémon booster packs in seconds with AI. Discover rare cards, build your collection, and share with your friends."
       />
       {/* Hero Section */}
       <Box
@@ -83,7 +83,7 @@ const HomePage: FC = () => {
                   WebkitTextFillColor: 'transparent',
                 }}
               >
-                Create Epic Pokémon Cards with AI
+                Open Epic Pokémon Booster Packs with AI
               </Typography>
               
               <Typography
@@ -91,14 +91,13 @@ const HomePage: FC = () => {
                 color="text.secondary"
                 sx={{ mb: 4, lineHeight: 1.6 }}
               >
-                Design professional custom Pokémon cards in seconds using our
-                AI-powered creator. Upload your artwork, let AI generate stats,
-                and customize to perfection.
+                Experience the thrill of opening virtual booster packs. Our AI
+                generates unique cards for you to collect and trade.
               </Typography>
 
               <Button
                 component={Link}
-                href={user ? Routes.Creator : Routes.Login}
+                href={user ? Routes.Booster : Routes.Login}
                 variant="contained"
                 size="large"
                 sx={{
@@ -113,7 +112,7 @@ const HomePage: FC = () => {
                   },
                 }}
               >
-                Start Creating
+                Open a Pack
               </Button>
             </Grid>
 
@@ -126,7 +125,7 @@ const HomePage: FC = () => {
               >
                 <Image
                   src={banner}
-                  alt="Pokémon Card Creator Preview"
+                  alt="Pokémon Booster Pack Opening"
                   style={{
                     maxWidth: '100%',
                     height: 'auto',
@@ -151,7 +150,7 @@ const HomePage: FC = () => {
             mb: 6,
           }}
         >
-          Why Choose Our Creator?
+          Why Open Our Booster Packs?
         </Typography>
 
         <Grid container spacing={4}>
@@ -214,7 +213,7 @@ const HomePage: FC = () => {
               mb: 3,
             }}
           >
-            Ready to Create Your Dream Cards?
+            Ready to Open Your First Pack?
           </Typography>
           
           <Typography
@@ -222,12 +221,12 @@ const HomePage: FC = () => {
             color="text.secondary"
             sx={{ mb: 4, fontSize: '1.1rem' }}
           >
-            Join thousands of creators making amazing Pokémon cards
+            Join thousands of collectors opening amazing Pokémon cards
           </Typography>
 
           <Button
             component={Link}
-            href={user ? Routes.Creator : Routes.Login}
+            href={user ? Routes.Booster : Routes.Login}
             variant="contained"
             size="large"
             sx={{

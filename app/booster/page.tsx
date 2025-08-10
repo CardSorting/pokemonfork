@@ -3,6 +3,7 @@
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar, Box, Button, Card as MuiCard, CardContent, CircularProgress, Grid, LinearProgress, Snackbar, Stack, Tooltip, Typography, Fade, Zoom, keyframes } from '@mui/material';
 import Link from 'next/link';
+import BoosterCardBackSkeleton from '../../src/components/BoosterCardBack/Skeleton';
 import { useUser } from '@stackframe/stack';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { makeCanvas } from '@cardEditor/cardOptions/components/atoms/CardDownloader/utils';
@@ -509,7 +510,6 @@ const BoosterPage: FC = () => {
                         variant="contained" 
                         onClick={openSingle} 
                         disabled={isBusy || !user?.id}
-                        startIcon={drawing ? <CircularProgress size={16} color="inherit" /> : null}
                         sx={{
                           minWidth: 120,
                           boxShadow: '0 4px 16px rgba(25, 118, 210, 0.3)',
@@ -530,7 +530,7 @@ const BoosterPage: FC = () => {
                       </Button>
                     </span>
                   </Tooltip>
-                  <Button component={Link} href={Routes.Gallery} variant="text">My Gallery</Button>
+                  <Button component={Link} href={Routes.Gallery} variant="text">My Collection</Button>
                 </Stack>
               </Stack>
 
@@ -542,121 +542,14 @@ const BoosterPage: FC = () => {
                 </Fade>
               )}
 
-              {/* Enhanced Loading Phase Indicator */}
               {drawing && (
                 <Fade in={drawing}>
                   <Box sx={{ mb: 4, textAlign: 'center' }}>
-                    <Stack spacing={3} alignItems="center">
-                      {/* Progress Circle with Percentage */}
-                      <Box sx={{ position: 'relative' }}>
-                        <CircularProgress 
-                          variant="determinate"
-                          value={loadingProgress}
-                          size={100} 
-                          thickness={3}
-                          sx={{ 
-                            color: loadingPhase === 'opening' ? 'primary.main' : 
-                                   loadingPhase === 'generating' ? 'secondary.main' : 'success.main',
-                            '& .MuiCircularProgress-circle': {
-                              transition: 'stroke-dashoffset 0.3s ease-in-out',
-                            },
-                          }}
-                        />
-                        <CircularProgress 
-                          size={100} 
-                          thickness={3}
-                          sx={{ 
-                            color: 'rgba(255,255,255,0.1)',
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                          }}
-                        />
-                        <Box
-                          sx={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            bottom: 0,
-                            right: 0,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                          }}
-                        >
-                          <Typography 
-                            variant="h4" 
-                            sx={{ 
-                              fontWeight: 'bold',
-                              fontSize: '1.8rem',
-                              animation: loadingPhase === 'generating' ? 'bounce 1s infinite' : 'none',
-                              '@keyframes bounce': {
-                                '0%, 100%': { transform: 'scale(1)' },
-                                '50%': { transform: 'scale(1.1)' },
-                              },
-                            }}
-                          >
-                            {loadingPhase === 'opening' ? '📦' : 
-                             loadingPhase === 'generating' ? '✨' : '🎴'}
-                          </Typography>
-                          <Typography variant="caption" sx={{ fontWeight: 600, mt: 0.5 }}>
-                            {Math.round(loadingProgress)}%
-                          </Typography>
-                        </Box>
-                      </Box>
-
-                      {/* Dynamic Status Information */}
-                      <Stack spacing={1.5} alignItems="center" sx={{ minHeight: 80 }}>
-                        <Typography variant="h5" sx={{ 
-                          fontWeight: 700,
-                          background: loadingPhase === 'opening' ? 'linear-gradient(45deg, #1976d2, #42a5f5)' : 
-                                     loadingPhase === 'generating' ? 'linear-gradient(45deg, #9c27b0, #e1bee7)' : 
-                                     'linear-gradient(45deg, #2e7d32, #66bb6a)',
-                          WebkitBackgroundClip: 'text',
-                          WebkitTextFillColor: 'transparent',
-                        }}>
-                          {loadingPhase === 'opening' ? 'Opening Pack...' : 
-                           loadingPhase === 'generating' ? 'Generating Card...' : 
-                           'Card Ready!'}
-                        </Typography>
-                        
-                        <Fade in={!!dynamicMessage} key={dynamicMessage}>
-                          <Typography variant="body1" color="text.secondary" sx={{ 
-                            fontWeight: 500,
-                            textAlign: 'center',
-                            minHeight: 24,
-                            display: 'flex',
-                            alignItems: 'center',
-                            animation: 'fadeInUp 0.5s ease-out',
-                            '@keyframes fadeInUp': {
-                              '0%': { opacity: 0, transform: 'translateY(10px)' },
-                              '100%': { opacity: 1, transform: 'translateY(0)' },
-                            },
-                          }}>
-                            {dynamicMessage}
-                          </Typography>
-                        </Fade>
-
-                        {/* Step Indicators */}
-                        {loadingPhase === 'generating' && (
-                          <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
-                            {loadingMessages.generating.map((_, index) => (
-                              <Box
-                                key={index}
-                                sx={{
-                                  width: 8,
-                                  height: 8,
-                                  borderRadius: '50%',
-                                  backgroundColor: index <= loadingStep ? 'secondary.main' : 'rgba(255,255,255,0.2)',
-                                  transition: 'all 0.3s ease',
-                                  transform: index === loadingStep ? 'scale(1.3)' : 'scale(1)',
-                                }}
-                              />
-                            ))}
-                          </Box>
-                        )}
-                      </Stack>
+                    <Stack spacing={2} alignItems="center">
+                      <LinearProgress variant="determinate" value={loadingProgress} sx={{ width: '100%', height: '10px', borderRadius: '5px' }} />
+                      <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
+                        {dynamicMessage}
+                      </Typography>
                     </Stack>
                   </Box>
                 </Fade>
@@ -677,119 +570,10 @@ const BoosterPage: FC = () => {
                     </Box>
                   </Fade>
                 )}
-                {/* Skeleton Card Loading State */}
-                {drawing && loadingPhase === 'generating' && (
+                {drawing && (
                   <Fade in={true}>
-                    <Box sx={{ 
-                      display: 'flex', 
-                      justifyContent: 'center', 
-                      mb: 3,
-                      position: 'relative',
-                    }}>
-                      <Box sx={{
-                        width: { xs: 280, md: 350 },
-                        height: { xs: 390, md: 490 },
-                        borderRadius: 3,
-                        background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
-                        backdropFilter: 'blur(10px)',
-                        border: '1px solid rgba(255,255,255,0.2)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        p: 2,
-                        position: 'relative',
-                        overflow: 'hidden',
-                        '&::before': {
-                          content: '""',
-                          position: 'absolute',
-                          top: 0,
-                          left: '-100%',
-                          width: '100%',
-                          height: '100%',
-                          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
-                          animation: 'shimmer 2s infinite linear',
-                        },
-                        '@keyframes shimmer': {
-                          '0%': { left: '-100%' },
-                          '100%': { left: '100%' },
-                        },
-                      }}>
-                        {/* Card Header Skeleton */}
-                        <Stack spacing={1.5}>
-                          <Box sx={{ 
-                            height: 24, 
-                            background: 'linear-gradient(90deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 100%)',
-                            borderRadius: 1,
-                            width: '70%',
-                          }} />
-                          
-                          {/* Card Image Area Skeleton */}
-                          <Box sx={{
-                            height: { xs: 200, md: 250 },
-                            background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 100%)',
-                            borderRadius: 2,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            position: 'relative',
-                          }}>
-                            <Typography sx={{ 
-                              fontSize: { xs: '3rem', md: '4rem' },
-                              opacity: 0.3,
-                              animation: 'pulse 2s infinite',
-                              '@keyframes pulse': {
-                                '0%, 100%': { opacity: 0.3 },
-                                '50%': { opacity: 0.1 },
-                              },
-                            }}>
-                              🎴
-                            </Typography>
-                          </Box>
-                          
-                          {/* Card Stats Skeleton */}
-                          <Stack spacing={1}>
-                            <Box sx={{ 
-                              height: 16, 
-                              background: 'linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%)',
-                              borderRadius: 1,
-                              width: '50%',
-                            }} />
-                            <Box sx={{ 
-                              height: 12, 
-                              background: 'linear-gradient(90deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)',
-                              borderRadius: 1,
-                              width: '80%',
-                            }} />
-                            <Box sx={{ 
-                              height: 12, 
-                              background: 'linear-gradient(90deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)',
-                              borderRadius: 1,
-                              width: '60%',
-                            }} />
-                          </Stack>
-                        </Stack>
-                        
-                        {/* Floating generation particles */}
-                        {[...Array(8)].map((_, i) => (
-                          <Box
-                            key={i}
-                            sx={{
-                              position: 'absolute',
-                              width: 4,
-                              height: 4,
-                              borderRadius: '50%',
-                              background: 'rgba(255,255,255,0.6)',
-                              top: `${10 + Math.random() * 80}%`,
-                              left: `${10 + Math.random() * 80}%`,
-                              animation: `float ${1 + Math.random() * 2}s ease-in-out infinite`,
-                              animationDelay: `${Math.random() * 2}s`,
-                              '@keyframes float': {
-                                '0%, 100%': { transform: 'translateY(0px) scale(1)', opacity: 0.6 },
-                                '50%': { transform: 'translateY(-20px) scale(1.5)', opacity: 0.2 },
-                              },
-                            }}
-                          />
-                        ))}
-                      </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+                      <BoosterCardBackSkeleton />
                     </Box>
                   </Fade>
                 )}
@@ -947,7 +731,7 @@ const BoosterPage: FC = () => {
                               fontWeight: 600,
                               fontSize: { xs: '0.65rem', md: '0.75rem' }
                             }}>
-                              POKÉMON AI
+                              POKÉMON Art Card
                             </Typography>
                             <Typography variant="h5" sx={{ 
                               fontWeight: 900, 
@@ -964,7 +748,7 @@ const BoosterPage: FC = () => {
                               fontWeight: 500,
                               fontSize: { xs: '0.65rem', md: '0.75rem' }
                             }}>
-                              AI Generated Cards
+                              Unique 1 of 1 Cards
                             </Typography>
                           </Stack>
                         </Box>
@@ -985,7 +769,7 @@ const BoosterPage: FC = () => {
                           }}
                         >
                           <Typography variant="caption" sx={{ fontWeight: 900, letterSpacing: 1.5, fontSize: '0.7rem' }}>
-                            ✨ AI POWERED ✨
+                            ✨ Limited Edition ✨
                           </Typography>
                         </Box>
                         {/* Floating particles effect */}
