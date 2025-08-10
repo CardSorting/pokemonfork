@@ -6,36 +6,93 @@ export const makeCanvas = async (
   cardId: string,
 ): Promise<HTMLCanvasElement | undefined> => {
   console.log('makeCanvas called with cardId:', cardId);
-  
-  const tempDiv = document.querySelector('#temp') as HTMLElement | null;
-  const originalDiv = document.querySelector(
-    `#${cardId}`,
-  ) as HTMLElement | null;
+
+  const originalDiv = document.querySelector(`#${cardId}`) as HTMLElement | null;
 
   console.log('makeCanvas element check:', {
-    tempDiv: !!tempDiv,
     originalDiv: !!originalDiv,
-    tempDivContent: tempDiv ? 'found' : 'missing',
     originalDivContent: originalDiv ? 'found' : 'missing'
   });
 
-  if (!tempDiv || !originalDiv) {
-    console.error('makeCanvas failed: missing elements', { tempDiv: !!tempDiv, originalDiv: !!originalDiv });
+  if (!originalDiv) {
+    console.error('makeCanvas failed: missing #card element');
     return undefined;
   }
 
-  const div = originalDiv.cloneNode(true) as HTMLCanvasElement;
-  console.log('Cloned div created');
-  
-  // Add the cloned div to the DOM in an invisible div
-  tempDiv.append(div);
-  console.log('Cloned div appended to temp container');
+  // Create an offscreen container so layout can compute real dimensions
+  const container = document.createElement('div');
+  container.style.position = 'fixed';
+  container.style.left = '-10000px';
+  container.style.top = '0px';
+  container.style.opacity = '0';
+  container.style.pointerEvents = 'none';
+  container.style.zIndex = '-1';
+  document.body.appendChild(container);
 
-  // Set desired css attributes
+  const div = originalDiv.cloneNode(true) as HTMLDivElement;
+  container.appendChild(div);
+
+  // Set desired css attributes on the clone
   div.style.width = `${cardImgWidth}px`;
   div.style.height = `${cardImgHeight}px`;
   div.style.fontSize = `${baseFontSize}px`;
-  
+
+  // Rewrite external resources to same-origin proxy to avoid CORS taint
+  try {
+    const sameOrigin = window.location.origin;
+
+    // Helper to decide if url is external http(s)
+    const isExternal = (url: string) => {
+      try {
+        if (!url || url.startsWith('data:')) return false;
+        const u = new URL(url, sameOrigin);
+        return u.origin !== sameOrigin;
+      } catch {
+        return false;
+      }
+    };
+
+    // Rewrite <img>
+    const images = Array.from(div.querySelectorAll('img')) as HTMLImageElement[];
+    images.forEach((img) => {
+      const src = img.getAttribute('src') || '';
+      if (isExternal(src)) {
+        const proxied = `/api/image-proxy?url=${encodeURIComponent(new URL(src, sameOrigin).toString())}`;
+        img.setAttribute('src', proxied);
+      }
+    });
+
+    // Rewrite background-image urls via inline style override
+    const allElements = Array.from(div.querySelectorAll('*')) as HTMLElement[];
+    allElements.forEach((el) => {
+      const style = window.getComputedStyle(el);
+      const bg = style.backgroundImage;
+      if (bg && bg.includes('url(')) {
+        const urlMatches = Array.from(bg.matchAll(/url\(("|')?(.*?)("|')?\)/g));
+        if (urlMatches.length > 0) {
+          let replaced = bg;
+          urlMatches.forEach((m) => {
+            const rawUrl = m[2];
+            if (isExternal(rawUrl)) {
+              const absolute = new URL(rawUrl, sameOrigin).toString();
+              const proxied = `url(/api/image-proxy?url=${encodeURIComponent(absolute)})`;
+              replaced = replaced.replace(m[0], proxied);
+            }
+          });
+          if (replaced !== bg) {
+            el.style.backgroundImage = replaced;
+          }
+        }
+      }
+    });
+  } catch (e) {
+    console.warn('Resource rewrite skipped:', e);
+  }
+
+  // Allow the browser to layout the offscreen element
+  await new Promise(requestAnimationFrame);
+  await new Promise(requestAnimationFrame);
+
   console.log('Canvas generation settings:', {
     cardImgWidth,
     cardImgHeight,
@@ -45,10 +102,14 @@ export const makeCanvas = async (
   });
 
   try {
+    const width = div.clientWidth || cardImgWidth;
+    const height = div.clientHeight || cardImgHeight;
     const canvas = await toCanvas(div, {
       backgroundColor: 'transparent',
-      height: div.clientHeight,
-      width: div.clientWidth,
+      height,
+      width,
+      cacheBust: true,
+      fetchRequestInit: { mode: 'cors', credentials: 'omit' },
     });
     
     console.log('Canvas generated successfully:', {
@@ -56,14 +117,19 @@ export const makeCanvas = async (
       canvasHeight: canvas.height
     });
 
-    // Remove the cloned div from the dom
-    div.remove();
-    console.log('Cleanup: cloned div removed');
+    // Cleanup offscreen container
+    container.remove();
+    console.log('Cleanup: offscreen container removed');
     
     return canvas;
   } catch (error) {
-    console.error('Error during canvas generation:', error);
-    div.remove(); // Cleanup on error
+    try {
+      console.error('Error during canvas generation:', error instanceof Error ? { message: error.message, stack: error.stack } : error);
+    } catch {
+      console.error('Error during canvas generation (stringified):', String(error));
+    }
+    // Ensure cleanup
+    container.remove();
     return undefined;
   }
 };
