@@ -40,6 +40,7 @@ export const makeCanvas = async (
   // Rewrite external resources to same-origin proxy to avoid CORS taint
   try {
     const sameOrigin = window.location.origin;
+    const cacheBuster = String(Date.now());
 
     // Helper to decide if url is external http(s)
     const isExternal = (url: string) => {
@@ -52,14 +53,26 @@ export const makeCanvas = async (
       }
     };
 
+    // Helper to append cache-busting param
+    const withCb = (u: string): string => {
+      try {
+        const urlObj = new URL(u, sameOrigin);
+        urlObj.searchParams.set('_cb', cacheBuster);
+        return urlObj.toString();
+      } catch {
+        return u;
+      }
+    };
+
     // Rewrite <img>
     const images = Array.from(div.querySelectorAll('img')) as HTMLImageElement[];
     images.forEach((img) => {
       const src = img.getAttribute('src') || '';
-      if (isExternal(src)) {
-        const proxied = `/api/image-proxy?url=${encodeURIComponent(new URL(src, sameOrigin).toString())}`;
-        img.setAttribute('src', proxied);
-      }
+      const absolute = (() => { try { return new URL(src, sameOrigin).toString(); } catch { return src; } })();
+      const finalUrl = isExternal(absolute)
+        ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}`
+        : withCb(absolute);
+      img.setAttribute('src', finalUrl);
     });
 
     // If an element exposes a background source, force stretch-fill for canvas rendering
@@ -67,10 +80,10 @@ export const makeCanvas = async (
     bgEls.forEach((el) => {
       const rawUrl = el.getAttribute('data-bg-src') || '';
       if (!rawUrl) return;
-      const absolute = new URL(rawUrl, sameOrigin).toString();
+      const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
       const finalUrl = isExternal(absolute)
-        ? `/api/image-proxy?url=${encodeURIComponent(absolute)}`
-        : absolute;
+        ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}`
+        : withCb(absolute);
       el.style.backgroundImage = `url(${finalUrl})`;
       el.style.backgroundSize = '100% 100%'; // stretch and fill
       el.style.backgroundPosition = 'center';
@@ -89,9 +102,13 @@ export const makeCanvas = async (
           urlMatches.forEach((m) => {
             const rawUrl = m[2];
             if (isExternal(rawUrl)) {
-              const absolute = new URL(rawUrl, sameOrigin).toString();
-              const proxied = `url(/api/image-proxy?url=${encodeURIComponent(absolute)})`;
+              const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
+              const proxied = `url(/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster})`;
               replaced = replaced.replace(m[0], proxied);
+            } else {
+              const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
+              const withCache = `url(${withCb(absolute)})`;
+              replaced = replaced.replace(m[0], withCache);
             }
           });
           if (replaced !== bg) {

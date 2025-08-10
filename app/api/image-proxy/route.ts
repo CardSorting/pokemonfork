@@ -19,6 +19,10 @@ export async function GET(request: NextRequest) {
       return new NextResponse('Blocked host', { status: 400 });
     }
 
+    // Append cache-busting token if provided
+    const cb = searchParams.get('_cb');
+    if (cb) parsed.searchParams.set('_cb', cb);
+
     const res = await fetch(parsed.toString(), {
       // Do not forward cookies/credentials
       headers: { 'User-Agent': 'ImageProxy/1.0' },
@@ -40,8 +44,8 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         'Content-Type': ct,
-        // Short cache to avoid hotlink issues but reduce repeated fetches
-        'Cache-Control': 'public, max-age=600',
+        // Short cache; still respect cache buster for fresh pulls
+        'Cache-Control': 'public, max-age=120, stale-while-revalidate=300',
         'Vary': 'Accept-Encoding',
       },
     });
