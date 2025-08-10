@@ -4,14 +4,18 @@ import { boosterJobs } from '../../../../src/db/schema/booster-jobs';
 import { eq } from 'drizzle-orm';
 import { stackServerApp } from '../../../../stack';
 
-export async function GET(request: Request, { params }: any) {
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
     const currentUser = await stackServerApp.getUser();
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const jobId = parseInt(params.id, 10);
+    const { id } = await params;
+    const jobId = parseInt(id, 10);
     if (isNaN(jobId)) {
       return NextResponse.json({ error: 'Invalid job ID' }, { status: 400 });
     }
