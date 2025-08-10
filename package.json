@@ -18,7 +18,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "worker:booster": "tsx src/features/booster-queue/worker.ts"
+    "worker:booster": "tsx src/features/booster-queue/worker.ts",
+    "worker:booster:standalone": "DISABLE_BOOSTER_WORKER=true next dev & tsx src/features/booster-queue/worker.ts"
   },
   "eslintConfig": {
     "extends": [
@@ -50,8 +51,11 @@
     "@mui/system": "^5.7.0",
     "@neondatabase/serverless": "^1.0.1",
     "@stackframe/stack": "^2.8.25",
+    "@types/amqplib": "^0.10.7",
+    "amqplib": "^0.10.8",
     "compress-images": "^2.0.5",
     "cookies-next": "^2.1.1",
+    "dotenv": "^16.4.5",
     "drizzle-orm": "^0.44.4",
     "fs-extra": "^10.1.0",
     "html-react-parser": "^3.0.1",
@@ -66,9 +70,7 @@
     "react-easy-crop": "^4.4.0",
     "typescript": "^5.8.3",
     "usehooks-ts": "^2.5.2",
-    "web-vitals": "^2.1.4",
-    "ioredis": "^5.4.1",
-    "dotenv": "^16.4.5"
+    "web-vitals": "^2.1.4"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "^12.1.4",

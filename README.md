@@ -19,6 +19,13 @@ PlayMoreTCG.com lets you create your own custom Pokémon cards in the modern Swo
 - To fix possible lint errors in the code, run `npm run lint:fix`
 - To optimize all images in the assets folder, run `npm run optimize:images`
 
+### Booster Queue Worker
+The booster pack opening queue worker starts automatically with the Next.js app. For more control:
+- To run worker separately: `npm run worker:booster`
+- To disable auto-start: Set `DISABLE_BOOSTER_WORKER=true` in environment
+- To check worker status: Visit `/api/worker-status`
+- See [Worker Documentation](./docs/WORKER_STARTUP.md) for details
+
 ## Adding new cards
 In order to add new cards, set icons, rarity icons or rotation icons, a few steps are required. Here is an example of adding a new set icon:
 1. Add the set icon data to the [data file](.\src\features\cardEditor\cardOptions\setIcon\data.ts) and make sure to add it to the export array

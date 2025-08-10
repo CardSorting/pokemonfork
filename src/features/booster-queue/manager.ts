@@ -1,4 +1,4 @@
-import { redis, BOOSTER_QUEUE_KEY } from './redis';
+import { getChannel, BOOSTER_QUEUE_NAME } from './amqp';
 
 export type Job = {
   id: number;
@@ -8,8 +8,15 @@ export type Job = {
 
 export async function addJobToQueue(job: Job) {
   console.log(`[Manager] Adding new job ${job.id} to queue.`);
-  await redis.lpush(BOOSTER_QUEUE_KEY, JSON.stringify(job));
-  console.log(`[Manager] Job ${job.id} added to Redis queue.`);
+  
+  const channel = await getChannel();
+  const message = Buffer.from(JSON.stringify(job));
+  
+  // Send message to the queue
+  // persistent: true makes the message survive broker restart
+  channel.sendToQueue(BOOSTER_QUEUE_NAME, message, { persistent: true });
+  
+  console.log(`[Manager] Job ${job.id} added to LavinMQ queue.`);
 }
 
-console.log('[Manager] Redis Job Manager initialized.');
+console.log('[Manager] LavinMQ Job Manager initialized.');
