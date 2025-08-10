@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cardQueries } from '../../../../src/db/queries';
 import { dbUtils } from '../../../../src/db/utils';
+import { backblazeStorage } from '../../../../src/utils/storage/backblaze';
 import type { UpdateCardRequest } from '../../../../src/db/types';
 
 export async function GET(
@@ -78,18 +79,52 @@ export async function PUT(
       );
     }
 
-    // If updating imageData, merge with existing to preserve generated images array
+    // If updating imageData, handle dataUrl → WebP upload to object storage and merge
     if (updateData.imageData) {
       const existing = await cardQueries.getById(cardId);
-      if (existing && typeof existing.imageData === 'object' && existing.imageData !== null) {
-        const existingImageData = existing.imageData as any;
-        const incomingImageData = updateData.imageData as any;
-        updateData.imageData = {
-          ...existingImageData,
-          ...incomingImageData,
-          generated: incomingImageData.generated ?? existingImageData.generated,
-        } as any;
+      const existingImageData = (existing?.imageData ?? {}) as any;
+      const incomingImageData = updateData.imageData as any;
+
+      let uploadedMainUrl: string | null = null;
+      let uploadedThumbUrl: string | null = null;
+
+      // If a canvas dataUrl is provided, transcode to WebP and upload
+      if (incomingImageData.dataUrl) {
+        try {
+          if (backblazeStorage.isConfigured()) {
+            const { url, thumbUrl } = await backblazeStorage.uploadImageVariantsFromDataUrl(
+              incomingImageData.dataUrl,
+              { keyPrefix: `cards/${cardId}`, webpQuality: 82, thumbWidth: 480 },
+            );
+            uploadedMainUrl = url;
+            uploadedThumbUrl = thumbUrl;
+          }
+        } catch (e) {
+          console.error('Failed to upload image to object storage:', e);
+          // If upload fails, we intentionally do not persist dataUrl to DB to avoid huge rows
+        }
       }
+
+      // Build merged imageData without dataUrl field
+      const nextGenerated: string[] = [];
+      const nextThumbs: string[] = [];
+
+      if (uploadedMainUrl) nextGenerated.push(uploadedMainUrl);
+      if (Array.isArray(incomingImageData.generated)) nextGenerated.push(...incomingImageData.generated);
+      if (Array.isArray(existingImageData.generated)) nextGenerated.push(...existingImageData.generated);
+
+      if (uploadedThumbUrl) nextThumbs.push(uploadedThumbUrl);
+      if (Array.isArray(incomingImageData.thumbs)) nextThumbs.push(...incomingImageData.thumbs);
+      if (Array.isArray(existingImageData.thumbs)) nextThumbs.push(...existingImageData.thumbs);
+
+      const { dataUrl: _omit, ...incomingRest } = incomingImageData;
+
+      updateData.imageData = {
+        ...existingImageData,
+        ...incomingRest,
+        ...(nextGenerated.length > 0 ? { generated: nextGenerated } : {}),
+        ...(nextThumbs.length > 0 ? { thumbs: nextThumbs } : {}),
+      } as any;
     }
 
     const updatedCard = await cardQueries.update(cardId, updateData as any);
