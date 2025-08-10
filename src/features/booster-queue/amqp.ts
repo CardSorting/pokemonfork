@@ -1,5 +1,3 @@
-import * as amqp from 'amqplib';
-
 const amqpUrl = process.env.AMQP_URL || 'amqps://dicawmpw:hJrWMzTCzoVLiT0yZwJ_kfQ0NWbIoSAD@possum.lmq.cloudamqp.com/dicawmpw';
 
 if (!amqpUrl) {
@@ -8,15 +6,22 @@ if (!amqpUrl) {
 
 export const BOOSTER_QUEUE_NAME = 'booster_queue';
 
-let connection: amqp.Connection | null = null;
-let channel: amqp.Channel | null = null;
+let connection: any = null;
+let channel: any = null;
 
-export async function getConnection(): Promise<amqp.Connection> {
+async function loadAmqp(): Promise<any> {
+  // Use dynamic import to avoid type conflicts between Promise and callback APIs
+  const mod = await import('amqplib');
+  return mod as any;
+}
+
+export async function getConnection(): Promise<any> {
   if (!connection) {
+    const amqp = await loadAmqp();
     connection = await amqp.connect(amqpUrl);
     console.log('[AMQP] Connected to LavinMQ/RabbitMQ');
     
-    connection.on('error', (err) => {
+    connection.on('error', (err: unknown) => {
       console.error('[AMQP] Connection error:', err);
       connection = null;
       channel = null;
@@ -31,7 +36,7 @@ export async function getConnection(): Promise<amqp.Connection> {
   return connection;
 }
 
-export async function getChannel(): Promise<amqp.Channel> {
+export async function getChannel(): Promise<any> {
   if (!channel) {
     const conn = await getConnection();
     channel = await conn.createChannel();

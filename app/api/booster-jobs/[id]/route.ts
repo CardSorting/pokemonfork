@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { db } from '../../../../src/db';
 import { boosterJobs } from '../../../../src/db/schema/booster-jobs';
 import { eq } from 'drizzle-orm';
 import { stackServerApp } from '../../../../stack';
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: Request, { params }: any) {
   try {
     const currentUser = await stackServerApp.getUser({ tokenStore: request });
     if (!currentUser) {
