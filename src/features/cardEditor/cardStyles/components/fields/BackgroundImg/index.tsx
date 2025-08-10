@@ -8,7 +8,7 @@ const BackgroundImg: FC = () => {
   if (!backgroundImg) return null;
 
   return (
-    <Wrapper>
+    <Wrapper data-bg-src={backgroundImg.src}>
       <StyledCroppedImg {...backgroundImg} />
     </Wrapper>
   );
