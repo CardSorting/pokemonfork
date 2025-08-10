@@ -1,4 +1,5 @@
 import { db } from './index';
+import { sql as drizzleSql } from 'drizzle-orm';
 import type { DbStatus, PaginatedResponse } from './types';
 
 // Database connection utilities
@@ -6,8 +7,8 @@ export const dbUtils = {
   // Test database connection
   testConnection: async (): Promise<DbStatus> => {
     try {
-      // Simple query to test connection
-      await db.execute('SELECT 1');
+      // Simple query to test connection (use Drizzle SQL for Neon HTTP driver)
+      await db.execute(drizzleSql`select 1`);
       return {
         connected: true,
         timestamp: new Date(),

@@ -1,20 +1,33 @@
 #!/usr/bin/env npx tsx
 
-import { dbUtils } from '../src/db/utils';
-import { cardQueries, userQueries } from '../src/db/queries';
+// Load environment variables from .env.local for local testing BEFORE any DB imports
+import * as dotenv from 'dotenv';
+dotenv.config({ path: '.env.local' });
 
 async function testDatabase() {
   console.log('🧪 Testing database connection and setup...\n');
 
   try {
+    const { dbUtils } = await import('../src/db/utils');
+    const { cardQueries, userQueries } = await import('../src/db/queries');
+
     // Test connection
     console.log('1. Testing database connection...');
     const status = await dbUtils.testConnection();
-    
+
     if (status.connected) {
       console.log('✅ Database connection successful');
     } else {
       console.log('❌ Database connection failed:', status.error);
+      // Extra diagnostics
+      try {
+        const { db } = await import('../src/db');
+        const { sql } = await import('drizzle-orm');
+        await db.execute(sql`select version()`);
+      } catch (e) {
+        console.log('\n🔎 Detailed error from direct query:');
+        console.dir(e, { depth: 5 });
+      }
       return;
     }
 
