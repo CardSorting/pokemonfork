@@ -19,7 +19,7 @@ import { GoogleTagManagerScript } from '@features/analytics/components/GTM';
 import { usePathname } from 'next/navigation';
 import { Background, MainContainer } from './styles';
 import { StackProvider, StackTheme } from "@stackframe/stack";
-import { getStackClientApp } from "../stack-client";
+import { createMemoryStackApp, getStackClientApp } from "../stack-client";
 
 const clientSideCache = createEmotionCache();
 
@@ -74,6 +74,8 @@ const RootLayout: FC<RootLayoutProps> = ({
     </CacheProvider>
   );
 
+  const stackApp = isStackConfigured ? (isClient ? getStackClientApp() : createMemoryStackApp()) : null;
+
   return (
     <html lang="en">
       <head>
@@ -81,8 +83,8 @@ const RootLayout: FC<RootLayoutProps> = ({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
       <body>
-        {isClient && isStackConfigured ? (
-          <StackProvider app={getStackClientApp()}>
+        {stackApp ? (
+          <StackProvider app={stackApp}>
             <StackTheme>
               {appTree}
             </StackTheme>
