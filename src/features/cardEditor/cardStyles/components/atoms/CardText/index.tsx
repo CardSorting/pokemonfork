@@ -1,17 +1,14 @@
 import { Children, FC, ReactNode, useMemo } from 'react';
-import parse, {
-  Element,
-  HTMLReactParserOptions,
-  domToReact,
-} from 'html-react-parser';
+import parse, { HTMLReactParserOptions, domToReact } from 'html-react-parser';
 import { CardTextProps } from './types';
 import { SpecialCharacter, Text } from './styles';
 
 const parseOptions: HTMLReactParserOptions = {
-  replace: domNode => {
-    if (domNode instanceof Element) {
-      const children = domToReact(domNode.children, parseOptions);
-      switch (domNode.name) {
+  replace: (domNode: any) => {
+    const node = domNode as any;
+    if (node && node.type === 'tag') {
+      const children = domToReact(node.children, parseOptions);
+      switch (node.name) {
         case 'b':
           return <b>{children}</b>;
         case 'i':

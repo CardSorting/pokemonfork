@@ -9,7 +9,7 @@ import { userQueries } from '../../../src/db/queries';
 export async function POST(request: NextRequest) {
   console.log('[booster-open] Received request.');
   try {
-    const currentUser = await stackServerApp.getUser({ tokenStore: request });
+    const currentUser = await stackServerApp.getUser();
     if (!currentUser) {
       console.log('[booster-open] Unauthorized.');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -18,13 +18,12 @@ export async function POST(request: NextRequest) {
 
     // Ensure a local user record exists to satisfy FK on booster_jobs.user_id
     try {
+      const email = (currentUser as any)?.email ?? undefined;
+      const username = (currentUser as any)?.username ?? (currentUser as any)?.name ?? undefined;
       await userQueries.upsert({
         userId: currentUser.id,
-        // Best-effort mapping; optional fields
-        // @ts-expect-error - fields depend on identity provider
-        email: currentUser.email ?? undefined,
-        // @ts-expect-error - fields depend on identity provider
-        username: currentUser.username ?? currentUser.name ?? undefined,
+        email,
+        username,
       });
     } catch (e) {
       console.error('[booster-open] Failed to upsert user:', e);

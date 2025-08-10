@@ -1,9 +1,5 @@
 import { StackServerApp } from "@stackframe/stack";
 
-// Debug: Log all environment variables that start with STACK
-console.log("Environment variables starting with STACK:", Object.keys(process.env).filter(key => key.startsWith('STACK')));
-console.log("STACK_SECRET_SERVER_KEY value:", process.env.STACK_SECRET_SERVER_KEY);
-
 // Check if required environment variables are available
 const projectId = process.env.NEXT_PUBLIC_STACK_PROJECT_ID;
 const publishableClientKey = process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY;

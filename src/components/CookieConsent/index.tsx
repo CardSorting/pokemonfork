@@ -22,7 +22,12 @@ const CookieConsent: FC = () => {
 
   useEffect(() => {
     setMounted(true);
-    setConsentChosen(hasCookie(ConsentCookie.Analytics));
+    const maybePromise = hasCookie(ConsentCookie.Analytics);
+    if (maybePromise instanceof Promise) {
+      maybePromise.then((value) => setConsentChosen(Boolean(value))).catch(() => setConsentChosen(false));
+    } else {
+      setConsentChosen(Boolean(maybePromise));
+    }
     initializeCookieConsent();
   }, []);
 

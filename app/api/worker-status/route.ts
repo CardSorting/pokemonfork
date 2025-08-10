@@ -5,7 +5,7 @@ import { stackServerApp } from '../../../stack';
 export async function GET(request: NextRequest) {
   try {
     // Optional: Check if user is authenticated (remove if you want public access)
-    const currentUser = await stackServerApp.getUser({ tokenStore: request });
+    const currentUser = await stackServerApp.getUser();
     
     const status = {
       workerRunning: isWorkerRunning(),

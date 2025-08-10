@@ -6,7 +6,7 @@ import { stackServerApp } from '../../../../stack';
 
 export async function GET(request: Request, { params }: any) {
   try {
-    const currentUser = await stackServerApp.getUser({ tokenStore: request });
+    const currentUser = await stackServerApp.getUser();
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

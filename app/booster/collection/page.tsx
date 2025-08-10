@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 /**
  * Redirect legacy booster collection route to the unified Gallery.
  */

@@ -1,4 +1,6 @@
 'use client';
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 import { FC } from 'react';
 import { SEO } from '@layout';
@@ -22,11 +24,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Routes from '@routes';
 import banner from '@assets/images/banner.png';
-import { useUser } from '@stackframe/stack';
+import NextDynamic from 'next/dynamic';
+const OpenPackButton = NextDynamic(() => import('../src/components/OpenPackButton'), { ssr: false });
 
 const HomePage: FC = () => {
   const theme = useTheme();
-  const user = useUser();
 
   const features = [
     {
@@ -95,9 +97,8 @@ const HomePage: FC = () => {
                 generates unique cards for you to collect and trade.
               </Typography>
 
-              <Button
-                component={Link}
-                href={user ? Routes.Booster : Routes.Login}
+              <OpenPackButton
+                label="Open a Pack"
                 variant="contained"
                 size="large"
                 sx={{
@@ -111,9 +112,7 @@ const HomePage: FC = () => {
                     transition: 'transform 0.2s ease-in-out',
                   },
                 }}
-              >
-                Open a Pack
-              </Button>
+              />
             </Grid>
 
             <Grid item xs={12} md={6}>
@@ -224,9 +223,8 @@ const HomePage: FC = () => {
             Join thousands of collectors opening amazing Pokémon cards
           </Typography>
 
-          <Button
-            component={Link}
-            href={user ? Routes.Booster : Routes.Login}
+          <OpenPackButton
+            label="Get Started Free"
             variant="contained"
             size="large"
             sx={{
@@ -236,9 +234,7 @@ const HomePage: FC = () => {
               borderRadius: 3,
               background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
             }}
-          >
-            Get Started Free
-          </Button>
+          />
         </Container>
       </Box>
     </>

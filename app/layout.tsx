@@ -2,14 +2,16 @@
 
 import { CacheProvider, ThemeProvider } from '@emotion/react';
 import { CssBaseline } from '@mui/material';
-import { FC, ReactNode, Suspense, useEffect } from 'react';
+import { FC, ReactNode, Suspense, useEffect, useMemo } from 'react';
 import theme from '@utils/theme';
 import { createEmotionCache } from '@css';
 import { CardOptionsProvider } from '@cardEditor/cardOptions';
 import { CardStylesProvider } from '@cardEditor/cardStyles';
 import { CardLogicProvider } from '@cardEditor/cardLogic';
 import { CardDebugProvider } from '@cardEditor/cardDebug';
-import { Footer, Header } from '@layout';
+import { Footer } from '@layout';
+import dynamic from 'next/dynamic';
+const Header = dynamic(() => import('../src/layout/Header'), { ssr: false });
 import { AnalyticsProvider } from '@features/analytics';
 import CookieConsent from '@components/CookieConsent';
 import GoatCounter from '@features/analytics/components/GoatCounter';
@@ -30,6 +32,8 @@ const RootLayout: FC<RootLayoutProps> = ({
 }) => {
   const emotionCache = clientSideCache;
   const pathname = usePathname();
+  const isClient = typeof window !== 'undefined';
+  const isStackConfigured = useMemo(() => Boolean(process.env.NEXT_PUBLIC_STACK_PROJECT_ID && process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY), []);
 
   useEffect(() => {
     const handleRouteChange = () => {
@@ -40,6 +44,36 @@ const RootLayout: FC<RootLayoutProps> = ({
     handleRouteChange();
   }, [pathname]);
 
+  const appTree = (
+    <CacheProvider value={emotionCache}>
+      <ThemeProvider theme={theme}>
+        <CardOptionsProvider>
+          <CardDebugProvider>
+            <CardLogicProvider>
+              <CardStylesProvider>
+                <AnalyticsProvider>
+                  <GoogleTagManagerScript />
+                  <GoatCounter />
+                  <CssBaseline />
+                  <Background>
+                    <CookieConsent />
+                    <Suspense fallback={null}>
+                      <Header />
+                    </Suspense>
+                    <MainContainer as="main">
+                      {children}
+                    </MainContainer>
+                    <Footer />
+                  </Background>
+                </AnalyticsProvider>
+              </CardStylesProvider>
+            </CardLogicProvider>
+          </CardDebugProvider>
+        </CardOptionsProvider>
+      </ThemeProvider>
+    </CacheProvider>
+  );
+
   return (
     <html lang="en">
       <head>
@@ -47,37 +81,15 @@ const RootLayout: FC<RootLayoutProps> = ({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
       <body>
-        <StackProvider app={stackClientApp}>
-          <StackTheme>
-            <CacheProvider value={emotionCache}>
-              <ThemeProvider theme={theme}>
-                <CardOptionsProvider>
-                  <CardDebugProvider>
-                    <CardLogicProvider>
-                      <CardStylesProvider>
-                        <AnalyticsProvider>
-                          <GoogleTagManagerScript />
-                          <GoatCounter />
-                          <CssBaseline />
-                          <Background>
-                            <CookieConsent />
-                            <Suspense fallback={null}>
-                              <Header />
-                            </Suspense>
-                            <MainContainer as="main">
-                              {children}
-                            </MainContainer>
-                            <Footer />
-                          </Background>
-                        </AnalyticsProvider>
-                      </CardStylesProvider>
-                    </CardLogicProvider>
-                  </CardDebugProvider>
-                </CardOptionsProvider>
-              </ThemeProvider>
-            </CacheProvider>
-          </StackTheme>
-        </StackProvider>
+        {isClient && isStackConfigured ? (
+          <StackProvider app={stackClientApp}>
+            <StackTheme>
+              {appTree}
+            </StackTheme>
+          </StackProvider>
+        ) : (
+          appTree
+        )}
       </body>
     </html>
   );
