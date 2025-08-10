@@ -3,6 +3,30 @@ import { cardQueries } from '../../../src/db/queries';
 import { dbUtils } from '../../../src/db/utils';
 import type { CreateCardRequest, CardFilters } from '../../../src/db/types';
 
+function stringifyUnknownError(error: unknown): string {
+  try {
+    if (!error) return '';
+    if (typeof error === 'string') return error;
+    if (error instanceof Error) {
+      const cause = (error as any).cause;
+      const causeMsg = cause?.message || '';
+      return [error.message, causeMsg].filter(Boolean).join(' | ');
+    }
+    return JSON.stringify(error);
+  } catch {
+    return '' + error;
+  }
+}
+
+function isQuotaExceededError(error: unknown): boolean {
+  const blob = stringifyUnknownError(error).toLowerCase();
+  if (!blob) return false;
+  return (
+    blob.includes('exceeded the data transfer quota') ||
+    blob.includes('quota') && blob.includes('neon')
+  );
+}
+
 export async function GET(request: NextRequest) {
   try {
     // Validate database connection
@@ -11,20 +35,27 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const isPublic = searchParams.get('isPublic');
     const userId = searchParams.get('userId');
-    const limit = searchParams.get('limit') || '50';
+    const limit = searchParams.get('limit') || '20';
     const offset = searchParams.get('offset') || '0';
     const search = searchParams.get('search');
+    // Default to summary to reduce payload unless explicitly requested
+    const view = (searchParams.get('view') || 'summary').toLowerCase();
 
     let cards;
 
     // Handle search
     if (search) {
-      cards = await cardQueries.searchByName(search, isPublic !== 'false');
+      const safeLimit = Math.max(1, Math.min(50, parseInt(limit, 10) || 20));
+      const safeOffset = Math.max(0, parseInt(offset, 10) || 0);
+      cards =
+        view === 'summary'
+          ? await cardQueries.searchByNameSummary(search, isPublic !== 'false', safeLimit, safeOffset)
+          : await cardQueries.searchByName(search, isPublic !== 'false', safeLimit, safeOffset);
     } else {
       // Handle filters
       const filters: CardFilters = {
-        limit: parseInt(limit, 10),
-        offset: parseInt(offset, 10),
+        limit: Math.max(1, Math.min(50, parseInt(limit, 10) || 20)),
+        offset: Math.max(0, parseInt(offset, 10) || 0),
       };
 
       if (isPublic !== null) {
@@ -35,22 +66,56 @@ export async function GET(request: NextRequest) {
         filters.userId = userId;
       }
 
-      cards = await cardQueries.getAll(filters);
+      cards = view === 'summary'
+        ? await cardQueries.getAllSummary(filters)
+        : await cardQueries.getAll(filters);
     }
 
-    return NextResponse.json({
-      success: true,
-      data: cards,
-      count: cards.length,
-    });
-  } catch (error) {
-    console.error('Error fetching cards:', error);
+    const isUserScoped = Boolean(userId);
+    const explicitlyPublic = isPublic === 'true';
+    const explicitlyPrivate = isPublic === 'false';
+    const cacheHeader = !isUserScoped && explicitlyPublic
+      ? 'public, max-age=60, s-maxage=120, stale-while-revalidate=300'
+      : 'private, max-age=30, stale-while-revalidate=60';
+
     return NextResponse.json(
       {
+        success: true,
+        data: cards,
+        count: cards.length,
+      },
+      {
+        headers: {
+          'Cache-Control': cacheHeader,
+          'Vary': 'Accept-Encoding',
+        },
+      },
+    );
+  } catch (error) {
+    console.error('Error fetching cards:', error);
+    if (isQuotaExceededError(error)) {
+      return NextResponse.json(
+        {
+          success: false,
+          data: [],
+          count: 0,
+          error: 'Service temporarily unavailable',
+          message:
+            'Database quota exceeded. Please try again in a bit. Upgrading is in progress.',
+          code: 'NEON_QUOTA_EXCEEDED',
+        },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    return NextResponse.json(
+      {
+        success: false,
+        data: [],
+        count: 0,
         error: 'Failed to fetch cards',
         message: error instanceof Error ? error.message : 'Unknown error',
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'no-store' } },
     );
   }
 }

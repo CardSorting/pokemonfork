@@ -1,4 +1,4 @@
-import { and, desc, eq, like } from 'drizzle-orm';
+import { and, desc, eq, like, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { type Card, type NewCard, cards } from '../schema';
 
@@ -16,7 +16,7 @@ export const cardQueries = {
     limit?: number;
     offset?: number;
   }): Promise<Card[]> => {
-    const conditions = [];
+    const conditions: any[] = [];
     if (filters?.isPublic !== undefined) {
       conditions.push(eq(cards.isPublic, filters.isPublic));
     }
@@ -24,7 +24,7 @@ export const cardQueries = {
       conditions.push(eq(cards.userId, filters.userId));
     }
 
-    const query = db
+    const baseQuery = db
       .select({
         id: cards.id,
         name: cards.name,
@@ -51,33 +51,140 @@ export const cardQueries = {
         isPublic: cards.isPublic,
         userId: cards.userId,
       })
-      .from(cards)
-      .where(and(...conditions))
-      .orderBy(desc(cards.createdAt))
-      .limit(filters?.limit || 50)
-      .offset(filters?.offset || 0);
+      .from(cards);
 
-    return query;
+    const queryWithWhere =
+      conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+
+    const safeLimit = Math.max(1, Math.min(50, Math.floor(filters?.limit ?? 50)));
+    const safeOffset = Math.max(0, Math.floor(filters?.offset ?? 0));
+    return queryWithWhere
+      .orderBy(desc(cards.createdAt))
+      .limit(safeLimit)
+      .offset(safeOffset);
+  },
+
+  // Get summary list of cards (minimal columns for listing)
+  getAllSummary: async (filters?: {
+    isPublic?: boolean;
+    userId?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<Array<{
+    id: number;
+    name: string;
+    type: string;
+    subtype: string | null;
+    supertype: string;
+    rarity: string | null;
+    hitpoints: number | null;
+    isPublic: boolean | null;
+    createdAt: Date | null;
+    primaryImage: string | null;
+    primaryThumb: string | null;
+  }>> => {
+    const conditions: any[] = [];
+    if (filters?.isPublic !== undefined) {
+      conditions.push(eq(cards.isPublic, filters.isPublic));
+    }
+    if (filters?.userId) {
+      conditions.push(eq(cards.userId, filters.userId));
+    }
+
+    const baseQuery = db
+      .select({
+        id: cards.id,
+        name: cards.name,
+        type: cards.type,
+        subtype: cards.subtype,
+        supertype: cards.supertype,
+        rarity: cards.rarity,
+        hitpoints: cards.hitpoints,
+        isPublic: cards.isPublic,
+        createdAt: cards.createdAt,
+        // Extract first generated image URL as a lightweight primary image
+        primaryImage: sql<string>`${cards.imageData}->'generated'->>0`,
+        primaryThumb: sql<string>`${cards.imageData}->'thumbs'->>0`,
+      })
+      .from(cards);
+
+    const queryWithWhere =
+      conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+
+    const safeLimit = Math.max(1, Math.min(50, Math.floor(filters?.limit ?? 50)));
+    const safeOffset = Math.max(0, Math.floor(filters?.offset ?? 0));
+    return queryWithWhere
+      .orderBy(desc(cards.createdAt))
+      .limit(safeLimit)
+      .offset(safeOffset);
   },
 
   // Get a card by ID
   getById: async (id: number): Promise<Card | null> => {
-    const result = await db.select().from(cards).where(eq(cards.id, id));
+    const result = await db.select().from(cards).where(eq(cards.id, id)).limit(1);
     return result[0] || null;
   },
 
-  // Search cards by name
+  // Search cards by name (full records, but capped)
   searchByName: async (
     searchTerm: string,
     isPublic = true,
+    limit = 50,
+    offset = 0,
   ): Promise<Card[]> => {
+    const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
+    const safeOffset = Math.max(0, Math.floor(offset));
     return db
       .select()
       .from(cards)
       .where(
         and(like(cards.name, `%${searchTerm}%`), eq(cards.isPublic, isPublic)),
       )
-      .orderBy(desc(cards.createdAt));
+      .orderBy(desc(cards.createdAt))
+      .limit(safeLimit)
+      .offset(safeOffset);
+  },
+
+  // Search cards by name (summary, minimal columns, capped)
+  searchByNameSummary: async (
+    searchTerm: string,
+    isPublic = true,
+    limit = 50,
+    offset = 0,
+  ): Promise<Array<{
+    id: number;
+    name: string;
+    type: string;
+    subtype: string | null;
+    supertype: string;
+    rarity: string | null;
+    hitpoints: number | null;
+    isPublic: boolean | null;
+    createdAt: Date | null;
+    primaryImage: string | null;
+  }>> => {
+    const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
+    const safeOffset = Math.max(0, Math.floor(offset));
+    return db
+      .select({
+        id: cards.id,
+        name: cards.name,
+        type: cards.type,
+        subtype: cards.subtype,
+        supertype: cards.supertype,
+        rarity: cards.rarity,
+        hitpoints: cards.hitpoints,
+        isPublic: cards.isPublic,
+        createdAt: cards.createdAt,
+        primaryImage: sql<string>`${cards.imageData}->'generated'->>0`,
+      })
+      .from(cards)
+      .where(
+        and(like(cards.name, `%${searchTerm}%`), eq(cards.isPublic, isPublic)),
+      )
+      .orderBy(desc(cards.createdAt))
+      .limit(safeLimit)
+      .offset(safeOffset);
   },
 
   // Update a card

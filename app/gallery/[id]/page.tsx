@@ -88,6 +88,7 @@ interface UserCard {
     width?: number;
     height?: number;
     generated?: string[];
+    thumbs?: string[];
   };
   cardEditorState?: any;
   createdAt: string;
@@ -175,6 +176,11 @@ const CardDetailPage: FC = () => {
       (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]) ||
       undefined
     );
+  };
+
+  const getThumbImageUrl = (): string | undefined => {
+    if (!card) return undefined;
+    return (Array.isArray(card.imageData?.thumbs) && card.imageData!.thumbs![0]) || undefined;
   };
 
   const handleShare = () => {
@@ -569,29 +575,38 @@ const CardDetailPage: FC = () => {
                     }}
                   >
                     {getPrimaryImageUrl() ? (
-                      <img
-                        src={getPrimaryImageUrl()!}
-                        alt={card.name}
-                        onLoad={handleImageLoad}
-                        onClick={handleFullscreenOpen}
-                        style={{
-                          width: '100%',
-                          height: 'auto',
-                          borderRadius: '12px',
-                          boxShadow: `0 20px 40px ${getCardTypeColor(card.type)}30, 0 8px 16px rgba(0,0,0,0.15)`,
-                          objectFit: 'contain',
-                          cursor: 'pointer',
-                          transition: 'all 0.3s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.transform = 'scale(1.02) translateY(-4px)';
-                          e.currentTarget.style.boxShadow = `0 25px 50px ${getCardTypeColor(card.type)}40, 0 12px 20px rgba(0,0,0,0.2)`;
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.transform = '';
-                          e.currentTarget.style.boxShadow = `0 20px 40px ${getCardTypeColor(card.type)}30, 0 8px 16px rgba(0,0,0,0.15)`;
-                        }}
-                      />
+                      <picture>
+                        <source
+                          type="image/webp"
+                          srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 480w, ${getPrimaryImageUrl()} 800w`}
+                          sizes="(max-width: 600px) 80vw, 500px"
+                        />
+                        <img
+                          src={getPrimaryImageUrl()!}
+                          alt={card.name}
+                          onLoad={handleImageLoad}
+                          onClick={handleFullscreenOpen}
+                          decoding="async"
+                          fetchPriority="high"
+                          style={{
+                            width: '100%',
+                            height: 'auto',
+                            borderRadius: '12px',
+                            boxShadow: `0 20px 40px ${getCardTypeColor(card.type)}30, 0 8px 16px rgba(0,0,0,0.15)`,
+                            objectFit: 'contain',
+                            cursor: 'pointer',
+                            transition: 'all 0.3s ease',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.transform = 'scale(1.02) translateY(-4px)';
+                            e.currentTarget.style.boxShadow = `0 25px 50px ${getCardTypeColor(card.type)}40, 0 12px 20px rgba(0,0,0,0.2)`;
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.transform = '';
+                            e.currentTarget.style.boxShadow = `0 20px 40px ${getCardTypeColor(card.type)}30, 0 8px 16px rgba(0,0,0,0.15)`;
+                          }}
+                        />
+                      </picture>
                     ) : cardState ? (
                       <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
                         <CardOptionsProvider initialState={cardState}>
@@ -837,16 +852,24 @@ const CardDetailPage: FC = () => {
             }}
           >
             {getPrimaryImageUrl() ? (
-              <img
-                src={getPrimaryImageUrl()!}
-                alt={card.name}
-                style={{
-                  maxWidth: '90vw',
-                  maxHeight: '90vh',
-                  objectFit: 'contain',
-                  borderRadius: '8px'
-                }}
-              />
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 600w, ${getPrimaryImageUrl()} 1200w`}
+                  sizes="(max-width: 900px) 90vw, 1200px"
+                />
+                <img
+                  src={getPrimaryImageUrl()!}
+                  alt={card.name}
+                  decoding="async"
+                  style={{
+                    maxWidth: '90vw',
+                    maxHeight: '90vh',
+                    objectFit: 'contain',
+                    borderRadius: '8px'
+                  }}
+                />
+              </picture>
             ) : cardState ? (
               <div style={{ transform: 'scale(1.5)' }}>
                 <CardOptionsProvider initialState={cardState}>

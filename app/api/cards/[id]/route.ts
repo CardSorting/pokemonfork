@@ -26,10 +26,13 @@ export async function GET(
       return NextResponse.json({ error: 'Card not found' }, { status: 404 });
     }
 
-    return NextResponse.json({
-      success: true,
-      data: card,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: card,
+      },
+      { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300', 'Vary': 'Accept-Encoding' } },
+    );
   } catch (error) {
     console.error('Error fetching card:', error);
     return NextResponse.json(

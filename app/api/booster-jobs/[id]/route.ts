@@ -16,7 +16,18 @@ export async function GET(request: Request, { params }: any) {
       return NextResponse.json({ error: 'Invalid job ID' }, { status: 400 });
     }
 
-    const job = await db.select().from(boosterJobs).where(eq(boosterJobs.id, jobId)).limit(1);
+    const job = await db
+      .select({
+        id: boosterJobs.id,
+        userId: boosterJobs.userId,
+        status: boosterJobs.status,
+        result: boosterJobs.result,
+        error: boosterJobs.error,
+        updatedAt: boosterJobs.updatedAt,
+      })
+      .from(boosterJobs)
+      .where(eq(boosterJobs.id, jobId))
+      .limit(1);
 
     if (job.length === 0 || job[0].userId !== currentUser.id) {
       return NextResponse.json({ error: 'Job not found or not owned by user' }, { status: 404 });

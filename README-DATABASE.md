@@ -142,3 +142,16 @@ To authenticate with Neon in Claude Code:
 - Use different databases for development/production
 - Validate all user inputs before database operations
 - Use parameterized queries (Drizzle handles this automatically)
+
+## ☁️ Object Storage (Backblaze B2, S3-compatible)
+
+Set these environment variables to enable automatic upload of generated images to Backblaze:
+
+- `B2_ENDPOINT` (e.g. https://s3.us-west-004.backblazeb2.com)
+- `B2_REGION` (e.g. us-west-004)
+- `B2_BUCKET` (bucket name)
+- `B2_KEY_ID` (application key ID)
+- `B2_APP_KEY` (application key secret)
+- `B2_PUBLIC_URL` (optional, public base URL like https://f004.backblazeb2.com/file/<bucket>)
+
+When configured, `/api/generate-images` will upload generated images and return public URLs instead of data URIs.

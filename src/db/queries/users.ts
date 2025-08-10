@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../index';
 import { type NewUser, type User, users } from '../schema';
+import { sql } from 'drizzle-orm';
 
 export const userQueries = {
   // Create a new user
@@ -14,13 +15,18 @@ export const userQueries = {
     const result = await db
       .select()
       .from(users)
-      .where(eq(users.userId, userId));
+      .where(eq(users.userId, userId))
+      .limit(1);
     return result[0] || null;
   },
 
   // Get user by email
   getByEmail: async (email: string): Promise<User | null> => {
-    const result = await db.select().from(users).where(eq(users.email, email));
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
     return result[0] || null;
   },
 
@@ -39,14 +45,20 @@ export const userQueries = {
 
   // Create or update user (upsert)
   upsert: async (userData: NewUser): Promise<User> => {
-    const existingUser = await userQueries.getByUserId(userData.userId);
+    // Use native Postgres upsert; update only provided fields to avoid unnecessary writes
+    const set: Partial<NewUser & { updatedAt: Date }> = { updatedAt: new Date() } as any;
+    if (userData.email !== undefined) set.email = userData.email;
+    if (userData.username !== undefined) set.username = userData.username;
 
-    if (existingUser) {
-      return (
-        (await userQueries.update(userData.userId, userData)) || existingUser
-      );
-    }
-    return userQueries.create(userData);
+    const [row] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.userId,
+        set: set as any,
+      })
+      .returning();
+    return row as User;
   },
 
   // Deactivate user

@@ -33,6 +33,7 @@ interface UserCard {
     width?: number;
     height?: number;
     generated?: string[];
+    thumbs?: string[];
   };
   cardEditorState?: any;
   createdAt: string;
@@ -69,11 +70,27 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
   }, [card]);
 
   const getPrimaryImageUrl = (): string | undefined => {
+    // Prefer explicit primaryImage if provided by summary API, otherwise fall back to imageData
+    const anyCard: any = card as any;
+    const thumb = anyCard.primaryThumb as string | undefined;
+    if (thumb) return thumb;
+    const primary = anyCard.primaryImage as string | undefined;
+    if (primary) return primary;
     return (
       card.imageData?.dataUrl ||
       (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]) ||
       undefined
     );
+  };
+
+  const getThumbUrl = (): string | undefined => {
+    const anyCard: any = card as any;
+    const thumb = anyCard.primaryThumb as string | undefined;
+    if (thumb) return thumb;
+    if (Array.isArray(card.imageData?.thumbs) && card.imageData!.thumbs!.length > 0) {
+      return card.imageData!.thumbs![0];
+    }
+    return undefined;
   };
 
   const handleShare = (e: React.MouseEvent) => {
@@ -147,17 +164,26 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
           }}
         >
           {getPrimaryImageUrl() ? (
-            <img
-              src={getPrimaryImageUrl()}
-              alt={card.name}
-              loading="lazy"
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-                borderRadius: '10px',
-              }}
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcSet={`${getThumbUrl() || getPrimaryImageUrl()} 200w, ${getPrimaryImageUrl()} 400w`}
+                sizes="200px"
+              />
+              <img
+                src={getPrimaryImageUrl()}
+                alt={card.name}
+                loading="lazy"
+                decoding="async"
+                fetchPriority="low"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  borderRadius: '10px',
+                }}
+              />
+            </picture>
           ) : cardState ? (
             <CardOptionsProvider initialState={cardState}>
               <CardDisplay showFrame={true} disableParallax={true} />

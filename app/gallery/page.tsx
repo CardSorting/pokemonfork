@@ -58,7 +58,7 @@ const GalleryPage: FC = () => {
     setLoading(true);
     try {
       const limit = 20;
-      const response = await fetch(`/api/cards?userId=${user.id}&limit=${limit}&offset=${page * limit}`);
+      const response = await fetch(`/api/cards?userId=${user.id}&limit=${limit}&offset=${page * limit}&view=summary`);
       if (!response.ok) {
         throw new Error('Failed to fetch cards');
       }
@@ -93,7 +93,9 @@ const GalleryPage: FC = () => {
   }, [loading, hasMore, fetchUserCards]);
 
   const handleShareCard = (card: UserCard) => {
-    const primaryImage = card.imageData?.dataUrl || 
+    const anyCard: any = card as any;
+    const primaryImage = (anyCard.primaryImage as string | undefined) ||
+                        card.imageData?.dataUrl || 
                         (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]);
     
     if (navigator.share && primaryImage) {

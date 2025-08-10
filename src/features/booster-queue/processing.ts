@@ -47,7 +47,11 @@ function chooseRandom<T>(arr: T[]): T { return arr[Math.floor(Math.random() * ar
 export async function generateCard(jobId: number, userId: string, baseUrl: string) {
   await db.update(boosterJobs).set({ status: 'processing', updatedAt: new Date() }).where(eq(boosterJobs.id, jobId));
 
-  const existing = await db.select().from(boosterUserState).where(eq(boosterUserState.userId, userId));
+  const existing = await db
+    .select()
+    .from(boosterUserState)
+    .where(eq(boosterUserState.userId, userId))
+    .limit(1);
   let state = existing[0];
   let rarityQueue = (state?.rarityQueue || null) as string[] | null;
   let queueIndex = typeof state?.queueIndex === 'number' ? state!.queueIndex : 0;
@@ -74,8 +78,30 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     body: JSON.stringify({ pokemonName }),
     cache: 'no-store',
   });
-  if (!cardRes.ok) throw new Error('Card generation failed');
-  const cardJson = await cardRes.json();
+  const cardJson = cardRes.ok
+    ? await cardRes.json()
+    : {
+        name: pokemonName,
+        hitpoints: 90,
+        illustrator: 'PlayMore TCG',
+        dexEntry: 'Opened from Booster.',
+        description: null,
+        hasAbility: false,
+        ability: null,
+        move1: {
+          name: 'Tackle',
+          description: 'A basic physical attack.',
+          damageAmount: 20,
+          damageModifier: null,
+          energyCost: [{ typeId: 11, amount: 1 }],
+        },
+        hasMove2: false,
+        move2: null,
+        weaknessTypeId: 3,
+        resistanceTypeId: null,
+        retreatCost: 1,
+        typeId: 11,
+      };
 
   const promptRes = await fetch(`${baseUrl}/api/generate-image-prompt`, {
     method: 'POST',
@@ -83,29 +109,34 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     body: JSON.stringify({ pokemonName: cardJson.name, typeId: cardJson.typeId, rarity: slot }),
     cache: 'no-store',
   });
-  if (!promptRes.ok) throw new Error('Prompt generation failed');
-  const { prompt } = await promptRes.json();
+  const { prompt } = promptRes.ok
+    ? await promptRes.json()
+    : { prompt: `Illustration of ${pokemonName} in ${slot} style, Colorless-type card.` };
 
   const imgRes = await fetch(`${baseUrl}/api/generate-images`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt, numberOfImages: 1 }),
+    body: JSON.stringify({ prompt, numberOfImages: 1, enforceStorage: true }),
     cache: 'no-store',
   });
   let generatedImages: string[] = [];
-  let imageDataUrl: string | null = null;
+  let generatedThumbs: string[] = [];
+  let imageUrl: string | null = null;
   if (imgRes.ok) {
     const imgJson = await imgRes.json();
     if (Array.isArray(imgJson.images) && imgJson.images.length > 0) {
       generatedImages = imgJson.images as string[];
-      imageDataUrl = generatedImages[0] || null;
+      imageUrl = generatedImages[0] || null;
+    }
+    if (Array.isArray(imgJson.thumbs) && imgJson.thumbs.length > 0) {
+      generatedThumbs = imgJson.thumbs as string[];
     }
   }
 
   const cardEditorState = {
     name: cardJson.name,
     subname: '',
-    backgroundImg: imageDataUrl ? { src: imageDataUrl } : undefined,
+    backgroundImg: imageUrl ? { src: imageUrl } : undefined,
     imgLayer1: undefined,
     imgLayer2: undefined,
     customSetIconSrc: undefined,
@@ -157,7 +188,7 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     retreatCost: typeof cardJson.retreatCost === 'number' ? cardJson.retreatCost : null,
     weakness: cardJson.weaknessTypeId != null ? { typeId: cardJson.weaknessTypeId } : null,
     resistance: cardJson.resistanceTypeId != null ? { typeId: cardJson.resistanceTypeId } : null,
-    imageData: (imageDataUrl || generatedImages.length) ? { dataUrl: imageDataUrl, generated: generatedImages } : null,
+    imageData: generatedImages.length ? { generated: generatedImages, thumbs: generatedThumbs } : null,
     cardEditorState: cardEditorState,
     isPublic: false,
     userId: userId,
@@ -169,7 +200,7 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     rarity: slot,
     pokemonName,
     card: cardJson,
-    image: imageDataUrl,
+    image: imageUrl,
     images: generatedImages,
     createdCardId: created.id,
   };

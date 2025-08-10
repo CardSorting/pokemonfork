@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
+import { backblazeStorage } from '../../../src/utils/storage/backblaze';
 
 type GenerateImagesRequest = {
   prompt: string;
   numberOfImages?: number;
   model?: string;
+  enforceStorage?: boolean;
 };
 
 export async function POST(request: NextRequest) {
   try {
-    const { prompt, numberOfImages, model }: GenerateImagesRequest =
+    const { prompt, numberOfImages, model, enforceStorage }: GenerateImagesRequest =
       await request.json();
 
     const trimmedPrompt = (prompt || '').trim();
@@ -60,11 +62,54 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // If Backblaze is configured, upload images as optimized WebP + thumbnail
+    if (backblazeStorage.isConfigured()) {
+      const uploadedUrls: string[] = [];
+      const uploadedThumbUrls: string[] = [];
+      for (let index = 0; index < images.length; index += 1) {
+        const dataUrl = images[index];
+        try {
+          const result = await (backblazeStorage as any).uploadImageVariantsFromDataUrl(dataUrl, {
+            keyPrefix: 'generated',
+            webpQuality: 82,
+            thumbWidth: 480,
+          });
+          uploadedUrls.push(result.url || '');
+          uploadedThumbUrls.push(result.thumbUrl || '');
+        } catch (e) {
+          console.error('Backblaze upload failed for image', index, e);
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        count: uploadedUrls.length,
+        images: uploadedUrls.filter(Boolean),
+        thumbs: uploadedThumbUrls.filter(Boolean),
+        model: modelName,
+        stored: true,
+      });
+    }
+
+    // If storage is enforced but not configured, return an error
+    if (enforceStorage) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Object storage is not configured',
+          code: 'STORAGE_NOT_CONFIGURED',
+        },
+        { status: 503 },
+      );
+    }
+
+    // Fallback: return data URLs (not ideal; larger egress)
     return NextResponse.json({
       success: true,
       count: images.length,
       images,
       model: modelName,
+      stored: false,
     });
   } catch (error) {
     console.error('Image generation error:', error);
