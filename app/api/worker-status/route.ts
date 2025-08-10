@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
       workerRunning: isWorkerRunning(),
       timestamp: new Date().toISOString(),
       environment: process.env.NODE_ENV,
-      amqpUrl: process.env.AMQP_URL ? 'configured' : 'using default',
+      amqpUrl: process.env.AMQP_URL ? 'configured' : 'missing',
       workerDisabled: process.env.DISABLE_BOOSTER_WORKER === 'true'
     };
     

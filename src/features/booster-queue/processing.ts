@@ -2,6 +2,10 @@ import { db } from '../../db';
 import { boosterUserState, cards } from '../../db/schema';
 import { boosterJobs } from '../../db/schema/booster-jobs';
 import { eq } from 'drizzle-orm';
+import { getInProcessSpecies, DEFAULT_SPECIES_CACHE_TTL_MS } from '../../utils/pokedex';
+import { generateSimpleCardData } from '../generation/card-service';
+import { generateAndStoreImages } from '../generation/image-service';
+import { generateImagePrompt as buildImagePrompt } from '../prompts/image-prompts';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
@@ -33,11 +37,11 @@ function buildDistribution(total: number): BoosterCardSlot[] {
 }
 
 async function getPokemonPool(baseUrl: string): Promise<string[]> {
-  const sourceUrl = process.env.POKEDEX_SPECIES_URL || `${baseUrl}/api/pokedex-cache`;
+  const sourceUrl = process.env.POKEDEX_UPSTREAM_URL || 'https://pokeapi.co/api/v2/pokemon-species?limit=2000';
+  const cachePath = process.env.POKEDEX_CACHE_PATH || `${process.cwd()}/.cache/pokedex-species.json`;
   try {
-    const res = await fetch(sourceUrl, { cache: 'no-store' });
-    const json = await res.json();
-    if (Array.isArray(json.names) && json.names.length > 0) return json.names as string[];
+    const { names } = await getInProcessSpecies({ cachePath, ttlMs: DEFAULT_SPECIES_CACHE_TTL_MS, sourceUrl, inProcessTtlMs: 2 * 60 * 1000 });
+    if (Array.isArray(names) && names.length > 0) return names;
   } catch {}
   return ['Pikachu','Charmander','Bulbasaur','Squirtle','Eevee','Gengar','Mewtwo'];
 }
@@ -72,65 +76,20 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
   const pool = await getPokemonPool(baseUrl);
   const pokemonName = chooseRandom(pool);
 
-  const cardRes = await fetch(`${baseUrl}/api/generate-simple-card`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pokemonName }),
-    cache: 'no-store',
-  });
-  const cardJson = cardRes.ok
-    ? await cardRes.json()
-    : {
-        name: pokemonName,
-        hitpoints: 90,
-        illustrator: 'PlayMore TCG',
-        dexEntry: 'Opened from Booster.',
-        description: null,
-        hasAbility: false,
-        ability: null,
-        move1: {
-          name: 'Tackle',
-          description: 'A basic physical attack.',
-          damageAmount: 20,
-          damageModifier: null,
-          energyCost: [{ typeId: 11, amount: 1 }],
-        },
-        hasMove2: false,
-        move2: null,
-        weaknessTypeId: 3,
-        resistanceTypeId: null,
-        retreatCost: 1,
-        typeId: 11,
-      };
+  const cardJson = await generateSimpleCardData(pokemonName);
 
-  const promptRes = await fetch(`${baseUrl}/api/generate-image-prompt`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pokemonName: cardJson.name, typeId: cardJson.typeId, rarity: slot }),
-    cache: 'no-store',
-  });
-  const { prompt } = promptRes.ok
-    ? await promptRes.json()
-    : { prompt: `Illustration of ${pokemonName} in ${slot} style, Colorless-type card.` };
+  const prompt = buildImagePrompt(cardJson.name, cardJson.typeId, slot);
 
-  const imgRes = await fetch(`${baseUrl}/api/generate-images`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt, numberOfImages: 1, enforceStorage: true }),
-    cache: 'no-store',
-  });
   let generatedImages: string[] = [];
   let generatedThumbs: string[] = [];
   let imageUrl: string | null = null;
-  if (imgRes.ok) {
-    const imgJson = await imgRes.json();
-    if (Array.isArray(imgJson.images) && imgJson.images.length > 0) {
-      generatedImages = imgJson.images as string[];
-      imageUrl = generatedImages[0] || null;
-    }
-    if (Array.isArray(imgJson.thumbs) && imgJson.thumbs.length > 0) {
-      generatedThumbs = imgJson.thumbs as string[];
-    }
+  try {
+    const img = await generateAndStoreImages(prompt, 1, undefined, true);
+    generatedImages = img.images;
+    generatedThumbs = img.thumbs;
+    imageUrl = generatedImages[0] || null;
+  } catch {
+    // leave empty
   }
 
   const cardEditorState = {

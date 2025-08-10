@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  getCachedSpecies,
-  DEFAULT_SPECIES_CACHE_TTL_MS,
-} from '../../../src/utils/pokedex';
+import { getInProcessSpecies, DEFAULT_SPECIES_CACHE_TTL_MS } from '../../../src/utils/pokedex';
 
 // This route serves a locally cached species list to avoid public rate limits.
 // Point POKEDEX_SPECIES_URL to this route to eliminate external dependency at runtime.
@@ -18,10 +15,11 @@ export async function GET(request: NextRequest) {
 
     const cachePath = process.env.POKEDEX_CACHE_PATH || `${process.cwd()}/.cache/pokedex-species.json`;
 
-    const { names, fromCache } = await getCachedSpecies({
+    const { names, fromCache } = await getInProcessSpecies({
       cachePath,
       ttlMs,
       sourceUrl,
+      inProcessTtlMs: Math.min(ttlMs, 2 * 60 * 1000),
     });
 
     return NextResponse.json({

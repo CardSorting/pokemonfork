@@ -1,4 +1,4 @@
-const amqpUrl = process.env.AMQP_URL || 'amqps://dicawmpw:hJrWMzTCzoVLiT0yZwJ_kfQ0NWbIoSAD@possum.lmq.cloudamqp.com/dicawmpw';
+const amqpUrl = process.env.AMQP_URL || '';
 
 if (!amqpUrl) {
   throw new Error('AMQP_URL is not set in the environment variables');

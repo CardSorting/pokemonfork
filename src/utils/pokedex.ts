@@ -125,4 +125,24 @@ export async function getCachedSpecies(options: {
   return { names, fromCache: false };
 }
 
+// Lightweight in-process cache to avoid disk I/O on hot paths like workers
+let inProcessCache: { names: string[]; expiresAt: number; key: string } | null = null;
+
+export async function getInProcessSpecies(options: {
+  cachePath: string;
+  ttlMs?: number;
+  sourceUrl: string;
+  inProcessTtlMs?: number;
+}): Promise<{ names: string[]; fromCache: boolean }> {
+  const { cachePath, ttlMs = DEFAULT_SPECIES_CACHE_TTL_MS, sourceUrl, inProcessTtlMs = 5 * 60 * 1000 } = options;
+  const key = `${cachePath}|${sourceUrl}`;
+  const now = Date.now();
+  if (inProcessCache && inProcessCache.key === key && inProcessCache.expiresAt > now) {
+    return { names: inProcessCache.names, fromCache: true };
+  }
+  const result = await getCachedSpecies({ cachePath, ttlMs, sourceUrl });
+  inProcessCache = { names: result.names, expiresAt: now + Math.min(inProcessTtlMs, ttlMs), key };
+  return result;
+}
+
 
