@@ -62,6 +62,21 @@ export const makeCanvas = async (
       }
     });
 
+    // If an element exposes a background source, force stretch-fill for canvas rendering
+    const bgEls = Array.from(div.querySelectorAll('[data-bg-src]')) as HTMLElement[];
+    bgEls.forEach((el) => {
+      const rawUrl = el.getAttribute('data-bg-src') || '';
+      if (!rawUrl) return;
+      const absolute = new URL(rawUrl, sameOrigin).toString();
+      const finalUrl = isExternal(absolute)
+        ? `/api/image-proxy?url=${encodeURIComponent(absolute)}`
+        : absolute;
+      el.style.backgroundImage = `url(${finalUrl})`;
+      el.style.backgroundSize = '100% 100%'; // stretch and fill
+      el.style.backgroundPosition = 'center';
+      el.style.backgroundRepeat = 'no-repeat';
+    });
+
     // Rewrite background-image urls via inline style override
     const allElements = Array.from(div.querySelectorAll('*')) as HTMLElement[];
     allElements.forEach((el) => {
