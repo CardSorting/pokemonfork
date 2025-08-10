@@ -4,7 +4,6 @@ import * as schema from './schema';
 
 // Optimize Neon HTTP behavior to reduce handshake/round-trip overhead
 // These settings reuse connections and enable HTTP/2 pipelining where supported
-neonConfig.fetchConnectionCache = true;
 if ('pipeline' in (neonConfig as any)) {
   (neonConfig as any).pipeline = true;
 }

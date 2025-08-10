@@ -55,73 +55,18 @@ const rarityLabelMap: Record<BoosterSlot, string> = {
 };
 
 function useApplyCardToEditor() {
-  const {
-    stateSetter,
-    setName,
-    setSubname,
-    setHitpoints,
-    setIllustrator,
-    setCardNumber,
-    setTotalInSet,
-    setDexStats,
-    setDexEntry,
-    setDescription,
-    setHasAbility,
-    setAbility,
-    setMove1,
-    setHasMove2,
-    setMove2,
-    setBackgroundImg,
-  } = useCardOptions();
+  const options = useCardOptions();
+  const settersRef = useRef(options);
 
-  return useCallback(
-    (generated: GeneratedCard | undefined, imageDataUrl?: string | null) => {
-      if (!generated) return;
+  useEffect(() => {
+    settersRef.current = options;
+  }, [options]);
 
-      if (generated.supertypeId) stateSetter('supertypeId')(generated.supertypeId);
-      if (generated.typeId) stateSetter('typeId')(generated.typeId);
-      if (generated.subtypeId != null) stateSetter('subtypeId')(generated.subtypeId || undefined);
-      if (generated.variationId != null) stateSetter('variationId')(generated.variationId || undefined);
-      if (generated.rarityId != null) stateSetter('rarityId')(generated.rarityId || undefined);
-      if (generated.weaknessTypeId != null) stateSetter('weaknessTypeId')(generated.weaknessTypeId || undefined);
-      if (generated.resistanceTypeId != null) stateSetter('resistanceTypeId')(generated.resistanceTypeId || undefined);
+  return useCallback((generated: GeneratedCard | undefined, imageDataUrl?: string | null) => {
+    if (!generated) return;
 
-      if (generated.name) setName(generated.name);
-      setSubname(generated.subname || undefined);
-      if (typeof generated.hitpoints === 'number') setHitpoints(generated.hitpoints);
-      if (typeof generated.retreatCost === 'number') stateSetter('retreatCost')(generated.retreatCost);
-      if (generated.illustrator) setIllustrator(generated.illustrator);
-      if (generated.cardNumber) setCardNumber(generated.cardNumber);
-      if (generated.totalInSet) setTotalInSet(generated.totalInSet);
-      if (generated.dexStats) setDexStats(generated.dexStats);
-      if (generated.dexEntry) setDexEntry(generated.dexEntry);
-      if (generated.description) setDescription(generated.description);
-
-      setHasAbility(!!generated?.hasAbility && !!generated?.ability);
-      if (generated.ability)
-        setAbility({ name: generated.ability.name, description: generated.ability.description } as any);
-      if (generated.move1)
-        setMove1({
-          name: generated.move1.name,
-          description: generated.move1.description,
-          damageAmount: generated.move1.damageAmount ?? '',
-          damageModifier: (generated.move1.damageModifier || undefined) as any,
-          energyCost: (generated.move1.energyCost || []) as any,
-        } as any);
-      const hasMove2 = !!generated?.hasMove2 && !!generated?.move2;
-      setHasMove2(hasMove2);
-      if (hasMove2 && generated.move2)
-        setMove2({
-          name: generated.move2.name,
-          description: generated.move2.description,
-          damageAmount: generated.move2.damageAmount ?? '',
-          damageModifier: (generated.move2.damageModifier || undefined) as any,
-          energyCost: (generated.move2.energyCost || []) as any,
-        } as any);
-
-      if (imageDataUrl) setBackgroundImg({ src: imageDataUrl });
-    },
-    [
+    const {
+      stateSetter,
       setName,
       setSubname,
       setHitpoints,
@@ -137,9 +82,51 @@ function useApplyCardToEditor() {
       setHasMove2,
       setMove2,
       setBackgroundImg,
-      stateSetter,
-    ],
-  );
+    } = settersRef.current;
+
+    if (generated.supertypeId) stateSetter('supertypeId')(generated.supertypeId);
+    if (generated.typeId) stateSetter('typeId')(generated.typeId);
+    if (generated.subtypeId != null) stateSetter('subtypeId')(generated.subtypeId || undefined);
+    if (generated.variationId != null) stateSetter('variationId')(generated.variationId || undefined);
+    if (generated.rarityId != null) stateSetter('rarityId')(generated.rarityId || undefined);
+    if (generated.weaknessTypeId != null) stateSetter('weaknessTypeId')(generated.weaknessTypeId || undefined);
+    if (generated.resistanceTypeId != null) stateSetter('resistanceTypeId')(generated.resistanceTypeId || undefined);
+
+    if (generated.name) setName(generated.name);
+    setSubname(generated.subname || undefined);
+    if (typeof generated.hitpoints === 'number') setHitpoints(generated.hitpoints);
+    if (typeof generated.retreatCost === 'number') stateSetter('retreatCost')(generated.retreatCost);
+    if (generated.illustrator) setIllustrator(generated.illustrator);
+    if (generated.cardNumber) setCardNumber(generated.cardNumber);
+    if (generated.totalInSet) setTotalInSet(generated.totalInSet);
+    if (generated.dexStats) setDexStats(generated.dexStats);
+    if (generated.dexEntry) setDexEntry(generated.dexEntry);
+    if (generated.description) setDescription(generated.description);
+
+    setHasAbility(!!generated?.hasAbility && !!generated?.ability);
+    if (generated.ability)
+      setAbility({ name: generated.ability.name, description: generated.ability.description } as any);
+    if (generated.move1)
+      setMove1({
+        name: generated.move1.name,
+        description: generated.move1.description,
+        damageAmount: generated.move1.damageAmount ?? '',
+        damageModifier: (generated.move1.damageModifier || undefined) as any,
+        energyCost: (generated.move1.energyCost || []) as any,
+      } as any);
+    const hasMove2 = !!generated?.hasMove2 && !!generated?.move2;
+    setHasMove2(hasMove2);
+    if (hasMove2 && generated.move2)
+      setMove2({
+        name: generated.move2.name,
+        description: generated.move2.description,
+        damageAmount: generated.move2.damageAmount ?? '',
+        damageModifier: (generated.move2.damageModifier || undefined) as any,
+        energyCost: (generated.move2.energyCost || []) as any,
+      } as any);
+
+    if (imageDataUrl) setBackgroundImg({ src: imageDataUrl });
+  }, []);
 }
 
 const BoosterClientPage: FC = () => {
@@ -151,7 +138,12 @@ const BoosterClientPage: FC = () => {
   const [snackText, setSnackText] = useState<string>('');
   const applyCardToEditor = useApplyCardToEditor();
   const cardOptions = useCardOptions();
+  const cardOptionsRef = useRef(cardOptions);
   const appliedCountRef = useRef<number>(0);
+
+  useEffect(() => {
+    cardOptionsRef.current = cardOptions;
+  }, [cardOptions]);
 
   useEffect(() => {
     try {
@@ -199,21 +191,21 @@ const BoosterClientPage: FC = () => {
             const cardEditorState = {
               name: generated.name || '',
               subname: generated.subname || '',
-              backgroundImg: lastCard.image ? { src: lastCard.image } : cardOptions.backgroundImg,
-              imgLayer1: cardOptions.imgLayer1,
-              imgLayer2: cardOptions.imgLayer2,
-              customSetIconSrc: cardOptions.customSetIconSrc,
-              customTypeImgSrc: cardOptions.customTypeImgSrc,
-              typeImgAmount: cardOptions.typeImgAmount,
+              backgroundImg: lastCard.image ? { src: lastCard.image } : cardOptionsRef.current.backgroundImg,
+              imgLayer1: cardOptionsRef.current.imgLayer1,
+              imgLayer2: cardOptionsRef.current.imgLayer2,
+              customSetIconSrc: cardOptionsRef.current.customSetIconSrc,
+              customTypeImgSrc: cardOptionsRef.current.customTypeImgSrc,
+              typeImgAmount: cardOptionsRef.current.typeImgAmount,
               cardNumber: generated.cardNumber || '',
               totalInSet: generated.totalInSet || '',
               hitpoints: generated.hitpoints || '',
               illustrator: generated.illustrator || '',
-              weaknessAmount: cardOptions.weaknessAmount,
-              resistanceAmount: cardOptions.resistanceAmount,
-              retreatCost: generated.retreatCost || cardOptions.retreatCost,
-              prevolveName: cardOptions.prevolveName,
-              prevolveImgSrc: cardOptions.prevolveImgSrc,
+              weaknessAmount: cardOptionsRef.current.weaknessAmount,
+              resistanceAmount: cardOptionsRef.current.resistanceAmount,
+              retreatCost: generated.retreatCost || cardOptionsRef.current.retreatCost,
+              prevolveName: cardOptionsRef.current.prevolveName,
+              prevolveImgSrc: cardOptionsRef.current.prevolveImgSrc,
               dexStats: generated.dexStats || '',
               dexEntry: generated.dexEntry || '',
               description: generated.description || '',
@@ -222,18 +214,18 @@ const BoosterClientPage: FC = () => {
               move1: generated.move1 ? { name: generated.move1.name, description: generated.move1.description, damageAmount: generated.move1.damageAmount ?? '', damageModifier: generated.move1.damageModifier || undefined, energyCost: generated.move1.energyCost || [] } : { name: '', description: '', damageAmount: '', energyCost: [] },
               hasMove2: !!generated?.hasMove2 && !!generated?.move2,
               move2: (!!generated?.hasMove2 && generated.move2) ? { name: generated.move2.name, description: generated.move2.description, damageAmount: generated.move2.damageAmount ?? '', damageModifier: generated.move2.damageModifier || undefined, energyCost: generated.move2.energyCost || [] } : { name: '', description: '', damageAmount: '', energyCost: [] },
-              baseSetId: cardOptions.baseSetId,
-              supertypeId: generated.supertypeId || cardOptions.supertypeId,
-              typeId: generated.typeId || cardOptions.typeId,
-              subtypeId: generated.subtypeId || cardOptions.subtypeId,
-              rarityId: generated.rarityId || cardOptions.rarityId,
-              variationId: generated.variationId || cardOptions.variationId,
-              weaknessTypeId: generated.weaknessTypeId || cardOptions.weaknessTypeId,
-              resistanceTypeId: generated.resistanceTypeId || cardOptions.resistanceTypeId,
-              setIconId: cardOptions.setIconId,
-              typeImgId: cardOptions.typeImgId,
-              rotationIconId: cardOptions.rotationIconId,
-              rarityIconId: cardOptions.rarityIconId,
+              baseSetId: cardOptionsRef.current.baseSetId,
+              supertypeId: generated.supertypeId || cardOptionsRef.current.supertypeId,
+              typeId: generated.typeId || cardOptionsRef.current.typeId,
+              subtypeId: generated.subtypeId || cardOptionsRef.current.subtypeId,
+              rarityId: generated.rarityId || cardOptionsRef.current.rarityId,
+              variationId: generated.variationId || cardOptionsRef.current.variationId,
+              weaknessTypeId: generated.weaknessTypeId || cardOptionsRef.current.weaknessTypeId,
+              resistanceTypeId: generated.resistanceTypeId || cardOptionsRef.current.resistanceTypeId,
+              setIconId: cardOptionsRef.current.setIconId,
+              typeImgId: cardOptionsRef.current.typeImgId,
+              rotationIconId: cardOptionsRef.current.rotationIconId,
+              rarityIconId: cardOptionsRef.current.rarityIconId,
             };
 
             const existingImageData = lastCard.image ? { generated: lastCard.images || [lastCard.image] } : {};
@@ -252,7 +244,7 @@ const BoosterClientPage: FC = () => {
         }, 1500);
       }
     }
-  }, [lastCard, applyCardToEditor, cardOptions]);
+  }, [lastCard, applyCardToEditor]);
 
   const showCanvas = useMemo(() => history.length > 0, [history]);
   const lastRarity = useMemo(() => (history.length > 0 ? history[0].rarity : null), [history]);
