@@ -1,16 +1,17 @@
 'use client';
 
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Box, Button, Card as MuiCard, CardContent, CircularProgress, Grid, LinearProgress, Snackbar, Stack, Tooltip, Typography, Fade, Zoom, keyframes } from '@mui/material';
+import { Box, Button, Card as MuiCard, CardContent, Grid, Snackbar, Stack, Tooltip, Typography, Fade, Zoom } from '@mui/material';
 import Link from 'next/link';
-import BoosterCardBackSkeleton from '../../src/components/BoosterCardBack/Skeleton';
 import { useUser } from '@stackframe/stack';
-import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
-import { makeCanvas } from '@cardEditor/cardOptions/components/atoms/CardDownloader/utils';
-import { cardId, cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { SEO } from '@layout';
 import Routes from '@routes';
 import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
+import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
+import { makeCanvas } from '@cardEditor/cardOptions/components/atoms/CardDownloader/utils';
+import { cardId, cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
+import { useBoosterOpening } from './hooks/useBoosterOpening';
+import BoosterOpening from './components/BoosterOpening';
 
 type BoosterSlot = 'common' | 'uncommon' | 'rare';
 
@@ -47,17 +48,6 @@ type GeneratedCard = {
   move2?: GeneratedMove | null;
 };
 
-type SingleDrawResponse = {
-  success: boolean;
-  rarity: BoosterSlot;
-  pokemonName: string;
-  card: GeneratedCard;
-  image: string | null;
-  images?: string[];
-  createdCardId: number;
-  nextIndex: number;
-  totalInQueue: number;
-};
 
 const rarityLabelMap: Record<BoosterSlot, string> = {
   common: 'Common',
@@ -184,23 +174,14 @@ function useApplyCardToEditor() {
 
 const BoosterPage: FC = () => {
   const user = useUser();
-  const [drawing, setDrawing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const boosterState = useBoosterOpening();
+  const { error, lastCard, openSingle, isBusy } = boosterState;
   const [history, setHistory] = useState<Array<{ index: number; rarity: BoosterSlot; pokemonName: string; image?: string | null; card?: GeneratedCard; createdCardId?: number; ts: number }>>([]);
-  const [queueProgress, setQueueProgress] = useState<{ nextIndex: number; totalInQueue: number } | null>(null);
-  const [lastRarity, setLastRarity] = useState<BoosterSlot | null>(null);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackText, setSnackText] = useState<string>('');
-  const [loadingPhase, setLoadingPhase] = useState<'idle' | 'opening' | 'generating' | 'ready'>('idle');
-  const [loadingProgress, setLoadingProgress] = useState(0);
-  const [loadingStep, setLoadingStep] = useState(0);
-  const [dynamicMessage, setDynamicMessage] = useState('');
   const applyCardToEditor = useApplyCardToEditor();
   const cardOptions = useCardOptions();
   const appliedCountRef = useRef<number>(0);
-  const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const messageIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const isBusy = drawing;
 
   // Persist recent history locally for UX continuity
   useEffect(() => {
@@ -212,250 +193,102 @@ const BoosterPage: FC = () => {
       }
     } catch {}
   }, []);
+
   useEffect(() => {
     try {
       sessionStorage.setItem('booster.history', JSON.stringify(history.slice(0, 20)));
     } catch {}
   }, [history]);
 
-  const drawOnce = useCallback(async (): Promise<SingleDrawResponse | null> => {
-    if (!user?.id) {
-      setError('Please sign in to open a pack.');
-      return null;
-    }
-    try {
-      setError(null);
-      const res = await fetch('/api/booster-open', { method: 'POST', cache: 'no-store' });
-      if (!res.ok) throw new Error(`Failed to open card: ${res.status}`);
-      const json = (await res.json()) as SingleDrawResponse;
-      return json;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unknown error');
-      return null;
-    }
-  }, [user?.id]);
+  // Effect to process a new card when it's ready from the hook
+  useEffect(() => {
+    if (lastCard) {
+      appliedCountRef.current += 1;
+      applyCardToEditor(lastCard.card, lastCard.image);
+      setHistory((prev) => [
+        {
+          index: appliedCountRef.current,
+          rarity: lastCard.rarity,
+          pokemonName: lastCard.pokemonName,
+          image: lastCard.image,
+          card: lastCard.card,
+          createdCardId: lastCard.createdCardId,
+          ts: Date.now(),
+        },
+        ...prev,
+      ].slice(0, 20));
+      setSnackText(`${lastCard.pokemonName} • ${rarityLabelMap[lastCard.rarity]}`);
+      setSnackOpen(true);
 
-  // Dynamic loading messages for each phase
-  const loadingMessages = {
-    opening: [
-      'Unsealing the foil wrapper...',
-      'Revealing the card pack...',
-      'Opening with care...',
-      'Almost ready to peek inside...'
-    ],
-    generating: [
-      'AI analyzing card parameters...',
-      'Generating unique Pokémon...',
-      'Creating artwork and stats...',
-      'Adding special abilities...',
-      'Finalizing card design...',
-      'Applying finishing touches...',
-      'Card generation complete!'
-    ]
-  };
+      // After applying to editor, render full card canvas and persist to gallery
+      if (lastCard.createdCardId) {
+        setTimeout(async () => {
+          try {
+            const canvas = await makeCanvas(cardId);
+            if (!canvas) return;
+            const dataUrl = canvas.toDataURL('image/png', 1);
+            
+            const generated = lastCard.card;
+            const cardEditorState = {
+              name: generated.name || '',
+              subname: generated.subname || '',
+              backgroundImg: lastCard.image ? { src: lastCard.image } : cardOptions.backgroundImg,
+              imgLayer1: cardOptions.imgLayer1,
+              imgLayer2: cardOptions.imgLayer2,
+              customSetIconSrc: cardOptions.customSetIconSrc,
+              customTypeImgSrc: cardOptions.customTypeImgSrc,
+              typeImgAmount: cardOptions.typeImgAmount,
+              cardNumber: generated.cardNumber || '',
+              totalInSet: generated.totalInSet || '',
+              hitpoints: generated.hitpoints || '',
+              illustrator: generated.illustrator || '',
+              weaknessAmount: cardOptions.weaknessAmount,
+              resistanceAmount: cardOptions.resistanceAmount,
+              retreatCost: generated.retreatCost || cardOptions.retreatCost,
+              prevolveName: cardOptions.prevolveName,
+              prevolveImgSrc: cardOptions.prevolveImgSrc,
+              dexStats: generated.dexStats || '',
+              dexEntry: generated.dexEntry || '',
+              description: generated.description || '',
+              hasAbility: !!generated?.hasAbility && !!generated?.ability,
+              ability: generated.ability ? { name: generated.ability.name, description: generated.ability.description } : { name: '', description: '' },
+              move1: generated.move1 ? { name: generated.move1.name, description: generated.move1.description, damageAmount: generated.move1.damageAmount ?? '', damageModifier: generated.move1.damageModifier || undefined, energyCost: generated.move1.energyCost || [] } : { name: '', description: '', damageAmount: '', energyCost: [] },
+              hasMove2: !!generated?.hasMove2 && !!generated?.move2,
+              move2: (!!generated?.hasMove2 && generated.move2) ? { name: generated.move2.name, description: generated.move2.description, damageAmount: generated.move2.damageAmount ?? '', damageModifier: generated.move2.damageModifier || undefined, energyCost: generated.move2.energyCost || [] } : { name: '', description: '', damageAmount: '', energyCost: [] },
+              baseSetId: cardOptions.baseSetId,
+              supertypeId: generated.supertypeId || cardOptions.supertypeId,
+              typeId: generated.typeId || cardOptions.typeId,
+              subtypeId: generated.subtypeId || cardOptions.subtypeId,
+              rarityId: generated.rarityId || cardOptions.rarityId,
+              variationId: generated.variationId || cardOptions.variationId,
+              weaknessTypeId: generated.weaknessTypeId || cardOptions.weaknessTypeId,
+              resistanceTypeId: generated.resistanceTypeId || cardOptions.resistanceTypeId,
+              setIconId: cardOptions.setIconId,
+              typeImgId: cardOptions.typeImgId,
+              rotationIconId: cardOptions.rotationIconId,
+              rarityIconId: cardOptions.rarityIconId,
+            };
+            
+            const existingImageData = lastCard.image ? { generated: lastCard.images || [lastCard.image] } : {};
 
-  // Clean up intervals
-  const clearIntervals = useCallback(() => {
-    if (progressIntervalRef.current) {
-      clearInterval(progressIntervalRef.current);
-      progressIntervalRef.current = null;
-    }
-    if (messageIntervalRef.current) {
-      clearInterval(messageIntervalRef.current);
-      messageIntervalRef.current = null;
-    }
-  }, []);
-
-  // Start progressive loading animation
-  const startProgressiveLoading = useCallback((phase: 'opening' | 'generating') => {
-    const messages = loadingMessages[phase];
-    const totalDuration = phase === 'opening' ? 800 : 8000; // Extended generating time to prevent premature completion
-    const maxProgress = phase === 'generating' ? 90 : 100; // Stop at 90% for generating to wait for API
-    const progressSteps = maxProgress;
-    const progressInterval = totalDuration / progressSteps;
-    const messageInterval = totalDuration / messages.length;
-    
-    let currentProgress = 0;
-    let currentMessageIndex = 0;
-    
-    setLoadingProgress(0);
-    setLoadingStep(0);
-    setDynamicMessage(messages[0]);
-    
-    // Progress animation
-    progressIntervalRef.current = setInterval(() => {
-      currentProgress += 1;
-      setLoadingProgress(currentProgress);
-      
-      if (currentProgress >= maxProgress) {
-        clearInterval(progressIntervalRef.current!);
-        progressIntervalRef.current = null;
+            await fetch(`/api/cards/${lastCard.createdCardId}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                imageData: { ...existingImageData, dataUrl, width: canvas.width, height: canvas.height },
+                cardEditorState: cardEditorState,
+              }),
+            });
+          } catch (e) {
+            console.error('Failed to update card image:', e);
+          }
+        }, 1500);
       }
-    }, progressInterval);
-    
-    // Message rotation
-    messageIntervalRef.current = setInterval(() => {
-      currentMessageIndex = (currentMessageIndex + 1) % messages.length;
-      setDynamicMessage(messages[currentMessageIndex]);
-      setLoadingStep(currentMessageIndex);
-    }, messageInterval);
-    
-  }, [loadingMessages]);
-
-  const openSingle = useCallback(async () => {
-    setDrawing(true);
-    setLoadingPhase('opening');
-    setError(null);
-    
-    // Start opening phase animation
-    startProgressiveLoading('opening');
-    
-    // Opening pack animation phase
-    const openingTimeout = setTimeout(() => {
-      clearIntervals();
-      setLoadingPhase('generating');
-      startProgressiveLoading('generating');
-    }, 800);
-    
-    try {
-      const json = await drawOnce();
-      
-      // Clear the opening timeout if API completes quickly
-      clearTimeout(openingTimeout);
-      clearIntervals();
-      
-      if (json) {
-        setLoadingPhase('ready');
-        setLoadingProgress(100);
-        setDynamicMessage('Your card is ready!');
-        
-        // Directly process the card
-        applyCardToEditor(json.card, json.image);
-        appliedCountRef.current += 1;
-        setLastRarity(json.rarity);
-        setHistory((prev) => [
-          { index: appliedCountRef.current, rarity: json.rarity, pokemonName: json.pokemonName, image: json.image, card: json.card, createdCardId: json.createdCardId, ts: Date.now() },
-          ...prev,
-        ].slice(0, 20));
-        setQueueProgress({ nextIndex: json.nextIndex, totalInQueue: json.totalInQueue });
-        setSnackText(`${json.pokemonName} • ${rarityLabelMap[json.rarity]}`);
-        setSnackOpen(true);
-        setLoadingPhase('idle');
-        setLoadingProgress(0);
-        setDynamicMessage('');
-        clearIntervals();
-
-        // After applying to editor, render full card canvas and persist complete card state to gallery
-        if (json.createdCardId) {
-          // Allow DOM to update before snapshotting
-          setTimeout(async () => {
-            try {
-              const canvas = await makeCanvas(cardId);
-              if (!canvas) return;
-              const dataUrl = canvas.toDataURL('image/png', 1);
-              
-              const generated = json.card;
-              const cardEditorState = {
-                name: generated.name || '',
-                subname: generated.subname || '',
-                backgroundImg: json.image ? { src: json.image } : cardOptions.backgroundImg,
-                imgLayer1: cardOptions.imgLayer1,
-                imgLayer2: cardOptions.imgLayer2,
-                customSetIconSrc: cardOptions.customSetIconSrc,
-                customTypeImgSrc: cardOptions.customTypeImgSrc,
-                typeImgAmount: cardOptions.typeImgAmount,
-                cardNumber: generated.cardNumber || '',
-                totalInSet: generated.totalInSet || '',
-                hitpoints: generated.hitpoints || '',
-                illustrator: generated.illustrator || '',
-                weaknessAmount: cardOptions.weaknessAmount,
-                resistanceAmount: cardOptions.resistanceAmount,
-                retreatCost: generated.retreatCost || cardOptions.retreatCost,
-                prevolveName: cardOptions.prevolveName,
-                prevolveImgSrc: cardOptions.prevolveImgSrc,
-                dexStats: generated.dexStats || '',
-                dexEntry: generated.dexEntry || '',
-                description: generated.description || '',
-                hasAbility: !!generated?.hasAbility && !!generated?.ability,
-                ability: generated.ability ? {
-                  name: generated.ability.name,
-                  description: generated.ability.description,
-                } : { name: '', description: '' },
-                move1: generated.move1 ? {
-                  name: generated.move1.name,
-                  description: generated.move1.description,
-                  damageAmount: generated.move1.damageAmount ?? '',
-                  damageModifier: generated.move1.damageModifier || undefined,
-                  energyCost: generated.move1.energyCost || [],
-                } : { name: '', description: '', damageAmount: '', energyCost: [] },
-                hasMove2: !!generated?.hasMove2 && !!generated?.move2,
-                move2: (!!generated?.hasMove2 && generated.move2) ? {
-                  name: generated.move2.name,
-                  description: generated.move2.description,
-                  damageAmount: generated.move2.damageAmount ?? '',
-                  damageModifier: generated.move2.damageModifier || undefined,
-                  energyCost: generated.move2.energyCost || [],
-                } : { name: '', description: '', damageAmount: '', energyCost: [] },
-                baseSetId: cardOptions.baseSetId,
-                supertypeId: generated.supertypeId || cardOptions.supertypeId,
-                typeId: generated.typeId || cardOptions.typeId,
-                subtypeId: generated.subtypeId || cardOptions.subtypeId,
-                rarityId: generated.rarityId || cardOptions.rarityId,
-                variationId: generated.variationId || cardOptions.variationId,
-                weaknessTypeId: generated.weaknessTypeId || cardOptions.weaknessTypeId,
-                resistanceTypeId: generated.resistanceTypeId || cardOptions.resistanceTypeId,
-                setIconId: cardOptions.setIconId,
-                typeImgId: cardOptions.typeImgId,
-                rotationIconId: cardOptions.rotationIconId,
-                rarityIconId: cardOptions.rarityIconId,
-              };
-              
-              const existingImageData = json.image ? {
-                generated: json.images || [json.image]
-              } : {};
-
-              await fetch(`/api/cards/${json.createdCardId}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  imageData: { 
-                    ...existingImageData,
-                    dataUrl, 
-                    width: canvas.width, 
-                    height: canvas.height 
-                  },
-                  cardEditorState: cardEditorState
-                }),
-              });
-            } catch (e) {
-              console.error('Failed to update card image:', e);
-            }
-          }, 1500);
-        }
-      } else {
-        setLoadingPhase('idle');
-        setLoadingProgress(0);
-      }
-    } catch (error) {
-      clearTimeout(openingTimeout);
-      clearIntervals();
-      setLoadingPhase('idle');
-      setLoadingProgress(0);
     }
-    
-    setDrawing(false);
-  }, [drawOnce, startProgressiveLoading, clearIntervals, applyCardToEditor, cardOptions]);
-
-  // multi-open intentionally omitted to preserve 1-at-a-time flow
-
-  const currentIndex = useMemo(() => (history.length ? history[0].index : -1), [history]);
-  const progressPercent = useMemo(() => {
-    if (!queueProgress) return 0;
-    if (!queueProgress.totalInQueue) return 0;
-    return (queueProgress.nextIndex / queueProgress.totalInQueue) * 100;
-  }, [queueProgress]);
+  }, [lastCard, applyCardToEditor, cardOptions]);
 
   const showCanvas = useMemo(() => history.length > 0, [history]);
+  const lastRarity = useMemo(() => (history.length > 0 ? history[0].rarity : null), [history]);
 
   const sessionStats = useMemo(() => {
     const totals = history.reduce(
@@ -474,13 +307,6 @@ const BoosterPage: FC = () => {
     return { ...totals, sinceRare };
   }, [history]);
 
-
-  // Cleanup intervals on unmount
-  useEffect(() => {
-    return () => {
-      clearIntervals();
-    };
-  }, [clearIntervals]);
 
   // Keyboard shortcuts: Space to open
   useEffect(() => {
@@ -522,11 +348,7 @@ const BoosterPage: FC = () => {
                           },
                         }}
                       >
-                        {drawing ? (
-                          loadingPhase === 'opening' ? 'Opening…' :
-                          loadingPhase === 'generating' ? 'Generating…' :
-                          'Processing…'
-                        ) : '🎴 Open Card'}
+                        {isBusy ? 'Generating...' : '🎴 Open Card'}
                       </Button>
                     </span>
                   </Tooltip>
@@ -542,23 +364,12 @@ const BoosterPage: FC = () => {
                 </Fade>
               )}
 
-              {drawing && (
-                <Fade in={drawing}>
-                  <Box sx={{ mb: 4, textAlign: 'center' }}>
-                    <Stack spacing={2} alignItems="center">
-                      <LinearProgress variant="determinate" value={loadingProgress} sx={{ width: '100%', height: '10px', borderRadius: '5px' }} />
-                      <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
-                        {dynamicMessage}
-                      </Typography>
-                    </Stack>
-                  </Box>
-                </Fade>
-              )}
+              <BoosterOpening state={boosterState} />
 
               <Box sx={{ position: 'relative', px: { xs: 2, md: 6 } }}>
                 {/* Hidden container used by makeCanvas to snapshot the card */}
                 <Box id="temp" sx={{ overflow: 'hidden', height: 0 }} />
-                {!queueProgress && !drawing && loadingPhase === 'idle' && (
+                {!isBusy && history.length === 0 && (
                   <Fade in={true}>
                     <Box sx={{ textAlign: 'center', py: 4 }}>
                       <Typography variant="h6" sx={{ mb: 2, color: 'primary.main', fontWeight: 600 }}>
@@ -570,17 +381,10 @@ const BoosterPage: FC = () => {
                     </Box>
                   </Fade>
                 )}
-                {drawing && (
-                  <Fade in={true}>
-                    <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-                      <BoosterCardBackSkeleton />
-                    </Box>
-                  </Fade>
-                )}
 
                 {/* Live card canvas or placeholder */}
-                {showCanvas ? (
-                  <Zoom in={showCanvas} timeout={600}>
+                {showCanvas && !isBusy ? (
+                  <Zoom in={showCanvas && !isBusy} timeout={600}>
                     <Box sx={{ 
                       position: 'relative',
                       display: 'flex',
@@ -620,8 +424,8 @@ const BoosterPage: FC = () => {
                       )}
                     </Box>
                   </Zoom>
-                ) : (
-                  <Fade in={!showCanvas && loadingPhase === 'idle'}>
+                ) : !isBusy && (
+                  <Fade in={!showCanvas && !isBusy}>
                     <Box
                       sx={{
                         userSelect: 'none',
