@@ -94,13 +94,9 @@ export function addJobToQueue(job: Job, isRetry = false) {
     console.log(`[Manager] Adding new job ${job.id} with priority ${job.priority} to queue.`);
   }
   
-  // Insert job into the queue while maintaining sorted order by priority
-  const index = jobQueue.findIndex(j => j.priority > job.priority);
-  if (index === -1) {
-    jobQueue.push(job); // If no job has lower priority, add to the end
-  } else {
-    jobQueue.splice(index, 0, job); // Otherwise, insert at the correct position
-  }
+  jobQueue.push(job);
+  jobQueue.sort((a, b) => a.priority - b.priority);
+  console.log('[Manager] Queue state:', jobQueue.map(j => ({ id: j.id, priority: j.priority })));
   
   checkQueue();
 }
