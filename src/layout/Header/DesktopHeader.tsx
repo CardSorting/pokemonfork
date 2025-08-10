@@ -28,6 +28,17 @@ const AuthenticatedDesktopHeader: FC = () => {
   return (
     <>
       <NavItems>
+        <Button
+          component={NextLink}
+          href={Routes.Gallery}
+          color="inherit"
+          sx={{
+            textTransform: 'none',
+            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+          }}
+        >
+          My Gallery
+        </Button>
         {user ? (
           <>
             <Button

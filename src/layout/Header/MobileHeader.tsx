@@ -72,6 +72,12 @@ const AuthenticatedMobileHeader: FC = () => {
                   />
                 </ListItemButton>
                 <Divider />
+                <ListItemButton component={Link} href={Routes.Gallery} onClick={() => setMenuOpen(false)}>
+                  <ListItemIcon>
+                    <AccountCircleIcon />
+                  </ListItemIcon>
+                    <ListItemText primary="My Gallery" />
+                </ListItemButton>
                 <ListItemButton onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>
                     <AccountCircleIcon />
@@ -86,12 +92,20 @@ const AuthenticatedMobileHeader: FC = () => {
                 </ListItemButton>
               </>
             ) : (
-              <ListItemButton component={Link} href={Routes.Login} onClick={() => setMenuOpen(false)}>
-                <ListItemIcon>
-                  <AccountCircleIcon />
-                </ListItemIcon>
-                <ListItemText primary="Sign in" />
-              </ListItemButton>
+              <>
+                <ListItemButton component={Link} href={Routes.Gallery} onClick={() => setMenuOpen(false)}>
+                  <ListItemIcon>
+                    <AccountCircleIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="My Gallery" />
+                </ListItemButton>
+                <ListItemButton component={Link} href={Routes.Login} onClick={() => setMenuOpen(false)}>
+                  <ListItemIcon>
+                    <AccountCircleIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Sign in" />
+                </ListItemButton>
+              </>
             )}
           </List>
         </Box>

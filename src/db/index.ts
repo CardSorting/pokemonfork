@@ -10,7 +10,14 @@ if ('pipeline' in (neonConfig as any)) {
 }
 
 // Get the database URL from environment variables
-const sql = neon(process.env.DATABASE_URL!);
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error(
+    'DATABASE_URL is not set. Please add it to .env.local (local dev) or your deployment environment.'
+  );
+}
+
+const sql = neon(databaseUrl);
 
 // Create the drizzle database instance
 export const db = drizzle(sql, { schema });
