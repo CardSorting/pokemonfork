@@ -1,8 +1,8 @@
-import { Button, Avatar, Menu, MenuItem, Typography } from '@mui/material';
+import { Button, Avatar, Menu, MenuItem, Typography, Chip, Stack } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FC, useState, useMemo } from 'react';
+import { FC, useState, useMemo, useEffect } from 'react';
 import { useUser } from '@stackframe/stack';
 import { NavItems } from './styles';
 
@@ -57,6 +57,9 @@ const AuthenticatedDesktopHeader: FC = () => {
         </Button>
         {user ? (
           <>
+            <Stack direction="row" spacing={1} alignItems="center" sx={{ mr: 1 }}>
+              <Chip id="header-credits-chip" size="small" label={<CreditsLabel />} color="default" sx={{ bgcolor: 'rgba(255,255,255,0.15)', color: 'white' }} />
+            </Stack>
             <Button
               onClick={handleAvatarClick}
               color="inherit"
@@ -117,6 +120,26 @@ const AuthenticatedDesktopHeader: FC = () => {
       </NavItems>
     </>
   );
+};
+
+const CreditsLabel: FC = () => {
+  const [credits, setCredits] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/credits', { cache: 'no-store' });
+        const data = await res.json();
+        if (active) setCredits(typeof data.credits === 'number' ? data.credits : null);
+      } catch {
+        if (active) setCredits(null);
+      }
+    };
+    load();
+    const t = setInterval(load, 15000);
+    return () => { active = false; clearInterval(t); };
+  }, []);
+  return <Typography variant="caption" sx={{ fontWeight: 700 }}>{credits != null ? `${credits} credits` : '—'}</Typography>;
 };
 
 const SimpleDesktopHeader: FC = () => {

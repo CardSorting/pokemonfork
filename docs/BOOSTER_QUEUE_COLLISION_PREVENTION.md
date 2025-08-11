@@ -1,7 +1,7 @@
 # Booster Queue Collision Prevention
 
 ## Overview
-This document outlines the improvements made to the booster pack opening flow to prevent collisions and race conditions when processing multiple jobs, especially for the same user.
+This document outlines the improvements made to the booster pack opening flow to prevent collisions and race conditions when processing multiple jobs, especially for the same user. It also documents limited-supply drops and atomic stock decrement.
 
 ## Previous Issues
 
@@ -95,6 +95,38 @@ Validates that:
 ✅ **Consistent State**: All operations are atomic or properly rolled back
 ✅ **Fair Distribution**: Prefetch=1 ensures even work distribution
 ✅ **Resilient**: Automatic reconnection and retry on failures
+
+### 4. Limited-Supply Drops (Collectibility)
+
+- New table `booster_drops` tracks named drops with `total_supply` and `remaining_supply`.
+- API `GET /api/booster-pack` exposes active drop status (active | sold_out | inactive) and remaining stock.
+- API `POST /api/booster-open` atomically decrements stock and creates a job in a single CTE. If stock is 0, it returns 403 Sold out.
+- UI disables the open button when sold out and shows progress like `X/Y claimed`.
+
+Atomic decrement snippet:
+
+```sql
+WITH updated_drop AS (
+  UPDATE booster_drops
+  SET remaining_supply = remaining_supply - 1,
+      status = CASE WHEN remaining_supply - 1 <= 0 THEN 'sold_out' ELSE status END,
+      updated_at = CURRENT_TIMESTAMP
+  WHERE id = $1 AND remaining_supply > 0
+  RETURNING id
+),
+inserted_job AS (
+  INSERT INTO booster_jobs (user_id, drop_id, status, created_at, updated_at)
+  SELECT $userId, id, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM updated_drop
+  RETURNING id
+)
+SELECT * FROM inserted_job;
+```
+
+Seeding a drop:
+
+```bash
+SEED_DROP_SLUG=launch SEED_DROP_NAME="Launch Drop" SEED_DROP_TOTAL=250 npx tsx scripts/seed-drop.ts
+```
 
 ## Running Tests
 

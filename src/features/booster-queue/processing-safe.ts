@@ -1,6 +1,7 @@
 import { db } from '../../db';
 import { boosterUserState, cards } from '../../db/schema';
 import { boosterJobs } from '../../db/schema/booster-jobs';
+import { boosterDrops } from '../../db/schema/booster-drops';
 import { eq, sql } from 'drizzle-orm';
 import { getInProcessSpecies, DEFAULT_SPECIES_CACHE_TTL_MS } from '../../utils/pokedex';
 import { generateSimpleCardData } from '../generation/card-service';
@@ -9,26 +10,55 @@ import { generateImagePrompt as buildImagePrompt } from '../prompts/image-prompt
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
-function buildDistribution(total: number): BoosterCardSlot[] {
-  const DEFAULT = { common: 6, uncommon: 3, rare: 1 };
-  const defaultTotal = DEFAULT.common + DEFAULT.uncommon + DEFAULT.rare;
+type RarityWeights = { common?: number; uncommon?: number; rare?: number };
+
+function buildDistribution(
+  total: number,
+  weights?: RarityWeights,
+  guaranteeRareEvery?: number,
+): BoosterCardSlot[] {
+  const DEFAULT: Required<RarityWeights> = { common: 6, uncommon: 3, rare: 1 };
+  const base = {
+    common: typeof weights?.common === 'number' ? weights!.common! : DEFAULT.common,
+    uncommon: typeof weights?.uncommon === 'number' ? weights!.uncommon! : DEFAULT.uncommon,
+    rare: typeof weights?.rare === 'number' ? weights!.rare! : DEFAULT.rare,
+  };
   if (total <= 0) return [];
-  if (total === defaultTotal) {
-    return [
-      ...Array(DEFAULT.common).fill('common' as const),
-      ...Array(DEFAULT.uncommon).fill('uncommon' as const),
-      ...Array(DEFAULT.rare).fill('rare' as const),
-    ];
-  }
-  const commons = Math.max(0, Math.floor(total * 0.6));
-  const uncommons = Math.max(0, Math.floor(total * 0.3));
+
+  const sum = Math.max(1, base.common + base.uncommon + base.rare);
+  // Proportional allocation based on weights
+  let commons = Math.max(0, Math.floor((base.common / sum) * total));
+  let uncommons = Math.max(0, Math.floor((base.uncommon / sum) * total));
   let rares = Math.max(0, total - commons - uncommons);
-  if (total >= 5 && rares === 0) rares = 1;
+
+  // Optional guarantee to avoid long no-rare streaks within a queue chunk
+  if (typeof guaranteeRareEvery === 'number' && guaranteeRareEvery > 0) {
+    const expectedMinRares = Math.floor(total / guaranteeRareEvery);
+    if (rares < expectedMinRares) rares = expectedMinRares;
+    // Re-adjust commons to keep total consistent
+    const over = commons + uncommons + rares - total;
+    if (over > 0) {
+      // Reduce commons first, then uncommons
+      const reduceFromCommons = Math.min(over, commons);
+      commons -= reduceFromCommons;
+      const stillOver = over - reduceFromCommons;
+      if (stillOver > 0) {
+        const reduceFromUncommons = Math.min(stillOver, uncommons);
+        uncommons -= reduceFromUncommons;
+      }
+    }
+  } else {
+    // Legacy behavior: ensure at least 1 rare in sufficiently large queues
+    if (total >= 5 && rares === 0) rares = 1;
+  }
+
   const slots: BoosterCardSlot[] = [
     ...Array(commons).fill('common'),
     ...Array(uncommons).fill('uncommon'),
     ...Array(rares).fill('rare'),
   ];
+
+  // Shuffle
   for (let i = slots.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [slots[i], slots[j]] = [slots[j], slots[i]];
@@ -96,6 +126,39 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
   }
   
   try {
+    // Load drop configuration (if any) to influence rarity distribution
+    const jobRow = existingJob[0];
+    let dropQueueSize: number | undefined;
+    let dropWeights: RarityWeights | undefined;
+    let guaranteeRareEvery: number | undefined;
+    if (jobRow.dropId != null) {
+      try {
+        const dropRes = await db
+          .select()
+          .from(boosterDrops)
+          .where(eq(boosterDrops.id, jobRow.dropId))
+          .limit(1);
+        const drop = dropRes[0];
+        const metadata = (drop as any)?.metadata as any | undefined;
+        if (metadata && typeof metadata === 'object') {
+          if (typeof metadata.boosterQueueSize === 'number') dropQueueSize = metadata.boosterQueueSize;
+          if (metadata.rarityWeights && typeof metadata.rarityWeights === 'object') {
+            dropWeights = {
+              common: typeof metadata.rarityWeights.common === 'number' ? metadata.rarityWeights.common : undefined,
+              uncommon: typeof metadata.rarityWeights.uncommon === 'number' ? metadata.rarityWeights.uncommon : undefined,
+              rare: typeof metadata.rarityWeights.rare === 'number' ? metadata.rarityWeights.rare : undefined,
+            };
+          }
+          if (typeof metadata.guaranteeRareEvery === 'number') guaranteeRareEvery = metadata.guaranteeRareEvery;
+        }
+      } catch {
+        // Ignore drop metadata errors; fall back to defaults
+      }
+    }
+
+    const queueSize = Math.max(1, dropQueueSize ?? 10);
+    const initialQueue = buildDistribution(queueSize, dropWeights, guaranteeRareEvery);
+
     // Use a single database query with atomic update for user state
     // This prevents race conditions when multiple jobs for the same user run simultaneously
     const userStateResult = await db.execute(sql`
@@ -108,7 +171,7 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
         INSERT INTO booster_user_state (user_id, rarity_queue, queue_index, created_at, updated_at)
         VALUES (
           ${userId},
-          ${JSON.stringify(buildDistribution(10))}::json,
+          ${JSON.stringify(initialQueue)}::json,
           0,
           CURRENT_TIMESTAMP,
           CURRENT_TIMESTAMP
@@ -116,7 +179,7 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
         ON CONFLICT (user_id) DO UPDATE SET
           rarity_queue = CASE 
             WHEN booster_user_state.queue_index >= jsonb_array_length(booster_user_state.rarity_queue::jsonb) - 1
-            THEN ${JSON.stringify(buildDistribution(10))}::json
+            THEN ${JSON.stringify(initialQueue)}::json
             ELSE booster_user_state.rarity_queue
           END,
           queue_index = CASE

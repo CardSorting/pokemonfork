@@ -23,7 +23,7 @@ export async function generateAndStoreImages(prompt: string, numberOfImages = 1,
   const imageCount = Math.max(1, Math.min(4, Math.floor(imageCountRaw)));
 
   const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY });
-  const modelName = model || 'imagen-4.0-generate-preview-06-06';
+  const modelName = model || 'imagen-4.0-ultra-generate-preview-06-06';
   const response = await (ai.models as any).generateImages({
     model: modelName,
     prompt: prompt.trim(),
