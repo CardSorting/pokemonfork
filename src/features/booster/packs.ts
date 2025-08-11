@@ -49,6 +49,20 @@ export const PACKS: BoosterPack[] = [
     gradient: 'linear-gradient(135deg, #00b09b, #96c93d)',
     emoji: '🌿',
   },
+  {
+    slug: 'electric',
+    name: 'Electric',
+    description: 'Vibrant bolts and neon arcs',
+    gradient: 'linear-gradient(135deg, #f7971e, #ffd200)',
+    emoji: '⚡',
+  },
+  {
+    slug: 'cosmic',
+    name: 'Cosmic',
+    description: 'Galactic hues and starfields',
+    gradient: 'linear-gradient(135deg, #1e3c72, #2a5298)',
+    emoji: '🌌',
+  },
 ];
 
 export function getPackBySlug(slug?: string | null): BoosterPack {
