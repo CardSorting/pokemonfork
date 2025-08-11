@@ -212,7 +212,16 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
     
     let cardJson = await generateSimpleCardData(pokemonName);
     
-    const prompt = buildImagePrompt(cardJson.name, cardJson.typeId, slot);
+    // If this job is tied to a drop with a packSlug, use it to theme prompts
+    let packSlug: string | undefined;
+    try {
+      if (existingJob[0].dropId != null) {
+        const dr = await db.select().from(boosterDrops).where(eq(boosterDrops.id, existingJob[0].dropId)).limit(1);
+        packSlug = (dr[0] as any)?.packSlug || undefined;
+      }
+    } catch {}
+
+    const prompt = buildImagePrompt(cardJson.name, cardJson.typeId, slot, { packSlug });
     
     let generatedImages: string[] = [];
     let generatedThumbs: string[] = [];

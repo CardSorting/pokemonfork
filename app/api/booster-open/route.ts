@@ -40,6 +40,8 @@ export async function POST(request: NextRequest) {
     try {
       // Find current active drop
       const now = new Date();
+      const body = await request.json().catch(() => ({} as any));
+      const packSlug: string | undefined = body?.packSlug;
       const activeDrop = (
         await db
           .select()
@@ -47,6 +49,7 @@ export async function POST(request: NextRequest) {
           .where(
             and(
               eq(boosterDrops.status, 'active'),
+              (packSlug ? eq(boosterDrops.packSlug, packSlug) : sql`TRUE`),
               or(isNull(boosterDrops.startsAt), lte(boosterDrops.startsAt, now)),
               or(isNull(boosterDrops.endsAt), gt(boosterDrops.endsAt, now)),
             ),

@@ -135,7 +135,7 @@ const BoosterClientPage: FC = () => {
   const params = useParams();
   const pack = useMemo(() => getPackBySlug((params as any)?.slug as string | undefined), [params]);
   const user = useUser();
-  const boosterState = useBoosterOpening();
+  const boosterState = useBoosterOpening(pack.slug);
   const { error, lastCard, openSingle, isBusy, drop } = boosterState;
   const [history, setHistory] = useState<Array<{ index: number; rarity: BoosterSlot; pokemonName: string; image?: string | null; card?: GeneratedCard; createdCardId?: number; ts: number }>>([]);
   const [snackOpen, setSnackOpen] = useState(false);
@@ -300,6 +300,17 @@ const BoosterClientPage: FC = () => {
                       border: '1px solid rgba(255,255,255,0.35)'
                     }}
                   />
+                  {drop.status === 'scheduled' && drop.startsAt && (
+                    <Chip
+                      size="small"
+                      label={`Starts ${new Date(drop.startsAt).toLocaleString()}`}
+                      sx={{
+                        bgcolor: 'rgba(255,255,255,0.15)',
+                        color: 'white',
+                        border: '1px solid rgba(255,255,255,0.35)'
+                      }}
+                    />
+                  )}
                   {drop.status === 'active' && typeof drop.remaining === 'number' && (
                     <Chip
                       size="small"
@@ -314,12 +325,12 @@ const BoosterClientPage: FC = () => {
                   {/* user credits intentionally not shown in banner */}
                   <Chip
                     size="small"
-                    label={drop.status === 'active' ? 'Active' : drop.status === 'sold_out' ? 'Sold Out' : 'Inactive'}
-                    color={drop.status === 'active' ? 'success' : drop.status === 'sold_out' ? 'default' : 'warning'}
+                    label={drop.status === 'active' ? 'Active' : drop.status === 'sold_out' ? 'Sold Out' : drop.status === 'scheduled' ? 'Scheduled' : 'Inactive'}
+                    color={drop.status === 'active' ? 'success' : drop.status === 'sold_out' ? 'default' : drop.status === 'scheduled' ? 'warning' : 'warning'}
                   />
                 </Stack>
               </Stack>
-              {typeof drop.total === 'number' && typeof drop.remaining === 'number' && (
+              {drop.status === 'active' && typeof drop.total === 'number' && typeof drop.remaining === 'number' && (
                 <Box>
                   <LinearProgress
                     variant="determinate"
@@ -356,12 +367,12 @@ const BoosterClientPage: FC = () => {
                  <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
                 <Typography variant="h5">Booster Pack</Typography>
                 <Stack direction="row" spacing={1}>
-                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (drop?.status === 'sold_out' ? 'Sold out' : (drop?.status === 'inactive' ? 'No active drop' : (typeof drop?.credits === 'number' && drop?.credits <= 0 ? 'Not enough credits' : 'Open a single card (Space)')))}>
+                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (drop?.status === 'sold_out' ? 'Sold out' : (drop?.status === 'inactive' ? 'No active drop' : (drop?.status === 'scheduled' ? 'Drop not yet active' : (typeof drop?.credits === 'number' && drop?.credits <= 0 ? 'Not enough credits' : 'Open a single card (Space)'))))}>
                     <span>
                       <Button 
                         variant="contained" 
-                        onClick={openSingle} 
-                       disabled={isBusy || !user?.id || drop?.status === 'sold_out' || drop?.status === 'inactive' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
+                        onClick={() => openSingle(pack.slug)} 
+                        disabled={isBusy || !user?.id || drop?.status === 'sold_out' || drop?.status === 'inactive' || drop?.status === 'scheduled' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
                         sx={{
                           minWidth: 120,
                           boxShadow: '0 4px 16px rgba(25, 118, 210, 0.3)',

@@ -93,8 +93,8 @@ const HomePage: FC = () => {
                 color="text.secondary"
                 sx={{ mb: 4, lineHeight: 1.6 }}
               >
-                Experience the thrill of opening virtual booster packs. Our AI
-                generates unique cards for you to collect and trade.
+                Experience the thrill of opening virtual booster packs. Each pack has
+                its own unique drop and themed AI art concepts.
               </Typography>
 
               <OpenPackButton

@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 
 async function main() {
   const slug = process.env.SEED_DROP_SLUG || 'launch';
+  const packSlug = process.env.SEED_DROP_PACK_SLUG || undefined;
   const name = process.env.SEED_DROP_NAME || 'Launch Drop';
   const total = Number(process.env.SEED_DROP_TOTAL || 100);
   const boosterQueueSize = process.env.SEED_DROP_QUEUE_SIZE ? Number(process.env.SEED_DROP_QUEUE_SIZE) : undefined;
@@ -28,11 +29,11 @@ async function main() {
   if (existing[0]) {
     await db
       .update(boosterDrops)
-      .set({ name, status: 'active', totalSupply: total, remainingSupply: total, metadata: Object.keys(metadata).length ? metadata : existing[0].metadata, updatedAt: new Date() })
+      .set({ name, packSlug, status: 'active', totalSupply: total, remainingSupply: total, metadata: Object.keys(metadata).length ? metadata : existing[0].metadata, updatedAt: new Date() })
       .where(eq(boosterDrops.id, existing[0].id));
     console.log(`Updated existing drop '${slug}' to active with total=${total}`);
   } else {
-    await db.insert(boosterDrops).values({ slug, name, status: 'active', totalSupply: total, remainingSupply: total, metadata: Object.keys(metadata).length ? metadata : undefined });
+    await db.insert(boosterDrops).values({ slug, packSlug, name, status: 'active', totalSupply: total, remainingSupply: total, metadata: Object.keys(metadata).length ? metadata : undefined });
     console.log(`Created drop '${slug}' active with total=${total}`);
   }
 }

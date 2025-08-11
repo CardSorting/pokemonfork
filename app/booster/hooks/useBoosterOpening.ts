@@ -62,23 +62,24 @@ export type UseBoosterOpeningResult = {
   loadingPhase: 'idle' | 'queued' | 'generating' | 'ready';
   dynamicMessage: string;
   lastCard: JobStatusResponse['card'] | null;
-  openSingle: () => void;
+  openSingle: (packSlug?: string) => void;
   isBusy: boolean;
   drop: {
-    status: 'inactive' | 'active' | 'sold_out';
+    status: 'inactive' | 'scheduled' | 'active' | 'sold_out';
     name?: string;
     remaining?: number;
     total?: number;
     percentSold?: number;
     credits?: number;
     creditCost?: number;
+    startsAt?: string | null;
   } | null;
   refreshDrop: () => Promise<void>;
 };
 
 const POLLING_INTERVAL = 2500; // 2.5 seconds
 
-export function useBoosterOpening(): UseBoosterOpeningResult {
+export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
   const user = useUser();
   const [jobId, setJobId] = useState<string | null>(null);
   const [drawing, setDrawing] = useState(false);
@@ -136,7 +137,8 @@ export function useBoosterOpening(): UseBoosterOpeningResult {
 
   const refreshDrop = useCallback(async () => {
     try {
-      const res = await fetch('/api/booster-pack', { cache: 'no-store' });
+      const qs = packSlug ? `?pack=${encodeURIComponent(packSlug)}` : '';
+      const res = await fetch(`/api/booster-pack${qs}`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Failed to load drop');
       const data = await res.json();
       setDrop({
@@ -147,15 +149,16 @@ export function useBoosterOpening(): UseBoosterOpeningResult {
         percentSold: data.percentSold,
         credits: data.credits,
         creditCost: data.creditCost,
+        startsAt: data.startsAt ?? null,
       });
     } catch {
       setDrop({ status: 'inactive' });
     }
-  }, []);
+  }, [packSlug]);
 
-  const openSingle = useCallback(async () => {
-    if (drop?.status === 'sold_out' || drop?.status === 'inactive') {
-      setError(drop?.status === 'sold_out' ? 'This drop is sold out.' : 'No active drop.');
+  const openSingle = useCallback(async (packSlug?: string) => {
+    if (drop?.status === 'sold_out' || drop?.status === 'inactive' || drop?.status === 'scheduled') {
+      setError(drop?.status === 'sold_out' ? 'This drop is sold out.' : drop?.status === 'scheduled' ? 'Drop not yet active.' : 'No active drop.');
       return;
     }
     if (!user?.id) {
@@ -169,7 +172,7 @@ export function useBoosterOpening(): UseBoosterOpeningResult {
     setDynamicMessage('Submitting request to the queue...');
 
     try {
-      const res = await fetch('/api/booster-open', { method: 'POST', cache: 'no-store' });
+      const res = await fetch('/api/booster-open', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ packSlug }) });
       if (!res.ok) {
         const data = await res.json().catch(() => ({} as any));
         throw new Error((data as any)?.error || `Failed to open card: ${res.status}`);

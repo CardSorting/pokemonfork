@@ -64,7 +64,22 @@ const artStyleDirectives: string[] = [
 
 const negativePrompts = 'no text, no words, no watermarks, not blurry, no humans, no borders, ugly, deformed, disfigured';
 
-export const generateImagePrompt = (pokemonName: string, typeId: number, rarity: Rarity): string => {
+type PromptOptions = {
+  packSlug?: string;
+};
+
+const PACK_THEMES: Record<string, string> = {
+  eldersigil: 'ancient sigils, arcane filigree, timeworn parchment, occult glyphs',
+  emberforged: 'smoldering embers, forged brass, soot and sparks, runes glowing with heat',
+  tidebound: 'ocean mist, salt-weathered stone, swirling currents, seashell motifs',
+  aetherwave: 'dreamlike gradients, drifting runes, soft haze, spectral echoes',
+  nightfall: 'velvet shadows, moonlit silver, noir silhouettes, star-pricked skies',
+  verdantwild: 'mossy textures, tangled vines, ancient bark, dappled forest light',
+  stormcall: 'crackling energy, thunderlight, ozone haze, storm-lashed clouds',
+  astralbound: 'cosmic dust, nebula wisps, astral sigils, deep starlight blues',
+};
+
+export const generateImagePrompt = (pokemonName: string, typeId: number, rarity: Rarity, options?: PromptOptions): string => {
   const rarityFinish = rarity === 'rare'
     ? 'The illustration has a radiant holographic foil finish, shimmering with energy and sparkling.'
     : rarity === 'uncommon'
@@ -97,13 +112,16 @@ export const generateImagePrompt = (pokemonName: string, typeId: number, rarity:
   const artStyle = `The artwork is ${artistStatement}, featuring ${artStyleDirectives.join(', ')}.`;
   const negativePromptSection = `Negative prompts: ${negativePrompts}.`;
 
+  const packTheme = options?.packSlug ? PACK_THEMES[options.packSlug] : undefined;
+
   const promptParts = [
+    packTheme ? `Theme: ${packTheme}.` : undefined,
     mainDescription,
     sceneDetails,
     artStyle,
     rarityFinish,
     negativePromptSection
-  ];
+  ].filter(Boolean) as string[];
 
   return promptParts.join(' ');
 };

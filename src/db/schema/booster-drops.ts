@@ -4,6 +4,7 @@ export const boosterDrops = pgTable(
   'booster_drops',
   {
     id: serial('id').primaryKey(),
+    packSlug: varchar('pack_slug', { length: 128 }),
     slug: varchar('slug', { length: 128 }).notNull(),
     name: varchar('name', { length: 255 }).notNull(),
     status: varchar('status', { length: 24 }).notNull().default('scheduled'), // scheduled | active | sold_out | ended
@@ -17,6 +18,8 @@ export const boosterDrops = pgTable(
   },
   (table) => ({
     slugUnique: uniqueIndex('booster_drops_slug_unique').on(table.slug),
+    // Optional composite uniqueness if desired in future migrations
+    // packSlugAndSlugUnique: uniqueIndex('booster_drops_pack_slug_slug_unique').on(table.packSlug, table.slug),
   })
 );
 

@@ -5,17 +5,18 @@ type GenerateImagePromptRequest = {
   pokemonName: string;
   typeId: number;
   rarity: 'common' | 'uncommon' | 'rare';
+  packSlug?: string;
 };
 
 export async function POST(request: NextRequest) {
   try {
-    const { pokemonName, typeId, rarity }: GenerateImagePromptRequest = await request.json();
+    const { pokemonName, typeId, rarity, packSlug }: GenerateImagePromptRequest = await request.json();
 
     if (!pokemonName || !typeId || !rarity) {
       return NextResponse.json({ error: 'Missing required parameters' }, { status: 400 });
     }
 
-    const prompt = generateImagePrompt(pokemonName, typeId, rarity);
+    const prompt = generateImagePrompt(pokemonName, typeId, rarity, { packSlug });
 
     return NextResponse.json({ prompt });
   } catch (error) {
