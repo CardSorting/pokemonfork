@@ -42,7 +42,7 @@ const AuthenticatedDesktopHeader: FC = () => {
             '&:hover': { boxShadow: 6 },
           }}
         >
-          Packs Catalog
+          Browse Packs
         </Button>
         <Button
           component={NextLink}
@@ -162,7 +162,7 @@ const SimpleDesktopHeader: FC = () => {
             '&:hover': { boxShadow: 6 },
           }}
         >
-          Packs Catalog
+          Browse Packs
         </Button>
         <Button
           component={NextLink}
