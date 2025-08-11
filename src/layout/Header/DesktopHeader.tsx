@@ -30,7 +30,7 @@ const AuthenticatedDesktopHeader: FC = () => {
       <NavItems>
         <Button
           component={NextLink}
-          href={Routes.Booster}
+          href={Routes.BoosterPacks}
           variant="contained"
           color="secondary"
           sx={{
@@ -42,7 +42,7 @@ const AuthenticatedDesktopHeader: FC = () => {
             '&:hover': { boxShadow: 6 },
           }}
         >
-          Open a Pack
+          Packs Catalog
         </Button>
         <Button
           component={NextLink}
@@ -150,7 +150,7 @@ const SimpleDesktopHeader: FC = () => {
       <NavItems>
         <Button
           component={NextLink}
-          href={Routes.Booster}
+          href={Routes.BoosterPacks}
           variant="contained"
           color="secondary"
           sx={{
@@ -162,7 +162,7 @@ const SimpleDesktopHeader: FC = () => {
             '&:hover': { boxShadow: 6 },
           }}
         >
-          Open a Pack
+          Packs Catalog
         </Button>
         <Button
           component={NextLink}

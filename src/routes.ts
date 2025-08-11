@@ -8,6 +8,7 @@ const Routes = {
   Home: '/',
   Creator: '/creator',
   Booster: '/booster',
+    BoosterPacks: '/booster/packs',
   Gallery: '/gallery',
   // Stack Auth handler routes
   Login: '/handler/sign-in',

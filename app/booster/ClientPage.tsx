@@ -1,6 +1,7 @@
 'use client';
 
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useParams } from 'next/navigation';
 import { Box, Button, Card as MuiCard, CardContent, Grid, Snackbar, Stack, Tooltip, Typography, Fade, Zoom, Chip, LinearProgress } from '@mui/material';
 import Link from 'next/link';
 import { useUser } from '@stackframe/stack';
@@ -12,6 +13,7 @@ import { makeCanvas } from '@cardEditor/cardOptions/components/atoms/CardDownloa
 import { cardId, cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { useBoosterOpening } from './hooks/useBoosterOpening';
 import BoosterOpening from './components/BoosterOpening';
+import { getPackBySlug } from '../../src/features/booster/packs';
 
 type BoosterSlot = 'common' | 'uncommon' | 'rare';
 
@@ -130,6 +132,8 @@ function useApplyCardToEditor() {
 }
 
 const BoosterClientPage: FC = () => {
+  const params = useParams();
+  const pack = useMemo(() => getPackBySlug((params as any)?.slug as string | undefined), [params]);
   const user = useUser();
   const boosterState = useBoosterOpening();
   const { error, lastCard, openSingle, isBusy, drop } = boosterState;
@@ -262,7 +266,7 @@ const BoosterClientPage: FC = () => {
 
   return (
     <>
-      <SEO title="Booster Pack" description="Open a virtual booster pack and generate cards sequentially with AI" />
+      <SEO title={`Booster Pack — ${pack.name}`} description="Open a virtual booster pack and generate cards sequentially with AI" />
       <Grid container spacing={3} alignItems="stretch">
         <Grid item xs={12}>
           <MuiCard sx={{ height: '100%' }}>
@@ -293,6 +297,7 @@ const BoosterClientPage: FC = () => {
                     </span>
                    </Tooltip>
                    {/* Cost moved to the banner above */}
+                  <Button component={Link} href="/booster/packs" variant="text">All Packs</Button>
                   <Button component={Link} href={Routes.Gallery} variant="text">My Collection</Button>
                 </Stack>
               </Stack>
@@ -316,7 +321,7 @@ const BoosterClientPage: FC = () => {
                      borderRadius: 2,
                      background: drop.status === 'sold_out'
                        ? 'linear-gradient(135deg, #b0bec5, #90a4ae)'
-                       : 'linear-gradient(135deg, #1976d2, #9c27b0)',
+                       : pack.gradient,
                      color: 'white',
                      boxShadow: '0 10px 30px rgba(0,0,0,0.2)'
                    }}
@@ -467,7 +472,7 @@ const BoosterClientPage: FC = () => {
                           borderRadius: 2,
                           overflow: 'hidden',
                           boxShadow: '0 20px 50px rgba(0,0,0,0.3), 0 8px 20px rgba(0,0,0,0.2)',
-                          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%)',
+                          background: pack.gradient,
                           transition: 'all 0.3s ease',
                           '&:hover': {
                             transform: 'translateY(-8px) scale(1.02)',
@@ -544,7 +549,7 @@ const BoosterClientPage: FC = () => {
                         >
                           <Stack spacing={1} alignItems="center">
                             <Box sx={{ fontSize: '2rem', animation: 'float 3s ease-in-out infinite' }}>
-                              🎴
+                              {pack.emoji || '🎴'}
                             </Box>
                             <Typography variant="overline" sx={{ 
                               letterSpacing: 2, 
@@ -554,15 +559,15 @@ const BoosterClientPage: FC = () => {
                             }}>
                               POKÉMON Art Card
                             </Typography>
-                            <Typography variant="h5" sx={{ 
+                             <Typography variant="h5" sx={{ 
                               fontWeight: 900, 
                               textShadow: '0 3px 8px rgba(0,0,0,0.3)',
-                              background: 'linear-gradient(45deg, #1976d2, #9c27b0)',
+                               background: pack.gradient,
                               WebkitBackgroundClip: 'text',
                               WebkitTextFillColor: 'transparent',
                               fontSize: { xs: '1.25rem', md: '1.5rem' }
                             }}>
-                              Booster
+                               {pack.name}
                             </Typography>
                             <Typography variant="caption" sx={{ 
                               opacity: 0.8, 
