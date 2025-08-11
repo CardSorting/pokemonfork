@@ -21,7 +21,8 @@
     "worker:booster": "tsx src/features/booster-queue/worker.ts",
     "worker:booster:standalone": "DISABLE_BOOSTER_WORKER=true next dev & tsx src/features/booster-queue/worker.ts",
     "seed:drop": "tsx scripts/seed-drop.ts",
-    "seed:drops:all": "tsx scripts/seed-drops-for-all-packs.ts"
+    "seed:drops:all": "tsx scripts/seed-drops-for-all-packs.ts",
+    "seed:drops:wipe": "tsx scripts/wipe-all-drops.ts"
   },
   "eslintConfig": {
     "extends": [

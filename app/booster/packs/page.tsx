@@ -15,7 +15,7 @@ export default function BoosterPacksPage() {
       <Stack spacing={2} sx={{ mb: 2 }}>
         <Typography variant="h4" sx={{ fontWeight: 800 }}>Choose a Booster Pack</Typography>
         <Typography variant="body1" color="text.secondary">
-          Pick a pack. Each pack has its own unique drop and themed art prompts.
+          Pick a pack. Each pack has its own unique drop and themed art concepts.
         </Typography>
       </Stack>
 

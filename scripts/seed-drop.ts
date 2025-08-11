@@ -11,8 +11,17 @@ async function main() {
   const status = (process.env.SEED_DROP_STATUS || 'active') as 'scheduled' | 'active' | 'sold_out' | 'ended';
   const startsAtEnv = process.env.SEED_DROP_STARTS_AT; // ISO string or empty
   const endsAtEnv = process.env.SEED_DROP_ENDS_AT; // ISO string or empty
-  const startsAt = startsAtEnv ? new Date(startsAtEnv) : undefined;
-  const endsAt = endsAtEnv ? new Date(endsAtEnv) : undefined;
+  let startsAt = startsAtEnv ? new Date(startsAtEnv) : undefined;
+  let endsAt = endsAtEnv ? new Date(endsAtEnv) : undefined;
+  // Defaults: if scheduled and no start, start in N minutes; also set a default duration
+  if (status === 'scheduled' && !startsAt) {
+    const minutes = Number(process.env.SEED_DROP_STARTS_IN_MIN || 60);
+    startsAt = new Date(Date.now() + minutes * 60 * 1000);
+  }
+  if (!endsAt && startsAt) {
+    const durationMin = Number(process.env.SEED_DROP_DURATION_MIN || 120);
+    endsAt = new Date(startsAt.getTime() + durationMin * 60 * 1000);
+  }
   const boosterQueueSize = process.env.SEED_DROP_QUEUE_SIZE ? Number(process.env.SEED_DROP_QUEUE_SIZE) : undefined;
   const weightsCommon = process.env.SEED_DROP_WEIGHT_COMMON ? Number(process.env.SEED_DROP_WEIGHT_COMMON) : undefined;
   const weightsUncommon = process.env.SEED_DROP_WEIGHT_UNCOMMON ? Number(process.env.SEED_DROP_WEIGHT_UNCOMMON) : undefined;

@@ -55,8 +55,8 @@ async function upsertDrop(params: {
 async function main() {
   const defaultTotal = Number(process.env.SEED_ALL_TOTAL || 100);
   const defaultStatus = (process.env.SEED_ALL_STATUS || 'scheduled') as 'scheduled' | 'active' | 'sold_out' | 'ended';
-  const defaultStartsAt = process.env.SEED_ALL_STARTS_AT ? new Date(process.env.SEED_ALL_STARTS_AT) : undefined;
-  const defaultEndsAt = process.env.SEED_ALL_ENDS_AT ? new Date(process.env.SEED_ALL_ENDS_AT) : undefined;
+  let defaultStartsAt = process.env.SEED_ALL_STARTS_AT ? new Date(process.env.SEED_ALL_STARTS_AT) : undefined;
+  let defaultEndsAt = process.env.SEED_ALL_ENDS_AT ? new Date(process.env.SEED_ALL_ENDS_AT) : undefined;
 
   // Optional rarity distribution metadata shared across all
   const boosterQueueSize = process.env.SEED_ALL_QUEUE_SIZE ? Number(process.env.SEED_ALL_QUEUE_SIZE) : undefined;
@@ -74,6 +74,16 @@ async function main() {
     };
   }
   if (guaranteeRareEvery) sharedMetadata.guaranteeRareEvery = guaranteeRareEvery;
+
+  // If scheduled and no explicit time, default to start in N minutes and last M minutes
+  if (defaultStatus === 'scheduled' && !defaultStartsAt) {
+    const minutes = Number(process.env.SEED_ALL_STARTS_IN_MIN || 60);
+    defaultStartsAt = new Date(Date.now() + minutes * 60 * 1000);
+  }
+  if (!defaultEndsAt && defaultStartsAt) {
+    const durationMin = Number(process.env.SEED_ALL_DURATION_MIN || 120);
+    defaultEndsAt = new Date(defaultStartsAt.getTime() + durationMin * 60 * 1000);
+  }
 
   // For each pack, seed a drop with a slug convention: `${packSlug}-${YYYYMMDD}`
   const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
