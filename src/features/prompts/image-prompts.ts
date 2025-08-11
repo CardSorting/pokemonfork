@@ -64,20 +64,24 @@ const artStyleDirectives: string[] = [
 
 const negativePrompts = 'no text, no words, no watermarks, not blurry, no humans, no borders, ugly, deformed, disfigured';
 
-type PromptOptions = {
-  packSlug?: string;
-};
+type PromptOptions = { packSlug?: string };
 
-const PACK_THEMES: Record<string, string> = {
-  eldersigil: 'ancient sigils, arcane filigree, timeworn parchment, occult glyphs',
-  emberforged: 'smoldering embers, forged brass, soot and sparks, runes glowing with heat',
-  tidebound: 'ocean mist, salt-weathered stone, swirling currents, seashell motifs',
-  aetherwave: 'dreamlike gradients, drifting runes, soft haze, spectral echoes',
-  nightfall: 'velvet shadows, moonlit silver, noir silhouettes, star-pricked skies',
-  verdantwild: 'mossy textures, tangled vines, ancient bark, dappled forest light',
-  stormcall: 'crackling energy, thunderlight, ozone haze, storm-lashed clouds',
-  astralbound: 'cosmic dust, nebula wisps, astral sigils, deep starlight blues',
-};
+// Deterministic but name-less pack influence: derive seeded picks from existing templates
+function hashStringToInt(input: string): number {
+  // DJB2
+  let hash = 5381;
+  for (let i = 0; i < input.length; i += 1) {
+    hash = ((hash << 5) + hash) + input.charCodeAt(i);
+    hash |= 0; // force 32-bit
+  }
+  return Math.abs(hash);
+}
+
+function seededPick<T>(items: T[], seedKey: string, fallback?: T): T {
+  if (!items.length) return fallback as T;
+  const idx = hashStringToInt(seedKey) % items.length;
+  return items[idx];
+}
 
 export const generateImagePrompt = (pokemonName: string, typeId: number, rarity: Rarity, options?: PromptOptions): string => {
   const rarityFinish = rarity === 'rare'
@@ -87,35 +91,40 @@ export const generateImagePrompt = (pokemonName: string, typeId: number, rarity:
     : 'The illustration has a classic matte print finish.';
 
   const environments = typeEnvironments[typeId] || typeEnvironments[11];
-  const environment = chooseRandom(environments);
-  const action = chooseRandom(dynamicActions);
-  const atmosphere = chooseRandom(atmosphericModifiers);
-  const camera = chooseRandom(cameraEffects);
-  const lighting = chooseRandom(lightingEffects);
+  const seedBase = `${options?.packSlug || ''}|${pokemonName}|${typeId}|${rarity}`;
+  const useSeeded = Boolean(options?.packSlug);
+  const environment = useSeeded ? seededPick(environments, `env:${seedBase}`) : chooseRandom(environments);
+  const action = useSeeded ? seededPick(dynamicActions, `act:${seedBase}`) : chooseRandom(dynamicActions);
+  const atmosphere = useSeeded ? seededPick(atmosphericModifiers, `atm:${seedBase}`) : chooseRandom(atmosphericModifiers);
+  const camera = useSeeded ? seededPick(cameraEffects, `cam:${seedBase}`) : chooseRandom(cameraEffects);
+  const lighting = useSeeded ? seededPick(lightingEffects, `lit:${seedBase}`) : chooseRandom(lightingEffects);
 
   // Dynamic artist selection (blend two artists 30% of the time)
   let artistStatement: string;
-  if (Math.random() < 0.3 && artistStyles.length >= 2) {
-    const artist1 = chooseRandom(artistStyles);
-    let artist2 = chooseRandom(artistStyles);
+  const blendThreshold = useSeeded ? (hashStringToInt(`blend:${seedBase}`) % 100) / 100 : Math.random();
+  if (blendThreshold < 0.3 && artistStyles.length >= 2) {
+    const artist1 = useSeeded ? seededPick(artistStyles, `a1:${seedBase}`) : chooseRandom(artistStyles);
+    let artist2 = useSeeded ? seededPick(artistStyles, `a2:${seedBase}`) : chooseRandom(artistStyles);
     // Ensure we don't pick the same artist twice
     while (artist1 === artist2) {
-      artist2 = chooseRandom(artistStyles);
+      if (useSeeded) {
+        // Nudge seed to get a different pick
+        artist2 = seededPick(artistStyles, `a2b:${seedBase}${artist2}`);
+      } else {
+        artist2 = chooseRandom(artistStyles);
+      }
     }
     artistStatement = `in the blended style of ${artist1} and ${artist2}`;
   } else {
-    artistStatement = `in the style of ${chooseRandom(artistStyles)}`;
+    const solo = useSeeded ? seededPick(artistStyles, `a0:${seedBase}`) : chooseRandom(artistStyles);
+    artistStatement = `in the style of ${solo}`;
   }
 
   const mainDescription = `A full-body illustration of ${pokemonName} ${action} ${environment}.`;
   const sceneDetails = `The scene is captured with ${camera} and bathed in ${lighting}, creating a ${atmosphere} atmosphere.`;
   const artStyle = `The artwork is ${artistStatement}, featuring ${artStyleDirectives.join(', ')}.`;
   const negativePromptSection = `Negative prompts: ${negativePrompts}.`;
-
-  const packTheme = options?.packSlug ? PACK_THEMES[options.packSlug] : undefined;
-
   const promptParts = [
-    packTheme ? `Theme: ${packTheme}.` : undefined,
     mainDescription,
     sceneDetails,
     artStyle,
