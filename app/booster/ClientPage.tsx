@@ -2,7 +2,7 @@
 
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Box, Button, Card as MuiCard, CardContent, Grid, Snackbar, Stack, Tooltip, Typography, Fade, Zoom, Chip, LinearProgress } from '@mui/material';
+import { Box, Button, Card as MuiCard, CardContent, Grid, Snackbar, Stack, Tooltip, Typography, Fade, Zoom, Chip, LinearProgress, Skeleton } from '@mui/material';
 import Link from 'next/link';
 import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
@@ -267,6 +267,88 @@ const BoosterClientPage: FC = () => {
   return (
     <>
       <SEO title={`Booster Pack — ${pack.name}`} description="Open a virtual booster pack and generate cards sequentially with AI" />
+      {/* Top banner outside the main booster component to avoid layout shift */}
+      <Box sx={{ mb: 3 }}>
+        <Box
+          sx={{
+            p: 2,
+            borderRadius: 2,
+            background: drop?.status === 'sold_out' ? 'linear-gradient(135deg, #b0bec5, #90a4ae)' : pack.gradient,
+            color: 'white',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+            minHeight: 96,
+          }}
+        >
+          {drop ? (
+            <Stack spacing={1.25}>
+              <Stack direction="row" spacing={1.25} alignItems="center" justifyContent="space-between">
+                <Stack spacing={0.25}>
+                  <Typography variant="overline" sx={{ opacity: 0.9, letterSpacing: 1.5 }}>
+                    Limited Drop
+                  </Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                    {drop.name || 'Special Release'}
+                  </Typography>
+                </Stack>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Chip
+                    size="small"
+                    label={`Cost: ${drop.creditCost ?? 25} credits`}
+                    sx={{
+                      bgcolor: 'rgba(255,255,255,0.15)',
+                      color: 'white',
+                      border: '1px solid rgba(255,255,255,0.35)'
+                    }}
+                  />
+                  {drop.status === 'active' && typeof drop.remaining === 'number' && (
+                    <Chip
+                      size="small"
+                      label={`Only ${Math.max(0, drop.remaining)} left`}
+                      sx={{
+                        bgcolor: 'rgba(255,255,255,0.2)',
+                        color: 'white',
+                        border: '1px solid rgba(255,255,255,0.4)'
+                      }}
+                    />
+                  )}
+                  {/* user credits intentionally not shown in banner */}
+                  <Chip
+                    size="small"
+                    label={drop.status === 'active' ? 'Active' : drop.status === 'sold_out' ? 'Sold Out' : 'Inactive'}
+                    color={drop.status === 'active' ? 'success' : drop.status === 'sold_out' ? 'default' : 'warning'}
+                  />
+                </Stack>
+              </Stack>
+              {typeof drop.total === 'number' && typeof drop.remaining === 'number' && (
+                <Box>
+                  <LinearProgress
+                    variant="determinate"
+                    value={Math.max(0, Math.min(100, drop.percentSold ?? Math.round(((drop.total - drop.remaining) / drop.total) * 100)))}
+                    sx={{
+                      height: 10,
+                      borderRadius: 5,
+                      bgcolor: 'rgba(255,255,255,0.25)',
+                      '& .MuiLinearProgress-bar': {
+                        background: 'linear-gradient(90deg, #ffeb3b, #ff9800)'
+                      }
+                    }}
+                  />
+                  <Stack direction="row" justifyContent="space-between" sx={{ mt: 0.75 }}>
+                    <Typography variant="caption" sx={{ opacity: 0.9 }}>
+                      {drop.total - drop.remaining}/{drop.total} claimed
+                    </Typography>
+                    <Typography variant="caption" sx={{ opacity: 0.9 }}>
+                      {Math.max(0, drop.remaining)} remaining
+                    </Typography>
+                  </Stack>
+                </Box>
+              )}
+            </Stack>
+          ) : (
+            <Skeleton variant="rounded" height={64} sx={{ bgcolor: 'rgba(255,255,255,0.2)' }} />
+          )}
+        </Box>
+      </Box>
       <Grid container spacing={3} alignItems="stretch">
         <Grid item xs={12}>
           <MuiCard sx={{ height: '100%' }}>
@@ -311,88 +393,6 @@ const BoosterClientPage: FC = () => {
               )}
 
                <BoosterOpening state={boosterState} />
-
-               {drop && (
-                 <Box
-                   sx={{
-                     mt: 2,
-                     mb: 2,
-                     p: 2,
-                     borderRadius: 2,
-                     background: drop.status === 'sold_out'
-                       ? 'linear-gradient(135deg, #b0bec5, #90a4ae)'
-                       : pack.gradient,
-                     color: 'white',
-                     boxShadow: '0 10px 30px rgba(0,0,0,0.2)'
-                   }}
-                 >
-                   <Stack spacing={1.25}>
-                     <Stack direction="row" spacing={1.25} alignItems="center" justifyContent="space-between">
-                       <Stack spacing={0.25}>
-                         <Typography variant="overline" sx={{ opacity: 0.9, letterSpacing: 1.5 }}>
-                           Limited Drop
-                         </Typography>
-                         <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                           {drop.name || 'Special Release'}
-                         </Typography>
-                       </Stack>
-                       <Stack direction="row" spacing={1} alignItems="center">
-                         <Chip
-                           size="small"
-                           label={`Cost: ${drop.creditCost ?? 25} credits`}
-                           sx={{
-                             bgcolor: 'rgba(255,255,255,0.15)',
-                             color: 'white',
-                             border: '1px solid rgba(255,255,255,0.35)'
-                           }}
-                         />
-                         {drop.status === 'active' && typeof drop.remaining === 'number' && (
-                           <Chip
-                             size="small"
-                             label={`Only ${Math.max(0, drop.remaining)} left`}
-                             sx={{
-                               bgcolor: 'rgba(255,255,255,0.2)',
-                               color: 'white',
-                               border: '1px solid rgba(255,255,255,0.4)'
-                             }}
-                           />
-                         )}
-                          {/* user credits intentionally not shown in banner */}
-                         <Chip
-                           size="small"
-                           label={drop.status === 'active' ? 'Active' : drop.status === 'sold_out' ? 'Sold Out' : 'Inactive'}
-                           color={drop.status === 'active' ? 'success' : drop.status === 'sold_out' ? 'default' : 'warning'}
-                         />
-                       </Stack>
-                     </Stack>
-
-                     {typeof drop.total === 'number' && typeof drop.remaining === 'number' && (
-                       <Box>
-                         <LinearProgress
-                           variant="determinate"
-                           value={Math.max(0, Math.min(100, drop.percentSold ?? Math.round(((drop.total - drop.remaining) / drop.total) * 100)))}
-                           sx={{
-                             height: 10,
-                             borderRadius: 5,
-                             bgcolor: 'rgba(255,255,255,0.25)',
-                             '& .MuiLinearProgress-bar': {
-                               background: 'linear-gradient(90deg, #ffeb3b, #ff9800)'
-                             }
-                           }}
-                         />
-                         <Stack direction="row" justifyContent="space-between" sx={{ mt: 0.75 }}>
-                           <Typography variant="caption" sx={{ opacity: 0.9 }}>
-                             {drop.total - drop.remaining}/{drop.total} claimed
-                           </Typography>
-                           <Typography variant="caption" sx={{ opacity: 0.9 }}>
-                             {Math.max(0, drop.remaining)} remaining
-                           </Typography>
-                         </Stack>
-                       </Box>
-                     )}
-                   </Stack>
-                 </Box>
-               )}
 
               <Box sx={{ position: 'relative', px: { xs: 2, md: 6 } }}>
                 <Box id="temp" sx={{ overflow: 'hidden', height: 0 }} />
