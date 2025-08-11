@@ -31,6 +31,9 @@ export async function GET(request: NextRequest) {
   try {
     // Validate database connection
     dbUtils.validateEnv();
+    // Opportunistically ensure the indexes used by this endpoint exist
+    // This is safe and fast due to IF NOT EXISTS and runs only once per process
+    await dbUtils.ensurePerformanceIndexes();
 
     const { searchParams } = new URL(request.url);
     const isPublic = searchParams.get('isPublic');
@@ -74,9 +77,9 @@ export async function GET(request: NextRequest) {
     const isUserScoped = Boolean(userId);
     const explicitlyPublic = isPublic === 'true';
     const explicitlyPrivate = isPublic === 'false';
-    const cacheHeader = !isUserScoped && explicitlyPublic
-      ? 'public, max-age=60, s-maxage=120, stale-while-revalidate=300'
-      : 'private, max-age=30, stale-while-revalidate=60';
+      const cacheHeader = !isUserScoped && explicitlyPublic
+        ? 'public, max-age=300, s-maxage=600, stale-while-revalidate=1200'
+        : 'private, max-age=60, stale-while-revalidate=120';
 
     return NextResponse.json(
       {

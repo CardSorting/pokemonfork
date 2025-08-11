@@ -22,6 +22,39 @@ export const dbUtils = {
     }
   },
 
+  // Ensure critical performance indexes exist for common query patterns
+  // This runs once per process to avoid repeated DDL. Safe to call on cold starts.
+  ensurePerformanceIndexes: (() => {
+    let ensured = false;
+    let inFlight: Promise<void> | null = null;
+    return async (): Promise<void> => {
+      if (ensured) return;
+      if (inFlight) return inFlight;
+      inFlight = (async () => {
+        try {
+          // Composite index to accelerate user-scoped listings ordered by created_at DESC
+          await db.execute(
+            drizzleSql`CREATE INDEX IF NOT EXISTS cards_user_id_created_at_idx ON public.cards (user_id, created_at DESC)`
+          );
+
+          // Composite index to accelerate public listings ordered by created_at DESC
+          await db.execute(
+            drizzleSql`CREATE INDEX IF NOT EXISTS cards_is_public_created_at_idx ON public.cards (is_public, created_at DESC)`
+          );
+
+          // Single-column index for generic ordering
+          await db.execute(
+            drizzleSql`CREATE INDEX IF NOT EXISTS cards_created_at_idx ON public.cards (created_at DESC)`
+          );
+        } finally {
+          ensured = true;
+          inFlight = null;
+        }
+      })();
+      return inFlight;
+    };
+  })(),
+
   // Create paginated response helper
   createPaginatedResponse: <T>(
     data: T[],

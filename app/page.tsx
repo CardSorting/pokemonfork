@@ -85,7 +85,7 @@ const HomePage: FC = () => {
                   WebkitTextFillColor: 'transparent',
                 }}
               >
-                Open Epic Pokémon Booster Packs with AI
+                Open Epic Booster Packs with AI
               </Typography>
               
               <Typography
