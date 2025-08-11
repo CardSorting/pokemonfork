@@ -98,7 +98,7 @@ const HomePage: FC = () => {
               </Typography>
 
               <OpenPackButton
-                label="Open a Pack"
+                label="Browse Packs"
                 variant="contained"
                 size="large"
                 sx={{
@@ -223,8 +223,8 @@ const HomePage: FC = () => {
             Join thousands of collectors opening amazing Pokémon cards
           </Typography>
 
-          <OpenPackButton
-            label="Get Started Free"
+           <OpenPackButton
+            label="Browse Packs"
             variant="contained"
             size="large"
             sx={{

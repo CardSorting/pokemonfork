@@ -14,7 +14,7 @@ type Props = Omit<ButtonProps<typeof Link>, 'href'> & {
 function AuthenticatedOpenPackButton({ label, ...props }: Props) {
   const user = useUser();
   return (
-    <Button component={Link} href={user ? Routes.Booster : Routes.Login} {...props}>
+    <Button component={Link} href={user ? Routes.BoosterPacks : Routes.Login} {...props}>
       {label}
     </Button>
   );
