@@ -32,9 +32,9 @@ export const dbUtils = {
       if (inFlight) return inFlight;
       inFlight = (async () => {
         try {
-          // Composite index to accelerate user-scoped listings ordered by created_at DESC
+          // Composite covering index to accelerate user-scoped listings and reduce heap fetches
           await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS cards_user_id_created_at_idx ON public.cards (user_id, created_at DESC)`
+            drizzleSql`CREATE INDEX IF NOT EXISTS cards_user_id_created_at_cover_idx ON public.cards (user_id, created_at DESC) INCLUDE (id, name, type, subtype, supertype, rarity, hitpoints, is_public, image_data)`
           );
 
           // Composite index to accelerate public listings ordered by created_at DESC
