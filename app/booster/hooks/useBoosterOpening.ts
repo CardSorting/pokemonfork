@@ -65,11 +65,10 @@ export type UseBoosterOpeningResult = {
   openSingle: (packSlug?: string) => void;
   isBusy: boolean;
   drop: {
-    status: 'inactive' | 'scheduled' | 'active' | 'sold_out';
+    status: 'inactive' | 'scheduled' | 'active';
     name?: string;
-    remaining?: number;
-    total?: number;
-    percentSold?: number;
+    opensLastHour?: number;
+    opensLast24h?: number;
     credits?: number;
     creditCost?: number;
     startsAt?: string | null;
@@ -144,9 +143,8 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
       setDrop({
         status: data.status,
         name: data.name,
-        remaining: data.remaining,
-        total: data.total,
-        percentSold: data.percentSold,
+        opensLastHour: data.opensLastHour,
+        opensLast24h: data.opensLast24h,
         credits: data.credits,
         creditCost: data.creditCost,
         startsAt: data.startsAt ?? null,
@@ -157,8 +155,8 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
   }, [packSlug]);
 
   const openSingle = useCallback(async (packSlug?: string) => {
-    if (drop?.status === 'sold_out' || drop?.status === 'inactive' || drop?.status === 'scheduled') {
-      setError(drop?.status === 'sold_out' ? 'This drop is sold out.' : drop?.status === 'scheduled' ? 'Drop not yet active.' : 'No active drop.');
+    if (drop?.status === 'inactive' || drop?.status === 'scheduled') {
+      setError(drop?.status === 'scheduled' ? 'Drop not yet active.' : 'No active drop.');
       return;
     }
     if (!user?.id) {

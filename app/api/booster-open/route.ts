@@ -62,17 +62,9 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'No active drop' }, { status: 403 });
       }
 
-      // Atomically: ensure user has credits, decrement drop stock, decrement credits, and create job
+      // Atomically: ensure user has credits, decrement credits, and create job (no stock enforcement)
       const result = await db.execute(sql`
-        WITH updated_drop AS (
-          UPDATE booster_drops
-          SET remaining_supply = remaining_supply - 1,
-              status = CASE WHEN remaining_supply - 1 <= 0 THEN 'sold_out' ELSE status END,
-              updated_at = CURRENT_TIMESTAMP
-          WHERE id = ${activeDrop.id} AND remaining_supply > 0
-          RETURNING id
-        ),
-        updated_user AS (
+        WITH updated_user AS (
           UPDATE users
           SET credits = credits - ${CREDIT_COST},
               updated_at = CURRENT_TIMESTAMP
@@ -82,12 +74,12 @@ export async function POST(request: NextRequest) {
         inserted_tx AS (
           INSERT INTO credit_transactions (user_id, delta, reason, created_at)
           SELECT ${currentUser.id}, -${CREDIT_COST}, 'booster_open', CURRENT_TIMESTAMP
-          WHERE EXISTS (SELECT 1 FROM updated_user) AND EXISTS (SELECT 1 FROM updated_drop)
+          WHERE EXISTS (SELECT 1 FROM updated_user)
           RETURNING 1
         ),
         inserted_job AS (
           INSERT INTO booster_jobs (user_id, drop_id, status, created_at, updated_at)
-          SELECT ${currentUser.id}, id, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM updated_drop
+          SELECT ${currentUser.id}, ${activeDrop.id}, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
           WHERE EXISTS (SELECT 1 FROM updated_user)
           RETURNING id
         )
@@ -96,20 +88,14 @@ export async function POST(request: NextRequest) {
 
       const row = result?.rows?.[0];
       if (!row) {
-        // Determine specific reason: stock or credits
-        const stockRes = await db
-          .select({ remaining: boosterDrops.remainingSupply })
-          .from(boosterDrops)
-          .where(eq(boosterDrops.id, activeDrop.id))
-          .limit(1);
+        // Determine specific reason: credits only
         const userRes = await db
           .select({ credits: users.credits })
           .from(users)
           .where(eq(users.userId, currentUser.id))
           .limit(1);
-        const remaining = stockRes[0]?.remaining ?? 0;
         const credits = userRes[0]?.credits ?? 0;
-        const msg = remaining <= 0 ? 'Sold out' : credits <= 0 ? 'Not enough credits' : 'Unavailable';
+        const msg = credits < CREDIT_COST ? 'Not enough credits' : 'Unavailable';
         return NextResponse.json({ error: msg }, { status: 403 });
       }
       createdJobId = Number(row.id);

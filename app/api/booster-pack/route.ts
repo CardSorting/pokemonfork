@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
 import { boosterDrops } from '../../../src/db/schema/booster-drops';
+import { boosterJobs } from '../../../src/db/schema/booster-jobs';
 import { desc, eq, gt, isNull, lte, or, and, sql, asc } from 'drizzle-orm';
 import { stackServerApp } from '../../../stack';
 import { users } from '../../../src/db/schema/users';
@@ -57,9 +58,21 @@ export async function GET(request: NextRequest) {
     const drop = activeDrop || scheduled?.[0] || null;
     if (!drop) return NextResponse.json({ status: 'inactive' });
 
-    const remaining = drop.remainingSupply ?? 0;
-    const total = drop.totalSupply ?? 0;
-    const soldOut = remaining <= 0;
+    // Social proof metrics: recent opens counts
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const [lastHourRows, lastDayRows] = await Promise.all([
+      db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(boosterJobs)
+        .where(and(eq(boosterJobs.dropId, drop.id), gt(boosterJobs.createdAt, oneHourAgo))),
+      db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(boosterJobs)
+        .where(and(eq(boosterJobs.dropId, drop.id), gt(boosterJobs.createdAt, oneDayAgo))),
+    ]);
+    const opensLastHour = lastHourRows?.[0]?.count ?? 0;
+    const opensLast24h = lastDayRows?.[0]?.count ?? 0;
 
     // Fetch credits for current user if available
     let credits: number | undefined = undefined;
@@ -73,12 +86,11 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
-      status: activeDrop ? (soldOut ? 'sold_out' : 'active') : 'scheduled',
+      status: activeDrop ? 'active' : 'scheduled',
       slug: drop.slug,
       name: drop.name,
-      remaining,
-      total,
-      percentSold: total > 0 ? Math.round(((total - remaining) / total) * 100) : 0,
+      opensLastHour,
+      opensLast24h,
       credits,
       creditCost: CREDIT_COST,
       startsAt: drop.startsAt?.toISOString?.() ?? drop.startsAt ?? null,

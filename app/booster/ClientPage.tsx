@@ -308,7 +308,7 @@ const BoosterClientPage: FC = () => {
           sx={{
             p: 2,
             borderRadius: 2,
-            background: drop?.status === 'sold_out' ? 'linear-gradient(135deg, #b0bec5, #90a4ae)' : pack.gradient,
+            background: pack.gradient,
             color: 'white',
             boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
             minHeight: 96,
@@ -346,10 +346,10 @@ const BoosterClientPage: FC = () => {
                       }}
                     />
                   )}
-                  {drop.status === 'active' && typeof drop.remaining === 'number' && (
+                  {drop.status === 'active' && (
                     <Chip
                       size="small"
-                      label={`Only ${Math.max(0, drop.remaining)} left`}
+                      label={`${drop.opensLastHour ?? 0} opened in last hour`}
                       sx={{
                         bgcolor: 'rgba(255,255,255,0.2)',
                         color: 'white',
@@ -361,32 +361,32 @@ const BoosterClientPage: FC = () => {
                   {drop.status !== 'scheduled' && (
                     <Chip
                       size="small"
-                      label={drop.status === 'active' ? 'Active' : drop.status === 'sold_out' ? 'Sold Out' : 'Inactive'}
-                      color={drop.status === 'active' ? 'success' : drop.status === 'sold_out' ? 'default' : 'warning'}
+                      label={drop.status === 'active' ? 'Active' : 'Inactive'}
+                      color={drop.status === 'active' ? 'success' : 'warning'}
                     />
                   )}
                 </Stack>
               </Stack>
-              {drop.status === 'active' && typeof drop.total === 'number' && typeof drop.remaining === 'number' && (
+              {drop.status === 'active' && (
                 <Box>
                   <LinearProgress
                     variant="determinate"
-                    value={Math.max(0, Math.min(100, drop.percentSold ?? Math.round(((drop.total - drop.remaining) / drop.total) * 100)))}
+                    value={Math.max(0, Math.min(100, Math.round(Math.min(100, (drop.opensLastHour ?? 0) * 3))))}
                     sx={{
                       height: 10,
                       borderRadius: 5,
                       bgcolor: 'rgba(255,255,255,0.25)',
                       '& .MuiLinearProgress-bar': {
-                        background: 'linear-gradient(90deg, #ffeb3b, #ff9800)'
+                        background: 'linear-gradient(90deg, #42a5f5, #1e88e5)'
                       }
                     }}
                   />
                   <Stack direction="row" justifyContent="space-between" sx={{ mt: 0.75 }}>
                     <Typography variant="caption" sx={{ opacity: 0.9 }}>
-                      {drop.total - drop.remaining}/{drop.total} claimed
+                      {drop.opensLast24h ?? 0} opened in 24h
                     </Typography>
                     <Typography variant="caption" sx={{ opacity: 0.9 }}>
-                      {Math.max(0, drop.remaining)} remaining
+                      {drop.opensLastHour ?? 0} in last hour
                     </Typography>
                   </Stack>
                 </Box>
@@ -404,12 +404,12 @@ const BoosterClientPage: FC = () => {
                  <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
                 <Typography variant="h5">Booster Pack</Typography>
                 <Stack direction="row" spacing={1}>
-                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (drop?.status === 'sold_out' ? 'Sold out' : (drop?.status === 'inactive' ? 'No active drop' : (drop?.status === 'scheduled' ? (releaseCountdown ? `Starts in ${releaseCountdown}` : 'Drop not yet active') : (typeof drop?.credits === 'number' && drop?.credits <= 0 ? 'Not enough credits' : 'Open a single card (Space)'))))}>
+                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (drop?.status === 'inactive' ? 'No active drop' : (drop?.status === 'scheduled' ? (releaseCountdown ? `Starts in ${releaseCountdown}` : 'Drop not yet active') : (typeof drop?.credits === 'number' && drop?.credits <= 0 ? 'Not enough credits' : 'Open a single card (Space)')))}>
                     <span>
                       <Button 
                         variant="contained" 
                         onClick={() => openSingle(pack.slug)} 
-                        disabled={isBusy || !user?.id || drop?.status === 'sold_out' || drop?.status === 'inactive' || drop?.status === 'scheduled' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
+                        disabled={isBusy || !user?.id || drop?.status === 'inactive' || drop?.status === 'scheduled' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
                         sx={{
                           minWidth: 120,
                           boxShadow: '0 4px 16px rgba(25, 118, 210, 0.3)',
