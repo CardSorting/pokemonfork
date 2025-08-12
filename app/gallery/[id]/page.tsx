@@ -216,6 +216,7 @@ const CardDetailPage: FC = () => {
   };
 
   const handleDownload = useCallback(() => {
+    if (!isOwner) return;
     const primaryImage = getPrimaryImageUrl();
     if (primaryImage) {
       const link = document.createElement('a');
@@ -375,10 +376,10 @@ const CardDetailPage: FC = () => {
                 </IconButton>
               </Tooltip>
               
-              <Tooltip title="Download Card">
+              <Tooltip title={isOwner ? 'Download Card' : 'Only the owner can download'}>
                 <IconButton 
                   onClick={handleDownload} 
-                  disabled={!getPrimaryImageUrl()}
+                  disabled={!getPrimaryImageUrl() || !isOwner}
                   sx={{ 
                     color: 'text.primary',
                     '&:hover': {
@@ -673,8 +674,8 @@ const CardDetailPage: FC = () => {
                     variant="outlined"
                     size="large"
                     startIcon={<DownloadIcon />}
-                    onClick={handleDownload}
-                    disabled={!getPrimaryImageUrl()}
+                  onClick={handleDownload} 
+                  disabled={!getPrimaryImageUrl() || !isOwner}
                     sx={{ 
                       borderColor: getCardTypeColor(card.type),
                       color: getCardTypeColor(card.type),
@@ -828,7 +829,7 @@ const CardDetailPage: FC = () => {
               <IconButton color="inherit" onClick={handleZoomIn} disabled={zoomLevel >= 3}>
                 <ZoomInIcon />
               </IconButton>
-              <IconButton color="inherit" onClick={handleDownload} disabled={!getPrimaryImageUrl()}>
+              <IconButton color="inherit" onClick={handleDownload} disabled={!getPrimaryImageUrl() || !isOwner}>
                 <DownloadIcon />
               </IconButton>
             </Stack>

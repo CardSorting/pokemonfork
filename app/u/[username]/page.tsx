@@ -229,9 +229,13 @@ export default function UserProfilePage() {
         <>
           <Grid container spacing={3}>
             {cards.map((card, index) => {
-              const item = (
+                const item = (
                 <Grid item xs={12} sm={6} md={4} lg={3} key={card.id} ref={index === cards.length - 1 ? lastCardRef : undefined as any}>
-                  <GalleryCard card={card as any} socialMode={true} />
+                  <GalleryCard 
+                    card={card as any} 
+                    socialMode={true}
+                    detailsHrefOverride={`${Routes.Profile(profile!.username || profile!.userId)}/card/${card.id}`}
+                  />
                 </Grid>
               );
               return item;

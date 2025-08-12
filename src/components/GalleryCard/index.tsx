@@ -48,9 +48,11 @@ interface GalleryCardProps {
   card: UserCard;
   onShare?: (card: UserCard) => void;
   socialMode?: boolean;
+  onCardClick?: (card: UserCard) => void;
+  detailsHrefOverride?: string;
 }
 
-const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false }) => {
+const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, onCardClick, detailsHrefOverride }) => {
   const theme = useTheme();
   const router = useRouter();
   const user = useUser();
@@ -132,11 +134,14 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false }
   };
 
   const handleCardClick = () => {
+    if (onCardClick) return onCardClick(card);
+    if (detailsHrefOverride) return router.push(detailsHrefOverride);
     router.push(`/gallery/${card.id}`);
   };
 
   const handleViewDetails = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent card click navigation
+    if (detailsHrefOverride) return router.push(detailsHrefOverride);
     router.push(`/gallery/${card.id}`);
   };
 
