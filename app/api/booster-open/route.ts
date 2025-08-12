@@ -50,11 +50,9 @@ export async function POST(request: NextRequest) {
             and(
               eq(boosterDrops.status, 'active'),
               (packSlug ? eq(boosterDrops.packSlug, packSlug) : sql`TRUE`),
-              or(isNull(boosterDrops.startsAt), lte(boosterDrops.startsAt, now)),
-              or(isNull(boosterDrops.endsAt), gt(boosterDrops.endsAt, now)),
             ),
           )
-          .orderBy(desc(boosterDrops.startsAt))
+          .orderBy(desc(boosterDrops.createdAt))
           .limit(1)
       )[0];
 

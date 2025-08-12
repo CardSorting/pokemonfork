@@ -160,39 +160,10 @@ const BoosterClientPage: FC = () => {
     } catch {}
   }, []);
 
-  // Live countdown for scheduled drops
+  // Scheduling removed; ensure countdown is cleared
   useEffect(() => {
-    let timer: any = null;
-    const targetIso = drop?.status === 'scheduled' ? drop?.startsAt : null;
-    if (!targetIso) {
-      setReleaseCountdown(null);
-      return () => {};
-    }
-    const targetTs = new Date(targetIso).getTime();
-    const update = () => {
-      const ms = Math.max(0, targetTs - Date.now());
-      if (ms <= 0) {
-        setReleaseCountdown('Starting…');
-        // give server a moment then refresh drop
-        setTimeout(() => boosterState.refreshDrop(), 750);
-        clearInterval(timer);
-        timer = null;
-        return;
-      }
-      const totalSeconds = Math.floor(ms / 1000);
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
-      const hh = String(hours).padStart(2, '0');
-      const mm = String(minutes).padStart(2, '0');
-      const ss = String(seconds).padStart(2, '0');
-      setReleaseCountdown(days > 0 ? `${days}d ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`);
-    };
-    update();
-    timer = setInterval(update, 1000);
-    return () => { if (timer) clearInterval(timer); };
-  }, [drop?.status, drop?.startsAt, boosterState]);
+    setReleaseCountdown(null);
+  }, [drop?.status]);
 
   useEffect(() => {
     try {
@@ -335,17 +306,7 @@ const BoosterClientPage: FC = () => {
                       border: '1px solid rgba(255,255,255,0.35)'
                     }}
                   />
-                  {drop.status === 'scheduled' && (
-                    <Chip
-                      size="small"
-                      label={drop.startsAt && releaseCountdown ? `Starts in ${releaseCountdown}` : 'Scheduled'}
-                      sx={{
-                        bgcolor: 'rgba(255,255,255,0.15)',
-                        color: 'white',
-                        border: '1px solid rgba(255,255,255,0.35)'
-                      }}
-                    />
-                  )}
+                  {/* Scheduling removed */}
                   {drop.status === 'active' && (
                     <Chip
                       size="small"
@@ -358,7 +319,7 @@ const BoosterClientPage: FC = () => {
                     />
                   )}
                   {/* user credits intentionally not shown in banner */}
-                  {drop.status !== 'scheduled' && (
+                  {true && (
                     <Chip
                       size="small"
                       label={drop.status === 'active' ? 'Active' : 'Inactive'}
@@ -404,12 +365,12 @@ const BoosterClientPage: FC = () => {
                  <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
                 <Typography variant="h5">Booster Pack</Typography>
                 <Stack direction="row" spacing={1}>
-                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (drop?.status === 'inactive' ? 'No active drop' : (drop?.status === 'scheduled' ? (releaseCountdown ? `Starts in ${releaseCountdown}` : 'Drop not yet active') : (typeof drop?.credits === 'number' && drop?.credits <= 0 ? 'Not enough credits' : 'Open a single card (Space)')))}>
+                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (drop?.status === 'inactive' ? 'No active drop' : (typeof drop?.credits === 'number' && drop?.credits <= 0 ? 'Not enough credits' : 'Open a single card (Space)'))}>
                     <span>
                       <Button 
                         variant="contained" 
                         onClick={() => openSingle(pack.slug)} 
-                        disabled={isBusy || !user?.id || drop?.status === 'inactive' || drop?.status === 'scheduled' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
+                        disabled={isBusy || !user?.id || drop?.status === 'inactive' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
                         sx={{
                           minWidth: 120,
                           boxShadow: '0 4px 16px rgba(25, 118, 210, 0.3)',

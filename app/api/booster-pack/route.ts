@@ -14,7 +14,6 @@ export const fetchCache = 'force-no-store';
 export async function GET(request: NextRequest) {
   try {
     const currentUser = await stackServerApp.getUser();
-    const now = new Date();
     const url = new URL(request.url);
     const packSlug = url.searchParams.get('pack');
 
@@ -26,36 +25,11 @@ export async function GET(request: NextRequest) {
     const rows = await db
       .select()
       .from(boosterDrops)
-      .where(
-        and(
-          eq(boosterDrops.status, 'active'),
-          (packSlug ? eq(boosterDrops.packSlug, packSlug) : sql`TRUE`),
-          or(isNull(boosterDrops.startsAt), lte(boosterDrops.startsAt, now)),
-          or(isNull(boosterDrops.endsAt), gt(boosterDrops.endsAt, now)),
-        ),
-      )
-      .orderBy(desc(boosterDrops.startsAt))
+      .where(and(eq(boosterDrops.status, 'active'), (packSlug ? eq(boosterDrops.packSlug, packSlug) : sql`TRUE`)))
+      .orderBy(desc(boosterDrops.createdAt))
       .limit(1);
 
-    // If still none, find the next scheduled drop for the pack to show countdown
-    let scheduled: typeof rows | null = null;
-    if (!rows[0]) {
-      scheduled = await db
-        .select()
-        .from(boosterDrops)
-        .where(
-          and(
-            eq(boosterDrops.status, 'scheduled'),
-            (packSlug ? eq(boosterDrops.packSlug, packSlug) : sql`TRUE`),
-            or(isNull(boosterDrops.startsAt), gt(boosterDrops.startsAt, now)),
-          ),
-        )
-        .orderBy(asc(boosterDrops.startsAt))
-        .limit(1);
-    }
-
-    const activeDrop = rows[0] || null;
-    const drop = activeDrop || scheduled?.[0] || null;
+    const drop = rows[0] || null;
     if (!drop) return NextResponse.json({ status: 'inactive' });
 
     // Social proof metrics: recent opens counts
@@ -86,14 +60,14 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
-      status: activeDrop ? 'active' : 'scheduled',
+      status: 'active',
       slug: drop.slug,
       name: drop.name,
       opensLastHour,
       opensLast24h,
       credits,
       creditCost: CREDIT_COST,
-      startsAt: drop.startsAt?.toISOString?.() ?? drop.startsAt ?? null,
+      startsAt: null,
     });
   } catch (e) {
     console.error('[booster-pack] GET error', e);

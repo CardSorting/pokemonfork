@@ -65,7 +65,7 @@ export type UseBoosterOpeningResult = {
   openSingle: (packSlug?: string) => void;
   isBusy: boolean;
   drop: {
-    status: 'inactive' | 'scheduled' | 'active';
+    status: 'inactive' | 'active';
     name?: string;
     opensLastHour?: number;
     opensLast24h?: number;
@@ -147,7 +147,7 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
         opensLast24h: data.opensLast24h,
         credits: data.credits,
         creditCost: data.creditCost,
-        startsAt: data.startsAt ?? null,
+        startsAt: null,
       });
     } catch {
       setDrop({ status: 'inactive' });
@@ -155,8 +155,8 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
   }, [packSlug]);
 
   const openSingle = useCallback(async (packSlug?: string) => {
-    if (drop?.status === 'inactive' || drop?.status === 'scheduled') {
-      setError(drop?.status === 'scheduled' ? 'Drop not yet active.' : 'No active drop.');
+    if (drop?.status === 'inactive') {
+      setError('No active drop.');
       return;
     }
     if (!user?.id) {
