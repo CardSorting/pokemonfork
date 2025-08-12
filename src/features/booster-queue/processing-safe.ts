@@ -310,7 +310,7 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
       resistance: cardJson.resistanceTypeId != null ? { typeId: cardJson.resistanceTypeId } : null,
       imageData: generatedImages.length ? { generated: generatedImages, thumbs: generatedThumbs } : null,
       cardEditorState: cardEditorState,
-      isPublic: false,
+      isPublic: true,
       userId: userId,
     }).returning();
     

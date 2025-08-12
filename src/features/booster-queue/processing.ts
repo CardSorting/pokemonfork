@@ -173,7 +173,7 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     resistance: cardJson.resistanceTypeId != null ? { typeId: cardJson.resistanceTypeId } : null,
     imageData: generatedImages.length ? { generated: generatedImages, thumbs: generatedThumbs } : null,
     cardEditorState: cardEditorState,
-    isPublic: false,
+    isPublic: true,
     userId: userId,
   }).returning();
 

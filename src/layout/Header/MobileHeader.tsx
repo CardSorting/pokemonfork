@@ -1,4 +1,4 @@
-import { FC, useState, useMemo } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import HamburgerIcon from '@mui/icons-material/Menu';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
@@ -22,11 +22,30 @@ import { HamburgerFab } from './styles';
 const AuthenticatedMobileHeader: FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const user = useUser();
+  const [username, setUsername] = useState<string | null>(null);
 
   const handleSignOut = async () => {
     setMenuOpen(false);
     await user?.signOut();
   };
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        if (!user?.id) return;
+        const res = await fetch(`/api/users/profile/${encodeURIComponent(user.id)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        setUsername(data?.data?.username ?? null);
+      } catch {
+        if (active) setUsername(null);
+      }
+    }
+    load();
+    return () => { active = false; };
+  }, [user?.id]);
 
   return (
     <>
@@ -81,11 +100,11 @@ const AuthenticatedMobileHeader: FC = () => {
                   </ListItemIcon>
                     <ListItemText primary="My Collection" />
                 </ListItemButton>
-                <ListItemButton onClick={() => setMenuOpen(false)}>
+                <ListItemButton component={Link} href={user?.id ? (username ? Routes.Profile(username) : Routes.Profile(user.id)) : Routes.Gallery} onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>
                     <AccountCircleIcon />
                   </ListItemIcon>
-                  <ListItemText primary="Profile" />
+                  <ListItemText primary={username ? `@${username}` : 'Profile'} />
                 </ListItemButton>
                 <ListItemButton onClick={handleSignOut}>
                   <ListItemIcon>

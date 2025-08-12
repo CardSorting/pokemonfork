@@ -10,6 +10,7 @@ const AuthenticatedDesktopHeader: FC = () => {
   const pathname = usePathname();
   const user = useUser();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [username, setUsername] = useState<string | null>(null);
   const open = Boolean(anchorEl);
 
   const handleAvatarClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -24,6 +25,25 @@ const AuthenticatedDesktopHeader: FC = () => {
     handleClose();
     await user?.signOut();
   };
+
+  // Load DB username for current user (to avoid fallback to email/displayName)
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        if (!user?.id) return;
+        const res = await fetch(`/api/users/profile/${encodeURIComponent(user.id)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        setUsername(data?.data?.username ?? null);
+      } catch {
+        if (active) setUsername(null);
+      }
+    }
+    load();
+    return () => { active = false; };
+  }, [user?.id]);
 
   return (
     <>
@@ -79,7 +99,7 @@ const AuthenticatedDesktopHeader: FC = () => {
                 {user.displayName?.charAt(0) || user.primaryEmail?.charAt(0) || 'U'}
               </Avatar>
               <Typography variant="body2" color="inherit">
-                {user.displayName || user.primaryEmail}
+                {username ? `@${username}` : (user.displayName || user.primaryEmail)}
               </Typography>
             </Button>
             <Menu
@@ -95,7 +115,11 @@ const AuthenticatedDesktopHeader: FC = () => {
                 horizontal: 'right',
               }}
             >
-              <MenuItem onClick={handleClose}>
+              <MenuItem
+                component={NextLink}
+                href={user?.id ? (username ? Routes.Profile(username) : Routes.Profile(user.id)) : Routes.Gallery}
+                onClick={handleClose}
+              >
                 <Typography variant="body2">Profile</Typography>
               </MenuItem>
               <MenuItem onClick={handleSignOut}>

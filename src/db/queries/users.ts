@@ -20,6 +20,16 @@ export const userQueries = {
     return result[0] || null;
   },
 
+  // Get user by username
+  getByUsername: async (username: string): Promise<User | null> => {
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.username, username))
+      .limit(1);
+    return result[0] || null;
+  },
+
   // Get user by email
   getByEmail: async (email: string): Promise<User | null> => {
     const result = await db

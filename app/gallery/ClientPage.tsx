@@ -53,7 +53,7 @@ const ClientGalleryPage: FC = () => {
   const [cards, setCards] = useState<UserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<'all' | 'public' | 'private'>('all');
+  // Private filtering removed; gallery shows public cards only
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const observer = useRef<IntersectionObserver>();
@@ -63,7 +63,7 @@ const ClientGalleryPage: FC = () => {
     setLoading(true);
     try {
       const limit = 20;
-      const response = await fetch(`/api/cards?userId=${user.id}&limit=${limit}&offset=${page * limit}&view=summary`);
+      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=${limit}&offset=${page * limit}&view=summary`);
       if (!response.ok) {
         throw new Error('Failed to fetch cards');
       }
@@ -128,17 +128,7 @@ const ClientGalleryPage: FC = () => {
     }
   };
 
-  const filteredCards = cards.filter(card => {
-    if (filter === 'public') return card.isPublic;
-    if (filter === 'private') return !card.isPublic;
-    return true;
-  });
-
-  const cardStats = {
-    total: cards.length,
-    public: cards.filter(card => card.isPublic).length,
-    private: cards.filter(card => !card.isPublic).length,
-  };
+  const totalPublic = cards.length;
 
   if (!user) {
     return (
@@ -185,27 +175,17 @@ const ClientGalleryPage: FC = () => {
             <Fade in={!loading}>
               <Box sx={{ 
                 display: 'flex', 
-                flexDirection: { xs: 'column', md: 'row' },
-                justifyContent: 'space-between', 
-                alignItems: { xs: 'stretch', md: 'center' },
+                justifyContent: 'flex-start', 
+                alignItems: 'center',
                 gap: 2,
                 p: 2,
                 bgcolor: 'background.paper',
                 borderRadius: 2,
                 boxShadow: 1
               }}>
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <Typography variant="body2" color="text.secondary">
-                    Total: {cardStats.total}
-                  </Typography>
-                  <Chip label={`${cardStats.public} Public`} size="small" color="success" variant="outlined" />
-                  <Chip label={`${cardStats.private} Private`} size="small" color="default" variant="outlined" />
-                </Stack>
-                <Stack direction="row" spacing={1}>
-                  <Button size="small" variant={filter === 'all' ? 'contained' : 'outlined'} onClick={() => setFilter('all')}>All</Button>
-                  <Button size="small" variant={filter === 'public' ? 'contained' : 'outlined'} onClick={() => setFilter('public')}>Public</Button>
-                  <Button size="small" variant={filter === 'private' ? 'contained' : 'outlined'} onClick={() => setFilter('private')}>Private</Button>
-                </Stack>
+                <Typography variant="body2" color="text.secondary">
+                  Total public: {totalPublic}
+                </Typography>
               </Box>
             </Fade>
           )}
@@ -268,11 +248,11 @@ const ClientGalleryPage: FC = () => {
           </Fade>
         )}
 
-        {filteredCards.length > 0 && (
+        {cards.length > 0 && (
           <Fade in={true}>
             <Grid container spacing={3}>
-              {filteredCards.map((card, index) => {
-                if (filteredCards.length === index + 1) {
+              {cards.map((card, index) => {
+                if (cards.length === index + 1) {
                   return (
                     <Grid item xs={12} sm={6} md={4} lg={3} key={card.id} ref={lastCardElementRef}>
                       <GalleryCard card={card} onShare={handleShareCard} />
@@ -300,16 +280,15 @@ const ClientGalleryPage: FC = () => {
           </Grid>
         )}
 
-        {!loading && cards.length > 0 && filteredCards.length === 0 && (
+        {!loading && cards.length === 0 && (
           <Fade in={true}>
             <Box textAlign="center" py={8}>
               <Typography variant="h6" gutterBottom color="text.secondary">
-                No {filter} cards found
+                No public cards found
               </Typography>
               <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
-                Try switching to a different filter or create more cards.
+                Create and publish cards to see them here.
               </Typography>
-              <Button onClick={() => setFilter('all')} variant="outlined">Show All Cards</Button>
             </Box>
           </Fade>
         )}
