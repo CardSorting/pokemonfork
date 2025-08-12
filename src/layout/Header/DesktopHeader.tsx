@@ -75,6 +75,19 @@ const AuthenticatedDesktopHeader: FC = () => {
         >
           My Collection
         </Button>
+        {user && (
+          <Button
+            component={NextLink}
+            href={user?.id ? (username ? Routes.Profile(username) : Routes.Profile(user.id)) : Routes.Gallery}
+            color="inherit"
+            sx={{
+              textTransform: 'none',
+              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+            }}
+          >
+            Profile
+          </Button>
+        )}
         {user ? (
           <>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mr: 1 }}>

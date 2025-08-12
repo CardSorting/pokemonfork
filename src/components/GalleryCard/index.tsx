@@ -11,12 +11,17 @@ import {
   Chip,
   useTheme,
   IconButton,
-  Tooltip
+  Tooltip,
+  Stack,
+  TextField,
+  Collapse,
+  Divider
 } from '@mui/material';
-import { Share as ShareIcon, Visibility as VisibilityIcon } from '@mui/icons-material';
+import { Share as ShareIcon, Visibility as VisibilityIcon, FavoriteBorder as FavoriteBorderIcon, Favorite as FavoriteIcon, ChatBubbleOutline as CommentIcon } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { CardOptionsProvider } from '@cardEditor/cardOptions';
 import { CardOptionsContext } from '@cardEditor/cardOptions/Context';
+import { useUser } from '@stackframe/stack';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 
 interface UserCard {
@@ -42,12 +47,20 @@ interface UserCard {
 interface GalleryCardProps {
   card: UserCard;
   onShare?: (card: UserCard) => void;
+  socialMode?: boolean;
 }
 
-const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
+const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false }) => {
   const theme = useTheme();
   const router = useRouter();
+  const user = useUser();
   const [cardState, setCardState] = useState<any>(null);
+  const [likesCount, setLikesCount] = useState<number>(0);
+  const [isLiked, setIsLiked] = useState<boolean>(false);
+  const [commentsOpen, setCommentsOpen] = useState<boolean>(false);
+  const [loadingComments, setLoadingComments] = useState<boolean>(false);
+  const [comments, setComments] = useState<Array<{ id: number; userId: string; content: string; createdAt: string }>>([]);
+  const [newComment, setNewComment] = useState<string>('');
 
   useEffect(() => {
     if (card.cardEditorState) {
@@ -68,6 +81,24 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
       });
     }
   }, [card]);
+
+  // Load likes when social mode
+  useEffect(() => {
+    let active = true;
+    async function loadLikes() {
+      if (!socialMode) return;
+      try {
+        const res = await fetch(`/api/cards/${card.id}/likes`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        setLikesCount(data?.data?.count || 0);
+        setIsLiked(Boolean(data?.data?.isLiked));
+      } catch {}
+    }
+    loadLikes();
+    return () => { active = false; };
+  }, [card.id, socialMode]);
 
   const getPrimaryImageUrl = (): string | undefined => {
     // Prefer explicit primaryImage if provided by summary API, otherwise fall back to imageData
@@ -107,6 +138,58 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
   const handleViewDetails = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent card click navigation
     router.push(`/gallery/${card.id}`);
+  };
+
+  const toggleLike = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const action = isLiked ? 'unlike' : 'like';
+      const res = await fetch(`/api/cards/${card.id}/likes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      setLikesCount(data?.data?.count || 0);
+      setIsLiked(Boolean(data?.data?.isLiked));
+    } catch {}
+  };
+
+  const loadComments = async () => {
+    try {
+      setLoadingComments(true);
+      const res = await fetch(`/api/cards/${card.id}/comments?limit=20`);
+      if (!res.ok) return;
+      const data = await res.json();
+      setComments(Array.isArray(data?.data) ? data.data : []);
+    } catch {} finally {
+      setLoadingComments(false);
+    }
+  };
+
+  const toggleComments = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = !commentsOpen;
+    setCommentsOpen(next);
+    if (next && comments.length === 0) {
+      await loadComments();
+    }
+  };
+
+  const submitComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newComment.trim()) return;
+    try {
+      const res = await fetch(`/api/cards/${card.id}/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: newComment.trim() }),
+      });
+      if (!res.ok) return;
+      setNewComment('');
+      await loadComments();
+    } catch {}
   };
 
   if (!cardState) {
@@ -260,27 +343,72 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare }) => {
       </CardContent>
       
       {/* Actions */}
-      <CardActions sx={{ pt: 1 }}>
-        <Button 
-          size="small" 
-          onClick={handleViewDetails}
-          startIcon={<VisibilityIcon />}
-          variant="contained"
-          fullWidth
-          sx={{ mr: 1 }}
-        >
-          View Details
-        </Button>
-        <Tooltip title="Share Card">
-          <IconButton 
-            onClick={handleShare}
-            disabled={!getPrimaryImageUrl()}
-            color="primary"
-            size="small"
+      <CardActions sx={{ pt: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ width: '100%' }}>
+          <Button 
+            size="small" 
+            onClick={handleViewDetails}
+            startIcon={<VisibilityIcon />}
+            variant="contained"
+            fullWidth
+            sx={{ mr: 1 }}
           >
-            <ShareIcon />
-          </IconButton>
-        </Tooltip>
+            View Details
+          </Button>
+          {socialMode ? (
+            <Stack direction="row" spacing={0.5} alignItems="center">
+              <IconButton onClick={toggleLike} color={isLiked ? 'error' : 'default'} size="small">
+                {isLiked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+              </IconButton>
+              <Typography variant="body2" color="text.secondary">{likesCount}</Typography>
+              <IconButton onClick={toggleComments} size="small" color={commentsOpen ? 'primary' : 'default'}>
+                <CommentIcon />
+              </IconButton>
+            </Stack>
+          ) : (
+            <Tooltip title="Share Card">
+              <IconButton 
+                onClick={handleShare}
+                disabled={!getPrimaryImageUrl()}
+                color="primary"
+                size="small"
+              >
+                <ShareIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Stack>
+
+        {socialMode && (
+          <Collapse in={commentsOpen} timeout="auto" unmountOnExit>
+            <Divider sx={{ my: 1 }} />
+            <Stack spacing={1} sx={{ width: '100%' }}>
+              {loadingComments ? (
+                <Typography variant="body2" color="text.secondary">Loading comments…</Typography>
+              ) : comments.length === 0 ? (
+                <Typography variant="body2" color="text.secondary">No comments yet</Typography>
+              ) : (
+                comments.map((c) => (
+                  <Box key={c.id} sx={{ p: 1, backgroundColor: '#f8f9fa', borderRadius: 1 }}>
+                    <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{c.content}</Typography>
+                    <Typography variant="caption" color="text.secondary">{new Date(c.createdAt).toLocaleString()}</Typography>
+                  </Box>
+                ))
+              )}
+              <Box component="form" onSubmit={submitComment} sx={{ display: 'flex', gap: 1 }}>
+                <TextField 
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  size="small" 
+                  placeholder={user ? 'Add a comment...' : 'Sign in to comment'}
+                  fullWidth
+                  disabled={!user}
+                />
+                <Button type="submit" variant="contained" size="small" disabled={!user || !newComment.trim()}>Post</Button>
+              </Box>
+            </Stack>
+          </Collapse>
+        )}
       </CardActions>
     </Card>
   );

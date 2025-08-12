@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { userQueries } from '../../../../../src/db/queries';
+import { followQueries, userQueries } from '../../../../../src/db/queries';
 import { dbUtils } from '../../../../../src/db/utils';
+import { stackServerApp } from '../../../../../stack';
 
 // Flexible lookup: treat handle as username first, otherwise as userId
 export async function GET(_request: NextRequest, context: { params: Promise<{ handle: string }> }) {
@@ -20,17 +21,66 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
       return NextResponse.json({ success: false, error: 'User not found' }, { status: 404 });
     }
 
+    // Get follow counts and whether current user follows
+    let followers = 0;
+    let following = 0;
+    let isFollowing = false;
+    try {
+      const currentUser = await stackServerApp.getUser();
+      const counts = await followQueries.counts(user.userId);
+      followers = counts.followers;
+      following = counts.following;
+      if (currentUser) {
+        isFollowing = await followQueries.isFollowing(currentUser.id, user.userId);
+      }
+    } catch {}
+
     return NextResponse.json({
       success: true,
       data: {
         userId: user.userId,
         username: user.username || null,
         createdAt: user.createdAt ?? null,
+        followers,
+        following,
+        isFollowing,
       },
     });
   } catch (error) {
     console.error('Error fetching profile by handle:', error);
     return NextResponse.json({ success: false, error: 'Failed to fetch user' }, { status: 500 });
+  }
+}
+
+
+export async function POST(request: NextRequest, context: { params: Promise<{ handle: string }> }) {
+  try {
+    dbUtils.validateEnv();
+    const currentUser = await stackServerApp.getUser();
+    if (!currentUser) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    const { handle } = await context.params;
+    const body = await request.json().catch(() => ({}));
+    const action = (body?.action || '').toString();
+
+    let target = await userQueries.getByUsername(handle);
+    if (!target) target = await userQueries.getByUserId(handle);
+    if (!target) return NextResponse.json({ success: false, error: 'User not found' }, { status: 404 });
+    if (target.userId === currentUser.id) return NextResponse.json({ success: false, error: 'Cannot follow yourself' }, { status: 400 });
+
+    if (action === 'follow') {
+      await followQueries.follow(currentUser.id, target.userId);
+    } else if (action === 'unfollow') {
+      await followQueries.unfollow(currentUser.id, target.userId);
+    } else {
+      return NextResponse.json({ success: false, error: 'Invalid action' }, { status: 400 });
+    }
+
+    const counts = await followQueries.counts(target.userId);
+    const isFollowing = await followQueries.isFollowing(currentUser.id, target.userId);
+    return NextResponse.json({ success: true, data: { followers: counts.followers, following: counts.following, isFollowing } });
+  } catch (error) {
+    console.error('Error updating follow state:', error);
+    return NextResponse.json({ success: false, error: 'Failed to update follow state' }, { status: 500 });
   }
 }
 

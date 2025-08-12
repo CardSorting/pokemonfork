@@ -3,22 +3,7 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Avatar,
-  Box,
-  Button,
-  Chip,
-  Container,
-  Divider,
-  Grid,
-  IconButton,
-  Stack,
-  Tab,
-  Tabs,
-  Typography,
-  Alert,
-  Fade
-} from '@mui/material';
+import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert } from '@mui/material';
 import { useParams, useRouter } from 'next/navigation';
 import { useUser } from '@stackframe/stack';
 import NextDynamic from 'next/dynamic';
@@ -49,12 +34,11 @@ export default function UserProfilePage() {
   const authUser = useUser();
   const username = (params?.username as string) || '';
 
-  const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string } | null>(null);
+  const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string; followers?: number; following?: number; isFollowing?: boolean } | null>(null);
   const [cards, setCards] = useState<PublicCard[]>([]);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [loadingCards, setLoadingCards] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'collection' | 'about'>('collection');
   const [redirecting, setRedirecting] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -77,6 +61,33 @@ export default function UserProfilePage() {
   }, [profile, isOwnProfile, authUser?.displayName, authUser?.primaryEmail]);
 
   const avatarSrc = useMemo(() => (isOwnProfile ? (authUser?.profileImageUrl || null) : null), [isOwnProfile, authUser?.profileImageUrl]);
+
+  const shareUrl = useMemo(() => {
+    if (!profile) return '';
+    const handle = profile.username || profile.userId;
+    if (!handle) return '';
+    const base = typeof window !== 'undefined' ? window.location.origin : '';
+    return base ? `${base}${Routes.Profile(handle)}` : Routes.Profile(handle);
+  }, [profile?.username, profile?.userId]);
+
+  const shareProfile = useCallback(async () => {
+    if (!shareUrl) return;
+    const title = profile?.username ? `@${profile.username} on PlayMoreTCG` : 'My PlayMoreTCG profile';
+    const text = 'Check out my collection on PlayMoreTCG';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text, url: shareUrl });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareUrl);
+        alert('Profile link copied to clipboard');
+      } else {
+        // Last resort fallback
+        window.prompt('Copy this profile link:', shareUrl);
+      }
+    } catch {
+      // Ignore user cancel or share errors silently
+    }
+  }, [shareUrl, profile?.username]);
 
   // Fetch profile by username or id
   useEffect(() => {
@@ -173,23 +184,40 @@ export default function UserProfilePage() {
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                 <Chip label={`${cards.length} cards`} size="small" />
                 {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
+                {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
+                {profile?.following !== undefined && <Chip label={`${profile.following} following`} size="small" />}
               </Stack>
             </Box>
             {isOwnProfile ? (
-              <Button variant="contained" onClick={() => router.push(Routes.Gallery)}>
-                Manage Collection
+              <Button variant="contained" onClick={shareProfile}>
+                Share Profile
               </Button>
             ) : (
               <Stack direction="row" spacing={1}>
+                <Button 
+                  variant={profile?.isFollowing ? 'outlined' : 'contained'}
+                  onClick={async () => {
+                    if (!profile) return;
+                    try {
+                      const res = await fetch(`/api/users/profile/${encodeURIComponent(profile.username || profile.userId)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: profile.isFollowing ? 'unfollow' : 'follow' }),
+                      });
+                      if (!res.ok) return;
+                      const data = await res.json();
+                      setProfile((p) => p ? ({ ...p, followers: data?.data?.followers ?? p.followers, following: data?.data?.following ?? p.following, isFollowing: data?.data?.isFollowing ?? p.isFollowing }) : p);
+                    } catch {}
+                  }}
+                >
+                  {profile?.isFollowing ? 'Following' : 'Follow'}
+                </Button>
                 <Button variant="outlined" onClick={() => router.push(Routes.BoosterPacks)}>Open Packs</Button>
                 <Button variant="contained" onClick={() => router.push(Routes.Creator)}>Create Card</Button>
               </Stack>
             )}
           </Stack>
-          <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mt: 3 }}>
-            <Tab value="collection" label="Collection" />
-            <Tab value="about" label="About" />
-          </Tabs>
+          {/* Tabs removed; profile shows collection only */}
         </Container>
       </Box>
 
@@ -198,40 +226,29 @@ export default function UserProfilePage() {
           <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>
         )}
 
-        {tab === 'about' ? (
-          <Fade in={true}>
-            <Box>
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>About</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Joined {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString() : 'recently'}.
-              </Typography>
+        <>
+          <Grid container spacing={3}>
+            {cards.map((card, index) => {
+              const item = (
+                <Grid item xs={12} sm={6} md={4} lg={3} key={card.id} ref={index === cards.length - 1 ? lastCardRef : undefined as any}>
+                  <GalleryCard card={card as any} socialMode={true} />
+                </Grid>
+              );
+              return item;
+            })}
+          </Grid>
+          {loadingCards && (
+            <Box sx={{ textAlign: 'center', py: 4 }}>
+              <Typography variant="body2" color="text.secondary">Loading…</Typography>
             </Box>
-          </Fade>
-        ) : (
-          <>
-            <Grid container spacing={3}>
-              {cards.map((card, index) => {
-                const item = (
-                  <Grid item xs={12} sm={6} md={4} lg={3} key={card.id} ref={index === cards.length - 1 ? lastCardRef : undefined as any}>
-                    <GalleryCard card={card as any} />
-                  </Grid>
-                );
-                return item;
-              })}
-            </Grid>
-            {loadingCards && (
-              <Box sx={{ textAlign: 'center', py: 4 }}>
-                <Typography variant="body2" color="text.secondary">Loading…</Typography>
-              </Box>
-            )}
-            {!loadingCards && cards.length === 0 && (
-              <Box sx={{ textAlign: 'center', py: 8 }}>
-                <Typography variant="h6" gutterBottom>No public cards yet</Typography>
-                <Typography variant="body2" color="text.secondary">Once {profileName || 'this user'} publishes cards, they will appear here.</Typography>
-              </Box>
-            )}
-          </>
-        )}
+          )}
+          {!loadingCards && cards.length === 0 && (
+            <Box sx={{ textAlign: 'center', py: 8 }}>
+              <Typography variant="h6" gutterBottom>No public cards yet</Typography>
+              <Typography variant="body2" color="text.secondary">Once {profileName || 'this user'} publishes cards, they will appear here.</Typography>
+            </Box>
+          )}
+        </>
       </Container>
     </>
   );
