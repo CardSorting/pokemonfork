@@ -341,15 +341,17 @@ const ProfileCardDetailPage: FC = () => {
                 </IconButton>
               </Tooltip>
 
-              <Tooltip title={isOwner ? 'Download Card' : 'Only the owner can download'}>
-                <IconButton
-                  onClick={handleDownload}
-                  disabled={!getPrimaryImageUrl() || !isOwner}
-                  sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getCardTypeColor(card.type)}20` } }}
-                >
-                  <DownloadIcon />
-                </IconButton>
-              </Tooltip>
+              {isOwner && (
+                <Tooltip title={'Download Card'}>
+                  <IconButton
+                    onClick={handleDownload}
+                    disabled={!getPrimaryImageUrl()}
+                    sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getCardTypeColor(card.type)}20` } }}
+                  >
+                    <DownloadIcon />
+                  </IconButton>
+                </Tooltip>
+              )}
             </Stack>
           </Stack>
 
@@ -500,9 +502,11 @@ const ProfileCardDetailPage: FC = () => {
               <IconButton color="inherit" onClick={handleZoomIn} disabled={zoomLevel >= 3}>
                 <ZoomInIcon />
               </IconButton>
-              <IconButton color="inherit" onClick={handleDownload} disabled={!getPrimaryImageUrl() || !isOwner}>
-                <DownloadIcon />
-              </IconButton>
+              {isOwner && (
+                <IconButton color="inherit" onClick={handleDownload} disabled={!getPrimaryImageUrl()}>
+                  <DownloadIcon />
+                </IconButton>
+              )}
             </Stack>
           </Toolbar>
         </AppBar>
