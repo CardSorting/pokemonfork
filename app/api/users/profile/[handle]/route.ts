@@ -3,6 +3,8 @@ import { followQueries, userQueries } from '../../../../../src/db/queries';
 import { dbUtils } from '../../../../../src/db/utils';
 import { stackServerApp } from '../../../../../stack';
 
+export const runtime = 'edge';
+
 // Flexible lookup: treat handle as username first, otherwise as userId
 export async function GET(_request: NextRequest, context: { params: Promise<{ handle: string }> }) {
   try {
@@ -27,14 +29,30 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
     let isFollowing = false;
     try {
       const currentUser = await stackServerApp.getUser();
-      const counts = await followQueries.counts(user.userId);
+      const [counts, followingState] = await Promise.all([
+        followQueries.counts(user.userId),
+        currentUser ? followQueries.isFollowing(currentUser.id, user.userId) : Promise.resolve(false),
+      ]);
       followers = counts.followers;
       following = counts.following;
-      if (currentUser) {
-        isFollowing = await followQueries.isFollowing(currentUser.id, user.userId);
-      }
+      isFollowing = Boolean(followingState);
+      const cacheHeader = currentUser ? 'private, max-age=30, stale-while-revalidate=120' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=900';
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            userId: user.userId,
+            username: user.username || null,
+            createdAt: user.createdAt ?? null,
+            followers,
+            following,
+            isFollowing,
+          },
+        },
+        { headers: { 'Cache-Control': cacheHeader, 'Vary': currentUser ? 'Cookie' : 'Accept-Encoding' } },
+      );
     } catch {}
-
+    // Fallback when user state check fails: return public cacheable minimal info
     return NextResponse.json({
       success: true,
       data: {
@@ -45,7 +63,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
         following,
         isFollowing,
       },
-    });
+    }, { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=900' } });
   } catch (error) {
     console.error('Error fetching profile by handle:', error);
     return NextResponse.json({ success: false, error: 'Failed to fetch user' }, { status: 500 });

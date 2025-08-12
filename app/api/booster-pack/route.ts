@@ -5,14 +5,17 @@ import { boosterJobs } from '../../../src/db/schema/booster-jobs';
 import { desc, eq, gt, isNull, lte, or, and, sql, asc } from 'drizzle-orm';
 import { stackServerApp } from '../../../stack';
 import { users } from '../../../src/db/schema/users';
+import { dbUtils } from '../../../src/db/utils';
 
 const CREDIT_COST = 25; // credits per booster open
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
+export const runtime = 'edge';
 
 export async function GET(request: NextRequest) {
   try {
+    await dbUtils.ensurePerformanceIndexes();
     const currentUser = await stackServerApp.getUser();
     const url = new URL(request.url);
     const packSlug = url.searchParams.get('pack');
@@ -59,16 +62,25 @@ export async function GET(request: NextRequest) {
       credits = row[0]?.credits ?? 0;
     }
 
-    return NextResponse.json({
-      status: 'active',
-      slug: drop.slug,
-      name: drop.name,
-      opensLastHour,
-      opensLast24h,
-      credits,
-      creditCost: CREDIT_COST,
-      startsAt: null,
-    });
+    return NextResponse.json(
+      {
+        status: 'active',
+        slug: drop.slug,
+        name: drop.name,
+        opensLastHour,
+        opensLast24h,
+        credits,
+        creditCost: CREDIT_COST,
+        startsAt: null,
+      },
+      {
+        headers: {
+          // Allow short-lived caching for anonymous; keep private for authed because of credits
+          'Cache-Control': currentUser ? 'private, max-age=15, stale-while-revalidate=60' : 'public, max-age=60, s-maxage=120, stale-while-revalidate=300',
+          'Vary': currentUser ? 'Cookie' : 'Accept-Encoding',
+        },
+      },
+    );
   } catch (e) {
     console.error('[booster-pack] GET error', e);
     return NextResponse.json({ error: 'Failed to fetch drop info' }, { status: 500 });
