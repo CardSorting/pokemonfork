@@ -64,12 +64,19 @@ export default function UserProfilePage() {
 
   const profileName = useMemo(() => {
     if (profile?.username) return `@${profile.username}`;
+    if (isOwnProfile) return (authUser?.displayName || authUser?.primaryEmail || '').toString();
     if (profile?.userId) return `User ${profile.userId.slice(0, 8)}`;
     return '';
-  }, [profile]);
+  }, [profile, isOwnProfile, authUser?.displayName, authUser?.primaryEmail]);
+
   const avatarLetter = useMemo(() => {
-    return (profile?.username?.[0] || profile?.userId?.[0] || '?').toUpperCase();
-  }, [profile]);
+    const letter = isOwnProfile
+      ? (authUser?.displayName?.[0] || authUser?.primaryEmail?.[0] || profile?.username?.[0] || profile?.userId?.[0])
+      : (profile?.username?.[0] || profile?.userId?.[0]);
+    return (letter || '?').toUpperCase();
+  }, [profile, isOwnProfile, authUser?.displayName, authUser?.primaryEmail]);
+
+  const avatarSrc = useMemo(() => (isOwnProfile ? (authUser?.profileImageUrl || null) : null), [isOwnProfile, authUser?.profileImageUrl]);
 
   // Fetch profile by username or id
   useEffect(() => {
@@ -156,7 +163,7 @@ export default function UserProfilePage() {
       <Box sx={{ background: 'linear-gradient(135deg, #f6f9fc, #eef2f7)', borderBottom: '1px solid #e5eaf2' }}>
         <Container maxWidth="xl" sx={{ py: 4 }}>
           <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'flex-start', md: 'center' }} spacing={3}>
-            <Avatar sx={{ width: 80, height: 80, fontSize: 32 }}>
+            <Avatar sx={{ width: 80, height: 80, fontSize: 32 }} src={avatarSrc || undefined}>
               {avatarLetter}
             </Avatar>
             <Box sx={{ flex: 1 }}>
