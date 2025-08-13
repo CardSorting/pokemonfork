@@ -1,6 +1,10 @@
 import { toCanvas } from 'html-to-image';
 import { baseFontSize, cardImgHeight, cardImgWidth } from 'src/constants';
 
+// Transparent 1x1 PNG placeholder for any image that fails to resolve
+const TRANSPARENT_PNG_DATA_URI =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO0O2XYAAAAASUVORK5CYII=';
+
 // TODO: upon return, setLoading false;
 export const makeCanvas = async (
   cardId: string,
@@ -140,7 +144,7 @@ export const makeCanvas = async (
       source.remove();
     });
 
-    // Rewrite <img> to object URLs. If any image fails to map, drop it to avoid taint/stale capture.
+    // Rewrite <img> to object URLs. If any image fails to map, replace with placeholder to avoid errors.
     images.forEach((img) => {
       const src = img.getAttribute('src') || '';
       const absolute = (() => { try { return new URL(src, sameOrigin).toString(); } catch { return src; } })();
@@ -151,7 +155,14 @@ export const makeCanvas = async (
         if (img.hasAttribute('sizes')) img.removeAttribute('sizes');
         img.setAttribute('data-snap-object-url', objUrl);
       } else {
-        img.removeAttribute('src');
+        // Fallback within blob strategy: use proxy/cache-busted URL so image still renders
+        const fallback = isExternal(absolute)
+          ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}&_snap=${snapId}`
+          : withCb(absolute);
+        img.setAttribute('src', fallback || TRANSPARENT_PNG_DATA_URI);
+        if (img.hasAttribute('srcset')) img.removeAttribute('srcset');
+        if (img.hasAttribute('sizes')) img.removeAttribute('sizes');
+        img.setAttribute('data-snap-proxy-url', '1');
       }
     });
 
@@ -192,6 +203,14 @@ export const makeCanvas = async (
             if (objUrl) {
               const wrapped = `url(${objUrl})`;
               replaced = replaced.replace(m[0], wrapped);
+            } else {
+              const proxied = isExternal(absolute)
+                ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}&_snap=${snapId}`
+                : withCb(absolute);
+              if (proxied) {
+                const wrapped = `url(${proxied})`;
+                replaced = replaced.replace(m[0], wrapped);
+              }
             }
           });
           if (replaced !== bg) {
@@ -269,6 +288,38 @@ export const makeCanvas = async (
     await waitForResources(div, 2000);
   } catch {}
 
+  // Light-touch normalization: only fix extreme negative stacking that could hide layers entirely.
+  const applyMinimalSafety = (root: HTMLElement) => {
+    try {
+      const all = Array.from(root.querySelectorAll('*')) as HTMLElement[];
+      all.forEach((el) => {
+        const cs = window.getComputedStyle(el);
+        const z = Number.parseInt(cs.zIndex);
+        if (!Number.isNaN(z) && z < -50) el.style.zIndex = '-50';
+      });
+      // Ensure background wrapper isn't hidden behind root due to negative z-index or 3D transforms
+      const bgWrappers = Array.from(root.querySelectorAll('[data-bg-src]')) as HTMLElement[];
+      bgWrappers.forEach((el) => {
+        el.style.zIndex = '0';
+        el.style.transform = 'none';
+      });
+      // Normalize Next.js-like img sizing (width/height 0 with min constraints)
+      const imgs = Array.from(root.querySelectorAll('img')) as HTMLImageElement[];
+      imgs.forEach((img) => {
+        const cs = window.getComputedStyle(img);
+        const w = parseFloat(cs.width);
+        const h = parseFloat(cs.height);
+        if ((Number.isNaN(w) || w === 0) || (Number.isNaN(h) || h === 0)) {
+          img.style.width = '100%';
+          img.style.height = '100%';
+          img.style.objectFit = img.style.objectFit || 'contain';
+        }
+      });
+    } catch {}
+  };
+
+  applyMinimalSafety(div);
+
   console.log('Canvas generation settings:', {
     cardImgWidth,
     cardImgHeight,
@@ -308,6 +359,7 @@ export const makeCanvas = async (
       height,
       width,
       cacheBust: true,
+      imagePlaceholder: TRANSPARENT_PNG_DATA_URI,
       fetchRequestInit: { mode: 'cors', credentials: 'omit', cache: 'no-store' },
     });
   };
@@ -381,6 +433,7 @@ export const makeCanvas = async (
 
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
+    applyMinimalSafety(div2);
     try {
       const canvas2 = await tryRender(div2);
       try { container2.remove(); } catch {}
