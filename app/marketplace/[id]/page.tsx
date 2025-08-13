@@ -21,6 +21,22 @@ export default function ListingDetailPage() {
     return () => { active = false; };
   }, [id]);
 
+  // Related listings: same type (best-effort)
+  const [related, setRelated] = useState<any[]>([]);
+  useEffect(() => {
+    let active = true;
+    async function loadRelated() {
+      if (!listing?.cardType) return;
+      const params = new URLSearchParams({ limit: '12', type: listing.cardType });
+      const res = await fetch(`/api/marketplace?${params.toString()}`);
+      const data = await res.json();
+      const rows = Array.isArray(data?.data) ? data.data.filter((x: any) => x.id !== listing.id) : [];
+      if (active) setRelated(rows);
+    }
+    loadRelated();
+    return () => { active = false; };
+  }, [listing?.cardType, listing?.id]);
+
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
@@ -47,6 +63,34 @@ export default function ListingDetailPage() {
             </Stack>
           </CardContent>
         </Card>
+      )}
+
+      {related.length > 0 && (
+        <>
+          <Typography variant="h6" sx={{ mt: 3, mb: 1 }}>Related Listings</Typography>
+          <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 8 }}>
+            {related.map((l) => (
+              <div key={l.id} style={{ minWidth: 200 }}>
+                <Card>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8, backgroundColor: '#f8f9fa' }}>
+                    {l.primaryImage ? (
+                      <img src={l.primaryImage} alt={l.cardName} style={{ width: 160, height: 'auto', borderRadius: 8 }} />
+                    ) : (
+                      <div style={{ width: 160, height: 220, background: '#eee', borderRadius: 8 }} />
+                    )}
+                  </div>
+                  <CardContent>
+                    <Typography variant="body2" fontWeight={700} noWrap>{l.cardName}</Typography>
+                    <Typography variant="caption" color="text.secondary">{l.priceCredits} credits</Typography>
+                    <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+                      <Button href={`/marketplace/${l.id}`} size="small" variant="outlined">View</Button>
+                    </Stack>
+                  </CardContent>
+                </Card>
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </Container>
   );

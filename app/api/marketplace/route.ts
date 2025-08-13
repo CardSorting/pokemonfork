@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
 import { marketplaceListings, cards, users } from '../../../src/db';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql, gte, lte } from 'drizzle-orm';
 import { stackServerApp } from '../../../stack';
 import { dbUtils } from '../../../src/db/utils';
 
@@ -20,10 +20,19 @@ export async function GET(request: NextRequest) {
     const sort = (url.searchParams.get('sort') || 'new').toLowerCase(); // new | price_asc | price_desc
     const cardIdParam = url.searchParams.get('cardId');
     const cardId = cardIdParam ? parseInt(cardIdParam, 10) : undefined;
+    const minPriceParam = url.searchParams.get('minPrice');
+    const maxPriceParam = url.searchParams.get('maxPrice');
+    const minPrice = minPriceParam ? Math.max(0, parseInt(minPriceParam, 10) || 0) : undefined;
+    const maxPrice = maxPriceParam ? Math.max(0, parseInt(maxPriceParam, 10) || 0) : undefined;
+    const typeFilter = url.searchParams.get('type');
 
     let where: any = eq(marketplaceListings.status, 'active');
     if (seller) where = and(where, eq(marketplaceListings.sellerUserId, seller));
     if (Number.isFinite(cardId as any)) where = and(where, eq(marketplaceListings.cardId, cardId as any));
+    if (Number.isFinite(minPrice as any)) where = and(where, gte(marketplaceListings.priceCredits, minPrice as any));
+    if (Number.isFinite(maxPrice as any)) where = and(where, lte(marketplaceListings.priceCredits, maxPrice as any));
+    if (typeFilter) where = and(where, eq(cards.type, typeFilter));
+    if (search) where = and(where, sql`${cards.name} ILIKE ${'%' + search + '%'}`);
 
     const rows = await db
       .select({
@@ -32,6 +41,7 @@ export async function GET(request: NextRequest) {
         priceCredits: marketplaceListings.priceCredits,
         createdAt: marketplaceListings.createdAt,
         sellerUserId: marketplaceListings.sellerUserId,
+        sellerUsername: users.username,
         cardName: cards.name,
         cardType: cards.type,
         cardSubtype: cards.subtype,
@@ -42,6 +52,7 @@ export async function GET(request: NextRequest) {
       })
       .from(marketplaceListings)
       .innerJoin(cards, eq(cards.id, marketplaceListings.cardId))
+      .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
       .where(where)
       .orderBy(
         sort === 'price_asc' ? sql`price_credits ASC` :
@@ -51,11 +62,17 @@ export async function GET(request: NextRequest) {
       .limit(limit)
       .offset(offset);
 
-    const filtered = search
-      ? rows.filter(r => (r.cardName || '').toLowerCase().includes(search.toLowerCase()))
-      : rows;
+    const totalRows = await db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(marketplaceListings)
+      .innerJoin(cards, eq(cards.id, marketplaceListings.cardId))
+      .where(where);
+    const total = totalRows?.[0]?.count ?? 0;
 
-    return NextResponse.json({ data: filtered }, { headers: { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' } });
+    return NextResponse.json(
+      { data: rows, total, limit, page: Math.floor(offset / limit) + 1 },
+      { headers: { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' } }
+    );
   } catch (e) {
     console.error('[marketplace] GET error', e);
     return NextResponse.json({ error: 'Failed to load marketplace' }, { status: 500 });
