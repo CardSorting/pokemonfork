@@ -11,10 +11,15 @@ import LockIcon from '@mui/icons-material/Lock';
 import ShareIcon from '@mui/icons-material/Share';
 import CloseIcon from '@mui/icons-material/Close';
 import Head from 'next/head';
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import Routes from '@routes';
+import { useUser } from '@stackframe/stack';
 
 export default function ListingDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const authUser = useUser();
   const id = params?.id as string;
   const [listing, setListing] = useState<any | null>(null);
   const [buyDialog, setBuyDialog] = useState<{ open: boolean; busy: boolean }>({ open: false, busy: false });
@@ -23,6 +28,9 @@ export default function ListingDetailPage() {
   const isMdUp = useMediaQuery('(min-width:900px)');
   const [imageDialogOpen, setImageDialogOpen] = useState(false);
   const [sellerProfile, setSellerProfile] = useState<{ userId: string; username?: string; avatarUrl?: string } | null>(null);
+  const [likesCount, setLikesCount] = useState<number>(0);
+  const [isLiked, setIsLiked] = useState<boolean>(false);
+  const [likesBusy, setLikesBusy] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
@@ -67,6 +75,47 @@ export default function ListingDetailPage() {
     loadSeller();
     return () => { active = false; };
   }, [listing?.sellerUsername, listing?.sellerUserId]);
+  // Load likes for the underlying card
+  useEffect(() => {
+    let active = true;
+    async function loadLikes() {
+      const cardId = listing?.cardId;
+      if (!cardId) return;
+      try {
+        const res = await fetch(`/api/cards/${cardId}/likes`);
+        const data = await res.json();
+        if (!active) return;
+        setLikesCount(Number(data?.data?.count || 0));
+        setIsLiked(Boolean(data?.data?.isLiked));
+      } catch {}
+    }
+    loadLikes();
+    return () => { active = false; };
+  }, [listing?.cardId]);
+
+  const toggleLike = async () => {
+    if (!listing?.cardId) return;
+    if (!authUser) {
+      router.push(Routes.Login);
+      return;
+    }
+    if (likesBusy) return;
+    setLikesBusy(true);
+    try {
+      const res = await fetch(`/api/cards/${listing.cardId}/likes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: isLiked ? 'unlike' : 'like' }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setLikesCount(Number(data?.data?.count || 0));
+        setIsLiked(Boolean(data?.data?.isLiked));
+      }
+    } finally {
+      setLikesBusy(false);
+    }
+  };
 
   const sellerUsername = sellerProfile?.username || listing?.sellerUsername || null;
   const sellerUserId = sellerProfile?.userId || listing?.sellerUserId || null;
@@ -176,6 +225,12 @@ export default function ListingDetailPage() {
                     <ShareIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>
+                <Tooltip title={isLiked ? 'Unlike' : 'Like'}>
+                  <IconButton size="small" color={isLiked ? 'error' : 'default'} onClick={toggleLike} disabled={likesBusy} aria-label="Toggle like">
+                    {isLiked ? <FavoriteIcon fontSize="small" /> : <FavoriteBorderIcon fontSize="small" />}
+                  </IconButton>
+                </Tooltip>
+                <Typography variant="caption" color="text.secondary">{likesCount}</Typography>
               </Stack>
               {(sellerUsername || sellerUserId) && (
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
