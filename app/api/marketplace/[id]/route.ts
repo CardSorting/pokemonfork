@@ -90,48 +90,66 @@ export async function POST(
     // action === 'buy'
     if (listing.sellerUserId === currentUser.id) return NextResponse.json({ error: 'Cannot buy your own listing' }, { status: 400 });
 
-    // Atomic purchase: deduct buyer credits, add seller credits (less 10% fee), mark listing sold, transfer card ownership
-    const fee = Math.floor(listing.priceCredits * 0.10);
-    const sellerProceeds = listing.priceCredits - Math.max(fee, 0);
-
+    // Atomic purchase: lock listing, deduct buyer credits, mark listing sold, add seller credits (less 10% fee), transfer card ownership
     const result = await db.execute(sql`
-      WITH buyer_check AS (
-        UPDATE users SET credits = credits - ${listing.priceCredits}, updated_at = CURRENT_TIMESTAMP
-        WHERE user_id = ${currentUser.id} AND credits >= ${listing.priceCredits}
-        RETURNING user_id
-      ),
-      listing_lock AS (
-        UPDATE marketplace_listings SET status = 'sold', buyer_user_id = ${currentUser.id}, sold_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+      WITH listing_row AS (
+        SELECT id, card_id, seller_user_id, price_credits
+        FROM marketplace_listings
         WHERE id = ${listingId} AND status = 'active'
-        RETURNING card_id, seller_user_id
+        FOR UPDATE
+      ),
+      buyer_check AS (
+        UPDATE users AS u
+        SET credits = u.credits - lr.price_credits, updated_at = CURRENT_TIMESTAMP
+        FROM listing_row AS lr
+        WHERE u.user_id = ${currentUser.id} AND u.credits >= lr.price_credits
+        RETURNING u.user_id
+      ),
+      mark_sold AS (
+        UPDATE marketplace_listings AS ml
+        SET status = 'sold', buyer_user_id = ${currentUser.id}, sold_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+        FROM listing_row AS lr
+        WHERE ml.id = lr.id AND EXISTS (SELECT 1 FROM buyer_check)
+        RETURNING ml.card_id, lr.seller_user_id, lr.price_credits
       ),
       add_seller AS (
-        UPDATE users SET credits = credits + ${sellerProceeds}, updated_at = CURRENT_TIMESTAMP
-        WHERE user_id = (SELECT seller_user_id FROM listing_lock)
-        RETURNING user_id
+        UPDATE users AS su
+        SET credits = su.credits + (ms.price_credits - FLOOR(ms.price_credits * 0.10)), updated_at = CURRENT_TIMESTAMP
+        FROM mark_sold AS ms
+        WHERE su.user_id = ms.seller_user_id
+        RETURNING su.user_id
       ),
       tx_buyer AS (
         INSERT INTO credit_transactions (user_id, delta, reason, created_at)
-        SELECT ${currentUser.id}, -${listing.priceCredits}, 'market_buy', CURRENT_TIMESTAMP
+        SELECT ${currentUser.id}, -(ms.price_credits), 'market_buy', CURRENT_TIMESTAMP
+        FROM mark_sold AS ms
         WHERE EXISTS (SELECT 1 FROM buyer_check)
         RETURNING 1
       ),
       tx_seller AS (
         INSERT INTO credit_transactions (user_id, delta, reason, created_at)
-        SELECT (SELECT seller_user_id FROM listing_lock), ${sellerProceeds}, 'market_sale', CURRENT_TIMESTAMP
+        SELECT ms.seller_user_id, (ms.price_credits - FLOOR(ms.price_credits * 0.10)), 'market_sale', CURRENT_TIMESTAMP
+        FROM mark_sold AS ms
         WHERE EXISTS (SELECT 1 FROM add_seller)
         RETURNING 1
       ),
       transfer_card AS (
-        UPDATE cards SET user_id = ${currentUser.id}, updated_at = CURRENT_TIMESTAMP
-        WHERE id = (SELECT card_id FROM listing_lock)
-        RETURNING id
+        UPDATE cards AS c
+        SET user_id = ${currentUser.id}, updated_at = CURRENT_TIMESTAMP
+        FROM mark_sold AS ms
+        WHERE c.id = ms.card_id
+        RETURNING c.id
       )
-      SELECT (SELECT 1 FROM buyer_check) as buyer_ok, (SELECT 1 FROM listing_lock) as listing_ok, (SELECT 1 FROM add_seller) as seller_ok, (SELECT 1 FROM transfer_card) as transfer_ok;
+      SELECT
+        (SELECT 1 FROM listing_row) as listing_exists,
+        (SELECT 1 FROM buyer_check) as buyer_ok,
+        (SELECT 1 FROM mark_sold) as sold_ok,
+        (SELECT 1 FROM add_seller) as seller_ok,
+        (SELECT 1 FROM transfer_card) as transfer_ok;
     `);
 
     const ok = result?.rows?.[0];
-    if (!ok || !ok.listing_ok || !ok.buyer_ok || !ok.transfer_ok) {
+    if (!ok || !ok.listing_exists || !ok.buyer_ok || !ok.sold_ok || !ok.transfer_ok) {
       return NextResponse.json({ error: 'Purchase failed' }, { status: 409 });
     }
     return NextResponse.json({ success: true });
