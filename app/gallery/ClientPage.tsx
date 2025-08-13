@@ -165,9 +165,16 @@ const ClientGalleryPage: FC = () => {
       />
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <Box sx={{ mb: 4 }}>
-          <Typography variant="h3" component="h1" gutterBottom>
-            My Card Collection
-          </Typography>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+            <Typography variant="h3" component="h1" gutterBottom sx={{ mb: 0 }}>
+              My Card Collection
+            </Typography>
+            {user?.id && (
+              <Button component={Link} href="/marketplace/manage/listings" variant="outlined">
+                Manage Listings
+              </Button>
+            )}
+          </Stack>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
             Your collection of custom Pokemon cards with complete styling and frames
           </Typography>

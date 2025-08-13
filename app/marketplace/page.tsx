@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Container, Grid, Card, CardContent, Typography, Button, Stack, Chip, TextField, MenuItem, Skeleton, Divider, ToggleButtonGroup, ToggleButton, Dialog, DialogTitle, DialogContent, DialogActions, Box, Avatar, Tooltip, Pagination, Drawer, useMediaQuery, CardActionArea } from '@mui/material';
+import { Container, Grid, Card, CardContent, Typography, Button, Stack, Chip, TextField, MenuItem, Skeleton, Divider, ToggleButtonGroup, ToggleButton, Dialog, DialogTitle, DialogContent, DialogActions, Box, Avatar, Tooltip, Pagination, Drawer, useMediaQuery, CardActionArea, Breadcrumbs, Link as MUILink } from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -91,13 +91,13 @@ export default function MarketplacePage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
-        <Typography variant="h4" fontWeight={800}>Marketplace</Typography>
-        <Stack direction="row" spacing={1}>
-          {user?.id && (
-            <Button component={Link} href="/marketplace/manage/listings" variant="outlined">Manage Listings</Button>
-          )}
-          <Button component={Link} href="/gallery" variant="text">My Collection</Button>
+      <Stack spacing={1} sx={{ mb: 2 }}>
+        <Breadcrumbs aria-label="breadcrumb">
+          <MUILink component={Link} href="/">Home</MUILink>
+          <Typography color="text.primary">Marketplace</Typography>
+        </Breadcrumbs>
+        <Stack direction="row" alignItems="center" justifyContent="flex-start">
+          <Typography variant="h4" fontWeight={800}>Marketplace</Typography>
         </Stack>
       </Stack>
 
@@ -154,10 +154,48 @@ export default function MarketplacePage() {
           </Box>
         </Grid>
 
-        {/* Listings grid */}
+        {/* Listings column */}
         <Grid item xs={12} md={9}>
+          {/* Top toolbar: results + sort */}
+          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" sx={{ mb: 1 }} spacing={1}>
+            <Typography variant="subtitle2" color="text.secondary">{total} results</Typography>
+            <TextField size="small" select label="Sort" value={sort} onChange={(e) => setSort(e.target.value as any)} sx={{ minWidth: 200 }}>
+              <MenuItem value="new">Newest</MenuItem>
+              <MenuItem value="price_asc">Price: Low to High</MenuItem>
+              <MenuItem value="price_desc">Price: High to Low</MenuItem>
+            </TextField>
+          </Stack>
+
+          {/* Active filters */}
+          {(selectedTypes.length > 0 || debouncedMin != null || debouncedMax != null || search.trim()) && (
+            <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 2 }}>
+              {search.trim() && (
+                <Chip label={`Search: ${search.trim()}`} onDelete={() => setSearch('')} />
+              )}
+              {selectedTypes.map((t) => (
+                <Chip key={t} label={t} onDelete={() => setSelectedTypes(selectedTypes.filter(x => x !== t))} />
+              ))}
+              {debouncedMin != null && (
+                <Chip label={`Min: ${debouncedMin}`} onDelete={() => setMinPrice('')} />
+              )}
+              {debouncedMax != null && (
+                <Chip label={`Max: ${debouncedMax}`} onDelete={() => setMaxPrice('')} />
+              )}
+              <Button size="small" onClick={() => { setSearch(''); setSelectedTypes([]); setMinPrice(''); setMaxPrice(''); }}>
+                Clear all
+              </Button>
+            </Stack>
+          )}
+
+          {/* Top pagination */}
+          {!!total && (
+            <Stack alignItems="flex-end" sx={{ mb: 2 }}>
+              <Pagination count={Math.ceil(total / 30)} page={page} onChange={(_, p) => setPage(p)} color="primary" size="small" />
+            </Stack>
+          )}
+
           <Grid container spacing={3}>
-            {(loading && page === 0) ? Array.from({ length: 6 }).map((_, idx) => (
+            {loading ? Array.from({ length: 6 }).map((_, idx) => (
               <Grid item xs={12} sm={6} md={4} key={`sk-${idx}`}>
                 <Card>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#f8f9fa' }}>
