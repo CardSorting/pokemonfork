@@ -193,7 +193,7 @@ const BoosterClientPage: FC = () => {
       if (lastCard.createdCardId) {
         setTimeout(async () => {
           try {
-            const canvas = await makeCanvas(cardId);
+            const canvas = await makeCanvas(cardId, { overrideBackgroundSrc: lastCard.image || undefined });
             if (!canvas) return;
             const dataUrl = canvas.toDataURL('image/png', 1);
 

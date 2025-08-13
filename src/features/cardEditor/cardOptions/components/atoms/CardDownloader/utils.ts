@@ -4,6 +4,7 @@ import { baseFontSize, cardImgHeight, cardImgWidth } from 'src/constants';
 // TODO: upon return, setLoading false;
 export const makeCanvas = async (
   cardId: string,
+  options?: { overrideBackgroundSrc?: string },
 ): Promise<HTMLCanvasElement | undefined> => {
   console.log('makeCanvas called with cardId:', cardId);
 
@@ -63,6 +64,26 @@ export const makeCanvas = async (
         return u;
       }
     };
+
+    // If caller provided an override background, force the clone to use it
+    if (options?.overrideBackgroundSrc) {
+      const override = options.overrideBackgroundSrc;
+      // Apply to data-bg-src wrappers
+      const bgElsOverride = Array.from(div.querySelectorAll('[data-bg-src]')) as HTMLElement[];
+      bgElsOverride.forEach((el) => {
+        el.setAttribute('data-bg-src', override);
+        const innerImg = el.querySelector('img') as HTMLImageElement | null;
+        if (innerImg) innerImg.setAttribute('src', override);
+      });
+      // Also apply to any standalone <img> whose src looks like a generated image
+      const allImgs = Array.from(div.querySelectorAll('img')) as HTMLImageElement[];
+      allImgs.forEach((img) => {
+        const s = img.getAttribute('src') || '';
+        if (/\/generated\//.test(s)) {
+          img.setAttribute('src', override);
+        }
+      });
+    }
 
     // Gather all resource URLs we will need to render and convert them to object URLs
     const resourceUrls = new Set<string>();
