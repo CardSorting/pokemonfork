@@ -215,6 +215,21 @@ const CardDetailPage: FC = () => {
     }
   };
 
+  const handleCopyEmbed = async () => {
+    const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
+    const oembed = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com'}/api/oembed?url=${encodeURIComponent(pageUrl)}`;
+    const iframe = `<iframe src="${(process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com')}/embed/card/${card?.id}" width="420" height="680" frameborder="0" allowfullscreen loading="lazy" style="max-width:100%;border:0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);"></iframe>`;
+    try {
+      await navigator.clipboard?.writeText(iframe);
+      alert('Embed code copied to clipboard!');
+    } catch {
+      try {
+        await navigator.clipboard?.writeText(oembed);
+        alert('oEmbed link copied to clipboard!');
+      } catch {}
+    }
+  };
+
   const handleDownload = useCallback(() => {
     if (!isOwner) return;
     const primaryImage = getPrimaryImageUrl();
@@ -362,6 +377,20 @@ const CardDetailPage: FC = () => {
                 </IconButton>
               </Tooltip>
               
+                <Tooltip title="Copy Embed">
+                  <IconButton 
+                    onClick={handleCopyEmbed}
+                    sx={{ 
+                      color: 'text.primary',
+                      '&:hover': {
+                        backgroundColor: `${getCardTypeColor(card.type)}20`
+                      }
+                    }}
+                  >
+                    <ShareIcon />
+                  </IconButton>
+                </Tooltip>
+                
               <Tooltip title="Share Card">
                 <IconButton 
                   onClick={handleShare} 

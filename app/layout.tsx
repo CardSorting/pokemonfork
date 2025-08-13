@@ -44,6 +44,8 @@ const RootLayout: FC<RootLayoutProps> = ({
     handleRouteChange();
   }, [pathname]);
 
+  const isEmbedRoute = pathname?.startsWith('/embed/');
+
   const appTree = (
     <CacheProvider value={emotionCache}>
       <ThemeProvider theme={theme}>
@@ -57,13 +59,15 @@ const RootLayout: FC<RootLayoutProps> = ({
                   <CssBaseline />
                   <Background>
                     <CookieConsent />
-                    <Suspense fallback={null}>
-                      <Header />
-                    </Suspense>
+                    {!isEmbedRoute && (
+                      <Suspense fallback={null}>
+                        <Header />
+                      </Suspense>
+                    )}
                     <MainContainer as="main">
                       {children}
                     </MainContainer>
-                    <Footer />
+                    {!isEmbedRoute && <Footer />}
                   </Background>
                 </AnalyticsProvider>
               </CardStylesProvider>
