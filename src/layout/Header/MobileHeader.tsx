@@ -100,6 +100,12 @@ const AuthenticatedMobileHeader: FC = () => {
                   </ListItemIcon>
                     <ListItemText primary="My Collection" />
                 </ListItemButton>
+                <ListItemButton component={Link} href={'/marketplace'} onClick={() => setMenuOpen(false)}>
+                  <ListItemIcon>
+                    <AccountCircleIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Marketplace" />
+                </ListItemButton>
                 <ListItemButton component={Link} href={user?.id ? (username ? Routes.Profile(username) : Routes.Profile(user.id)) : Routes.Gallery} onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>
                     <AccountCircleIcon />

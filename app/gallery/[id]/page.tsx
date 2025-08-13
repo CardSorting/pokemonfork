@@ -112,6 +112,9 @@ const CardDetailPage: FC = () => {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [showDetails, setShowDetails] = useState(true);
+  const [listing, setListing] = useState<any | null>(null);
+  const [listPrice, setListPrice] = useState<string>('');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const fetchCard = async () => {
@@ -161,6 +164,15 @@ const CardDetailPage: FC = () => {
             })
           });
         }
+        // Load active listing for this card
+        try {
+          const res = await fetch(`/api/marketplace?seller=${data.data.userId}&limit=50`);
+          if (res.ok) {
+            const market = await res.json();
+            const found = Array.isArray(market?.data) ? market.data.find((l: any) => l.cardId === data.data.id) : null;
+            setListing(found || null);
+          }
+        } catch {}
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load card');
       } finally {
@@ -290,6 +302,69 @@ const CardDetailPage: FC = () => {
   }, [getCardTypeColor]);
 
   const isOwner = user?.id === card?.userId;
+
+  const createListing = async () => {
+    if (!card) return;
+    const price = parseInt(listPrice, 10);
+    if (!Number.isFinite(price) || price <= 0) return alert('Enter a valid price in credits');
+    try {
+      setBusy(true);
+      const res = await fetch('/api/marketplace', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cardId: card.id, priceCredits: price }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        alert(d?.error || 'Failed to list card');
+        return;
+      }
+      const d = await res.json();
+      setListing(d.data);
+      setListPrice('');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancelListing = async () => {
+    if (!listing) return;
+    try {
+      setBusy(true);
+      const res = await fetch(`/api/marketplace/${listing.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'cancel' }),
+      });
+      if (res.ok) setListing(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const buyListing = async () => {
+    if (!listing) return;
+    try {
+      setBusy(true);
+      const res = await fetch(`/api/marketplace/${listing.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'buy' }),
+      });
+      if (res.ok) {
+        // Refresh card owner
+        setListing(null);
+        const response = await fetch(`/api/cards/${card!.id}`);
+        const data = await response.json();
+        setCard(data.data);
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert(d?.error || 'Purchase failed');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -720,6 +795,39 @@ const CardDetailPage: FC = () => {
                       Download Image
                     </Button>
                   )}
+
+                  {isOwner ? (
+                    listing ? (
+                      <Button
+                        fullWidth
+                        color="warning"
+                        variant="contained"
+                        size="large"
+                        onClick={cancelListing}
+                        disabled={busy}
+                      >
+                        Cancel Listing (Price: {listing.priceCredits} cr)
+                      </Button>
+                    ) : (
+                      <Stack direction="row" spacing={1}>
+                        <input
+                          type="number"
+                          min={1}
+                          placeholder="List price (credits)"
+                          value={listPrice}
+                          onChange={(e) => setListPrice(e.target.value)}
+                          style={{ flex: 1, padding: 10, borderRadius: 8, border: '1px solid #ccc' }}
+                        />
+                        <Button variant="contained" onClick={createListing} disabled={busy}>
+                          List
+                        </Button>
+                      </Stack>
+                    )
+                  ) : listing ? (
+                    <Button fullWidth variant="contained" color="success" size="large" onClick={buyListing} disabled={busy}>
+                      Buy for {listing.priceCredits} credits
+                    </Button>
+                  ) : null}
                 </Stack>
               </Paper>
 

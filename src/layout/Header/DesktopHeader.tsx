@@ -75,6 +75,17 @@ const AuthenticatedDesktopHeader: FC = () => {
         >
           My Collection
         </Button>
+        <Button
+          component={NextLink}
+          href={'/marketplace'}
+          color="inherit"
+          sx={{
+            textTransform: 'none',
+            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+          }}
+        >
+          Marketplace
+        </Button>
         {user && (
           <Button
             component={NextLink}

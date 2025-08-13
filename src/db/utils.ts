@@ -32,6 +32,21 @@ export const dbUtils = {
       if (inFlight) return inFlight;
       inFlight = (async () => {
         try {
+          // Ensure marketplace table exists (runtime DDL for serverless simplicity)
+          await db.execute(drizzleSql`
+            CREATE TABLE IF NOT EXISTS public.marketplace_listings (
+              id SERIAL PRIMARY KEY,
+              card_id INTEGER NOT NULL REFERENCES public.cards(id),
+              seller_user_id VARCHAR(255) NOT NULL REFERENCES public.users(user_id),
+              price_credits INTEGER NOT NULL,
+              status VARCHAR(32) NOT NULL DEFAULT 'active',
+              buyer_user_id VARCHAR(255) REFERENCES public.users(user_id),
+              sold_at TIMESTAMP,
+              created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+              updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+            )
+          `);
+
           // Composite covering index to accelerate user-scoped listings and reduce heap fetches
           await db.execute(
             drizzleSql`CREATE INDEX IF NOT EXISTS cards_user_id_created_at_cover_idx ON public.cards (user_id, created_at DESC) INCLUDE (id, name, type, subtype, supertype, rarity, hitpoints, is_public, image_data)`
@@ -63,6 +78,17 @@ export const dbUtils = {
           // Users: accelerate username lookups used in profile endpoints
           await db.execute(
             drizzleSql`CREATE INDEX IF NOT EXISTS users_username_idx ON public.users (username)`
+          );
+
+          // Marketplace: speed up listing queries
+          await db.execute(
+            drizzleSql`CREATE INDEX IF NOT EXISTS marketplace_listings_status_created_at_idx ON public.marketplace_listings (status, created_at DESC)`
+          );
+          await db.execute(
+            drizzleSql`CREATE INDEX IF NOT EXISTS marketplace_listings_card_id_idx ON public.marketplace_listings (card_id)`
+          );
+          await db.execute(
+            drizzleSql`CREATE INDEX IF NOT EXISTS marketplace_listings_seller_user_id_idx ON public.marketplace_listings (seller_user_id)`
           );
         } finally {
           ensured = true;
