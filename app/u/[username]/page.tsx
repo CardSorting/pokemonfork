@@ -3,29 +3,24 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert } from '@mui/material';
+import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea } from '@mui/material';
 import { useParams, useRouter } from 'next/navigation';
 import { useUser } from '@stackframe/stack';
-import NextDynamic from 'next/dynamic';
 import { SEO } from '@layout';
 import Routes from '@routes';
+import Link from 'next/link';
 
-const GalleryCard = NextDynamic(() => import('../../../src/components/GalleryCard'), {
-  loading: () => null,
-});
-
-type PublicCard = {
+type Listing = {
   id: number;
-  name: string;
-  type: string;
-  subtype: string | null;
-  supertype: string;
-  rarity: string | null;
-  hitpoints: number | null;
-  isPublic: boolean | null;
-  createdAt: string | null;
-  primaryImage?: string | null;
-  primaryThumb?: string | null;
+  cardId: number;
+  priceCredits: number;
+  sellerUserId: string;
+  sellerUsername?: string;
+  createdAt: string;
+  cardName: string;
+  cardType: string;
+  primaryImage?: string;
+  primaryThumb?: string;
 };
 
 export default function UserProfilePage() {
@@ -34,14 +29,15 @@ export default function UserProfilePage() {
   const authUser = useUser();
   const username = (params?.username as string) || '';
 
-  const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string; followers?: number; following?: number; isFollowing?: boolean } | null>(null);
-  const [cards, setCards] = useState<PublicCard[]>([]);
+  const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string; followers?: number; following?: number; isFollowing?: boolean; avatarUrl?: string } | null>(null);
+  const [listings, setListings] = useState<Listing[]>([]);
   const [loadingProfile, setLoadingProfile] = useState(true);
-  const [loadingCards, setLoadingCards] = useState(false);
+  const [loadingListings, setLoadingListings] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
+  const [totalListings, setTotalListings] = useState(0);
   const observer = useRef<IntersectionObserver>();
 
   const isOwnProfile = useMemo(() => authUser && profile && authUser.id === profile.userId, [authUser, profile]);
@@ -60,7 +56,7 @@ export default function UserProfilePage() {
     return (letter || '?').toUpperCase();
   }, [profile, isOwnProfile, authUser?.displayName, authUser?.primaryEmail]);
 
-  const avatarSrc = useMemo(() => (isOwnProfile ? (authUser?.profileImageUrl || null) : null), [isOwnProfile, authUser?.profileImageUrl]);
+  const avatarSrc = useMemo(() => (isOwnProfile ? (authUser?.profileImageUrl || null) : (profile?.avatarUrl || null)), [isOwnProfile, authUser?.profileImageUrl, profile?.avatarUrl]);
 
   const shareUrl = useMemo(() => {
     if (!profile) return '';
@@ -120,57 +116,60 @@ export default function UserProfilePage() {
     return () => { active = false; };
   }, [username]);
 
-  const fetchCards = useCallback(async () => {
+  const fetchListings = useCallback(async () => {
     if (redirecting || !profile || !hasMore) return;
-    setLoadingCards(true);
+    setLoadingListings(true);
     try {
       const limit = 24;
-      const res = await fetch(`/api/cards?userId=${encodeURIComponent(profile.userId)}&isPublic=true&limit=${limit}&offset=${page * limit}&view=summary`);
-      if (!res.ok) throw new Error('Failed to load cards');
+      const res = await fetch(`/api/marketplace?seller=${encodeURIComponent(profile.userId)}&limit=${limit}&offset=${page * limit}`);
+      if (!res.ok) throw new Error('Failed to load listings');
       const json = await res.json();
-      setCards(prev => {
-        const existing = new Set(prev.map(c => c.id));
-        const fresh = (json.data as PublicCard[]).filter(c => !existing.has(c.id));
+      const rows: Listing[] = Array.isArray(json?.data) ? json.data : [];
+      setListings(prev => {
+        const existing = new Set(prev.map(l => l.id));
+        const fresh = rows.filter(l => !existing.has(l.id));
         return [...prev, ...fresh];
       });
-      setHasMore(json.data.length === limit);
+      setTotalListings(Number(json?.total || 0));
+      setHasMore(rows.length === limit);
       setPage(p => p + 1);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load cards');
+      setError(e instanceof Error ? e.message : 'Failed to load listings');
     } finally {
-      setLoadingCards(false);
+      setLoadingListings(false);
     }
-  }, [profile, page, hasMore]);
+  }, [profile, page, hasMore, redirecting]);
 
   useEffect(() => {
     if (profile) {
-      setCards([]);
+      setListings([]);
       setPage(0);
       setHasMore(true);
+      setTotalListings(0);
     }
   }, [profile?.userId]);
 
   useEffect(() => {
-    if (!redirecting && profile) fetchCards();
-  }, [profile, redirecting]);
+    if (!redirecting && profile) fetchListings();
+  }, [profile, redirecting, fetchListings]);
 
   // Canonicalize URL: if handle is a userId and username exists, redirect to /u/username
   // Note: canonical redirect is handled immediately after profile load above
 
-  const lastCardRef = useCallback((node: HTMLElement | null) => {
-    if (loadingCards) return;
+  const lastItemRef = useCallback((node: HTMLElement | null) => {
+    if (loadingListings) return;
     if (observer.current) observer.current.disconnect();
     observer.current = new IntersectionObserver(entries => {
       if (entries[0].isIntersecting && hasMore) {
-        fetchCards();
+        fetchListings();
       }
     });
     if (node) observer.current.observe(node);
-  }, [loadingCards, hasMore, fetchCards]);
+  }, [loadingListings, hasMore, fetchListings]);
 
   return (
     <>
-      <SEO title={profile?.username ? `@${profile.username} • Collection` : 'Profile'} description="Explore user collections and cards." />
+      <SEO title={profile?.username ? `@${profile.username} • Store` : 'Seller Store'} description="Browse this seller's active marketplace listings." />
       <Box sx={{ background: 'linear-gradient(135deg, #f6f9fc, #eef2f7)', borderBottom: '1px solid #e5eaf2' }}>
         <Container maxWidth="xl" sx={{ py: 4 }}>
           <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'flex-start', md: 'center' }} spacing={3}>
@@ -182,7 +181,7 @@ export default function UserProfilePage() {
                 {profileName || (loadingProfile ? 'Loading…' : 'Profile')}
               </Typography>
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-                <Chip label={`${cards.length} cards`} size="small" />
+                <Chip label={`${totalListings} listings`} size="small" />
                 {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
                 {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
                 {profile?.following !== undefined && <Chip label={`${profile.following} following`} size="small" />}
@@ -228,28 +227,38 @@ export default function UserProfilePage() {
 
         <>
           <Grid container spacing={3}>
-            {cards.map((card, index) => {
-                const item = (
-                <Grid item xs={12} sm={6} md={4} lg={3} key={card.id} ref={index === cards.length - 1 ? lastCardRef : undefined as any}>
-                  <GalleryCard 
-                    card={card as any} 
-                    socialMode={true}
-                    detailsHrefOverride={`${Routes.Profile(profile!.username || profile!.userId)}/card/${card.id}`}
-                  />
-                </Grid>
-              );
-              return item;
-            })}
+            {listings.map((l, index) => (
+              <Grid item xs={12} sm={6} md={4} lg={3} key={l.id} ref={index === listings.length - 1 ? (lastItemRef as any) : undefined}>
+                <Card>
+                  <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
+                      {l.primaryImage ? (
+                        <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />
+                      ) : (
+                        <Box sx={{ width: 200, height: 280, bgcolor: '#eee', borderRadius: 1 }} />
+                      )}
+                    </Box>
+                    <CardContent>
+                      <Typography variant="subtitle1" fontWeight={700} noWrap>{l.cardName}</Typography>
+                      <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                        <Chip size="small" label={l.cardType} />
+                        <Chip size="small" color="success" label={`${l.priceCredits} credits`} />
+                      </Stack>
+                    </CardContent>
+                  </CardActionArea>
+                </Card>
+              </Grid>
+            ))}
           </Grid>
-          {loadingCards && (
+          {loadingListings && (
             <Box sx={{ textAlign: 'center', py: 4 }}>
               <Typography variant="body2" color="text.secondary">Loading…</Typography>
             </Box>
           )}
-          {!loadingCards && cards.length === 0 && (
+          {!loadingListings && listings.length === 0 && (
             <Box sx={{ textAlign: 'center', py: 8 }}>
-              <Typography variant="h6" gutterBottom>No public cards yet</Typography>
-              <Typography variant="body2" color="text.secondary">Once {profileName || 'this user'} publishes cards, they will appear here.</Typography>
+              <Typography variant="h6" gutterBottom>No active listings</Typography>
+              <Typography variant="body2" color="text.secondary">Once {profileName || 'this user'} lists items for sale, they will appear here.</Typography>
             </Box>
           )}
         </>

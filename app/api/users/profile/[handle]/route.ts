@@ -37,6 +37,9 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
       following = counts.following;
       isFollowing = Boolean(followingState);
       const cacheHeader = currentUser ? 'private, max-age=30, stale-while-revalidate=120' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=900';
+      // Build a public avatar URL (derived, no PII): prefer username; fallback to userId
+      const avatarUrl = `https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(user.username || user.userId)}&backgroundType=gradientLinear&fontWeight=700`;
+
       return NextResponse.json(
         {
           success: true,
@@ -44,6 +47,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
             userId: user.userId,
             username: user.username || null,
             createdAt: user.createdAt ?? null,
+            avatarUrl,
             followers,
             following,
             isFollowing,
@@ -53,12 +57,14 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
       );
     } catch {}
     // Fallback when user state check fails: return public cacheable minimal info
+    const avatarUrl = `https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(user.username || user.userId)}&backgroundType=gradientLinear&fontWeight=700`;
     return NextResponse.json({
       success: true,
       data: {
         userId: user.userId,
         username: user.username || null,
         createdAt: user.createdAt ?? null,
+        avatarUrl,
         followers,
         following,
         isFollowing,
