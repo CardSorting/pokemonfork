@@ -1,7 +1,6 @@
 import { db } from '../../db';
 import { boosterUserState, cards } from '../../db/schema';
 import { boosterJobs } from '../../db/schema/booster-jobs';
-import { boosterDrops } from '../../db/schema/booster-drops';
 import { eq, sql } from 'drizzle-orm';
 import { getInProcessSpecies, DEFAULT_SPECIES_CACHE_TTL_MS } from '../../utils/pokedex';
 import { generateSimpleCardData } from '../generation/card-service';
@@ -126,38 +125,9 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
   }
   
   try {
-    // Load drop configuration (if any) to influence rarity distribution
-    const jobRow = existingJob[0];
-    let dropQueueSize: number | undefined;
-    let dropWeights: RarityWeights | undefined;
-    let guaranteeRareEvery: number | undefined;
-    if (jobRow.dropId != null) {
-      try {
-        const dropRes = await db
-          .select()
-          .from(boosterDrops)
-          .where(eq(boosterDrops.id, jobRow.dropId))
-          .limit(1);
-        const drop = dropRes[0];
-        const metadata = (drop as any)?.metadata as any | undefined;
-        if (metadata && typeof metadata === 'object') {
-          if (typeof metadata.boosterQueueSize === 'number') dropQueueSize = metadata.boosterQueueSize;
-          if (metadata.rarityWeights && typeof metadata.rarityWeights === 'object') {
-            dropWeights = {
-              common: typeof metadata.rarityWeights.common === 'number' ? metadata.rarityWeights.common : undefined,
-              uncommon: typeof metadata.rarityWeights.uncommon === 'number' ? metadata.rarityWeights.uncommon : undefined,
-              rare: typeof metadata.rarityWeights.rare === 'number' ? metadata.rarityWeights.rare : undefined,
-            };
-          }
-          if (typeof metadata.guaranteeRareEvery === 'number') guaranteeRareEvery = metadata.guaranteeRareEvery;
-        }
-      } catch {
-        // Ignore drop metadata errors; fall back to defaults
-      }
-    }
-
-    const queueSize = Math.max(1, dropQueueSize ?? 10);
-    const initialQueue = buildDistribution(queueSize, dropWeights, guaranteeRareEvery);
+    // Drop configuration removed; use defaults
+    const queueSize = 10;
+    const initialQueue = buildDistribution(queueSize);
 
     // Use a single database query with atomic update for user state
     // This prevents race conditions when multiple jobs for the same user run simultaneously
@@ -212,16 +182,7 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
     
     let cardJson = await generateSimpleCardData(pokemonName);
     
-    // If this job is tied to a drop with a packSlug, use it to theme prompts
-    let packSlug: string | undefined;
-    try {
-      if (existingJob[0].dropId != null) {
-        const dr = await db.select().from(boosterDrops).where(eq(boosterDrops.id, existingJob[0].dropId)).limit(1);
-        packSlug = (dr[0] as any)?.packSlug || undefined;
-      }
-    } catch {}
-
-    const prompt = buildImagePrompt(cardJson.name, cardJson.typeId, slot, { packSlug });
+    const prompt = buildImagePrompt(cardJson.name, cardJson.typeId, slot, { packSlug: undefined });
     
     let generatedImages: string[] = [];
     let generatedThumbs: string[] = [];

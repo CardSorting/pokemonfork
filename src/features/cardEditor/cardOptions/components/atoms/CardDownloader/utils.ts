@@ -73,6 +73,16 @@ export const makeCanvas = async (
         ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}`
         : withCb(absolute);
       img.setAttribute('src', finalUrl);
+      // Ensure responsive image attributes do not point to stale resources
+      if (img.hasAttribute('srcset')) img.removeAttribute('srcset');
+      if (img.hasAttribute('sizes')) img.removeAttribute('sizes');
+    });
+
+    // Remove <picture> <source> elements to avoid browser picking stale srcset
+    const pictureSources = Array.from(div.querySelectorAll('picture source')) as HTMLSourceElement[];
+    pictureSources.forEach((source) => {
+      source.removeAttribute('srcset');
+      source.remove();
     });
 
     // If an element exposes a background source, force stretch-fill for canvas rendering
@@ -141,7 +151,7 @@ export const makeCanvas = async (
       height,
       width,
       cacheBust: true,
-      fetchRequestInit: { mode: 'cors', credentials: 'omit' },
+      fetchRequestInit: { mode: 'cors', credentials: 'omit', cache: 'no-store' },
     });
     
     console.log('Canvas generated successfully:', {

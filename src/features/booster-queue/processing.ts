@@ -2,7 +2,6 @@ import { db } from '../../db';
 import { boosterUserState, cards } from '../../db/schema';
 import { boosterJobs } from '../../db/schema/booster-jobs';
 import { eq } from 'drizzle-orm';
-import { boosterDrops } from '../../db/schema/booster-drops';
 import { getInProcessSpecies, DEFAULT_SPECIES_CACHE_TTL_MS } from '../../utils/pokedex';
 import { generateSimpleCardData } from '../generation/card-service';
 import { generateAndStoreImages } from '../generation/image-service';
@@ -80,13 +79,6 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
   const cardJson = await generateSimpleCardData(pokemonName);
 
   let packSlug: string | undefined;
-  try {
-    const job = (await db.select().from(boosterJobs).where(eq(boosterJobs.id, jobId)).limit(1))[0];
-    if (job?.dropId != null) {
-      const dr = await db.select().from(boosterDrops).where(eq(boosterDrops.id, job.dropId)).limit(1);
-      packSlug = (dr[0] as any)?.packSlug || undefined;
-    }
-  } catch {}
   const prompt = buildImagePrompt(cardJson.name, cardJson.typeId, slot, { packSlug });
 
   let generatedImages: string[] = [];

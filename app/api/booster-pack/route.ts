@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
-import { boosterDrops } from '../../../src/db/schema/booster-drops';
 import { boosterJobs } from '../../../src/db/schema/booster-jobs';
 import { desc, eq, gt, isNull, lte, or, and, sql, asc } from 'drizzle-orm';
 import { stackServerApp } from '../../../stack';
@@ -17,23 +16,7 @@ export async function GET(request: NextRequest) {
   try {
     await dbUtils.ensurePerformanceIndexes();
     const currentUser = await stackServerApp.getUser();
-    const url = new URL(request.url);
-    const packSlug = url.searchParams.get('pack');
-
-    // Strategy: try to find the most relevant drop for this pack.
-    // 1) Active drop for this packSlug (if provided).
-    // 2) Otherwise, any active drop (global).
-    // 3) If none active, return next scheduled (soonest startsAt), to support countdowns.
-
-    const rows = await db
-      .select()
-      .from(boosterDrops)
-      .where(and(eq(boosterDrops.status, 'active'), (packSlug ? eq(boosterDrops.packSlug, packSlug) : sql`TRUE`)))
-      .orderBy(desc(boosterDrops.createdAt))
-      .limit(1);
-
-    const drop = rows[0] || null;
-    if (!drop) return NextResponse.json({ status: 'inactive' });
+    // Drop system removed: always report active status
 
     // Social proof metrics: recent opens counts
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
@@ -42,11 +25,11 @@ export async function GET(request: NextRequest) {
       db
         .select({ count: sql<number>`COUNT(*)` })
         .from(boosterJobs)
-        .where(and(eq(boosterJobs.dropId, drop.id), gt(boosterJobs.createdAt, oneHourAgo))),
+        .where(gt(boosterJobs.createdAt, oneHourAgo)),
       db
         .select({ count: sql<number>`COUNT(*)` })
         .from(boosterJobs)
-        .where(and(eq(boosterJobs.dropId, drop.id), gt(boosterJobs.createdAt, oneDayAgo))),
+        .where(gt(boosterJobs.createdAt, oneDayAgo)),
     ]);
     const opensLastHour = lastHourRows?.[0]?.count ?? 0;
     const opensLast24h = lastDayRows?.[0]?.count ?? 0;
@@ -65,8 +48,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         status: 'active',
-        slug: drop.slug,
-        name: drop.name,
+        slug: null,
+        name: 'Booster',
         opensLastHour,
         opensLast24h,
         credits,

@@ -44,8 +44,10 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         'Content-Type': ct,
-        // Short cache; still respect cache buster for fresh pulls
-        'Cache-Control': 'public, max-age=120, stale-while-revalidate=300',
+        // Disable caching to avoid stale images during HTML->canvas capture
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0',
         'Vary': 'Accept-Encoding',
       },
     });

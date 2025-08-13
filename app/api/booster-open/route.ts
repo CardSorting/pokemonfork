@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
 import { boosterJobs } from '../../../src/db/schema/booster-jobs';
-import { boosterDrops } from '../../../src/db/schema/booster-drops';
 import { stackServerApp } from '../../../stack';
 import { addJobToQueue } from '../../../src/features/booster-queue/manager';
 import { userQueries } from '../../../src/db/queries';
@@ -38,29 +37,8 @@ export async function POST(request: NextRequest) {
 
     let createdJobId: number | null = null;
     try {
-      // Find current active drop
-      const now = new Date();
-      const body = await request.json().catch(() => ({} as any));
-      const packSlug: string | undefined = body?.packSlug;
-      const activeDrop = (
-        await db
-          .select()
-          .from(boosterDrops)
-          .where(
-            and(
-              eq(boosterDrops.status, 'active'),
-              (packSlug ? eq(boosterDrops.packSlug, packSlug) : sql`TRUE`),
-            ),
-          )
-          .orderBy(desc(boosterDrops.createdAt))
-          .limit(1)
-      )[0];
-
-      if (!activeDrop) {
-        return NextResponse.json({ error: 'No active drop' }, { status: 403 });
-      }
-
-      // Atomically: ensure user has credits, decrement credits, and create job (no stock enforcement)
+      // Atomically: ensure user has credits, decrement credits, and create job (drop enforcement removed)
+      const delta = -CREDIT_COST;
       const result = await db.execute(sql`
         WITH updated_user AS (
           UPDATE users
@@ -71,13 +49,13 @@ export async function POST(request: NextRequest) {
         ),
         inserted_tx AS (
           INSERT INTO credit_transactions (user_id, delta, reason, created_at)
-          SELECT ${currentUser.id}, -${CREDIT_COST}, 'booster_open', CURRENT_TIMESTAMP
+          SELECT ${currentUser.id}, ${delta}, 'booster_open', CURRENT_TIMESTAMP
           WHERE EXISTS (SELECT 1 FROM updated_user)
           RETURNING 1
         ),
         inserted_job AS (
-          INSERT INTO booster_jobs (user_id, drop_id, status, created_at, updated_at)
-          SELECT ${currentUser.id}, ${activeDrop.id}, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+          INSERT INTO booster_jobs (user_id, status, created_at, updated_at)
+          SELECT ${currentUser.id}, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
           WHERE EXISTS (SELECT 1 FROM updated_user)
           RETURNING id
         )

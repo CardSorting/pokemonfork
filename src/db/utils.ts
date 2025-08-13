@@ -62,17 +62,9 @@ export const dbUtils = {
             drizzleSql`CREATE INDEX IF NOT EXISTS cards_created_at_idx ON public.cards (created_at DESC)`
           );
 
-          // Booster: speed up counts by drop and time windows
-          await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS booster_jobs_drop_id_created_at_idx ON public.booster_jobs (drop_id, created_at DESC)`
-          );
+          // Booster jobs: ordering by created_at
           await db.execute(
             drizzleSql`CREATE INDEX IF NOT EXISTS booster_jobs_created_at_idx ON public.booster_jobs (created_at DESC)`
-          );
-
-          // Booster drops: quick lookup of latest active (optionally per pack)
-          await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS booster_drops_status_pack_slug_created_at_idx ON public.booster_drops (status, pack_slug, created_at DESC)`
           );
 
           // Users: accelerate username lookups used in profile endpoints
