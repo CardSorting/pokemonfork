@@ -105,7 +105,8 @@ export async function PUT(
         }
       }
 
-      // Build merged imageData without dataUrl field
+      // Build merged imageData. If upload failed or storage is not configured,
+      // keep the incoming dataUrl so the gallery can display the captured image.
       const nextGenerated: string[] = [];
       const nextThumbs: string[] = [];
 
@@ -117,13 +118,22 @@ export async function PUT(
       if (Array.isArray(incomingImageData.thumbs)) nextThumbs.push(...incomingImageData.thumbs);
       if (Array.isArray(existingImageData.thumbs)) nextThumbs.push(...existingImageData.thumbs);
 
-      const { dataUrl: _omit, ...incomingRest } = incomingImageData;
+      // De-duplicate while preserving order (newest first)
+      const dedup = (arr: string[]) => Array.from(new Set(arr.filter(Boolean)));
+      const mergedGenerated = dedup(nextGenerated);
+      const mergedThumbs = dedup(nextThumbs);
+
+      const { dataUrl: incomingDataUrl, ...incomingRest } = incomingImageData;
+
+      // Keep dataUrl only when we couldn't persist to object storage
+      const shouldKeepDataUrl = !uploadedMainUrl && typeof incomingDataUrl === 'string' && incomingDataUrl.startsWith('data:');
 
       updateData.imageData = {
         ...existingImageData,
         ...incomingRest,
-        ...(nextGenerated.length > 0 ? { generated: nextGenerated } : {}),
-        ...(nextThumbs.length > 0 ? { thumbs: nextThumbs } : {}),
+        ...(shouldKeepDataUrl ? { dataUrl: incomingDataUrl } : {}),
+        ...(mergedGenerated.length > 0 ? { generated: mergedGenerated } : {}),
+        ...(mergedThumbs.length > 0 ? { thumbs: mergedThumbs } : {}),
       } as any;
     }
 

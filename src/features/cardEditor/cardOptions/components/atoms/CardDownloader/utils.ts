@@ -40,7 +40,8 @@ export const makeCanvas = async (
   // Rewrite external resources to same-origin proxy to avoid CORS taint
   try {
     const sameOrigin = window.location.origin;
-    const cacheBuster = String(Date.now());
+    const snapId = `${Date.now()}${Math.random().toString(36).slice(2)}`;
+    const cacheBuster = snapId;
 
     // Helper to decide if url is external http(s)
     const isExternal = (url: string) => {
@@ -58,6 +59,7 @@ export const makeCanvas = async (
       try {
         const urlObj = new URL(u, sameOrigin);
         urlObj.searchParams.set('_cb', cacheBuster);
+        urlObj.searchParams.set('_snap', snapId);
         return urlObj.toString();
       } catch {
         return u;
@@ -72,7 +74,9 @@ export const makeCanvas = async (
       const finalUrl = isExternal(absolute)
         ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}`
         : withCb(absolute);
-      img.setAttribute('src', finalUrl);
+      // Force unique URL per capture to defeat any per-instance caching
+      const uniqueUrl = `${finalUrl}${finalUrl.includes('?') ? '&' : '?'}_snap=${snapId}`;
+      img.setAttribute('src', uniqueUrl);
       // Ensure responsive image attributes do not point to stale resources
       if (img.hasAttribute('srcset')) img.removeAttribute('srcset');
       if (img.hasAttribute('sizes')) img.removeAttribute('sizes');
@@ -89,15 +93,26 @@ export const makeCanvas = async (
     // to avoid duplicating the same image (wrapper bg + inner <img>) during capture.
     const bgEls = Array.from(div.querySelectorAll('[data-bg-src]')) as HTMLElement[];
     bgEls.forEach((el) => {
-      // Skip if element already contains an image (cropping/transform handled by the <img>)
-      if (el.querySelector('img')) return;
       const rawUrl = el.getAttribute('data-bg-src') || '';
       if (!rawUrl) return;
       const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
       const finalUrl = isExternal(absolute)
-        ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}`
+        ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}&_snap=${snapId}`
         : withCb(absolute);
-      el.style.backgroundImage = `url(${finalUrl})`;
+
+      const innerImg = el.querySelector('img') as HTMLImageElement | null;
+      if (innerImg) {
+        // Force the inner image to use the latest background source to avoid stale captures
+        const uniqueUrl = `${finalUrl}${finalUrl.includes('?') ? '&' : '?'}_snap=${snapId}`;
+        innerImg.setAttribute('src', uniqueUrl);
+        if (innerImg.hasAttribute('srcset')) innerImg.removeAttribute('srcset');
+        if (innerImg.hasAttribute('sizes')) innerImg.removeAttribute('sizes');
+        return;
+      }
+
+      // Fallback when no inner image exists: use background-image
+      const uniqueBg = `${finalUrl}${finalUrl.includes('?') ? '&' : '?'}_snap=${snapId}`;
+      el.style.backgroundImage = `url(${uniqueBg})`;
       el.style.backgroundSize = '100% 100%';
       el.style.backgroundPosition = 'center';
       el.style.backgroundRepeat = 'no-repeat';
@@ -116,7 +131,7 @@ export const makeCanvas = async (
             const rawUrl = m[2];
             if (isExternal(rawUrl)) {
               const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
-              const proxied = `url(/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster})`;
+              const proxied = `url(/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}&_snap=${snapId})`;
               replaced = replaced.replace(m[0], proxied);
             } else {
               const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
