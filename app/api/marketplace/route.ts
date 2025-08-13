@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
     const limit = Math.max(1, Math.min(50, parseInt(url.searchParams.get('limit') || '20', 10)));
     const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10));
     const seller = url.searchParams.get('seller');
+    const statusParam = (url.searchParams.get('status') || '').toLowerCase(); // active | sold | canceled
     const search = (url.searchParams.get('search') || '').trim();
     const sort = (url.searchParams.get('sort') || 'new').toLowerCase(); // new | price_asc | price_desc
     const cardIdParam = url.searchParams.get('cardId');
@@ -26,7 +27,10 @@ export async function GET(request: NextRequest) {
     const maxPrice = maxPriceParam ? Math.max(0, parseInt(maxPriceParam, 10) || 0) : undefined;
     const typeFilter = url.searchParams.get('type');
 
-    let where: any = eq(marketplaceListings.status, 'active');
+    let where: any = eq(
+      marketplaceListings.status,
+      statusParam === 'sold' || statusParam === 'canceled' ? (statusParam as any) : 'active'
+    );
     if (seller) where = and(where, eq(marketplaceListings.sellerUserId, seller));
     if (Number.isFinite(cardId as any)) where = and(where, eq(marketplaceListings.cardId, cardId as any));
     if (Number.isFinite(minPrice as any)) where = and(where, gte(marketplaceListings.priceCredits, minPrice as any));
@@ -39,6 +43,8 @@ export async function GET(request: NextRequest) {
         id: marketplaceListings.id,
         cardId: marketplaceListings.cardId,
         priceCredits: marketplaceListings.priceCredits,
+        status: marketplaceListings.status,
+        soldAt: marketplaceListings.soldAt,
         createdAt: marketplaceListings.createdAt,
         sellerUserId: marketplaceListings.sellerUserId,
         sellerUsername: users.username,

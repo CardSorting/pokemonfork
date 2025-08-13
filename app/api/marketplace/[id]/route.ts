@@ -44,7 +44,7 @@ export async function GET(
   }
 }
 
-// Cancel listing (seller only) OR purchase (buyer)
+// Cancel listing (seller only) OR purchase (buyer) OR update price (seller)
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -61,11 +61,22 @@ export async function POST(
 
     const body = await request.json().catch(() => ({} as any));
     const action = (body?.action || '').toString();
-    if (action !== 'cancel' && action !== 'buy') return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+    if (action !== 'cancel' && action !== 'buy' && action !== 'update_price') return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
 
     const [listing] = await db.select().from(marketplaceListings).where(eq(marketplaceListings.id, listingId)).limit(1);
     if (!listing) return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
-    if (listing.status !== 'active') return NextResponse.json({ error: 'Listing is not active' }, { status: 409 });
+    if (action !== 'update_price' && listing.status !== 'active') return NextResponse.json({ error: 'Listing is not active' }, { status: 409 });
+    if (action === 'update_price') {
+      if (listing.sellerUserId !== currentUser.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      const nextPrice = parseInt(body?.priceCredits, 10);
+      if (!Number.isFinite(nextPrice) || nextPrice <= 0) return NextResponse.json({ error: 'Invalid price' }, { status: 400 });
+      const res = await db
+        .update(marketplaceListings)
+        .set({ priceCredits: nextPrice, updatedAt: new Date() })
+        .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.sellerUserId, currentUser.id)));
+      return NextResponse.json({ success: res.rowCount > 0 });
+    }
+
 
     if (action === 'cancel') {
       if (listing.sellerUserId !== currentUser.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
