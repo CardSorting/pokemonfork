@@ -43,7 +43,6 @@ export const makeCanvas = async (
     const snapId = `${Date.now()}${Math.random().toString(36).slice(2)}`;
     const cacheBuster = snapId;
 
-    // Helper to decide if url is external http(s)
     const isExternal = (url: string) => {
       try {
         if (!url || url.startsWith('data:')) return false;
@@ -54,7 +53,6 @@ export const makeCanvas = async (
       }
     };
 
-    // Helper to append cache-busting param
     const withCb = (u: string): string => {
       try {
         const urlObj = new URL(u, sameOrigin);
@@ -66,21 +64,52 @@ export const makeCanvas = async (
       }
     };
 
-    // Rewrite <img>
+    // Gather all resource URLs we will need to render and convert them to object URLs
+    const resourceUrls = new Set<string>();
+
     const images = Array.from(div.querySelectorAll('img')) as HTMLImageElement[];
     images.forEach((img) => {
       const src = img.getAttribute('src') || '';
       const absolute = (() => { try { return new URL(src, sameOrigin).toString(); } catch { return src; } })();
-      const finalUrl = isExternal(absolute)
-        ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}`
-        : withCb(absolute);
-      // Force unique URL per capture to defeat any per-instance caching
-      const uniqueUrl = `${finalUrl}${finalUrl.includes('?') ? '&' : '?'}_snap=${snapId}`;
-      img.setAttribute('src', uniqueUrl);
-      // Ensure responsive image attributes do not point to stale resources
-      if (img.hasAttribute('srcset')) img.removeAttribute('srcset');
-      if (img.hasAttribute('sizes')) img.removeAttribute('sizes');
+      if (absolute) resourceUrls.add(absolute);
     });
+
+    const bgEls = Array.from(div.querySelectorAll('[data-bg-src]')) as HTMLElement[];
+    bgEls.forEach((el) => {
+      const rawUrl = el.getAttribute('data-bg-src') || '';
+      if (!rawUrl) return;
+      const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
+      if (absolute) resourceUrls.add(absolute);
+    });
+
+    const allElements = Array.from(div.querySelectorAll('*')) as HTMLElement[];
+    allElements.forEach((el) => {
+      const bg = window.getComputedStyle(el).backgroundImage;
+      if (!bg || !bg.includes('url(')) return;
+      const matches = Array.from(bg.matchAll(/url\(("|')?(.*?)("|')?\)/g));
+      matches.forEach((m) => {
+        const rawUrl = m[2];
+        if (!rawUrl) return;
+        const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
+        if (absolute) resourceUrls.add(absolute);
+      });
+    });
+
+    // Fetch resources with no-store and create object URLs
+    const urlToObjectUrl = new Map<string, string>();
+    await Promise.all(
+      Array.from(resourceUrls).map(async (original) => {
+        try {
+          const target = isExternal(original)
+            ? `/api/image-proxy?url=${encodeURIComponent(original)}&_cb=${cacheBuster}&_snap=${snapId}`
+            : withCb(original);
+          const res = await fetch(target, { cache: 'no-store', credentials: 'omit', mode: 'cors' });
+          const blob = await res.blob();
+          const objUrl = URL.createObjectURL(blob);
+          urlToObjectUrl.set(original, objUrl);
+        } catch {}
+      })
+    );
 
     // Remove <picture> <source> elements to avoid browser picking stale srcset
     const pictureSources = Array.from(div.querySelectorAll('picture source')) as HTMLSourceElement[];
@@ -89,37 +118,42 @@ export const makeCanvas = async (
       source.remove();
     });
 
-    // If an element exposes a background source, only set background when no <img> child is present
-    // to avoid duplicating the same image (wrapper bg + inner <img>) during capture.
-    const bgEls = Array.from(div.querySelectorAll('[data-bg-src]')) as HTMLElement[];
+    // Rewrite <img> to object URLs
+    images.forEach((img) => {
+      const src = img.getAttribute('src') || '';
+      const absolute = (() => { try { return new URL(src, sameOrigin).toString(); } catch { return src; } })();
+      const objUrl = urlToObjectUrl.get(absolute);
+      if (objUrl) {
+        img.setAttribute('src', objUrl);
+        if (img.hasAttribute('srcset')) img.removeAttribute('srcset');
+        if (img.hasAttribute('sizes')) img.removeAttribute('sizes');
+        img.setAttribute('data-snap-object-url', objUrl);
+      }
+    });
+
+    // data-bg-src wrappers: prefer inner <img>, otherwise set inline background
     bgEls.forEach((el) => {
       const rawUrl = el.getAttribute('data-bg-src') || '';
       if (!rawUrl) return;
       const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
-      const finalUrl = isExternal(absolute)
-        ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}&_snap=${snapId}`
-        : withCb(absolute);
-
+      const objUrl = urlToObjectUrl.get(absolute);
+      if (!objUrl) return;
       const innerImg = el.querySelector('img') as HTMLImageElement | null;
       if (innerImg) {
-        // Force the inner image to use the latest background source to avoid stale captures
-        const uniqueUrl = `${finalUrl}${finalUrl.includes('?') ? '&' : '?'}_snap=${snapId}`;
-        innerImg.setAttribute('src', uniqueUrl);
+        innerImg.setAttribute('src', objUrl);
         if (innerImg.hasAttribute('srcset')) innerImg.removeAttribute('srcset');
         if (innerImg.hasAttribute('sizes')) innerImg.removeAttribute('sizes');
-        return;
+        innerImg.setAttribute('data-snap-object-url', objUrl);
+      } else {
+        el.style.backgroundImage = `url(${objUrl})`;
+        el.setAttribute('data-snap-object-url', objUrl);
+        el.style.backgroundSize = '100% 100%';
+        el.style.backgroundPosition = 'center';
+        el.style.backgroundRepeat = 'no-repeat';
       }
-
-      // Fallback when no inner image exists: use background-image
-      const uniqueBg = `${finalUrl}${finalUrl.includes('?') ? '&' : '?'}_snap=${snapId}`;
-      el.style.backgroundImage = `url(${uniqueBg})`;
-      el.style.backgroundSize = '100% 100%';
-      el.style.backgroundPosition = 'center';
-      el.style.backgroundRepeat = 'no-repeat';
     });
 
-    // Rewrite background-image urls via inline style override
-    const allElements = Array.from(div.querySelectorAll('*')) as HTMLElement[];
+    // Rewrite computed background-image urls to object URLs
     allElements.forEach((el) => {
       const style = window.getComputedStyle(el);
       const bg = style.backgroundImage;
@@ -129,18 +163,16 @@ export const makeCanvas = async (
           let replaced = bg;
           urlMatches.forEach((m) => {
             const rawUrl = m[2];
-            if (isExternal(rawUrl)) {
-              const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
-              const proxied = `url(/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}&_snap=${snapId})`;
-              replaced = replaced.replace(m[0], proxied);
-            } else {
-              const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
-              const withCache = `url(${withCb(absolute)})`;
-              replaced = replaced.replace(m[0], withCache);
+            const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
+            const objUrl = urlToObjectUrl.get(absolute);
+            if (objUrl) {
+              const wrapped = `url(${objUrl})`;
+              replaced = replaced.replace(m[0], wrapped);
             }
           });
           if (replaced !== bg) {
             el.style.backgroundImage = replaced;
+            el.setAttribute('data-snap-object-url', '1');
           }
         }
       }
@@ -237,7 +269,27 @@ export const makeCanvas = async (
       canvasHeight: canvas.height
     });
 
-    // Cleanup offscreen container
+    // Cleanup offscreen container and revoke object URLs
+    try {
+      const objectUrlEls = Array.from(div.querySelectorAll('[data-snap-object-url]')) as HTMLElement[];
+      const urls = new Set<string>();
+      objectUrlEls.forEach((el) => {
+        if (el instanceof HTMLImageElement) {
+          const src = el.getAttribute('src');
+          if (src && src.startsWith('blob:')) urls.add(src);
+        }
+        const bg = el.style?.backgroundImage || '';
+        const matches = Array.from(bg.matchAll(/url\(("|')?(.*?)("|')?\)/g));
+        matches.forEach((m) => {
+          const u = m[2];
+          if (u && u.startsWith('blob:')) urls.add(u);
+        });
+      });
+      urls.forEach((u) => {
+        try { URL.revokeObjectURL(u); } catch {}
+      });
+    } catch {}
+
     container.remove();
     console.log('Cleanup: offscreen container removed');
     
