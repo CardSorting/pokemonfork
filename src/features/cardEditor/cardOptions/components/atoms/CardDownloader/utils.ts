@@ -85,9 +85,12 @@ export const makeCanvas = async (
       source.remove();
     });
 
-    // If an element exposes a background source, force stretch-fill for canvas rendering
+    // If an element exposes a background source, only set background when no <img> child is present
+    // to avoid duplicating the same image (wrapper bg + inner <img>) during capture.
     const bgEls = Array.from(div.querySelectorAll('[data-bg-src]')) as HTMLElement[];
     bgEls.forEach((el) => {
+      // Skip if element already contains an image (cropping/transform handled by the <img>)
+      if (el.querySelector('img')) return;
       const rawUrl = el.getAttribute('data-bg-src') || '';
       if (!rawUrl) return;
       const absolute = (() => { try { return new URL(rawUrl, sameOrigin).toString(); } catch { return rawUrl; } })();
@@ -95,7 +98,7 @@ export const makeCanvas = async (
         ? `/api/image-proxy?url=${encodeURIComponent(absolute)}&_cb=${cacheBuster}`
         : withCb(absolute);
       el.style.backgroundImage = `url(${finalUrl})`;
-      el.style.backgroundSize = '100% 100%'; // stretch and fill
+      el.style.backgroundSize = '100% 100%';
       el.style.backgroundPosition = 'center';
       el.style.backgroundRepeat = 'no-repeat';
     });
@@ -134,6 +137,66 @@ export const makeCanvas = async (
   // Allow the browser to layout the offscreen element
   await new Promise(requestAnimationFrame);
   await new Promise(requestAnimationFrame);
+
+  // Best-effort: wait briefly for images and background images to load to avoid
+  // capturing stale or previous resources.
+  async function waitForResources(root: HTMLElement, timeoutMs = 2000): Promise<void> {
+    const imgElements = Array.from(root.querySelectorAll('img')) as HTMLImageElement[];
+    const allElements = Array.from(root.querySelectorAll('*')) as HTMLElement[];
+
+    // Extract background-image URLs from computed styles
+    const bgUrls = new Set<string>();
+    allElements.forEach((el) => {
+      const bg = window.getComputedStyle(el).backgroundImage;
+      if (!bg || !bg.includes('url(')) return;
+      const matches = Array.from(bg.matchAll(/url\(("|')?(.*?)("|')?\)/g));
+      matches.forEach((m) => {
+        const url = m[2];
+        if (url) bgUrls.add(url);
+      });
+    });
+
+    const waiters: Promise<any>[] = [];
+
+    // Wait for <img> elements
+    imgElements.forEach((img) => {
+      if (img.complete && img.naturalWidth > 0) return;
+      waiters.push(
+        new Promise<void>((resolve) => {
+          const onDone = () => {
+            img.removeEventListener('load', onDone);
+            img.removeEventListener('error', onDone);
+            resolve();
+          };
+          img.addEventListener('load', onDone);
+          img.addEventListener('error', onDone);
+        })
+      );
+    });
+
+    // Preload background-image URLs
+    bgUrls.forEach((src) => {
+      waiters.push(
+        new Promise<void>((resolve) => {
+          const im = new Image();
+          im.onload = () => resolve();
+          im.onerror = () => resolve();
+          im.src = src;
+        })
+      );
+    });
+
+    if (waiters.length === 0) return;
+
+    await Promise.race([
+      Promise.allSettled(waiters).then(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, timeoutMs)),
+    ]);
+  }
+
+  try {
+    await waitForResources(div, 2000);
+  } catch {}
 
   console.log('Canvas generation settings:', {
     cardImgWidth,
