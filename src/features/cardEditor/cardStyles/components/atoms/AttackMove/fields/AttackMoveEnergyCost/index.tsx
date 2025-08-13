@@ -20,9 +20,9 @@ const AttackMoveEnergyCost: FC<AttackMoveDisplayProps> = ({ move }) => {
         [...(move?.energyCost ?? [])]
           // Sort Colorless to the end
           .sort(type => (type.typeId === colorless.id ? 1 : -1))
-          .flatMap(energy =>
+          .flatMap((energy, energyIdx) =>
             new Array(energy.amount).fill(null).map((_, i) => (
-              <TypeContainer key={`${energy.typeId}-${i}`}>
+              <TypeContainer key={`${energy.typeId}-${energyIdx}-${i}`}>
                 <DisplayImg
                   src={Routes.Assets.Icons.TypeBorder(
                     getTypeById(energy.typeId)!.slug,
