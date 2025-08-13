@@ -7,10 +7,6 @@ import * as schema from './schema';
 if ('pipeline' in (neonConfig as any)) {
   (neonConfig as any).pipeline = true;
 }
-// Cache fetch-based connections across edge invocations to avoid cold handshakes
-if ('fetchConnectionCache' in (neonConfig as any)) {
-  (neonConfig as any).fetchConnectionCache = true;
-}
 
 // Get the database URL from environment variables
 const databaseUrl = process.env.DATABASE_URL;
