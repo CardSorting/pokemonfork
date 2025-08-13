@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Container, Stack, Typography, Button, Card, CardContent, Chip, Grid, Box, Avatar, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Breadcrumbs, Link as MUILink, Divider, CardActionArea, Skeleton, useMediaQuery, IconButton } from '@mui/material';
 import Link from 'next/link';
@@ -15,6 +15,8 @@ import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import Routes from '@routes';
 import { useUser } from '@stackframe/stack';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 export default function ListingDetailPage() {
   const params = useParams();
@@ -125,6 +127,7 @@ export default function ListingDetailPage() {
 
   // Related listings: same type (best-effort)
   const [related, setRelated] = useState<any[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<any[]>([]);
   useEffect(() => {
     let active = true;
     async function loadRelated() {
@@ -138,6 +141,61 @@ export default function ListingDetailPage() {
     loadRelated();
     return () => { active = false; };
   }, [listing?.cardType, listing?.id]);
+
+  // Track recently viewed listings in localStorage and load details
+  useEffect(() => {
+    if (!listing?.id) return;
+    try {
+      const key = 'recentlyViewedListings';
+      const raw = typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
+      const ids: number[] = raw ? JSON.parse(raw) : [];
+      const next = [listing.id, ...ids.filter((x) => x !== listing.id)].slice(0, 12);
+      window.localStorage.setItem(key, JSON.stringify(next));
+    } catch {}
+  }, [listing?.id]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadRecentlyViewed() {
+      try {
+        const raw = typeof window !== 'undefined' ? window.localStorage.getItem('recentlyViewedListings') : null;
+        const ids: number[] = raw ? JSON.parse(raw) : [];
+        const filtered = ids.filter((x) => x !== listing?.id).slice(0, 12);
+        if (filtered.length === 0) {
+          if (active) setRecentlyViewed([]);
+          return;
+        }
+        const results = await Promise.all(filtered.map(async (lid) => {
+          try {
+            const r = await fetch(`/api/marketplace/${lid}`);
+            const d = await r.json();
+            return d?.data || null;
+          } catch { return null; }
+        }));
+        const rows = results.filter(Boolean).filter((x: any) => x.status === 'active');
+        if (active) setRecentlyViewed(rows);
+      } catch {
+        if (active) setRecentlyViewed([]);
+      }
+    }
+    loadRecentlyViewed();
+    return () => { active = false; };
+  }, [listing?.id]);
+
+  // Simple carousel helpers
+  const createCarouselControls = () => {
+    const ref = useRef<HTMLDivElement | null>(null);
+    const scrollBy = useCallback((dir: -1 | 1) => {
+      const node = ref.current;
+      if (!node) return;
+      const delta = dir * Math.floor(node.clientWidth * 0.9);
+      node.scrollBy({ left: delta, behavior: 'smooth' });
+    }, []);
+    return { ref, scrollBy } as const;
+  };
+
+  const relatedCarousel = createCarouselControls();
+  const recentCarousel = createCarouselControls();
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -340,30 +398,69 @@ export default function ListingDetailPage() {
       )}
 
       {related.length > 0 && (
-        <>
-          <Typography variant="h6" sx={{ mt: 4, mb: 1 }}>Related Listings</Typography>
-          <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 8 }}>
+        <Box sx={{ mt: 4 }}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+            <Typography variant="h6">Related Listings</Typography>
+            <Stack direction="row" spacing={1}>
+              <IconButton onClick={() => relatedCarousel.scrollBy(-1)} aria-label="Scroll left"><ChevronLeftIcon /></IconButton>
+              <IconButton onClick={() => relatedCarousel.scrollBy(1)} aria-label="Scroll right"><ChevronRightIcon /></IconButton>
+            </Stack>
+          </Stack>
+          <Box ref={relatedCarousel.ref} sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1, scrollBehavior: 'smooth' }}>
             {related.map((l) => (
-              <div key={l.id} style={{ minWidth: 200 }}>
+              <Box key={l.id} sx={{ minWidth: 200 }}>
                 <Card>
                   <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8, backgroundColor: '#f8f9fa' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 1, bgcolor: '#f8f9fa' }}>
                       {l.primaryImage ? (
                         <img src={l.primaryImage} alt={l.cardName} style={{ width: 160, height: 'auto', borderRadius: 8 }} />
                       ) : (
-                        <div style={{ width: 160, height: 220, background: '#eee', borderRadius: 8 }} />
+                        <Box sx={{ width: 160, height: 220, bgcolor: '#eee', borderRadius: 1 }} />
                       )}
-                    </div>
+                    </Box>
                     <CardContent>
                       <Typography variant="body2" fontWeight={700} noWrap>{l.cardName}</Typography>
                       <Typography variant="caption" color="text.secondary">{l.priceCredits} credits</Typography>
                     </CardContent>
                   </CardActionArea>
                 </Card>
-              </div>
+              </Box>
             ))}
-          </div>
-        </>
+          </Box>
+        </Box>
+      )}
+
+      {recentlyViewed.length > 0 && (
+        <Box sx={{ mt: 3 }}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+            <Typography variant="h6">Recently Viewed</Typography>
+            <Stack direction="row" spacing={1}>
+              <IconButton onClick={() => recentCarousel.scrollBy(-1)} aria-label="Scroll left"><ChevronLeftIcon /></IconButton>
+              <IconButton onClick={() => recentCarousel.scrollBy(1)} aria-label="Scroll right"><ChevronRightIcon /></IconButton>
+            </Stack>
+          </Stack>
+          <Box ref={recentCarousel.ref} sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1, scrollBehavior: 'smooth' }}>
+            {recentlyViewed.map((l) => (
+              <Box key={l.id} sx={{ minWidth: 200 }}>
+                <Card>
+                  <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 1, bgcolor: '#f8f9fa' }}>
+                      {l.primaryImage ? (
+                        <img src={l.primaryImage} alt={l.cardName} style={{ width: 160, height: 'auto', borderRadius: 8 }} />
+                      ) : (
+                        <Box sx={{ width: 160, height: 220, bgcolor: '#eee', borderRadius: 1 }} />
+                      )}
+                    </Box>
+                    <CardContent>
+                      <Typography variant="body2" fontWeight={700} noWrap>{l.cardName}</Typography>
+                      <Typography variant="caption" color="text.secondary">{l.priceCredits} credits</Typography>
+                    </CardContent>
+                  </CardActionArea>
+                </Card>
+              </Box>
+            ))}
+          </Box>
+        </Box>
       )}
 
       <Dialog open={buyDialog.open} onClose={() => !buyDialog.busy && setBuyDialog({ open: false, busy: false })}>
