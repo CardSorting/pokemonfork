@@ -49,6 +49,8 @@ export async function GET(request: NextRequest) {
         'Pragma': 'no-cache',
         'Expires': '0',
         'Vary': 'Accept-Encoding',
+        // Allow drawing to canvas without taint when used through same-origin proxy
+        'Access-Control-Allow-Origin': '*',
       },
     });
   } catch (e) {

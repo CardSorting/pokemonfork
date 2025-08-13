@@ -125,6 +125,7 @@ export const makeCanvas = async (
             ? `/api/image-proxy?url=${encodeURIComponent(original)}&_cb=${cacheBuster}&_snap=${snapId}`
             : withCb(original);
           const res = await fetch(target, { cache: 'no-store', credentials: 'omit', mode: 'cors' });
+          if (!res.ok) throw new Error(`fetch ${res.status}`);
           const blob = await res.blob();
           const objUrl = URL.createObjectURL(blob);
           urlToObjectUrl.set(original, objUrl);
@@ -139,7 +140,7 @@ export const makeCanvas = async (
       source.remove();
     });
 
-    // Rewrite <img> to object URLs
+    // Rewrite <img> to object URLs. If any image fails to map, drop it to avoid taint/stale capture.
     images.forEach((img) => {
       const src = img.getAttribute('src') || '';
       const absolute = (() => { try { return new URL(src, sameOrigin).toString(); } catch { return src; } })();
@@ -149,6 +150,8 @@ export const makeCanvas = async (
         if (img.hasAttribute('srcset')) img.removeAttribute('srcset');
         if (img.hasAttribute('sizes')) img.removeAttribute('sizes');
         img.setAttribute('data-snap-object-url', objUrl);
+      } else {
+        img.removeAttribute('src');
       }
     });
 
@@ -208,7 +211,7 @@ export const makeCanvas = async (
 
   // Best-effort: wait briefly for images and background images to load to avoid
   // capturing stale or previous resources.
-  async function waitForResources(root: HTMLElement, timeoutMs = 2000): Promise<void> {
+  async function waitForResources(root: HTMLElement, timeoutMs = 2500): Promise<void> {
     const imgElements = Array.from(root.querySelectorAll('img')) as HTMLImageElement[];
     const allElements = Array.from(root.querySelectorAll('*')) as HTMLElement[];
 
@@ -274,23 +277,7 @@ export const makeCanvas = async (
     divClientHeight: div.clientHeight
   });
 
-  try {
-    const width = div.clientWidth || cardImgWidth;
-    const height = div.clientHeight || cardImgHeight;
-    const canvas = await toCanvas(div, {
-      backgroundColor: 'transparent',
-      height,
-      width,
-      cacheBust: true,
-      fetchRequestInit: { mode: 'cors', credentials: 'omit', cache: 'no-store' },
-    });
-    
-    console.log('Canvas generated successfully:', {
-      canvasWidth: canvas.width,
-      canvasHeight: canvas.height
-    });
-
-    // Cleanup offscreen container and revoke object URLs
+  const attemptCleanup = () => {
     try {
       const objectUrlEls = Array.from(div.querySelectorAll('[data-snap-object-url]')) as HTMLElement[];
       const urls = new Set<string>();
@@ -310,19 +297,99 @@ export const makeCanvas = async (
         try { URL.revokeObjectURL(u); } catch {}
       });
     } catch {}
+    try { container.remove(); } catch {}
+  };
 
-    container.remove();
-    console.log('Cleanup: offscreen container removed');
-    
+  const tryRender = async (node: HTMLElement) => {
+    const width = node.clientWidth || cardImgWidth;
+    const height = node.clientHeight || cardImgHeight;
+    return await toCanvas(node, {
+      backgroundColor: 'transparent',
+      height,
+      width,
+      cacheBust: true,
+      fetchRequestInit: { mode: 'cors', credentials: 'omit', cache: 'no-store' },
+    });
+  };
+
+  try {
+    const canvas = await tryRender(div);
+    attemptCleanup();
+    console.log('Canvas generated successfully (blob strategy):', { w: canvas.width, h: canvas.height });
     return canvas;
-  } catch (error) {
+  } catch (errorA) {
     try {
-      console.error('Error during canvas generation:', error instanceof Error ? { message: error.message, stack: error.stack } : error);
-    } catch {
-      console.error('Error during canvas generation (stringified):', String(error));
+      console.error('Canvas generation failed (blob strategy):', errorA instanceof Error ? { name: errorA.name, message: errorA.message } : errorA);
+    } catch {}
+    // Fallback: simple rewrite strategy without blob/object URLs
+    attemptCleanup();
+
+    const container2 = document.createElement('div');
+    container2.style.position = 'fixed';
+    container2.style.left = '-10000px';
+    container2.style.top = '0px';
+    container2.style.opacity = '0';
+    container2.style.pointerEvents = 'none';
+    container2.style.zIndex = '-1';
+    document.body.appendChild(container2);
+    const div2 = originalDiv.cloneNode(true) as HTMLDivElement;
+    container2.appendChild(div2);
+    div2.style.width = `${cardImgWidth}px`;
+    div2.style.height = `${cardImgHeight}px`;
+    div2.style.fontSize = `${baseFontSize}px`;
+
+    try {
+      const sameOrigin = window.location.origin;
+      const snapId2 = `${Date.now()}${Math.random().toString(36).slice(2)}`;
+      const withCb2 = (u: string) => {
+        try { const x = new URL(u, sameOrigin); x.searchParams.set('_cb', snapId2); x.searchParams.set('_snap', snapId2); return x.toString(); } catch { return u; }
+      };
+      const isExternal2 = (u: string) => { try { if (!u || u.startsWith('data:')) return false; const x = new URL(u, sameOrigin); return x.origin !== sameOrigin; } catch { return false; } };
+
+      const imgs2 = Array.from(div2.querySelectorAll('img')) as HTMLImageElement[];
+      imgs2.forEach((img) => {
+        let s = img.getAttribute('src') || '';
+        if (options?.overrideBackgroundSrc && /\/generated\//.test(s)) s = options.overrideBackgroundSrc;
+        const abs = (() => { try { return new URL(s, sameOrigin).toString(); } catch { return s; } })();
+        const final = isExternal2(abs) ? `/api/image-proxy?url=${encodeURIComponent(abs)}&_cb=${snapId2}&_snap=${snapId2}` : withCb2(abs);
+        img.setAttribute('src', final);
+        if (img.hasAttribute('srcset')) img.removeAttribute('srcset');
+        if (img.hasAttribute('sizes')) img.removeAttribute('sizes');
+      });
+      // Remove <source>
+      Array.from(div2.querySelectorAll('picture source')).forEach((el) => el.remove());
+      // data-bg-src
+      const bg2 = Array.from(div2.querySelectorAll('[data-bg-src]')) as HTMLElement[];
+      bg2.forEach((el) => {
+        const raw = options?.overrideBackgroundSrc || el.getAttribute('data-bg-src') || '';
+        if (!raw) return;
+        const abs = (() => { try { return new URL(raw, sameOrigin).toString(); } catch { return raw; } })();
+        const final = isExternal2(abs) ? `/api/image-proxy?url=${encodeURIComponent(abs)}&_cb=${snapId2}&_snap=${snapId2}` : withCb2(abs);
+        const inner = el.querySelector('img') as HTMLImageElement | null;
+        if (inner) {
+          inner.setAttribute('src', final);
+          if (inner.hasAttribute('srcset')) inner.removeAttribute('srcset');
+          if (inner.hasAttribute('sizes')) inner.removeAttribute('sizes');
+        } else {
+          el.style.backgroundImage = `url(${final})`;
+          el.style.backgroundSize = '100% 100%';
+          el.style.backgroundPosition = 'center';
+          el.style.backgroundRepeat = 'no-repeat';
+        }
+      });
+    } catch {}
+
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    try {
+      const canvas2 = await tryRender(div2);
+      try { container2.remove(); } catch {}
+      console.log('Canvas generated successfully (simple strategy):', { w: canvas2.width, h: canvas2.height });
+      return canvas2;
+    } catch (errorB) {
+      try { console.error('Canvas generation failed (simple strategy):', errorB instanceof Error ? { name: errorB.name, message: errorB.message } : errorB); } catch {}
+      try { container2.remove(); } catch {}
+      return undefined;
     }
-    // Ensure cleanup
-    container.remove();
-    return undefined;
   }
 };
