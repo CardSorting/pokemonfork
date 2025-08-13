@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
 
     let createdJobId: number | null = null;
     try {
-      // Atomically: ensure user has credits, decrement credits, and create job (drop enforcement removed)
+      // Atomically: ensure user has credits, decrement credits, create job, and record transaction
       const delta = -CREDIT_COST;
       const result = await db.execute(sql`
         WITH updated_user AS (
@@ -47,24 +47,24 @@ export async function POST(request: NextRequest) {
           WHERE user_id = ${currentUser.id} AND credits >= ${CREDIT_COST}
           RETURNING user_id
         ),
-        inserted_tx AS (
-          INSERT INTO credit_transactions (user_id, delta, reason, created_at)
-          SELECT ${currentUser.id}, ${delta}, 'booster_open', CURRENT_TIMESTAMP
-          WHERE EXISTS (SELECT 1 FROM updated_user)
-          RETURNING 1
-        ),
         inserted_job AS (
           INSERT INTO booster_jobs (user_id, status, created_at, updated_at)
           SELECT ${currentUser.id}, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
           WHERE EXISTS (SELECT 1 FROM updated_user)
           RETURNING id
+        ),
+        inserted_tx AS (
+          INSERT INTO credit_transactions (user_id, delta, reason, job_id, created_at)
+          SELECT ${currentUser.id}, ${delta}, 'booster_open', inserted_job.id, CURRENT_TIMESTAMP
+          FROM inserted_job
+          RETURNING 1
         )
-        SELECT * FROM inserted_job;
+        SELECT id FROM inserted_job;
       `);
 
       const row = result?.rows?.[0];
       if (!row) {
-        // Determine specific reason: credits only
+        // Determine specific reason: likely insufficient credits
         const userRes = await db
           .select({ credits: users.credits })
           .from(users)
@@ -74,12 +74,10 @@ export async function POST(request: NextRequest) {
         const msg = credits < CREDIT_COST ? 'Not enough credits' : 'Unavailable';
         return NextResponse.json({ error: msg }, { status: 403 });
       }
-      createdJobId = Number(row.id);
+      createdJobId = Number((row as any).id);
     } catch (err) {
-      // Fallback: if drops table not available, allow unlimited opening
-      console.warn('[booster-open] Drop enforcement unavailable, falling back to unlimited open.', err);
-      const [jobRow] = await db.insert(boosterJobs).values({ userId: currentUser.id }).returning();
-      createdJobId = jobRow.id;
+      console.error('[booster-open] Failed to charge credits and create job:', err);
+      return NextResponse.json({ error: 'Failed to open booster. Please try again later.' }, { status: 500 });
     }
 
     const job = { id: createdJobId! } as { id: number };
