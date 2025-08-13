@@ -38,6 +38,7 @@ export default function UserProfilePage() {
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [totalListings, setTotalListings] = useState(0);
+  const [totalSold, setTotalSold] = useState(0);
   const observer = useRef<IntersectionObserver>();
 
   const isOwnProfile = useMemo(() => authUser && profile && authUser.id === profile.userId, [authUser, profile]);
@@ -146,12 +147,29 @@ export default function UserProfilePage() {
       setPage(0);
       setHasMore(true);
       setTotalListings(0);
+      setTotalSold(0);
     }
   }, [profile?.userId]);
 
   useEffect(() => {
     if (!redirecting && profile) fetchListings();
   }, [profile, redirecting, fetchListings]);
+
+  // Fetch sold count metric
+  useEffect(() => {
+    let active = true;
+    async function loadSold() {
+      if (!profile?.userId) return;
+      try {
+        const res = await fetch(`/api/marketplace?seller=${encodeURIComponent(profile.userId)}&status=sold&limit=1&offset=0`);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (active) setTotalSold(Number(json?.total || 0));
+      } catch {}
+    }
+    loadSold();
+    return () => { active = false; };
+  }, [profile?.userId]);
 
   // Canonicalize URL: if handle is a userId and username exists, redirect to /u/username
   // Note: canonical redirect is handled immediately after profile load above
@@ -182,6 +200,7 @@ export default function UserProfilePage() {
               </Typography>
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                 <Chip label={`${totalListings} listings`} size="small" />
+                <Chip label={`${totalSold} sold`} size="small" />
                 {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
                 {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
                 {profile?.following !== undefined && <Chip label={`${profile.following} following`} size="small" />}
