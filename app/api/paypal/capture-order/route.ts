@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stackServerApp } from '../../../../stack';
 import { db } from '../../../../src/db';
-import { marketplaceListings, paypalTransactions, cards } from '../../../../src/db/schema';
+import { marketplaceListings, paypalTransactions, cards, sellerBalances, sellerTransactions } from '../../../../src/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 
 const PAYPAL_CLIENT_ID = process.env.PAYPAL_CLIENT_ID;
@@ -117,16 +117,39 @@ export async function POST(request: NextRequest) {
             updated_at = CURRENT_TIMESTAMP
         WHERE paypal_order_id = ${orderID}
         RETURNING id
+      ),
+      seller_earnings AS (
+        SELECT seller_user_id, price_usd, (price_usd * 0.9)::decimal(10,2) as earnings
+        FROM mark_sold
+      ),
+      update_seller_balance AS (
+        INSERT INTO seller_balances (user_id, available_balance, total_earnings, updated_at)
+        SELECT seller_user_id, earnings, earnings, CURRENT_TIMESTAMP
+        FROM seller_earnings
+        ON CONFLICT (user_id) DO UPDATE SET
+          available_balance = seller_balances.available_balance + EXCLUDED.available_balance,
+          total_earnings = seller_balances.total_earnings + EXCLUDED.total_earnings,
+          updated_at = CURRENT_TIMESTAMP
+        RETURNING user_id
+      ),
+      insert_seller_transaction AS (
+        INSERT INTO seller_transactions (user_id, type, amount, description, listing_id, created_at)
+        SELECT se.seller_user_id, 'sale', se.earnings, 'Marketplace sale (90% of sale price)', ${listingId}, CURRENT_TIMESTAMP
+        FROM seller_earnings se
+        WHERE EXISTS (SELECT 1 FROM update_seller_balance)
+        RETURNING id
       )
       SELECT
         (SELECT 1 FROM listing_row) as listing_exists,
         (SELECT 1 FROM mark_sold) as sold_ok,
         (SELECT 1 FROM transfer_card) as transfer_ok,
-        (SELECT 1 FROM update_transaction) as transaction_ok;
+        (SELECT 1 FROM update_transaction) as transaction_ok,
+        (SELECT 1 FROM update_seller_balance) as balance_ok,
+        (SELECT 1 FROM insert_seller_transaction) as seller_tx_ok;
     `);
 
     const ok = result?.rows?.[0];
-    if (!ok || !ok.listing_exists || !ok.sold_ok || !ok.transfer_ok || !ok.transaction_ok) {
+    if (!ok || !ok.listing_exists || !ok.sold_ok || !ok.transfer_ok || !ok.transaction_ok || !ok.balance_ok || !ok.seller_tx_ok) {
       // If atomic operation failed, mark transaction as failed
       await db
         .update(paypalTransactions)

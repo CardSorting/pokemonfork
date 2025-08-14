@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Container, Grid, Card, CardContent, Typography, Stack, Skeleton, TextField, MenuItem, Button, Box, Divider, Tooltip } from '@mui/material';
+import { Container, Grid, Card, CardContent, Typography, Stack, Skeleton, TextField, MenuItem, Button, Box, Divider, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert, Chip } from '@mui/material';
 import { useUser } from '@stackframe/stack';
+import { formatUsd } from '../../../../src/utils/currency';
 
 type Listing = {
   id: number;
@@ -22,6 +23,12 @@ export default function SellerAnalyticsPage() {
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
   const [activeCount, setActiveCount] = useState<number | null>(null);
+  
+  // Seller balance states
+  const [sellerBalance, setSellerBalance] = useState<any>(null);
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [withdrawals, setWithdrawals] = useState<any[]>([]);
+  const [withdrawDialog, setWithdrawDialog] = useState({ open: false, amount: '', paypalEmail: '', busy: false });
 
   useEffect(() => {
     let mounted = true;
@@ -60,10 +67,39 @@ export default function SellerAnalyticsPage() {
         setActiveCount(null);
       }
     }
+    async function loadSellerBalance() {
+      if (!user?.id) return;
+      try {
+        const [balanceRes, withdrawalsRes] = await Promise.all([
+          fetch('/api/seller/balance'),
+          fetch('/api/seller/withdraw')
+        ]);
+        
+        if (balanceRes.ok) {
+          const balanceData = await balanceRes.json();
+          if (mounted) {
+            setSellerBalance(balanceData.balance);
+            setTransactions(balanceData.transactions);
+          }
+        }
+        
+        if (withdrawalsRes.ok) {
+          const withdrawalsData = await withdrawalsRes.json();
+          if (mounted) setWithdrawals(withdrawalsData.withdrawals);
+        }
+      } catch (error) {
+        console.error('Failed to load seller balance:', error);
+      }
+    }
+
     loadCredits();
     load();
     loadActiveCount();
-    const t = setInterval(load, 30000);
+    loadSellerBalance();
+    const t = setInterval(() => {
+      load();
+      loadSellerBalance();
+    }, 30000);
     return () => { mounted = false; clearInterval(t); };
   }, [user?.id]);
 
@@ -128,6 +164,51 @@ export default function SellerAnalyticsPage() {
     URL.revokeObjectURL(url);
   }
 
+  const handleWithdrawRequest = async () => {
+    if (!withdrawDialog.amount || !withdrawDialog.paypalEmail) return;
+    
+    setWithdrawDialog(prev => ({ ...prev, busy: true }));
+    
+    try {
+      const response = await fetch('/api/seller/withdraw', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: withdrawDialog.amount,
+          paypalEmail: withdrawDialog.paypalEmail
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        // Refresh balance data
+        const balanceRes = await fetch('/api/seller/balance');
+        const withdrawalsRes = await fetch('/api/seller/withdraw');
+        
+        if (balanceRes.ok) {
+          const balanceData = await balanceRes.json();
+          setSellerBalance(balanceData.balance);
+          setTransactions(balanceData.transactions);
+        }
+        
+        if (withdrawalsRes.ok) {
+          const withdrawalsData = await withdrawalsRes.json();
+          setWithdrawals(withdrawalsData.withdrawals);
+        }
+        
+        setWithdrawDialog({ open: false, amount: '', paypalEmail: '', busy: false });
+      } else {
+        alert(data.error || 'Withdrawal request failed');
+      }
+    } catch (error) {
+      console.error('Withdrawal request error:', error);
+      alert('Withdrawal request failed');
+    } finally {
+      setWithdrawDialog(prev => ({ ...prev, busy: false }));
+    }
+  };
+
   return (
     <Container maxWidth="lg" sx={{ py: 2 }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
@@ -157,7 +238,68 @@ export default function SellerAnalyticsPage() {
         </Card>
       )}
 
+      {/* Seller Balance Section */}
+      <Grid container spacing={2} sx={{ mb: 3 }}>
+        <Grid item xs={12}>
+          <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>Seller Balance</Typography>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card sx={{ bgcolor: 'success.main', color: 'success.contrastText' }}>
+            <CardContent>
+              <Typography variant="overline" color="inherit">Available Balance</Typography>
+              <Typography variant="h5" fontWeight={700}>
+                {sellerBalance ? formatUsd(parseFloat(sellerBalance.availableBalance)) : '—'}
+              </Typography>
+              <Button 
+                variant="contained" 
+                color="inherit" 
+                size="small" 
+                sx={{ mt: 1, bgcolor: 'rgba(255,255,255,0.2)', '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }}
+                onClick={() => setWithdrawDialog({ ...withdrawDialog, open: true })}
+                disabled={!sellerBalance || parseFloat(sellerBalance.availableBalance) < 1.00}
+              >
+                Withdraw
+              </Button>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Typography variant="overline" color="text.secondary">Pending Balance</Typography>
+              <Typography variant="h6">
+                {sellerBalance ? formatUsd(parseFloat(sellerBalance.pendingBalance)) : '—'}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Typography variant="overline" color="text.secondary">Total Earnings</Typography>
+              <Typography variant="h6">
+                {sellerBalance ? formatUsd(parseFloat(sellerBalance.totalEarnings)) : '—'}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Typography variant="overline" color="text.secondary">Pending Withdrawals</Typography>
+              <Typography variant="h6">
+                {withdrawals.filter(w => w.status === 'pending' || w.status === 'processing').length}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* Analytics Section */}
       <Grid container spacing={2} sx={{ mb: 2 }}>
+        <Grid item xs={12}>
+          <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>Sales Analytics</Typography>
+        </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <Card>
             <CardContent>
@@ -259,6 +401,98 @@ export default function SellerAnalyticsPage() {
           </Card>
         </Grid>
       </Grid>
+
+      {/* Withdrawal Dialog */}
+      <Dialog open={withdrawDialog.open} onClose={() => !withdrawDialog.busy && setWithdrawDialog({ open: false, amount: '', paypalEmail: '', busy: false })} maxWidth="sm" fullWidth>
+        <DialogTitle>Request Withdrawal</DialogTitle>
+        <DialogContent>
+          <Stack spacing={3} sx={{ mt: 1 }}>
+            <Alert severity="info">
+              Minimum withdrawal amount is $1.00. Processing takes 1-3 business days.
+            </Alert>
+            
+            <TextField
+              label="Withdrawal Amount (USD)"
+              type="number"
+              fullWidth
+              value={withdrawDialog.amount}
+              onChange={(e) => setWithdrawDialog({ ...withdrawDialog, amount: e.target.value })}
+              inputProps={{ min: 1, max: sellerBalance ? parseFloat(sellerBalance.availableBalance) : 0, step: 0.01 }}
+              helperText={sellerBalance ? `Available: ${formatUsd(parseFloat(sellerBalance.availableBalance))}` : ''}
+            />
+            
+            <TextField
+              label="PayPal Email"
+              type="email"
+              fullWidth
+              value={withdrawDialog.paypalEmail}
+              onChange={(e) => setWithdrawDialog({ ...withdrawDialog, paypalEmail: e.target.value })}
+              helperText="Enter the email address associated with your PayPal account"
+            />
+            
+            <Box sx={{ bgcolor: 'background.default', p: 2, borderRadius: 1 }}>
+              <Typography variant="body2" color="text.secondary">
+                • Withdrawals are processed via PayPal
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                • 10% platform fee has already been deducted
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                • You'll receive an email confirmation when processed
+              </Typography>
+            </Box>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button 
+            onClick={() => setWithdrawDialog({ open: false, amount: '', paypalEmail: '', busy: false })} 
+            disabled={withdrawDialog.busy}
+          >
+            Cancel
+          </Button>
+          <Button 
+            variant="contained" 
+            onClick={handleWithdrawRequest}
+            disabled={withdrawDialog.busy || !withdrawDialog.amount || !withdrawDialog.paypalEmail || parseFloat(withdrawDialog.amount) < 1}
+          >
+            {withdrawDialog.busy ? 'Processing...' : 'Request Withdrawal'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Recent Withdrawals */}
+      {withdrawals.length > 0 && (
+        <Box sx={{ mt: 3 }}>
+          <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>Recent Withdrawal Requests</Typography>
+          <Card>
+            <CardContent>
+              <Stack spacing={2}>
+                {withdrawals.slice(0, 5).map((withdrawal: any) => (
+                  <Box key={withdrawal.id} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1 }}>
+                    <Box>
+                      <Typography variant="body2" fontWeight={600}>
+                        {formatUsd(parseFloat(withdrawal.amount))} → {withdrawal.paypalEmail}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {new Date(withdrawal.requestedAt).toLocaleDateString()}
+                      </Typography>
+                    </Box>
+                    <Chip 
+                      label={withdrawal.status} 
+                      size="small"
+                      color={
+                        withdrawal.status === 'completed' ? 'success' :
+                        withdrawal.status === 'processing' ? 'warning' :
+                        withdrawal.status === 'failed' ? 'error' : 'default'
+                      }
+                    />
+                  </Box>
+                ))}
+              </Stack>
+            </CardContent>
+          </Card>
+        </Box>
+      )}
     </Container>
   );
 }
