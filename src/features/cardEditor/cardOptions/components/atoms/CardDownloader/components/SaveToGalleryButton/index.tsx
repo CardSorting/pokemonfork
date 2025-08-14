@@ -4,46 +4,28 @@ import { Save as SaveIcon } from '@mui/icons-material';
 import { FC, useCallback, useState } from 'react';
 import useIsMobile from '@hooks/useIsMobile';
 import { useUser } from '@stackframe/stack';
-import { useType } from '@cardEditor/cardOptions/type/hooks';
-import { types } from '@cardEditor/cardOptions/type';
-import { supertypes } from '@cardEditor/cardOptions/supertype';
-import { subtypes } from '@cardEditor/cardOptions/subtype';
-import { rarities } from '@cardEditor/cardOptions/rarity';
-import findById from '@utils/findById';
-import { makeCanvas } from '../../utils';
+import { generateCardImage } from '../../utils';
 import LoadingButton from '../../atoms/LoadingButton';
 import { SaveToGalleryButtonProps } from './types';
 
 const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props }) => {
   const { isMobile } = useIsMobile();
   const { trackCardCreatorEvent } = useAnalytics();
-  const user = useUser();
   const cardOptions = useCardOptions();
-  const { getTypeById } = useType();
+  const user = useUser();
   const [isLoading, setLoading] = useState<boolean>(false);
 
   const saveToGallery = useCallback(
     async (canvas: HTMLCanvasElement) => {
-      if (!user) {
-        throw new Error('You must be logged in to save cards to your gallery');
-      }
-
-      // Convert canvas to data URL for storage
       const imageDataUrl = canvas.toDataURL('image/png', 1);
-
-      // Prepare card data for saving
-      const type = getTypeById(cardOptions.typeId);
-      const supertype = findById(supertypes, cardOptions.supertypeId);
-      const subtype = cardOptions.subtypeId ? findById(subtypes, cardOptions.subtypeId) : null;
-      const rarity = cardOptions.rarityId ? findById(rarities, cardOptions.rarityId) : null;
 
       const cardData = {
         name: cardOptions.name || 'Untitled Card',
         description: cardOptions.description || null,
-        type: type?.displayName || 'Normal',
-        subtype: subtype?.displayName || null,
-        supertype: supertype?.displayName || 'Pokémon',
-        rarity: rarity?.displayName || null,
+        type: cardOptions.typeId ? `Type ${cardOptions.typeId}` : 'Normal',
+        subtype: cardOptions.subtypeId ? `Subtype ${cardOptions.subtypeId}` : null,
+        supertype: cardOptions.supertypeId ? `Supertype ${cardOptions.supertypeId}` : 'Pokémon',
+        rarity: cardOptions.rarityId ? `Rarity ${cardOptions.rarityId}` : null,
         hitpoints: cardOptions.hitpoints || null,
         cardNumber: cardOptions.cardNumber || null,
         totalInSet: parseInt(cardOptions.totalInSet || '0', 10) || null,
@@ -88,7 +70,7 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
 
       return await response.json();
     },
-    [cardOptions, user, getTypeById]
+    [cardOptions, user]
   );
 
   const handleSaveToGallery = useCallback(async () => {
@@ -99,7 +81,36 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
 
     setLoading(true);
     try {
-      const canvas = await makeCanvas(cardId);
+      // Create card data object from the card options context
+      const cardData = {
+        name: cardOptions.name || 'Card Name',
+        hitpoints: cardOptions.hitpoints || '100',
+        type: cardOptions.typeId ? `Type ${cardOptions.typeId}` : 'Normal',
+        description: cardOptions.description || '',
+        backgroundImage: cardOptions.backgroundImg?.src || '',
+        // Add more card properties as needed
+        supertype: cardOptions.supertypeId,
+        subtype: cardOptions.subtypeId,
+        rarity: cardOptions.rarityId,
+        illustrator: cardOptions.illustrator || '',
+        cardNumber: cardOptions.cardNumber || '',
+        totalInSet: cardOptions.totalInSet || '',
+        dexStats: cardOptions.dexStats || '',
+        dexEntry: cardOptions.dexEntry || '',
+        ability: cardOptions.ability || null,
+        move1: cardOptions.move1 || null,
+        move2: cardOptions.move2 || null,
+        weaknessTypeId: cardOptions.weaknessTypeId,
+        weaknessAmount: cardOptions.weaknessAmount,
+        resistanceTypeId: cardOptions.resistanceTypeId,
+        resistanceAmount: cardOptions.resistanceAmount,
+        retreatCost: cardOptions.retreatCost,
+        prevolveName: cardOptions.prevolveName || '',
+        prevolveImgSrc: cardOptions.prevolveImgSrc || '',
+      };
+
+      const canvas = await generateCardImage(cardData);
+      
       if (!canvas) {
         throw new Error('Failed to generate card image');
       }
@@ -114,7 +125,7 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
     } finally {
       setLoading(false);
     }
-  }, [cardId, saveToGallery, trackCardCreatorEvent, user]);
+  }, [cardOptions, saveToGallery, trackCardCreatorEvent, user]);
 
   return (
     <LoadingButton
