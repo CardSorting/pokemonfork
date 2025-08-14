@@ -112,6 +112,37 @@ export async function POST(request: NextRequest) {
       .limit(1);
     if (existing[0]) return NextResponse.json({ error: 'Card already listed' }, { status: 409 });
 
+    // Prevent listing cards with identical content (1 of 1 per seller)
+    // Check for existing active listings of cards with the same key properties from the same seller
+    const identicalCardListings = await db
+      .select({ id: marketplaceListings.id, cardId: marketplaceListings.cardId })
+      .from(marketplaceListings)
+      .innerJoin(cards, eq(cards.id, marketplaceListings.cardId))
+      .where(and(
+        eq(marketplaceListings.sellerUserId, currentUser.id),
+        eq(marketplaceListings.status, 'active'),
+        eq(cards.name, card.name),
+        eq(cards.type, card.type),
+        eq(cards.supertype, card.supertype),
+        // Handle null values properly for optional fields
+        card.rarity 
+          ? eq(cards.rarity, card.rarity)
+          : sql`${cards.rarity} IS NULL`,
+        card.subtype
+          ? eq(cards.subtype, card.subtype)
+          : sql`${cards.subtype} IS NULL`,
+        card.hitpoints !== null && card.hitpoints !== undefined
+          ? eq(cards.hitpoints, card.hitpoints)
+          : sql`${cards.hitpoints} IS NULL`
+      ))
+      .limit(1);
+    
+    if (identicalCardListings[0]) {
+      return NextResponse.json({ 
+        error: 'You already have an identical card listed on the marketplace. Each seller can only list one of each unique card type.' 
+      }, { status: 409 });
+    }
+
     const [row] = await db
       .insert(marketplaceListings)
       .values({ cardId, sellerUserId: currentUser.id, priceCredits, priceUsd: priceUsd.toFixed(2) })

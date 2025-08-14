@@ -23,6 +23,11 @@ export const marketplaceListings = pgTable(
     ),
     idxCardId: index('marketplace_listings_card_id_idx').on(table.cardId),
     idxSellerUserId: index('marketplace_listings_seller_user_id_idx').on(table.sellerUserId),
+    // Compound index for 1 of 1 marketplace constraint checks
+    idxSellerStatusForDuplicateCheck: index('marketplace_listings_seller_status_idx').on(
+      table.sellerUserId,
+      table.status,
+    ),
   })
 );
 
