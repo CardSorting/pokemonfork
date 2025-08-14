@@ -41,6 +41,7 @@ import { SEO } from '@layout';
 import Link from 'next/link';
 import Routes from '@routes';
 import { CardOptionsProvider } from '@cardEditor/cardOptions';
+import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 
@@ -479,7 +480,15 @@ const ProfileCardDetailPage: FC = () => {
 
               <Zoom in={true} timeout={600}>
                 <Box sx={{ width: { xs: '100%', sm: '80%', md: '70%' }, maxWidth: 500, aspectRatio: `${cardImgWidth}/${cardImgHeight}`, position: 'relative' }}>
-                  {getPrimaryImageUrl() ? (
+                  {cardState ? (
+                    <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
+                      <CardOptionsProvider initialState={cardState}>
+                        <CardStylesProvider>
+                          <CardDisplay showFrame={true} disableParallax={false} />
+                        </CardStylesProvider>
+                      </CardOptionsProvider>
+                    </div>
+                  ) : getPrimaryImageUrl() ? (
                     <picture>
                       <source type="image/webp" srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 480w, ${getPrimaryImageUrl()} 800w`} sizes="(max-width: 600px) 80vw, 500px" />
                       <img
@@ -492,12 +501,6 @@ const ProfileCardDetailPage: FC = () => {
                         style={{ width: '100%', height: 'auto', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', objectFit: 'contain', cursor: 'pointer' }}
                       />
                     </picture>
-                  ) : cardState ? (
-                    <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
-                      <CardOptionsProvider initialState={cardState}>
-                        <CardDisplay showFrame={true} disableParallax={false} />
-                      </CardOptionsProvider>
-                    </div>
                   ) : null}
                 </Box>
               </Zoom>
@@ -537,17 +540,19 @@ const ProfileCardDetailPage: FC = () => {
 
         <DialogContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 0, overflow: 'hidden' }}>
           <Box sx={{ transform: `scale(${zoomLevel})`, transition: 'transform 0.2s ease', cursor: zoomLevel > 1 ? 'grab' : 'default', maxWidth: '100%', maxHeight: '100%' }}>
-            {getPrimaryImageUrl() ? (
+            {cardState ? (
+              <div style={{ transform: 'scale(1.5)' }}>
+                <CardOptionsProvider initialState={cardState}>
+                  <CardStylesProvider>
+                    <CardDisplay showFrame={true} disableParallax={true} />
+                  </CardStylesProvider>
+                </CardOptionsProvider>
+              </div>
+            ) : getPrimaryImageUrl() ? (
               <picture>
                 <source type="image/webp" srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 600w, ${getPrimaryImageUrl()} 1200w`} sizes="(max-width: 900px) 90vw, 1200px" />
                 <img src={getPrimaryImageUrl()!} alt={card.name} decoding="async" style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain', borderRadius: '8px' }} />
               </picture>
-            ) : cardState ? (
-              <div style={{ transform: 'scale(1.5)' }}>
-                <CardOptionsProvider initialState={cardState}>
-                  <CardDisplay showFrame={true} disableParallax={true} />
-                </CardOptionsProvider>
-              </div>
             ) : null}
           </Box>
         </DialogContent>

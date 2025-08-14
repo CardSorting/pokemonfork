@@ -9,6 +9,10 @@ import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Routes from '@routes';
 import Link from 'next/link';
+import { CardOptionsProvider } from '@cardEditor/cardOptions';
+import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
+import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
+import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 
 type Listing = {
   id: number;
@@ -19,8 +23,78 @@ type Listing = {
   createdAt: string;
   cardName: string;
   cardType: string;
+  cardSubtype?: string;
+  cardSupertype?: string;
+  cardRarity?: string;
   primaryImage?: string;
   primaryThumb?: string;
+};
+
+// Helper function to create card state from listing data
+const createCardStateFromListing = (listing: Listing): any | null => {
+  if (!listing.cardName || !listing.cardType) return null;
+
+  // Create basic state from available listing data
+  const getTypeIdFromName = (typeName: string): number => {
+    const typeMap: Record<string, number> = {
+      'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
+      'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+    };
+    return typeMap[typeName] || 1;
+  };
+  
+  const getSupertypeIdFromName = (supertypeName?: string): number => {
+    const supertypeMap: Record<string, number> = {
+      'Pokémon': 1, 'Pokemon': 1, 'Trainer': 2, 'Energy': 3
+    };
+    return supertypeMap[supertypeName || 'Pokemon'] || 1;
+  };
+  
+  const getSubtypeIdFromName = (subtypeName?: string): number => {
+    if (!subtypeName) return 1; // Basic
+    const subtypeMap: Record<string, number> = {
+      'Basic': 1, 'Stage 1': 2, 'Stage 2': 3, 'Item': 4, 'Supporter': 5, 'Stadium': 6
+    };
+    return subtypeMap[subtypeName] || 1;
+  };
+  
+  const getRarityIdFromName = (rarityName?: string): number => {
+    if (rarityName === 'Character Rare') return 8;
+    if (rarityName === 'Rare') return 3;
+    if (rarityName === 'Uncommon') return 2;
+    return 1; // Default to common
+  };
+  
+  const typeId = getTypeIdFromName(listing.cardType);
+  const supertypeId = getSupertypeIdFromName(listing.cardSupertype);
+  const subtypeId = getSubtypeIdFromName(listing.cardSubtype);
+  const rarityId = getRarityIdFromName(listing.cardRarity);
+  
+  return {
+    name: listing.cardName,
+    hitpoints: 100, // Default HP since not available in marketplace API
+    supertypeId: supertypeId,
+    typeId: typeId,
+    subtypeId: subtypeId,
+    rarityId: rarityId,
+    rarityIconId: rarityId,
+    typeImgId: typeId,
+    hasAbility: false,
+    hasMove2: false,
+    baseSetId: 1,
+    illustrator: 'PlayMore TCG',
+    cardNumber: '001',
+    totalInSet: '150',
+    dexEntry: '',
+    dexStats: '',
+    setIconId: 1,
+    rotationIconId: 1,
+    ...(listing.primaryImage && {
+      backgroundImg: {
+        src: listing.primaryImage
+      }
+    })
+  };
 };
 
 export default function UserProfilePage() {
@@ -251,11 +325,32 @@ export default function UserProfilePage() {
                 <Card>
                   <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
-                      {l.primaryImage ? (
-                        <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />
-                      ) : (
-                        <Box sx={{ width: 200, height: 280, bgcolor: '#eee', borderRadius: 1 }} />
-                      )}
+                      {(() => {
+                        // Prioritize static images for now to ensure compatibility
+                        if (l.primaryImage) {
+                          return <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />;
+                        }
+                        
+                        // Try CardDisplay as fallback
+                        const cardState = createCardStateFromListing(l);
+                        if (cardState) {
+                          return (
+                            <div style={{ 
+                              width: 200, 
+                              aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
+                              position: 'relative'
+                            }}>
+                              <CardOptionsProvider initialState={cardState}>
+                                <CardStylesProvider>
+                                  <CardDisplay showFrame={true} disableParallax={true} />
+                                </CardStylesProvider>
+                              </CardOptionsProvider>
+                            </div>
+                          );
+                        }
+                        
+                        return <Box sx={{ width: 200, height: 280, bgcolor: '#eee', borderRadius: 1 }} />;
+                      })()}
                     </Box>
                     <CardContent>
                       <Typography variant="subtitle1" fontWeight={700} noWrap>{l.cardName}</Typography>
