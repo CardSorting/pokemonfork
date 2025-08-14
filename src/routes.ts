@@ -17,11 +17,11 @@ const Routes = {
   PrivacyPolicy: '/privacy-policy',
   CookiePolicy: '/cookie-policy',
   GitHub: {
-    Home: 'https://github.com/lvandernoll/playmoretcg.com',
+    Home: '',
     Discussions: {
-      Home: 'https://github.com/lvandernoll/playmoretcg.com/discussions',
+      Home: '',
       Ideas:
-        'https://github.com/lvandernoll/playmoretcg.com/discussions/categories/ideas',
+        '',
     },
   },
   Assets: {
