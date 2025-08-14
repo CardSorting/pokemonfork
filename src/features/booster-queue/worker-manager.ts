@@ -3,7 +3,6 @@
  * Manages the lifecycle of the booster queue worker
  */
 
-import { getChannel, BOOSTER_QUEUE_NAME, closeConnection } from './amqp';
 import type { Job } from './manager';
 import type { Channel, ConsumeMessage } from 'amqplib';
 
@@ -38,7 +37,9 @@ async function startWorker() {
   console.log('[Worker] Starting LavinMQ consumer...');
   
   try {
-    const channel = await getChannel();
+    // Load AMQP lazily to avoid throwing if AMQP_URL is missing
+    const amqpMod = await import('./amqp');
+    const channel = await amqpMod.getChannel();
     channelInstance = channel;
     
     // Set prefetch to 1 to ensure fair work distribution
@@ -47,7 +48,7 @@ async function startWorker() {
     console.log('[Worker] Waiting for messages from LavinMQ...');
     
     // Consume messages from the queue
-    const result = await channel.consume(BOOSTER_QUEUE_NAME, async (msg: ConsumeMessage | null) => {
+    const result = await channel.consume(amqpMod.BOOSTER_QUEUE_NAME, async (msg: ConsumeMessage | null) => {
       if (msg && channelInstance) {
         try {
           const job: Job = JSON.parse(msg.content.toString());
@@ -92,7 +93,10 @@ async function stopWorker() {
     }
   }
   
-  await closeConnection();
+  try {
+    const amqpMod = await import('./amqp');
+    await amqpMod.closeConnection();
+  } catch {}
   workerStarted = false;
   consumerTag = null;
   channelInstance = null;

@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
 import { boosterJobs } from '../../../src/db/schema/booster-jobs';
 import { stackServerApp } from '../../../stack';
-import { addJobToQueue } from '../../../src/features/booster-queue/manager';
 import { userQueries } from '../../../src/db/queries';
 import { users } from '../../../src/db/schema/users';
 import { creditTransactions } from '../../../src/db/schema/credit-transactions';
@@ -86,10 +85,23 @@ export async function POST(request: NextRequest) {
     const baseUrl = new URL('/', request.url).origin;
     // Default priority is 10. Lower is higher priority.
     console.log(`[booster-open] Adding job ${job.id} to queue.`);
-    addJobToQueue({ id: job.id, userId: currentUser.id, baseUrl });
-    console.log(`[booster-open] Job ${job.id} added to queue.`);
-
-    return NextResponse.json({ jobId: job.id });
+    try {
+      const { addJobToQueue } = await import('../../../src/features/booster-queue/manager');
+      await addJobToQueue({ id: job.id, userId: currentUser.id, baseUrl });
+      console.log(`[booster-open] Job ${job.id} added to queue.`);
+      return NextResponse.json({ jobId: job.id });
+    } catch (queueErr) {
+      console.error('[booster-open] Queueing failed, attempting inline processing:', queueErr);
+      try {
+        const { generateCardSafe } = await import('../../../src/features/booster-queue/processing-safe');
+        await generateCardSafe(job.id, currentUser.id, baseUrl);
+        console.log(`[booster-open] Inline processing complete for job ${job.id}.`);
+        return NextResponse.json({ jobId: job.id });
+      } catch (inlineErr) {
+        console.error('[booster-open] Inline processing failed:', inlineErr);
+        return NextResponse.json({ error: 'Failed to enqueue or process job' }, { status: 500 });
+      }
+    }
   } catch (e) {
     console.error('[booster-open] Error:', e);
     return NextResponse.json({ error: 'Failed to create booster job' }, { status: 500 });
