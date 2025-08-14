@@ -61,6 +61,7 @@ import { SEO } from '@layout';
 import Link from 'next/link';
 import Routes from '@routes';
 import { CardOptionsProvider } from '@cardEditor/cardOptions';
+import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 
@@ -140,15 +141,64 @@ const CardDetailPage: FC = () => {
         
         // Restore card editor state
         if (data.data.cardEditorState) {
-          setCardState(data.data.cardEditorState);
+          // Check if the cardEditorState has incorrect rarity or type data and fix it
+          const isCharacterRare = data.data.rarity === 'Character Rare';
+          const hasWrongRarity = isCharacterRare && data.data.cardEditorState.rarityId !== 8;
+          const hasWrongType = data.data.cardEditorState.typeId === 11 && data.data.type !== 'Colorless';
+          
+          if (hasWrongRarity || hasWrongType) {
+            // Map type string to ID
+            const getTypeIdFromName = (typeName: string): number => {
+              const typeMap: Record<string, number> = {
+                'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
+                'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+              };
+              return typeMap[typeName] || 1;
+            };
+            
+            const correctedTypeId = getTypeIdFromName(data.data.type);
+            
+            // Create corrected state
+            const correctedState = {
+              ...data.data.cardEditorState,
+              rarityId: isCharacterRare ? 8 : data.data.cardEditorState.rarityId,
+              typeId: correctedTypeId,
+              typeImgId: correctedTypeId,
+              rarityIconId: isCharacterRare ? 8 : data.data.cardEditorState.rarityIconId,
+              subtypeId: 1, // Force Basic subtype for compatibility
+            };
+            
+            setCardState(correctedState);
+          } else {
+            setCardState(data.data.cardEditorState);
+          }
         } else {
-          // Fallback: create basic state from available card data
+          // Fallback: create basic state from available card data with correct type mapping
+          const getTypeIdFromName = (typeName: string): number => {
+            const typeMap: Record<string, number> = {
+              'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
+              'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+            };
+            return typeMap[typeName] || 1;
+          };
+          
+          const getRarityIdFromName = (rarityName?: string): number => {
+            if (rarityName === 'Character Rare') return 8;
+            return 1; // Default to common
+          };
+          
+          const typeId = getTypeIdFromName(data.data.type);
+          const rarityId = getRarityIdFromName(data.data.rarity);
+          
           setCardState({
             name: data.data.name,
             hitpoints: data.data.hitpoints || 100,
             supertypeId: 1, // Pokemon
-            typeId: 11, // Colorless
+            typeId: typeId,
             subtypeId: 1, // Basic
+            rarityId: rarityId,
+            rarityIconId: rarityId,
+            typeImgId: typeId,
             hasAbility: false,
             hasMove2: false,
             baseSetId: 1,
@@ -157,6 +207,8 @@ const CardDetailPage: FC = () => {
             totalInSet: data.data.totalInSet || '150',
             dexEntry: data.data.dexEntry || '',
             dexStats: data.data.dexStats || '',
+            setIconId: 1,
+            rotationIconId: 1,
             ...(data.data.imageData?.generated?.[0] && {
               backgroundImg: {
                 src: data.data.imageData.generated[0]
@@ -683,7 +735,15 @@ const CardDetailPage: FC = () => {
                       position: 'relative'
                     }}
                   >
-                    {getPrimaryImageUrl() ? (
+                    {cardState ? (
+                      <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
+                        <CardOptionsProvider initialState={cardState}>
+                          <CardStylesProvider>
+                            <CardDisplay showFrame={true} disableParallax={false} />
+                          </CardStylesProvider>
+                        </CardOptionsProvider>
+                      </div>
+                    ) : getPrimaryImageUrl() ? (
                       <picture>
                         <source
                           type="image/webp"
@@ -716,12 +776,6 @@ const CardDetailPage: FC = () => {
                           }}
                         />
                       </picture>
-                    ) : cardState ? (
-                      <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
-                        <CardOptionsProvider initialState={cardState}>
-                          <CardDisplay showFrame={true} disableParallax={false} />
-                        </CardOptionsProvider>
-                      </div>
                     ) : (
                       <Box
                         sx={{
@@ -997,7 +1051,15 @@ const CardDetailPage: FC = () => {
               maxHeight: '100%'
             }}
           >
-            {getPrimaryImageUrl() ? (
+            {cardState ? (
+              <div style={{ transform: 'scale(1.5)' }}>
+                <CardOptionsProvider initialState={cardState}>
+                  <CardStylesProvider>
+                    <CardDisplay showFrame={true} disableParallax={true} />
+                  </CardStylesProvider>
+                </CardOptionsProvider>
+              </div>
+            ) : getPrimaryImageUrl() ? (
               <picture>
                 <source
                   type="image/webp"
@@ -1016,12 +1078,6 @@ const CardDetailPage: FC = () => {
                   }}
                 />
               </picture>
-            ) : cardState ? (
-              <div style={{ transform: 'scale(1.5)' }}>
-                <CardOptionsProvider initialState={cardState}>
-                  <CardDisplay showFrame={true} disableParallax={true} />
-                </CardOptionsProvider>
-              </div>
             ) : null}
           </Box>
         </DialogContent>
