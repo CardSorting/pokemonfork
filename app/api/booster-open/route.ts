@@ -2,12 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
 import { boosterJobs } from '../../../src/db/schema/booster-jobs';
 import { stackServerApp } from '../../../stack';
-import { userQueries } from '../../../src/db/queries';
 import { users } from '../../../src/db/schema/users';
 import { creditTransactions } from '../../../src/db/schema/credit-transactions';
 import { and, desc, eq, gt, isNull, lte, or, sql } from 'drizzle-orm';
-
-const CREDIT_COST = 25; // credits per booster open
+import { userService } from '../../../src/services/user-service';
+import { BOOSTER_COST_CREDITS } from '../../../src/constants';
 
 
 export async function POST(request: NextRequest) {
@@ -22,28 +21,34 @@ export async function POST(request: NextRequest) {
 
     // Ensure a local user record exists to satisfy FK on booster_jobs.user_id
     try {
-      const email = (currentUser as any)?.email ?? undefined;
-      const username = (currentUser as any)?.username ?? (currentUser as any)?.name ?? undefined;
-      await userQueries.upsertWithWelcomeCredits({
+      const email = (currentUser as any)?.email ?? (currentUser as any)?.primaryEmail ?? undefined;
+      const username = (currentUser as any)?.username ?? (currentUser as any)?.displayName ?? undefined;
+      
+      const result = await userService.ensureUserExists({
         userId: currentUser.id,
         email,
         username,
       });
+
+      // Log welcome for new users opening their first booster
+      if (result.isNewUser && result.creditsAwarded) {
+        console.log(`[booster-open] 🎉 New user ${currentUser.id} opening their first booster with ${result.creditsAwarded} welcome credits!`);
+      }
     } catch (e) {
-      console.error('[booster-open] Failed to upsert user:', e);
-      return NextResponse.json({ error: 'Failed to prepare user' }, { status: 500 });
+      console.error('[booster-open] Failed to ensure user exists:', e);
+      return NextResponse.json({ error: 'Failed to prepare user account' }, { status: 500 });
     }
 
     let createdJobId: number | null = null;
     try {
       // Atomically: ensure user has credits, decrement credits, create job, and record transaction
-      const delta = -CREDIT_COST;
+      const delta = -BOOSTER_COST_CREDITS;
       const result = await db.execute(sql`
         WITH updated_user AS (
           UPDATE users
-          SET credits = credits - ${CREDIT_COST},
+          SET credits = credits - ${BOOSTER_COST_CREDITS},
               updated_at = CURRENT_TIMESTAMP
-          WHERE user_id = ${currentUser.id} AND credits >= ${CREDIT_COST}
+          WHERE user_id = ${currentUser.id} AND credits >= ${BOOSTER_COST_CREDITS}
           RETURNING user_id
         ),
         inserted_job AS (
@@ -70,7 +75,7 @@ export async function POST(request: NextRequest) {
           .where(eq(users.userId, currentUser.id))
           .limit(1);
         const credits = userRes[0]?.credits ?? 0;
-        const msg = credits < CREDIT_COST ? 'Not enough credits' : 'Unavailable';
+        const msg = credits < BOOSTER_COST_CREDITS ? 'Not enough credits' : 'Unavailable';
         return NextResponse.json({ error: msg }, { status: 403 });
       }
       createdJobId = Number((row as any).id);

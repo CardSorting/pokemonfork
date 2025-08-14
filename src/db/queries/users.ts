@@ -3,6 +3,7 @@ import { db } from '../index';
 import { type NewUser, type User, users } from '../schema';
 import { creditTransactions } from '../schema/credit-transactions';
 import { sql } from 'drizzle-orm';
+import { WELCOME_CREDITS } from '../../constants';
 
 export const userQueries = {
   // Create a new user
@@ -73,8 +74,8 @@ export const userQueries = {
   },
 
   // Create or update user with welcome credits for new users
+  // @deprecated Use userService.ensureUserExists() for better error handling
   upsertWithWelcomeCredits: async (userData: NewUser): Promise<User> => {
-    const WELCOME_CREDITS = 100;
     
     // Ensure undefined values are converted to null for SQL
     const email = userData.email ?? null;
