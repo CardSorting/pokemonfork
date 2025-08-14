@@ -102,9 +102,9 @@ export const cardQueries = {
         hitpoints: cards.hitpoints,
         isPublic: cards.isPublic,
         createdAt: cards.createdAt,
-        // Extract first generated image URL as a lightweight primary image
-        primaryImage: sql<string>`${cards.imageData}->'generated'->>0`,
-        primaryThumb: sql<string>`${cards.imageData}->'thumbs'->>0`,
+        // For now, we no longer rely on stored image data - cards will be rendered dynamically
+        primaryImage: sql<string>`null`,
+        primaryThumb: sql<string>`null`,
       })
       .from(cards);
 
@@ -176,7 +176,7 @@ export const cardQueries = {
         hitpoints: cards.hitpoints,
         isPublic: cards.isPublic,
         createdAt: cards.createdAt,
-        primaryImage: sql<string>`${cards.imageData}->'generated'->>0`,
+        primaryImage: sql<string>`null`,
       })
       .from(cards)
       .where(

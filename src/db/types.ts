@@ -60,7 +60,8 @@ export interface CreateCardRequest {
   weakness?: CardWeakness;
   resistance?: CardResistance;
   retreatCost?: number;
-  imageData?: CardImageData;
+  imageData?: CardImageData; // Keep for backward compatibility
+  cardEditorState?: any; // New field for storing complete card editor state
   isPublic?: boolean;
   userId?: string;
 }

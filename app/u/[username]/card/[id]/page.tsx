@@ -40,9 +40,9 @@ import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import Routes from '@routes';
-
+import { CardOptionsProvider } from '@cardEditor/cardOptions';
+import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
-import { generateCardImage } from '@cardEditor/cardOptions/components/atoms/CardDownloader/utils';
 
 const Transition = React.forwardRef(function Transition(
   props: any,
@@ -92,7 +92,6 @@ const ProfileCardDetailPage: FC = () => {
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [generatedImageUrl, setGeneratedImageUrl] = useState<string>('');
 
   const backHref = useMemo(() => Routes.Profile(usernameParam), [usernameParam]);
 
@@ -156,58 +155,11 @@ const ProfileCardDetailPage: FC = () => {
     run();
   }, [cardId, usernameParam]);
 
-  // Generate card image when there's no primary image and we have card state
-  useEffect(() => {
-    const generateImage = async () => {
-      if (!getPrimaryImageUrl() && cardState && card) {
-        try {
-          // Create card data from the card state
-          const cardData = {
-            name: cardState.name || card.name || 'Card Name',
-            hitpoints: cardState.hitpoints || card.hitpoints || '100',
-            type: cardState.typeId ? `Type ${cardState.typeId}` : card.type || 'Normal',
-            description: cardState.description || '',
-            backgroundImage: cardState.backgroundImg?.src || card.imageData?.generated?.[0] || '',
-            supertype: cardState.supertypeId,
-            subtype: cardState.subtypeId,
-            rarity: cardState.rarityId,
-            illustrator: cardState.illustrator || card.illustrator || 'PlayMore TCG',
-            cardNumber: cardState.cardNumber || card.cardNumber || '',
-            totalInSet: cardState.totalInSet || card.totalInSet || '',
-            dexStats: cardState.dexStats || card.dexStats || '',
-            dexEntry: cardState.dexEntry || card.dexEntry || '',
-            ability: cardState.ability || null,
-            move1: cardState.move1 || null,
-            move2: cardState.move2 || null,
-            weaknessTypeId: cardState.weaknessTypeId,
-            weaknessAmount: cardState.weaknessAmount,
-            resistanceTypeId: cardState.resistanceTypeId,
-            resistanceAmount: cardState.resistanceAmount,
-            retreatCost: cardState.retreatCost,
-            prevolveName: cardState.prevolveName || '',
-            prevolveImgSrc: cardState.prevolveImgSrc || '',
-          };
-
-          const canvas = await generateCardImage(cardData);
-          if (canvas) {
-            const dataUrl = canvas.toDataURL('image/png', 1);
-            setGeneratedImageUrl(dataUrl);
-          }
-        } catch (error) {
-          console.error('Failed to generate card image for detail page:', error);
-        }
-      }
-    };
-
-    generateImage();
-  }, [cardState, card]);
-
   const getPrimaryImageUrl = (): string | undefined => {
     if (!card) return undefined;
     return (
       card.imageData?.dataUrl ||
       (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]) ||
-      generatedImageUrl ||
       undefined
     );
   };
@@ -540,19 +492,12 @@ const ProfileCardDetailPage: FC = () => {
                         style={{ width: '100%', height: 'auto', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', objectFit: 'contain', cursor: 'pointer' }}
                       />
                     </picture>
-                  ) : generatedImageUrl ? (
-                    <picture>
-                      <source type="image/webp" srcSet={`${generatedImageUrl} 480w, ${generatedImageUrl} 800w`} sizes="(max-width: 600px) 80vw, 500px" />
-                      <img
-                        src={generatedImageUrl}
-                        alt={card.name}
-                        onLoad={handleImageLoad}
-                        onClick={handleFullscreenOpen}
-                        decoding="async"
-                        fetchPriority="high"
-                        style={{ width: '100%', height: 'auto', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', objectFit: 'contain', cursor: 'pointer' }}
-                      />
-                    </picture>
+                  ) : cardState ? (
+                    <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
+                      <CardOptionsProvider initialState={cardState}>
+                        <CardDisplay showFrame={true} disableParallax={false} />
+                      </CardOptionsProvider>
+                    </div>
                   ) : null}
                 </Box>
               </Zoom>
@@ -597,11 +542,12 @@ const ProfileCardDetailPage: FC = () => {
                 <source type="image/webp" srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 600w, ${getPrimaryImageUrl()} 1200w`} sizes="(max-width: 900px) 90vw, 1200px" />
                 <img src={getPrimaryImageUrl()!} alt={card.name} decoding="async" style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain', borderRadius: '8px' }} />
               </picture>
-            ) : generatedImageUrl ? (
-              <picture>
-                <source type="image/webp" srcSet={`${generatedImageUrl} 600w, ${generatedImageUrl} 1200w`} sizes="(max-width: 900px) 90vw, 1200px" />
-                <img src={generatedImageUrl} alt={card.name} decoding="async" style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain', borderRadius: '8px' }} />
-              </picture>
+            ) : cardState ? (
+              <div style={{ transform: 'scale(1.5)' }}>
+                <CardOptionsProvider initialState={cardState}>
+                  <CardDisplay showFrame={true} disableParallax={true} />
+                </CardOptionsProvider>
+              </div>
             ) : null}
           </Box>
         </DialogContent>

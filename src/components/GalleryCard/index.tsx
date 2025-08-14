@@ -19,9 +19,10 @@ import {
 } from '@mui/material';
 import { Share as ShareIcon, Visibility as VisibilityIcon, FavoriteBorder as FavoriteBorderIcon, Favorite as FavoriteIcon, ChatBubbleOutline as CommentIcon } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
+import { CardOptionsProvider } from '@cardEditor/cardOptions';
 import { CardOptionsContext } from '@cardEditor/cardOptions/Context';
 import { useUser } from '@stackframe/stack';
-import { generateCardImage } from '@cardEditor/cardOptions/components/atoms/CardDownloader/utils';
+import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 
 interface UserCard {
   id: number;
@@ -62,7 +63,6 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
   const [loadingComments, setLoadingComments] = useState<boolean>(false);
   const [comments, setComments] = useState<Array<{ id: number; userId: string; content: string; createdAt: string }>>([]);
   const [newComment, setNewComment] = useState<string>('');
-  const [generatedImageUrl, setGeneratedImageUrl] = useState<string>('');
 
   useEffect(() => {
     if (card.cardEditorState) {
@@ -84,52 +84,6 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
     }
   }, [card]);
 
-  // Generate card image when there's no primary image and we have card state
-  useEffect(() => {
-    const generateImage = async () => {
-      if (!getPrimaryImageUrl() && cardState) {
-        try {
-          // Create card data from the card state
-          const cardData = {
-            name: cardState.name || card.name || 'Card Name',
-            hitpoints: cardState.hitpoints || card.hitpoints || '100',
-            type: cardState.typeId ? `Type ${cardState.typeId}` : 'Normal',
-            description: cardState.description || '',
-            backgroundImage: cardState.backgroundImg?.src || card.imageData?.generated?.[0] || '',
-            supertype: cardState.supertypeId,
-            subtype: cardState.subtypeId,
-            rarity: cardState.rarityId,
-            illustrator: cardState.illustrator || 'PlayMore TCG',
-            cardNumber: cardState.cardNumber || '',
-            totalInSet: cardState.totalInSet || '',
-            dexStats: cardState.dexStats || '',
-            dexEntry: cardState.dexEntry || '',
-            ability: cardState.ability || null,
-            move1: cardState.move1 || null,
-            move2: cardState.move2 || null,
-            weaknessTypeId: cardState.weaknessTypeId,
-            weaknessAmount: cardState.weaknessAmount,
-            resistanceTypeId: cardState.resistanceTypeId,
-            resistanceAmount: cardState.resistanceAmount,
-            retreatCost: cardState.retreatCost,
-            prevolveName: cardState.prevolveName || '',
-            prevolveImgSrc: cardState.prevolveImgSrc || '',
-          };
-
-          const canvas = await generateCardImage(cardData);
-          if (canvas) {
-            const dataUrl = canvas.toDataURL('image/png', 1);
-            setGeneratedImageUrl(dataUrl);
-          }
-        } catch (error) {
-          console.error('Failed to generate card image for gallery:', error);
-        }
-      }
-    };
-
-    generateImage();
-  }, [cardState, card]);
-
   // Load likes when social mode
   useEffect(() => {
     let active = true;
@@ -148,30 +102,7 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
     return () => { active = false; };
   }, [card.id, socialMode]);
 
-  const getPrimaryImageUrl = (): string | undefined => {
-    // Prefer explicit primaryImage if provided by summary API, otherwise fall back to imageData
-    const anyCard: any = card as any;
-    const thumb = anyCard.primaryThumb as string | undefined;
-    if (thumb) return thumb;
-    const primary = anyCard.primaryImage as string | undefined;
-    if (primary) return primary;
-    return (
-      card.imageData?.dataUrl ||
-      (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]) ||
-      generatedImageUrl ||
-      undefined
-    );
-  };
 
-  const getThumbUrl = (): string | undefined => {
-    const anyCard: any = card as any;
-    const thumb = anyCard.primaryThumb as string | undefined;
-    if (thumb) return thumb;
-    if (Array.isArray(card.imageData?.thumbs) && card.imageData!.thumbs!.length > 0) {
-      return card.imageData!.thumbs![0];
-    }
-    return undefined;
-  };
 
   const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent card click navigation
@@ -298,48 +229,10 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
             position: 'relative',
           }}
         >
-          {getPrimaryImageUrl() ? (
-            <picture>
-              <source
-                type="image/webp"
-                srcSet={`${getThumbUrl() || getPrimaryImageUrl()} 200w, ${getPrimaryImageUrl()} 400w`}
-                sizes="200px"
-              />
-              <img
-                src={getPrimaryImageUrl()}
-                alt={card.name}
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain',
-                  borderRadius: '10px',
-                }}
-              />
-            </picture>
-          ) : generatedImageUrl ? (
-            <picture>
-              <source
-                type="image/webp"
-                srcSet={`${generatedImageUrl} 200w, ${generatedImageUrl} 400w`}
-                sizes="200px"
-              />
-              <img
-                src={generatedImageUrl}
-                alt={card.name}
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain',
-                  borderRadius: '10px',
-                }}
-              />
-            </picture>
+          {cardState ? (
+            <CardOptionsProvider initialState={cardState}>
+              <CardDisplay showFrame={true} disableParallax={true} />
+            </CardOptionsProvider>
           ) : (
             <Box
               sx={{
@@ -438,7 +331,6 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
             <Tooltip title="Share Card">
               <IconButton 
                 onClick={handleShare}
-                disabled={!getPrimaryImageUrl()}
                 color="primary"
                 size="small"
               >

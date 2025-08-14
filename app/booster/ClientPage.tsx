@@ -9,7 +9,6 @@ import { SEO } from '@layout';
 import Routes from '@routes';
 import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
-import { generateCardImage } from '@cardEditor/cardOptions/components/atoms/CardDownloader/utils';
 import { cardId, cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { useBoosterOpening } from './hooks/useBoosterOpening';
 import BoosterOpening from './components/BoosterOpening';
@@ -193,39 +192,7 @@ const BoosterClientPage: FC = () => {
       if (lastCard.createdCardId) {
         setTimeout(async () => {
           try {
-            // Create card data from the generated card
-            const generatedCard = lastCard.card;
-            const cardData = {
-              name: generatedCard.name || '',
-              hitpoints: generatedCard.hitpoints || '100',
-              type: generatedCard.typeId ? `Type ${generatedCard.typeId}` : 'Normal',
-              description: generatedCard.description || '',
-              backgroundImage: lastCard.image || '',
-              supertype: generatedCard.supertypeId,
-              subtype: generatedCard.subtypeId,
-              rarity: generatedCard.rarityId,
-              illustrator: generatedCard.illustrator || '',
-              cardNumber: generatedCard.cardNumber || '',
-              totalInSet: generatedCard.totalInSet || '',
-              dexStats: generatedCard.dexStats || '',
-              dexEntry: generatedCard.dexEntry || '',
-              ability: generatedCard.ability || null,
-              move1: generatedCard.move1 || null,
-              move2: generatedCard.move2 || null,
-              weaknessTypeId: generatedCard.weaknessTypeId,
-              weaknessAmount: cardOptionsRef.current.weaknessAmount,
-              resistanceTypeId: generatedCard.resistanceTypeId,
-              resistanceAmount: cardOptionsRef.current.resistanceAmount,
-              retreatCost: generatedCard.retreatCost,
-              prevolveName: cardOptionsRef.current.prevolveName,
-              prevolveImgSrc: cardOptionsRef.current.prevolveImgSrc,
-            };
-            
-            const canvas = await generateCardImage(cardData);
-            if (!canvas) return;
-            const dataUrl = canvas.toDataURL('image/png', 1);
-
-            const generated = generatedCard;
+            const generated = lastCard.card;
             const cardEditorState = {
               name: generated.name || '',
               subname: generated.subname || '',
@@ -266,18 +233,15 @@ const BoosterClientPage: FC = () => {
               rarityIconId: cardOptionsRef.current.rarityIconId,
             };
 
-            const existingImageData = lastCard.image ? { generated: lastCard.images || [lastCard.image] } : {};
-
             await fetch(`/api/cards/${lastCard.createdCardId}`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                imageData: { ...existingImageData, dataUrl, width: canvas.width, height: canvas.height },
                 cardEditorState: cardEditorState,
               }),
             });
           } catch (e) {
-            console.error('Failed to update card image:', e);
+            console.error('Failed to update card state:', e);
           }
         }, 1500);
       }
