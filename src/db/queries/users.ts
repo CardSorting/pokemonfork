@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../index';
 import { type NewUser, type User, users } from '../schema';
+import { creditTransactions } from '../schema/credit-transactions';
 import { sql } from 'drizzle-orm';
 
 export const userQueries = {
@@ -69,6 +70,60 @@ export const userQueries = {
       })
       .returning();
     return row as User;
+  },
+
+  // Create or update user with welcome credits for new users
+  upsertWithWelcomeCredits: async (userData: NewUser): Promise<User> => {
+    const WELCOME_CREDITS = 100;
+    
+    // Ensure undefined values are converted to null for SQL
+    const email = userData.email ?? null;
+    const username = userData.username ?? null;
+    
+    // Use atomic operation to handle user creation and welcome credits
+    const result = await db.execute(sql`
+      WITH user_upsert AS (
+        INSERT INTO users (user_id, email, username, credits, created_at, updated_at, is_active)
+        VALUES (${userData.userId}, ${email}, ${username}, ${WELCOME_CREDITS}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, true)
+        ON CONFLICT (user_id) DO UPDATE SET
+          email = CASE WHEN EXCLUDED.email IS NOT NULL THEN EXCLUDED.email ELSE users.email END,
+          username = CASE WHEN EXCLUDED.username IS NOT NULL THEN EXCLUDED.username ELSE users.username END,
+          updated_at = CURRENT_TIMESTAMP
+        RETURNING *, (xmax = 0) AS was_inserted
+      ),
+      welcome_credit_tx AS (
+        INSERT INTO credit_transactions (user_id, delta, reason, created_at)
+        SELECT user_id, ${WELCOME_CREDITS}, 'welcome_bonus', CURRENT_TIMESTAMP
+        FROM user_upsert
+        WHERE was_inserted = true
+        RETURNING 1
+      )
+      SELECT 
+        id, user_id, email, username, credits, created_at, updated_at, is_active,
+        was_inserted
+      FROM user_upsert;
+    `);
+
+    const row = result?.rows?.[0];
+    if (!row) {
+      throw new Error('Failed to upsert user');
+    }
+
+    // Log if welcome credits were given
+    if (row.was_inserted) {
+      console.log(`[userQueries.upsertWithWelcomeCredits] New user ${userData.userId} created with ${WELCOME_CREDITS} welcome credits`);
+    }
+
+    return {
+      id: row.id,
+      userId: row.user_id,
+      email: row.email,
+      username: row.username, 
+      credits: row.credits,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      isActive: row.is_active,
+    } as User;
   },
 
   // Deactivate user

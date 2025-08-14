@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     try {
       const email = (currentUser as any)?.email ?? undefined;
       const username = (currentUser as any)?.username ?? (currentUser as any)?.name ?? undefined;
-      await userQueries.upsert({
+      await userQueries.upsertWithWelcomeCredits({
         userId: currentUser.id,
         email,
         username,
