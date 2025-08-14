@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stackServerApp } from '../../../../stack';
 import { db } from '../../../../src/db';
-import { marketplaceListings, paypalTransactions, cards, sellerBalances, sellerTransactions } from '../../../../src/db/schema';
+import { marketplaceListings, paypalTransactions, cards, sellerBalances, sellerTransactions, users } from '../../../../src/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
+import { notificationService } from '../../../../src/services/notification-service';
 
 const PAYPAL_CLIENT_ID = process.env.PAYPAL_CLIENT_ID;
 const PAYPAL_CLIENT_SECRET = process.env.PAYPAL_CLIENT_SECRET;
@@ -161,6 +162,35 @@ export async function POST(request: NextRequest) {
         .where(eq(paypalTransactions.paypalOrderId, orderID));
 
       return NextResponse.json({ error: 'Purchase processing failed' }, { status: 409 });
+    }
+
+    // Create notification for the seller
+    try {
+      // Get the card and buyer info for the notification
+      const [cardInfo] = await db
+        .select({
+          cardName: cards.name,
+          sellerUserId: marketplaceListings.sellerUserId,
+          priceUsd: marketplaceListings.priceUsd,
+        })
+        .from(marketplaceListings)
+        .innerJoin(cards, eq(marketplaceListings.cardId, cards.id))
+        .where(eq(marketplaceListings.id, listingId))
+        .limit(1);
+
+      if (cardInfo) {
+        await notificationService.notifyCardSold(
+          cardInfo.sellerUserId,
+          currentUser.id,
+          listingId,
+          cardInfo.cardName,
+          currentUser.displayName || currentUser.primaryEmail || 'Someone',
+          parseFloat(cardInfo.priceUsd)
+        );
+      }
+    } catch (error) {
+      console.error('Failed to create sale notification:', error);
+      // Don't fail the transaction for notification errors
     }
 
     return NextResponse.json({ 

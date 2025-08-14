@@ -21,6 +21,7 @@ import Link from 'next/link';
 import { useUser } from '@stackframe/stack';
 import Routes from '@routes';
 import { HamburgerFab } from './styles';
+import { MobileNotificationBell } from '@components/NotificationBell/MobileNotificationBell';
 
 const AuthenticatedMobileHeader: FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -52,6 +53,7 @@ const AuthenticatedMobileHeader: FC = () => {
 
   return (
     <>
+      <MobileNotificationBell />
       <HamburgerFab color="primary" onClick={() => setMenuOpen(true)}>
         <HamburgerIcon />
       </HamburgerFab>

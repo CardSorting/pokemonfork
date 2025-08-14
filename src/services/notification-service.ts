@@ -1,4 +1,6 @@
 import { WELCOME_CREDITS } from '../constants';
+import { notificationQueries } from '../db/queries/notifications';
+import type { Notification } from '../db/schema';
 
 export interface WelcomeNotification {
   type: 'welcome';
@@ -14,18 +16,30 @@ export interface NotificationOptions {
   persistent?: boolean;
 }
 
+export type NotificationType = 'welcome' | 'follower' | 'like' | 'sale';
+
+export interface NotificationData {
+  type: NotificationType;
+  title: string;
+  message: string;
+  userId: string;
+  fromUserId?: string;
+  cardId?: number;
+  listingId?: number;
+}
+
 /**
- * Simple notification service for user onboarding and welcome messages
+ * Enhanced notification service for user interactions and system events
  */
 export const notificationService = {
   /**
    * Create a welcome notification for new users
    */
-  createWelcomeNotification: (
+  createWelcomeNotification: async (
     userId: string,
     creditsAwarded: number = WELCOME_CREDITS,
     options: NotificationOptions = {}
-  ): WelcomeNotification => {
+  ): Promise<WelcomeNotification> => {
     const notification: WelcomeNotification = {
       type: 'welcome',
       title: '🎉 Welcome to PlayMore TCG!',
@@ -34,12 +48,121 @@ export const notificationService = {
       timestamp: new Date(),
     };
 
+    // Store in database if persistent
+    if (options.persistent !== false) {
+      await notificationQueries.create({
+        userId,
+        type: 'welcome',
+        title: notification.title,
+        message: notification.message,
+      });
+    }
+
     // Log to console if enabled (default true)
     if (options.logToConsole !== false) {
       console.log(`[Notification] Welcome ${userId}! 🎉 Awarded ${creditsAwarded} credits`);
     }
 
     return notification;
+  },
+
+  /**
+   * Create and store a notification in the database
+   */
+  createNotification: async (data: NotificationData): Promise<Notification | null> => {
+    try {
+      return await notificationQueries.create({
+        userId: data.userId,
+        type: data.type,
+        title: data.title,
+        message: data.message,
+        fromUserId: data.fromUserId,
+        cardId: data.cardId,
+        listingId: data.listingId,
+      });
+    } catch (error) {
+      console.error('Failed to create notification:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Get notifications for a user
+   */
+  getUserNotifications: async (
+    userId: string,
+    options: { limit?: number; offset?: number; unreadOnly?: boolean } = {}
+  ): Promise<Notification[]> => {
+    return notificationQueries.list(userId, options);
+  },
+
+  /**
+   * Get unread notification count for a user
+   */
+  getUnreadCount: async (userId: string): Promise<number> => {
+    return notificationQueries.getUnreadCount(userId);
+  },
+
+  /**
+   * Mark notifications as read
+   */
+  markAsRead: async (userId: string, notificationIds?: number[]): Promise<boolean> => {
+    return notificationQueries.markAsRead(userId, notificationIds);
+  },
+
+  /**
+   * Create a follower notification
+   */
+  notifyNewFollower: async (
+    followingUserId: string,
+    followerUserId: string,
+    followerUsername?: string
+  ): Promise<Notification | null> => {
+    return notificationQueries.createFollowerNotification(
+      followingUserId,
+      followerUserId,
+      followerUsername
+    );
+  },
+
+  /**
+   * Create a like notification
+   */
+  notifyCardLiked: async (
+    cardOwnerId: string,
+    likerUserId: string,
+    cardId: number,
+    cardName?: string,
+    likerUsername?: string
+  ): Promise<Notification | null> => {
+    return notificationQueries.createLikeNotification(
+      cardOwnerId,
+      likerUserId,
+      cardId,
+      cardName,
+      likerUsername
+    );
+  },
+
+  /**
+   * Create a sale notification
+   */
+  notifyCardSold: async (
+    sellerUserId: string,
+    buyerUserId: string,
+    listingId: number,
+    cardName?: string,
+    buyerUsername?: string,
+    amount?: number
+  ): Promise<Notification | null> => {
+    return notificationQueries.createSaleNotification(
+      sellerUserId,
+      buyerUserId,
+      listingId,
+      cardName,
+      buyerUsername,
+      amount
+    );
   },
 
   /**

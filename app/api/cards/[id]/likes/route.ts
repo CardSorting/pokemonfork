@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { cardLikeQueries } from '../../../../../src/db/queries';
+import { cardLikeQueries, cardQueries } from '../../../../../src/db/queries';
 import { dbUtils } from '../../../../../src/db/utils';
 import { stackServerApp } from '../../../../../stack';
+import { notificationService } from '../../../../../src/services/notification-service';
 
 export async function GET(
   _request: NextRequest,
@@ -36,7 +37,25 @@ export async function POST(
     const body = await request.json().catch(() => ({}));
     const action = (body?.action || '').toString();
     if (action === 'like') {
-      await cardLikeQueries.like(cardId, currentUser.id);
+      const liked = await cardLikeQueries.like(cardId, currentUser.id);
+      
+      // Create notification for the card owner
+      if (liked) {
+        try {
+          const card = await cardQueries.getById(cardId);
+          if (card && card.userId && card.userId !== currentUser.id) {
+            await notificationService.notifyCardLiked(
+              card.userId,
+              currentUser.id,
+              cardId,
+              card.name,
+              currentUser.displayName || currentUser.primaryEmail || undefined
+            );
+          }
+        } catch (error) {
+          console.error('Failed to create like notification:', error);
+        }
+      }
     } else if (action === 'unlike') {
       await cardLikeQueries.unlike(cardId, currentUser.id);
     } else {

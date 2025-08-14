@@ -4,6 +4,7 @@ import { marketplaceListings, users, cards, creditTransactions } from '../../../
 import { and, eq, sql } from 'drizzle-orm';
 import { stackServerApp } from '../../../../stack';
 import { dbUtils } from '../../../../src/db/utils';
+import { notificationService } from '../../../../src/services/notification-service';
 
 export const runtime = 'edge';
 
@@ -153,6 +154,32 @@ export async function POST(
     if (!ok || !ok.listing_exists || !ok.buyer_ok || !ok.sold_ok || !ok.transfer_ok) {
       return NextResponse.json({ error: 'Purchase failed' }, { status: 409 });
     }
+
+    // Create notification for the seller
+    try {
+      const [cardInfo] = await db
+        .select({
+          cardName: cards.name,
+        })
+        .from(cards)
+        .where(eq(cards.id, listing.cardId))
+        .limit(1);
+
+      if (cardInfo) {
+        await notificationService.notifyCardSold(
+          listing.sellerUserId,
+          currentUser.id,
+          listingId,
+          cardInfo.cardName,
+          currentUser.displayName || currentUser.primaryEmail || undefined,
+          listing.priceCredits
+        );
+      }
+    } catch (error) {
+      console.error('Failed to create sale notification:', error);
+      // Don't fail the transaction for notification errors
+    }
+
     return NextResponse.json({ success: true });
   } catch (e) {
     console.error('[marketplace:id] POST error', e);

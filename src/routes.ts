@@ -12,6 +12,7 @@ const Routes = {
   Gallery: '/gallery',
   Profile: (username: string) => `/u/${encodeURIComponent(username)}`,
   Admin: '/admin',
+  Notifications: '/notifications',
   // Stack Auth handler routes
   Login: '/handler/sign-in',
   PrivacyPolicy: '/privacy-policy',

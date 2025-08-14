@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { followQueries, userQueries } from '../../../../../src/db/queries';
 import { dbUtils } from '../../../../../src/db/utils';
 import { stackServerApp } from '../../../../../stack';
+import { notificationService } from '../../../../../src/services/notification-service';
 
 export const runtime = 'edge';
 
@@ -92,7 +93,16 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ha
     if (target.userId === currentUser.id) return NextResponse.json({ success: false, error: 'Cannot follow yourself' }, { status: 400 });
 
     if (action === 'follow') {
-      await followQueries.follow(currentUser.id, target.userId);
+      const followed = await followQueries.follow(currentUser.id, target.userId);
+      
+      // Create notification for the user being followed
+      if (followed) {
+        await notificationService.notifyNewFollower(
+          target.userId,
+          currentUser.id,
+          currentUser.displayName || currentUser.primaryEmail || undefined
+        );
+      }
     } else if (action === 'unfollow') {
       await followQueries.unfollow(currentUser.id, target.userId);
     } else {

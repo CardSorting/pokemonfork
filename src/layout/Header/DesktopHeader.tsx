@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { FC, useState, useMemo, useEffect } from 'react';
 import { useUser } from '@stackframe/stack';
 import { NavItems } from './styles';
+import NotificationBell from '../../components/NotificationBell';
 
 const AuthenticatedDesktopHeader: FC = () => {
   const pathname = usePathname();
@@ -147,6 +148,7 @@ const AuthenticatedDesktopHeader: FC = () => {
                   '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' }
                 }} 
               />
+              <NotificationBell />
             </Stack>
             <Button
               onClick={handleAvatarClick}
