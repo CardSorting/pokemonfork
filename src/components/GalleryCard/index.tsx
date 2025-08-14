@@ -73,8 +73,42 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
 
   useEffect(() => {
     if (card.cardEditorState) {
-      setCardState(card.cardEditorState);
+      console.log('Using cardEditorState for:', card.name, 'rarity:', card.cardEditorState.rarityId);
+      
+      // Check if the cardEditorState has incorrect rarity or type data
+      const isCharacterRare = card.rarity === 'Character Rare';
+      const hasWrongRarity = isCharacterRare && card.cardEditorState.rarityId !== 8;
+      const hasWrongType = card.cardEditorState.typeId === 11 && card.type !== 'Colorless'; // typeId 11 is Colorless
+      
+      if (hasWrongRarity || hasWrongType) {
+        console.log('Fixing incorrect cardEditorState for:', card.name);
+        
+        // Map type string to ID
+        const getTypeIdFromName = (typeName: string): number => {
+          const typeMap: Record<string, number> = {
+            'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
+            'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+          };
+          return typeMap[typeName] || 1;
+        };
+        
+        const correctedTypeId = getTypeIdFromName(card.type);
+        
+        // Create corrected state
+        const correctedState = {
+          ...card.cardEditorState,
+          rarityId: isCharacterRare ? 8 : card.cardEditorState.rarityId,
+          typeId: correctedTypeId,
+          typeImgId: correctedTypeId, // Fix type image as well
+          rarityIconId: isCharacterRare ? 8 : card.cardEditorState.rarityIconId,
+        };
+        
+        setCardState(correctedState);
+      } else {
+        setCardState(card.cardEditorState);
+      }
     } else {
+      console.log('Using fallback state for:', card.name, 'rarity:', card.rarity);
       // Fallback for older cards - map type strings to IDs
       const getTypeIdFromName = (typeName: string): number => {
         const typeMap: Record<string, number> = {
@@ -101,14 +135,23 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
       const getRarityIdFromName = (rarityName?: string): number => {
         if (!rarityName) return 1;
         const rarityMap: Record<string, number> = {
-          'Common': 1, 'Uncommon': 2, 'Rare': 3, 'Rare Holo': 4, 
-          'Rare Holo EX': 5, 'Rare Holo GX': 6, 'Rare Holo V': 7,
-          'Rare Holo VMAX': 8, 'Rare Secret': 9
+          'Promo': 1,
+          'Full Art': 2,
+          'Golden Full Art': 3,
+          'Rainbow': 4,
+          'Supporter Full Art': 5,
+          'Gold Star': 6,
+          'Gilded': 7,
+          'Character Rare': 8,
+          // Legacy mappings for older card data
+          'Common': 1, 'Uncommon': 1, 'Rare': 1, 'Rare Holo': 2, 
+          'Rare Holo EX': 2, 'Rare Holo GX': 2, 'Rare Holo V': 2,
+          'Rare Holo VMAX': 2, 'Rare Secret': 3
         };
         return rarityMap[rarityName] || 1;
       };
 
-      setCardState({
+      const mappedState = {
         name: card.name || '',
         subname: '',
         backgroundImg: card.imageData?.generated?.[0] ? { src: card.imageData.generated[0] } : undefined,
@@ -118,8 +161,8 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
         prevolveImgSrc: undefined,
         customTypeImgSrc: undefined,
         typeImgAmount: 1,
-        cardNumber: '',
-        totalInSet: '',
+        cardNumber: '001',
+        totalInSet: '150',
         hitpoints: card.hitpoints?.toString() || '100',
         illustrator: card.illustrator || 'PlayMore TCG',
         weaknessAmount: 2,
@@ -137,32 +180,34 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
         move1: {
           name: (card.moves as any)?.move1?.name || '',
           description: (card.moves as any)?.move1?.description || '',
-          damageAmount: (card.moves as any)?.move1?.damage || '',
-          damageModifier: undefined,
+          damageAmount: (card.moves as any)?.move1?.damageAmount || (card.moves as any)?.move1?.damage || '',
+          damageModifier: (card.moves as any)?.move1?.damageModifier || undefined,
           energyCost: (card.moves as any)?.move1?.energyCost || [],
         },
         hasMove2: !!(card.moves as any)?.move2,
         move2: {
           name: (card.moves as any)?.move2?.name || '',
           description: (card.moves as any)?.move2?.description || '',
-          damageAmount: (card.moves as any)?.move2?.damage || '',
-          damageModifier: undefined,
+          damageAmount: (card.moves as any)?.move2?.damageAmount || (card.moves as any)?.move2?.damage || '',
+          damageModifier: (card.moves as any)?.move2?.damageModifier || undefined,
           energyCost: (card.moves as any)?.move2?.energyCost || [],
         },
-        // Map actual card data to IDs
+        // Map actual card data to IDs - ensure compatibility
         baseSetId: 1,
         supertypeId: getSupertypeIdFromName(card.supertype),
         typeId: getTypeIdFromName(card.type),
-        subtypeId: getSubtypeIdFromName(card.subtype),
-        rarityId: getRarityIdFromName(card.rarity),
+        subtypeId: 1, // Force Basic subtype for compatibility
+        rarityId: card.rarity === 'Character Rare' ? 8 : 1, // Only set Character Rare for exact match
         variationId: undefined,
         weaknessTypeId: undefined,
         resistanceTypeId: undefined,
         setIconId: 1,
         rotationIconId: 1,
-        rarityIconId: getRarityIdFromName(card.rarity),
+        rarityIconId: 1, // Set to common rarity icon ID for now to avoid conflicts
         typeImgId: getTypeIdFromName(card.type),
-      });
+      };
+      
+      setCardState(mappedState);
     }
   }, [card]);
 
@@ -367,6 +412,14 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
             color={card.isPublic ? "success" : "default"}
             variant={card.isPublic ? "filled" : "outlined"}
           />
+          {card.rarity && (
+            <Chip 
+              label={`Rarity: ${card.rarity}`} 
+              size="small" 
+              color={card.rarity === 'Character Rare' ? "error" : "default"}
+              variant="outlined"
+            />
+          )}
         </Box>
 
         {card.hitpoints && (

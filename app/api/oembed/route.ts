@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { cardQueries } from '../../../../src/db/queries/cards';
-import { dbUtils } from '../../../../src/db/utils';
+import { cardQueries } from '../../../src/db/queries/cards';
+import { dbUtils } from '../../../src/db/utils';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
 

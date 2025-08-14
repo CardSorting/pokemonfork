@@ -193,6 +193,10 @@ const BoosterClientPage: FC = () => {
         setTimeout(async () => {
           try {
             const generated = lastCard.card;
+            // Ensure we use the correct typeId and rarityId from the generated card
+            const finalTypeId = generated.typeId || cardOptionsRef.current.typeId;
+            const finalRarityId = generated.rarityId || cardOptionsRef.current.rarityId;
+            
             const cardEditorState = {
               name: generated.name || '',
               subname: generated.subname || '',
@@ -221,16 +225,16 @@ const BoosterClientPage: FC = () => {
               move2: (!!generated?.hasMove2 && generated.move2) ? { name: generated.move2.name, description: generated.move2.description, damageAmount: generated.move2.damageAmount ?? '', damageModifier: generated.move2.damageModifier || undefined, energyCost: generated.move2.energyCost || [] } : { name: '', description: '', damageAmount: '', energyCost: [] },
               baseSetId: cardOptionsRef.current.baseSetId,
               supertypeId: generated.supertypeId || cardOptionsRef.current.supertypeId,
-              typeId: generated.typeId || cardOptionsRef.current.typeId,
+              typeId: finalTypeId,
               subtypeId: generated.subtypeId || cardOptionsRef.current.subtypeId,
-              rarityId: generated.rarityId || cardOptionsRef.current.rarityId,
+              rarityId: finalRarityId,
               variationId: generated.variationId || cardOptionsRef.current.variationId,
               weaknessTypeId: generated.weaknessTypeId || cardOptionsRef.current.weaknessTypeId,
               resistanceTypeId: generated.resistanceTypeId || cardOptionsRef.current.resistanceTypeId,
               setIconId: cardOptionsRef.current.setIconId,
-              typeImgId: cardOptionsRef.current.typeImgId,
+              typeImgId: finalTypeId, // Use the same type ID for the type image
               rotationIconId: cardOptionsRef.current.rotationIconId,
-              rarityIconId: cardOptionsRef.current.rarityIconId,
+              rarityIconId: finalRarityId, // Use the rarity ID for the rarity icon
             };
 
             await fetch(`/api/cards/${lastCard.createdCardId}`, {
