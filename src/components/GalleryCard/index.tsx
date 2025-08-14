@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useEffect, useState } from 'react';
+import { FC, useEffect, useState, useContext } from 'react';
 import { 
   Box, 
   Card, 
@@ -19,10 +19,13 @@ import {
 } from '@mui/material';
 import { Share as ShareIcon, Visibility as VisibilityIcon, FavoriteBorder as FavoriteBorderIcon, Favorite as FavoriteIcon, ChatBubbleOutline as CommentIcon } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
-import { CardOptionsProvider } from '@cardEditor/cardOptions';
+import { CardOptionsProvider, useCardOptions, useCardRelations } from '@cardEditor/cardOptions';
 import { CardOptionsContext } from '@cardEditor/cardOptions/Context';
+import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
 import { useUser } from '@stackframe/stack';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
+
+
 
 interface UserCard {
   id: number;
@@ -73,7 +76,7 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
 
   useEffect(() => {
     if (card.cardEditorState) {
-      console.log('Using cardEditorState for:', card.name, 'rarity:', card.cardEditorState.rarityId);
+      console.log(`[${card.name}] Using cardEditorState - Rarity: ${card.rarity} (ID: ${card.cardEditorState.rarityId}), Type: ${card.type} (ID: ${card.cardEditorState.typeId})`);
       
       // Check if the cardEditorState has incorrect rarity or type data
       const isCharacterRare = card.rarity === 'Character Rare';
@@ -101,7 +104,10 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
           typeId: correctedTypeId,
           typeImgId: correctedTypeId, // Fix type image as well
           rarityIconId: isCharacterRare ? 8 : card.cardEditorState.rarityIconId,
+          subtypeId: 1, // Force Basic subtype which supports Character Rare for most types
         };
+        
+        console.log(`[${card.name}] CORRECTED: Rarity ${card.cardEditorState.rarityId} → ${correctedState.rarityId}, Type ${card.cardEditorState.typeId} → ${correctedState.typeId}, Subtype: ${correctedState.subtypeId}`);
         
         setCardState(correctedState);
       } else {
@@ -357,8 +363,10 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
           }}
         >
           {cardState ? (
-            <CardOptionsProvider initialState={cardState}>
-              <CardDisplay showFrame={true} disableParallax={true} />
+            <CardOptionsProvider key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} initialState={cardState}>
+              <CardStylesProvider>
+                <CardDisplay showFrame={true} disableParallax={true} />
+              </CardStylesProvider>
             </CardOptionsProvider>
           ) : (
             <Box
