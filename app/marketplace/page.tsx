@@ -6,6 +6,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useUser } from '@stackframe/stack';
+import { CardOptionsProvider } from '@cardEditor/cardOptions';
+import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
+import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
+import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 
 type Listing = {
   id: number;
@@ -18,6 +22,98 @@ type Listing = {
   cardType: string;
   primaryImage?: string;
   primaryThumb?: string;
+  // Extended card data for CardDisplay
+  cardSupertype?: string;
+  cardSubtype?: string;
+  cardRarity?: string;
+  cardHitpoints?: number;
+  cardIllustrator?: string;
+  cardNumber?: string;
+  cardTotalInSet?: string;
+  cardEditorState?: any;
+  cardImageData?: {
+    dataUrl?: string;
+    generated?: string[];
+    thumbs?: string[];
+  };
+};
+
+// Helper function to create card state from listing data
+const createCardStateFromListing = (listing: Listing): any | null => {
+  if (!listing.cardName || !listing.cardType) return null;
+
+  // Use existing card editor state if available
+  if (listing.cardEditorState) {
+    const isCharacterRare = listing.cardRarity === 'Character Rare';
+    const hasWrongRarity = isCharacterRare && listing.cardEditorState.rarityId !== 8;
+    const hasWrongType = listing.cardEditorState.typeId === 11 && listing.cardType !== 'Colorless';
+    
+    if (hasWrongRarity || hasWrongType) {
+      const getTypeIdFromName = (typeName: string): number => {
+        const typeMap: Record<string, number> = {
+          'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
+          'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+        };
+        return typeMap[typeName] || 1;
+      };
+      
+      const correctedTypeId = getTypeIdFromName(listing.cardType);
+      
+      return {
+        ...listing.cardEditorState,
+        rarityId: isCharacterRare ? 8 : listing.cardEditorState.rarityId,
+        typeId: correctedTypeId,
+        typeImgId: correctedTypeId,
+        rarityIconId: isCharacterRare ? 8 : listing.cardEditorState.rarityIconId,
+        subtypeId: 1, // Force Basic subtype for compatibility
+      };
+    }
+    
+    return listing.cardEditorState;
+  }
+
+  // Create basic state from available listing data
+  const getTypeIdFromName = (typeName: string): number => {
+    const typeMap: Record<string, number> = {
+      'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
+      'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+    };
+    return typeMap[typeName] || 1;
+  };
+  
+  const getRarityIdFromName = (rarityName?: string): number => {
+    if (rarityName === 'Character Rare') return 8;
+    return 1; // Default to common
+  };
+  
+  const typeId = getTypeIdFromName(listing.cardType);
+  const rarityId = getRarityIdFromName(listing.cardRarity);
+  
+  return {
+    name: listing.cardName,
+    hitpoints: listing.cardHitpoints || 100,
+    supertypeId: 1, // Pokemon
+    typeId: typeId,
+    subtypeId: 1, // Basic
+    rarityId: rarityId,
+    rarityIconId: rarityId,
+    typeImgId: typeId,
+    hasAbility: false,
+    hasMove2: false,
+    baseSetId: 1,
+    illustrator: listing.cardIllustrator || 'PlayMore TCG',
+    cardNumber: listing.cardNumber || '001',
+    totalInSet: listing.cardTotalInSet || '150',
+    dexEntry: '',
+    dexStats: '',
+    setIconId: 1,
+    rotationIconId: 1,
+    ...(listing.cardImageData?.generated?.[0] && {
+      backgroundImg: {
+        src: listing.cardImageData.generated[0]
+      }
+    })
+  };
 };
 
 export default function MarketplacePage() {
@@ -216,11 +312,30 @@ export default function MarketplacePage() {
                     sx={{ position: 'relative', cursor: 'pointer', '&:hover .viewHint, &:focus-visible .viewHint': { opacity: 1, transform: 'translateY(0)' } }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#f8f9fa', position: 'relative' }}>
-                      {l.primaryImage ? (
-                        <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />
-                      ) : (
-                        <div style={{ width: 200, height: 280, background: '#eee', borderRadius: 8 }} />
-                      )}
+                      {(() => {
+                        const cardState = createCardStateFromListing(l);
+                        if (cardState) {
+                          return (
+                            <div style={{ 
+                              width: 200, 
+                              aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
+                              position: 'relative'
+                            }}>
+                              <CardOptionsProvider initialState={cardState}>
+                                <CardStylesProvider>
+                                  <CardDisplay showFrame={true} disableParallax={true} />
+                                </CardStylesProvider>
+                              </CardOptionsProvider>
+                            </div>
+                          );
+                        }
+                        
+                        if (l.primaryImage) {
+                          return <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />;
+                        }
+                        
+                        return <div style={{ width: 200, height: 280, background: '#eee', borderRadius: 8 }} />;
+                      })()}
                       <Box sx={{ position: 'absolute', top: 12, left: 12, bgcolor: 'success.main', color: 'success.contrastText', px: 1, py: 0.5, borderRadius: 1, fontSize: 12, fontWeight: 700 }}>
                         {l.priceCredits} credits
                       </Box>
