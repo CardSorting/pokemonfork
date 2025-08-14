@@ -83,23 +83,25 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ className })
   return (
     <Box className={className}>
       <Tooltip title="Notifications">
-        <NotificationIconButton
-          onClick={handleClick}
-          disabled={loading}
-          aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
-        >
-          <NotificationBadge
-            badgeContent={unreadCount > 99 ? '99+' : unreadCount}
-            invisible={unreadCount === 0}
-            max={99}
+        <span>
+          <NotificationIconButton
+            onClick={handleClick}
+            disabled={loading}
+            aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
           >
-            {unreadCount > 0 ? (
-              <NotificationsIcon />
-            ) : (
-              <NotificationsNoneIcon />
-            )}
-          </NotificationBadge>
-        </NotificationIconButton>
+            <NotificationBadge
+              badgeContent={unreadCount > 99 ? '99+' : unreadCount}
+              invisible={unreadCount === 0}
+              max={99}
+            >
+              {unreadCount > 0 ? (
+                <NotificationsIcon />
+              ) : (
+                <NotificationsNoneIcon />
+              )}
+            </NotificationBadge>
+          </NotificationIconButton>
+        </span>
       </Tooltip>
     </Box>
   );
