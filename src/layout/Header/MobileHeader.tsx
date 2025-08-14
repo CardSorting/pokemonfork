@@ -2,6 +2,9 @@ import { FC, useEffect, useMemo, useState } from 'react';
 import HamburgerIcon from '@mui/icons-material/Menu';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import CollectionsIcon from '@mui/icons-material/Collections';
+import StorefrontIcon from '@mui/icons-material/Storefront';
+import PaymentIcon from '@mui/icons-material/Payment';
 import {
   AppBar,
   Box,
@@ -96,15 +99,21 @@ const AuthenticatedMobileHeader: FC = () => {
                 </ListItemButton>
                 <ListItemButton component={Link} href={Routes.Gallery} onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>
-                    <AccountCircleIcon />
+                    <CollectionsIcon />
                   </ListItemIcon>
                     <ListItemText primary="My Collection" />
                 </ListItemButton>
                 <ListItemButton component={Link} href={'/marketplace'} onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>
-                    <AccountCircleIcon />
+                    <StorefrontIcon />
                   </ListItemIcon>
                   <ListItemText primary="Marketplace" />
+                </ListItemButton>
+                <ListItemButton component={Link} href={'/credits'} onClick={() => setMenuOpen(false)}>
+                  <ListItemIcon>
+                    <PaymentIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Buy Credits" />
                 </ListItemButton>
                 <ListItemButton component={Link} href={user?.id ? (username ? Routes.Profile(username) : Routes.Profile(user.id)) : Routes.Gallery} onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>
@@ -170,6 +179,15 @@ const SimpleMobileHeader: FC = () => {
             </AppBar>
           </Box>
           <List sx={{ py: 0 }}>
+            <ListItemButton component={Link} href={Routes.BoosterPacks} onClick={() => setMenuOpen(false)} sx={{ my: 1, borderRadius: 1, backgroundColor: 'primary.main' }}>
+              <ListItemText primary={<Typography fontWeight={700}>Browse Packs</Typography>} />
+            </ListItemButton>
+            <ListItemButton component={Link} href={'/credits'} onClick={() => setMenuOpen(false)}>
+              <ListItemIcon>
+                <PaymentIcon />
+              </ListItemIcon>
+              <ListItemText primary="Buy Credits" />
+            </ListItemButton>
             <ListItemButton component={Link} href={Routes.Login}>
               <ListItemIcon>
                 <AccountCircleIcon />

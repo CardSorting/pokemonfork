@@ -1,0 +1,89 @@
+# PayPal Integration Setup
+
+This guide explains how to set up PayPal integration for the marketplace and credit purchase system.
+
+## Environment Variables Required
+
+Add these environment variables to your `.env.local` or `.env` file:
+
+```bash
+# PayPal Configuration
+# For development, use PayPal Sandbox credentials
+# For production, use live PayPal credentials
+NEXT_PUBLIC_PAYPAL_CLIENT_ID="your_paypal_client_id"
+PAYPAL_CLIENT_ID="your_paypal_client_id" 
+PAYPAL_CLIENT_SECRET="your_paypal_client_secret"
+```
+
+## PayPal Developer Account Setup
+
+1. Go to [PayPal Developer Dashboard](https://developer.paypal.com/)
+2. Sign in with your PayPal account
+3. Create a new application:
+   - For development: Select "Sandbox"
+   - For production: Select "Live"
+4. Copy the Client ID and Client Secret
+5. Add your return URLs (adjust the domain for your deployment):
+   - Return URL: `https://yourdomain.com/marketplace?payment=success`
+   - Cancel URL: `https://yourdomain.com/marketplace?payment=cancelled`
+
+## Features Implemented
+
+### Marketplace with USD Pricing
+- Marketplace now displays prices in USD instead of credits
+- PayPal checkout integration for purchasing cards
+- Secure payment processing with order verification
+
+### Credit Purchase System
+- Multiple credit packages with bonus credits for bulk purchases
+- PayPal integration for credit purchases
+- Automatic credit balance updates after successful payment
+- Clickable credits chip in header that takes users to purchase page
+
+### Database Changes
+- Added `price_usd` column to `marketplace_listings` table
+- Added `paypal_transactions` table to track all PayPal payments
+- Maintains backward compatibility with existing credit system for boosters
+
+## Credit Pricing Structure
+
+- **Conversion Rate**: 25 credits = $0.25 (1 credit = $0.01)
+- **Booster Packs**: Cost 25 credits each (25 cents)
+- **Credit Packages**:
+  - Starter Pack: 100 credits + 0 bonus = $0.99
+  - Value Pack: 250 credits + 25 bonus = $2.25 (most popular)
+  - Premium Pack: 500 credits + 75 bonus = $4.25 
+  - Mega Pack: 1000 credits + 200 bonus = $7.99
+
+## API Endpoints
+
+### PayPal Marketplace Purchase
+- `POST /api/paypal/create-order` - Create PayPal order for marketplace item
+- `POST /api/paypal/capture-order` - Capture payment and transfer ownership
+
+### PayPal Credit Purchase  
+- `POST /api/paypal/create-credit-order` - Create PayPal order for credit package
+- `POST /api/paypal/capture-credit-order` - Capture payment and add credits
+
+## Testing
+
+1. Use PayPal Sandbox for development testing
+2. Create test buyer accounts in PayPal Sandbox
+3. Test both marketplace purchases and credit purchases
+4. Verify database transactions are created correctly
+5. Test error handling for failed payments
+
+## Security Features
+
+- Order verification before payment capture
+- Atomic database transactions
+- Price validation to prevent tampering
+- Secure PayPal webhook handling
+- Proper error handling and rollback
+
+## Migration Notes
+
+- Existing marketplace listings have been migrated to include USD pricing
+- Credit system remains unchanged for booster functionality
+- All prices are displayed in USD in the frontend
+- Backend maintains both credit and USD values for compatibility

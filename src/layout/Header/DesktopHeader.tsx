@@ -86,6 +86,17 @@ const AuthenticatedDesktopHeader: FC = () => {
         >
           Marketplace
         </Button>
+        <Button
+          component={NextLink}
+          href={'/credits'}
+          color="inherit"
+          sx={{
+            textTransform: 'none',
+            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+          }}
+        >
+          Buy Credits
+        </Button>
         {user && (
           <Button
             component={NextLink}
@@ -102,7 +113,20 @@ const AuthenticatedDesktopHeader: FC = () => {
         {user ? (
           <>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mr: 1 }}>
-              <Chip id="header-credits-chip" size="small" label={<CreditsLabel />} color="default" sx={{ bgcolor: 'rgba(255,255,255,0.15)', color: 'white' }} />
+              <Chip 
+                id="header-credits-chip" 
+                size="small" 
+                label={<CreditsLabel />} 
+                color="default" 
+                clickable
+                component={NextLink}
+                href="/credits"
+                sx={{ 
+                  bgcolor: 'rgba(255,255,255,0.15)', 
+                  color: 'white',
+                  '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' }
+                }} 
+              />
             </Stack>
             <Button
               onClick={handleAvatarClick}

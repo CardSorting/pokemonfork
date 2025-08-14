@@ -22,6 +22,7 @@ export async function GET(
         id: marketplaceListings.id,
         cardId: marketplaceListings.cardId,
         priceCredits: marketplaceListings.priceCredits,
+        priceUsd: marketplaceListings.priceUsd,
         status: marketplaceListings.status,
         sellerUserId: marketplaceListings.sellerUserId,
         buyerUserId: marketplaceListings.buyerUserId,

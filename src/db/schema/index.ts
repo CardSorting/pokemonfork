@@ -6,3 +6,4 @@ export * from './credit-transactions';
 export * from './follows';
 export * from './card-social';
 export * from './marketplace';
+export * from './paypal-transactions';

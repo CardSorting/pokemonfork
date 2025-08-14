@@ -15,6 +15,7 @@ type Listing = {
   id: number;
   cardId: number;
   priceCredits: number;
+  priceUsd: string;
   sellerUserId: string;
   sellerUsername?: string;
   createdAt: string;
@@ -294,7 +295,7 @@ export default function MarketplacePage() {
                 <Card sx={{ transition: 'transform 0.2s ease, box-shadow 0.2s ease', '&:hover': { transform: 'translateY(-4px)', boxShadow: 6 } }}>
                   <CardActionArea
                     onClick={() => router.push(`/marketplace/${l.id}`)}
-                    aria-label={`View ${l.cardName} listing for ${l.priceCredits} credits`}
+                    aria-label={`View ${l.cardName} listing for $${parseFloat(l.priceUsd).toFixed(2)}`}
                     sx={{ position: 'relative', cursor: 'pointer', '&:hover .viewHint, &:focus-visible .viewHint': { opacity: 1, transform: 'translateY(0)' } }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#f8f9fa', position: 'relative' }}>
@@ -325,7 +326,7 @@ export default function MarketplacePage() {
                         return <div style={{ width: 200, height: 280, background: '#eee', borderRadius: 8 }} />;
                       })()}
                       <Box sx={{ position: 'absolute', top: 12, left: 12, bgcolor: 'success.main', color: 'success.contrastText', px: 1, py: 0.5, borderRadius: 1, fontSize: 12, fontWeight: 700 }}>
-                        {l.priceCredits} credits
+                        ${parseFloat(l.priceUsd).toFixed(2)}
                       </Box>
                     </div>
                     <CardContent>
@@ -369,7 +370,7 @@ export default function MarketplacePage() {
       <Dialog open={buyDialog.open} onClose={() => !buyDialog.busy && setBuyDialog({ open: false, listing: null, busy: false })}>
         <DialogTitle>Confirm Purchase</DialogTitle>
         <DialogContent>
-          <Typography variant="body2">Buy {buyDialog.listing?.cardName} for {buyDialog.listing?.priceCredits} credits?</Typography>
+          <Typography variant="body2">Buy {buyDialog.listing?.cardName} for ${buyDialog.listing ? parseFloat(buyDialog.listing.priceUsd).toFixed(2) : '0.00'}?</Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setBuyDialog({ open: false, listing: null, busy: false })} disabled={buyDialog.busy}>Cancel</Button>

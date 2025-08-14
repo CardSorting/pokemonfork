@@ -17,6 +17,8 @@ import Routes from '@routes';
 import { useUser } from '@stackframe/stack';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import PayPalProvider from '../../../src/components/PayPalProvider';
+import PayPalButton from '../../../src/components/PayPalButton';
 
 export default function ListingDetailPage() {
   const params = useParams();
@@ -198,6 +200,7 @@ export default function ListingDetailPage() {
   const recentCarousel = createCarouselControls();
 
   return (
+    <PayPalProvider>
     <Container maxWidth="lg" sx={{ py: 4 }}>
       {listing && (
         <Head>
@@ -277,7 +280,7 @@ export default function ListingDetailPage() {
               <Typography variant="h5" fontWeight={700}>{listing.cardName}</Typography>
               <Stack direction="row" spacing={1} alignItems="center">
                 <Chip size="small" label={listing.cardType} />
-                <Chip size="small" color="success" label={`${listing.priceCredits} credits`} />
+                <Chip size="small" color="success" label={`$${parseFloat(listing.priceUsd || '0').toFixed(2)}`} />
                 <Tooltip title="Share">
                   <IconButton size="small" onClick={() => navigator?.clipboard?.writeText(window.location.href)} aria-label="Copy product link">
                     <ShareIcon fontSize="small" />
@@ -316,7 +319,7 @@ export default function ListingDetailPage() {
                 </Typography>
               </Stack>
               <Stack spacing={1}>
-                <Typography variant="h4" sx={{ fontWeight: 800 }}>{listing.priceCredits} credits</Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800 }}>${parseFloat(listing.priceUsd || '0').toFixed(2)}</Typography>
                 <Chip size="small" color="error" label="Only 1 left in stock" sx={{ width: 'fit-content' }} />
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
                   <Button size="large" variant="contained" onClick={() => setBuyDialog({ open: true, busy: false })} startIcon={<BoltIcon />}>Buy Now</Button>
@@ -392,7 +395,7 @@ export default function ListingDetailPage() {
             zIndex: 1200,
           }}
         >
-          <Typography variant="subtitle1" fontWeight={800}>{listing.priceCredits} credits</Typography>
+          <Typography variant="subtitle1" fontWeight={800}>${parseFloat(listing.priceUsd || '0').toFixed(2)}</Typography>
           <Button variant="contained" size="large" onClick={() => setBuyDialog({ open: true, busy: false })} startIcon={<BoltIcon />}>Buy Now</Button>
         </Box>
       )}
@@ -420,7 +423,7 @@ export default function ListingDetailPage() {
                     </Box>
                     <CardContent>
                       <Typography variant="body2" fontWeight={700} noWrap>{l.cardName}</Typography>
-                      <Typography variant="caption" color="text.secondary">{l.priceCredits} credits</Typography>
+                      <Typography variant="caption" color="text.secondary">${parseFloat(l.priceUsd || '0').toFixed(2)}</Typography>
                     </CardContent>
                   </CardActionArea>
                 </Card>
@@ -453,7 +456,7 @@ export default function ListingDetailPage() {
                     </Box>
                     <CardContent>
                       <Typography variant="body2" fontWeight={700} noWrap>{l.cardName}</Typography>
-                      <Typography variant="caption" color="text.secondary">{l.priceCredits} credits</Typography>
+                      <Typography variant="caption" color="text.secondary">${parseFloat(l.priceUsd || '0').toFixed(2)}</Typography>
                     </CardContent>
                   </CardActionArea>
                 </Card>
@@ -463,39 +466,34 @@ export default function ListingDetailPage() {
         </Box>
       )}
 
-      <Dialog open={buyDialog.open} onClose={() => !buyDialog.busy && setBuyDialog({ open: false, busy: false })}>
-        <DialogTitle>Confirm Purchase</DialogTitle>
+      <Dialog open={buyDialog.open} onClose={() => !buyDialog.busy && setBuyDialog({ open: false, busy: false })} maxWidth="sm" fullWidth>
+        <DialogTitle>Complete Purchase</DialogTitle>
         <DialogContent>
-          <Typography variant="body2">Buy {listing?.cardName} for {listing?.priceCredits} credits?</Typography>
+          <Stack spacing={2}>
+            <Typography variant="body1">
+              Buy <strong>{listing?.cardName}</strong> for <strong>${listing ? parseFloat(listing.priceUsd || '0').toFixed(2) : '0.00'}</strong>
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Pay securely with PayPal. You'll receive the card in your collection immediately after payment.
+            </Typography>
+            {listing && (
+              <PayPalButton
+                amount={parseFloat(listing.priceUsd || '0').toFixed(2)}
+                listingId={listing.id}
+                onSuccess={() => {
+                  setBuyDialog({ open: false, busy: false });
+                  router.push('/marketplace?purchase=success');
+                }}
+                onError={(error) => {
+                  console.error('Purchase error:', error);
+                  setBuyDialog({ open: false, busy: false });
+                }}
+              />
+            )}
+          </Stack>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setBuyDialog({ open: false, busy: false })} disabled={buyDialog.busy}>Cancel</Button>
-          <Button
-            variant="contained"
-            onClick={async () => {
-              setBuyDialog(prev => ({ ...prev, busy: true }));
-              try {
-                const res = await fetch(`/api/marketplace/${id}`, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ action: 'buy' }),
-                });
-                if (res.ok) {
-                  setBuyDialog({ open: false, busy: false });
-                  router.push('/marketplace');
-                } else {
-                  const d = await res.json().catch(() => ({}));
-                  alert(d?.error || 'Purchase failed');
-                  setBuyDialog({ open: false, busy: false });
-                }
-              } catch {
-                setBuyDialog({ open: false, busy: false });
-              }
-            }}
-            disabled={buyDialog.busy}
-          >
-            {buyDialog.busy ? 'Processing…' : 'Buy'}
-          </Button>
         </DialogActions>
       </Dialog>
 
@@ -524,6 +522,7 @@ export default function ListingDetailPage() {
         </DialogContent>
       </Dialog>
     </Container>
+    </PayPalProvider>
   );
 }
 

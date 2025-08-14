@@ -1,4 +1,4 @@
-import { pgTable, serial, integer, varchar, timestamp, index } from 'drizzle-orm/pg-core';
+import { pgTable, serial, integer, varchar, timestamp, index, decimal } from 'drizzle-orm/pg-core';
 import { cards } from './cards';
 import { users } from './users';
 
@@ -9,6 +9,7 @@ export const marketplaceListings = pgTable(
     cardId: integer('card_id').notNull().references(() => cards.id),
     sellerUserId: varchar('seller_user_id', { length: 255 }).notNull().references(() => users.userId),
     priceCredits: integer('price_credits').notNull(),
+    priceUsd: decimal('price_usd', { precision: 10, scale: 2 }).notNull(),
     status: varchar('status', { length: 32 }).notNull().default('active'), // active | sold | canceled
     buyerUserId: varchar('buyer_user_id', { length: 255 }).references(() => users.userId),
     soldAt: timestamp('sold_at'),
