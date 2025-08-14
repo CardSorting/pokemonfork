@@ -64,7 +64,7 @@ export const cardQueries = {
       .offset(safeOffset);
   },
 
-  // Get summary list of cards (minimal columns for listing)
+  // Get summary list of cards (minimal columns for listing, but include cardEditorState for rendering)
   getAllSummary: async (filters?: {
     isPublic?: boolean;
     userId?: string;
@@ -82,6 +82,14 @@ export const cardQueries = {
     createdAt: Date | null;
     primaryImage: string | null;
     primaryThumb: string | null;
+    cardEditorState: any;
+    imageData: any;
+    illustrator: string | null;
+    description: string | null;
+    dexStats: string | null;
+    dexEntry: string | null;
+    ability: any;
+    moves: any;
   }>> => {
     const conditions: any[] = [];
     if (filters?.isPublic !== undefined) {
@@ -105,6 +113,15 @@ export const cardQueries = {
         // For now, we no longer rely on stored image data - cards will be rendered dynamically
         primaryImage: sql<string>`null`,
         primaryThumb: sql<string>`null`,
+        // Include fields needed for card rendering
+        cardEditorState: sql<any>`${cards.cardEditorState}`,
+        imageData: sql<any>`${cards.imageData}`,
+        illustrator: sql<string | null>`${cards.illustrator}`,
+        description: sql<string | null>`${cards.description}`,
+        dexStats: sql<string | null>`${cards.dexStats}`,
+        dexEntry: sql<string | null>`${cards.dexEntry}`,
+        ability: sql<any>`${cards.ability}`,
+        moves: sql<any>`${cards.moves}`,
       })
       .from(cards);
 
@@ -162,6 +179,14 @@ export const cardQueries = {
     isPublic: boolean | null;
     createdAt: Date | null;
     primaryImage: string | null;
+    cardEditorState: any;
+    imageData: any;
+    illustrator: string | null;
+    description: string | null;
+    dexStats: string | null;
+    dexEntry: string | null;
+    ability: any;
+    moves: any;
   }>> => {
     const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
     const safeOffset = Math.max(0, Math.floor(offset));
@@ -177,6 +202,15 @@ export const cardQueries = {
         isPublic: cards.isPublic,
         createdAt: cards.createdAt,
         primaryImage: sql<string>`null`,
+        // Include fields needed for card rendering
+        cardEditorState: sql<any>`${cards.cardEditorState}`,
+        imageData: sql<any>`${cards.imageData}`,
+        illustrator: sql<string | null>`${cards.illustrator}`,
+        description: sql<string | null>`${cards.description}`,
+        dexStats: sql<string | null>`${cards.dexStats}`,
+        dexEntry: sql<string | null>`${cards.dexEntry}`,
+        ability: sql<any>`${cards.ability}`,
+        moves: sql<any>`${cards.moves}`,
       })
       .from(cards)
       .where(

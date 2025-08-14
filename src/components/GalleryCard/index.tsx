@@ -42,6 +42,13 @@ interface UserCard {
   };
   cardEditorState?: any;
   createdAt: string;
+  // Additional optional properties that may exist in database
+  illustrator?: string;
+  description?: string;
+  dexStats?: string;
+  dexEntry?: string;
+  ability?: any;
+  moves?: any;
 }
 
 interface GalleryCardProps {
@@ -68,18 +75,93 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
     if (card.cardEditorState) {
       setCardState(card.cardEditorState);
     } else {
-      // Fallback for older cards
+      // Fallback for older cards - map type strings to IDs
+      const getTypeIdFromName = (typeName: string): number => {
+        const typeMap: Record<string, number> = {
+          'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
+          'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+        };
+        return typeMap[typeName] || 11; // Default to Colorless
+      };
+
+      const getSupertypeIdFromName = (supertypeName: string): number => {
+        return supertypeName === 'Trainer' ? 2 : supertypeName === 'Energy' ? 3 : 1; // Default to Pokemon
+      };
+
+      const getSubtypeIdFromName = (subtypeName?: string): number => {
+        if (!subtypeName) return 1; // Basic
+        const subtypeMap: Record<string, number> = {
+          'Basic': 1, 'Stage 1': 2, 'Stage 2': 3, 'Baby': 4, 'Restored': 5,
+          'Level-Up': 6, 'MEGA': 7, 'BREAK': 8, 'GX': 9, 'TAG TEAM': 10,
+          'V': 11, 'VMAX': 12, 'VSTAR': 13
+        };
+        return subtypeMap[subtypeName] || 1;
+      };
+
+      const getRarityIdFromName = (rarityName?: string): number => {
+        if (!rarityName) return 1;
+        const rarityMap: Record<string, number> = {
+          'Common': 1, 'Uncommon': 2, 'Rare': 3, 'Rare Holo': 4, 
+          'Rare Holo EX': 5, 'Rare Holo GX': 6, 'Rare Holo V': 7,
+          'Rare Holo VMAX': 8, 'Rare Secret': 9
+        };
+        return rarityMap[rarityName] || 1;
+      };
+
       setCardState({
-        name: card.name,
-        hitpoints: card.hitpoints || 100,
-        supertypeId: 1,
-        typeId: 11,
-        subtypeId: 1,
+        name: card.name || '',
+        subname: '',
+        backgroundImg: card.imageData?.generated?.[0] ? { src: card.imageData.generated[0] } : undefined,
+        imgLayer1: undefined,
+        imgLayer2: undefined,
+        customSetIconSrc: undefined,
+        prevolveImgSrc: undefined,
+        customTypeImgSrc: undefined,
+        typeImgAmount: 1,
+        cardNumber: '',
+        totalInSet: '',
+        hitpoints: card.hitpoints?.toString() || '100',
+        illustrator: card.illustrator || 'PlayMore TCG',
+        weaknessAmount: 2,
+        resistanceAmount: 30,
+        retreatCost: 1,
+        prevolveName: undefined,
+        dexStats: card.dexStats || '',
+        dexEntry: card.dexEntry || '',
+        description: card.description || '',
+        hasAbility: !!card.ability,
+        ability: {
+          name: card.ability?.name || '',
+          description: card.ability?.description || '',
+        },
+        move1: {
+          name: (card.moves as any)?.move1?.name || '',
+          description: (card.moves as any)?.move1?.description || '',
+          damageAmount: (card.moves as any)?.move1?.damage || '',
+          damageModifier: undefined,
+          energyCost: (card.moves as any)?.move1?.energyCost || [],
+        },
+        hasMove2: !!(card.moves as any)?.move2,
+        move2: {
+          name: (card.moves as any)?.move2?.name || '',
+          description: (card.moves as any)?.move2?.description || '',
+          damageAmount: (card.moves as any)?.move2?.damage || '',
+          damageModifier: undefined,
+          energyCost: (card.moves as any)?.move2?.energyCost || [],
+        },
+        // Map actual card data to IDs
         baseSetId: 1,
-        illustrator: 'PlayMore TCG',
-        ...(card.imageData?.generated?.[0] && {
-          backgroundImg: { src: card.imageData.generated[0] },
-        }),
+        supertypeId: getSupertypeIdFromName(card.supertype),
+        typeId: getTypeIdFromName(card.type),
+        subtypeId: getSubtypeIdFromName(card.subtype),
+        rarityId: getRarityIdFromName(card.rarity),
+        variationId: undefined,
+        weaknessTypeId: undefined,
+        resistanceTypeId: undefined,
+        setIconId: 1,
+        rotationIconId: 1,
+        rarityIconId: getRarityIdFromName(card.rarity),
+        typeImgId: getTypeIdFromName(card.type),
       });
     }
   }, [card]);
