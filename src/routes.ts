@@ -11,6 +11,7 @@ const Routes = {
     BoosterPacks: '/booster/packs',
   Gallery: '/gallery',
   Profile: (username: string) => `/u/${encodeURIComponent(username)}`,
+  Admin: '/admin',
   // Stack Auth handler routes
   Login: '/handler/sign-in',
   PrivacyPolicy: '/privacy-policy',

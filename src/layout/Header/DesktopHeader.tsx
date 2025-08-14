@@ -26,6 +26,13 @@ const AuthenticatedDesktopHeader: FC = () => {
     await user?.signOut();
   };
 
+  // Check if user is admin [[memory:6236774]]
+  const isAdmin = useMemo(() => {
+    if (!user) return false;
+    return user.primaryEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL || 
+           user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  }, [user]);
+
   // Load DB username for current user (to avoid fallback to email/displayName)
   useEffect(() => {
     let active = true;
@@ -110,6 +117,19 @@ const AuthenticatedDesktopHeader: FC = () => {
             Profile
           </Button>
         )}
+        {isAdmin && (
+          <Button
+            component={NextLink}
+            href={Routes.Admin}
+            color="inherit"
+            sx={{
+              textTransform: 'none',
+              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+            }}
+          >
+            Admin
+          </Button>
+        )}
         {user ? (
           <>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mr: 1 }}>
@@ -170,6 +190,15 @@ const AuthenticatedDesktopHeader: FC = () => {
               >
                 <Typography variant="body2">Profile</Typography>
               </MenuItem>
+              {isAdmin && (
+                <MenuItem
+                  component={NextLink}
+                  href={Routes.Admin}
+                  onClick={handleClose}
+                >
+                  <Typography variant="body2">Admin</Typography>
+                </MenuItem>
+              )}
               <MenuItem onClick={handleSignOut}>
                 <Typography variant="body2">Sign Out</Typography>
               </MenuItem>
