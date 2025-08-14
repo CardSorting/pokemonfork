@@ -20,57 +20,16 @@ type Listing = {
   createdAt: string;
   cardName: string;
   cardType: string;
+  cardSubtype?: string;
+  cardSupertype?: string;
+  cardRarity?: string;
   primaryImage?: string;
   primaryThumb?: string;
-  // Extended card data for CardDisplay
-  cardSupertype?: string;
-  cardSubtype?: string;
-  cardRarity?: string;
-  cardHitpoints?: number;
-  cardIllustrator?: string;
-  cardNumber?: string;
-  cardTotalInSet?: string;
-  cardEditorState?: any;
-  cardImageData?: {
-    dataUrl?: string;
-    generated?: string[];
-    thumbs?: string[];
-  };
 };
 
 // Helper function to create card state from listing data
 const createCardStateFromListing = (listing: Listing): any | null => {
   if (!listing.cardName || !listing.cardType) return null;
-
-  // Use existing card editor state if available
-  if (listing.cardEditorState) {
-    const isCharacterRare = listing.cardRarity === 'Character Rare';
-    const hasWrongRarity = isCharacterRare && listing.cardEditorState.rarityId !== 8;
-    const hasWrongType = listing.cardEditorState.typeId === 11 && listing.cardType !== 'Colorless';
-    
-    if (hasWrongRarity || hasWrongType) {
-      const getTypeIdFromName = (typeName: string): number => {
-        const typeMap: Record<string, number> = {
-          'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
-          'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
-        };
-        return typeMap[typeName] || 1;
-      };
-      
-      const correctedTypeId = getTypeIdFromName(listing.cardType);
-      
-      return {
-        ...listing.cardEditorState,
-        rarityId: isCharacterRare ? 8 : listing.cardEditorState.rarityId,
-        typeId: correctedTypeId,
-        typeImgId: correctedTypeId,
-        rarityIconId: isCharacterRare ? 8 : listing.cardEditorState.rarityIconId,
-        subtypeId: 1, // Force Basic subtype for compatibility
-      };
-    }
-    
-    return listing.cardEditorState;
-  }
 
   // Create basic state from available listing data
   const getTypeIdFromName = (typeName: string): number => {
@@ -81,36 +40,55 @@ const createCardStateFromListing = (listing: Listing): any | null => {
     return typeMap[typeName] || 1;
   };
   
+  const getSupertypeIdFromName = (supertypeName?: string): number => {
+    const supertypeMap: Record<string, number> = {
+      'Pokémon': 1, 'Pokemon': 1, 'Trainer': 2, 'Energy': 3
+    };
+    return supertypeMap[supertypeName || 'Pokemon'] || 1;
+  };
+  
+  const getSubtypeIdFromName = (subtypeName?: string): number => {
+    if (!subtypeName) return 1; // Basic
+    const subtypeMap: Record<string, number> = {
+      'Basic': 1, 'Stage 1': 2, 'Stage 2': 3, 'Item': 4, 'Supporter': 5, 'Stadium': 6
+    };
+    return subtypeMap[subtypeName] || 1;
+  };
+  
   const getRarityIdFromName = (rarityName?: string): number => {
     if (rarityName === 'Character Rare') return 8;
+    if (rarityName === 'Rare') return 3;
+    if (rarityName === 'Uncommon') return 2;
     return 1; // Default to common
   };
   
   const typeId = getTypeIdFromName(listing.cardType);
+  const supertypeId = getSupertypeIdFromName(listing.cardSupertype);
+  const subtypeId = getSubtypeIdFromName(listing.cardSubtype);
   const rarityId = getRarityIdFromName(listing.cardRarity);
   
   return {
     name: listing.cardName,
-    hitpoints: listing.cardHitpoints || 100,
-    supertypeId: 1, // Pokemon
+    hitpoints: 100, // Default HP since not available in marketplace API
+    supertypeId: supertypeId,
     typeId: typeId,
-    subtypeId: 1, // Basic
+    subtypeId: subtypeId,
     rarityId: rarityId,
     rarityIconId: rarityId,
     typeImgId: typeId,
     hasAbility: false,
     hasMove2: false,
     baseSetId: 1,
-    illustrator: listing.cardIllustrator || 'PlayMore TCG',
-    cardNumber: listing.cardNumber || '001',
-    totalInSet: listing.cardTotalInSet || '150',
+    illustrator: 'PlayMore TCG',
+    cardNumber: '001',
+    totalInSet: '150',
     dexEntry: '',
     dexStats: '',
     setIconId: 1,
     rotationIconId: 1,
-    ...(listing.cardImageData?.generated?.[0] && {
+    ...(listing.primaryImage && {
       backgroundImg: {
-        src: listing.cardImageData.generated[0]
+        src: listing.primaryImage
       }
     })
   };
@@ -147,11 +125,19 @@ export default function MarketplacePage() {
         if (search.trim()) params.set('search', search.trim());
         if (sort) params.set('sort', sort);
         const res = await fetch(`/api/marketplace?${params.toString()}`);
+        if (!res.ok) {
+          console.error('Marketplace API error:', res.status, res.statusText);
+          return;
+        }
         const data = await res.json();
         if (!active) return;
         const rows: Listing[] = Array.isArray(data?.data) ? data.data : [];
+        console.log('Marketplace API response:', { data, rows, total: data?.total }); // Debug log
         setTotal(Number(data?.total || 0));
         setListings(rows);
+      } catch (error) {
+        console.error('Error fetching marketplace data:', error);
+        if (active) setListings([]);
       } finally {
         if (active) setLoading(false);
       }
@@ -313,6 +299,12 @@ export default function MarketplacePage() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#f8f9fa', position: 'relative' }}>
                       {(() => {
+                        // For now, prioritize static images until we can ensure CardDisplay works with marketplace data
+                        if (l.primaryImage) {
+                          return <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />;
+                        }
+                        
+                        // Try CardDisplay as fallback
                         const cardState = createCardStateFromListing(l);
                         if (cardState) {
                           return (
@@ -328,10 +320,6 @@ export default function MarketplacePage() {
                               </CardOptionsProvider>
                             </div>
                           );
-                        }
-                        
-                        if (l.primaryImage) {
-                          return <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />;
                         }
                         
                         return <div style={{ width: 200, height: 280, background: '#eee', borderRadius: 8 }} />;
