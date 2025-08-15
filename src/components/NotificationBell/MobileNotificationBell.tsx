@@ -59,7 +59,10 @@ export const MobileNotificationBell: React.FC = () => {
       
       if (response.ok) {
         const data = await response.json();
-        setUnreadCount(data.data?.unreadCount || 0);
+        // Ensure we always get a valid number
+        const count = data?.data?.unreadCount;
+        const safeCount = typeof count === 'number' && !isNaN(count) ? Math.max(0, Math.floor(count)) : 0;
+        setUnreadCount(safeCount);
         setHasError(false);
       } else {
         console.error('Failed to fetch notification count: HTTP', response.status);

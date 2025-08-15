@@ -66,7 +66,12 @@ export const notificationQueries = {
         .from(notifications)
         .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
       
-      return Number(result?.count || 0);
+      // Ensure we always return a number, never null or undefined
+      const countValue = result?.count;
+      if (countValue === null || countValue === undefined || typeof countValue !== 'number') {
+        return 0;
+      }
+      return Math.max(0, Math.floor(countValue));
     } catch (error) {
       console.error('Failed to get unread count:', error);
       return 0;

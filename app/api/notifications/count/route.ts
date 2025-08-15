@@ -13,10 +13,13 @@ export async function GET(_request: NextRequest) {
     }
 
     const unreadCount = await notificationService.getUnreadCount(user.id);
+    
+    // Ensure unreadCount is always a valid number
+    const safeUnreadCount = typeof unreadCount === 'number' && !isNaN(unreadCount) ? Math.max(0, Math.floor(unreadCount)) : 0;
 
     return NextResponse.json({
       success: true,
-      data: { unreadCount },
+      data: { unreadCount: safeUnreadCount },
     });
   } catch (error) {
     console.error('[notifications/count] GET error:', error);
