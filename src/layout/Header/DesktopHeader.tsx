@@ -105,19 +105,6 @@ const AuthenticatedDesktopHeader: FC = () => {
         >
           Buy Credits
         </Button>
-        {user && (
-          <Button
-            component={NextLink}
-            href={user?.id ? (username ? Routes.Profile(username) : Routes.Profile(user.id)) : Routes.Gallery}
-            color="inherit"
-            sx={{
-              textTransform: 'none',
-              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
-            }}
-          >
-            Profile
-          </Button>
-        )}
         {isAdmin && (
           <Button
             component={NextLink}
@@ -185,13 +172,6 @@ const AuthenticatedDesktopHeader: FC = () => {
                 horizontal: 'right',
               }}
             >
-              <MenuItem
-                component={NextLink}
-                href={user?.id ? (username ? Routes.Profile(username) : Routes.Profile(user.id)) : Routes.Gallery}
-                onClick={handleClose}
-              >
-                <Typography variant="body2">Profile</Typography>
-              </MenuItem>
               {isAdmin && (
                 <MenuItem
                   component={NextLink}

@@ -117,12 +117,6 @@ const AuthenticatedMobileHeader: FC = () => {
                   </ListItemIcon>
                   <ListItemText primary="Buy Credits" />
                 </ListItemButton>
-                <ListItemButton component={Link} href={user?.id ? (username ? Routes.Profile(username) : Routes.Profile(user.id)) : Routes.Gallery} onClick={() => setMenuOpen(false)}>
-                  <ListItemIcon>
-                    <AccountCircleIcon />
-                  </ListItemIcon>
-                  <ListItemText primary={username ? `@${username}` : 'Profile'} />
-                </ListItemButton>
                 <ListItemButton onClick={handleSignOut}>
                   <ListItemIcon>
                     <ExitToAppIcon />

@@ -30,6 +30,13 @@ export interface CardData {
   cardRarity?: string;
   primaryImage?: string;
   primaryThumb?: string;
+  // Marketplace listing fields
+  priceUsd?: string;
+  priceCredits?: number;
+  status?: string;
+  sellerUserId?: string;
+  buyerUserId?: string;
+  soldAt?: string;
 }
 
 export interface CardDisplayWrapperProps {

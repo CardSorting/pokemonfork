@@ -162,6 +162,13 @@ export const normalizeCardData = (rawCard: any): CardData => {
     cardSupertype: rawCard.cardSupertype,
     cardRarity: rawCard.cardRarity,
     primaryImage: rawCard.primaryImage,
-    primaryThumb: rawCard.primaryThumb
+    primaryThumb: rawCard.primaryThumb,
+    // Preserve marketplace listing fields
+    priceUsd: rawCard.priceUsd,
+    priceCredits: rawCard.priceCredits,
+    status: rawCard.status,
+    sellerUserId: rawCard.sellerUserId,
+    buyerUserId: rawCard.buyerUserId,
+    soldAt: rawCard.soldAt
   };
 };

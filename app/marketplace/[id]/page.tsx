@@ -226,7 +226,7 @@ export default function ListingDetailPage() {
               <Typography variant="h5" fontWeight={700}>{listing.name}</Typography>
               <Stack direction="row" spacing={1} alignItems="center">
                 <Chip size="small" label={listing.type} />
-                <Chip size="small" color="success" label={`$${parseFloat(listing.priceUsd || '0').toFixed(2)}`} />
+                <Chip size="small" color="success" label={`$${parseFloat(listing.priceUsd || listing.priceCredits / 100 || '0').toFixed(2)}`} />
                 <Tooltip title="Share">
                   <IconButton size="small" onClick={() => navigator?.clipboard?.writeText(window.location.href)} aria-label="Copy product link">
                     <ShareIcon fontSize="small" />
@@ -265,7 +265,7 @@ export default function ListingDetailPage() {
                 </Typography>
               </Stack>
               <Stack spacing={1}>
-                <Typography variant="h4" sx={{ fontWeight: 800 }}>${parseFloat(listing.priceUsd || '0').toFixed(2)}</Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800 }}>${parseFloat(listing.priceUsd || listing.priceCredits / 100 || '0').toFixed(2)}</Typography>
                 <Chip size="small" color="error" label="Only 1 left in stock" sx={{ width: 'fit-content' }} />
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
                   <Button size="large" variant="contained" onClick={() => setBuyDialog({ open: true, busy: false })} startIcon={<BoltIcon />}>Buy Now</Button>
@@ -341,7 +341,7 @@ export default function ListingDetailPage() {
             zIndex: 1200,
           }}
         >
-          <Typography variant="subtitle1" fontWeight={800}>${parseFloat(listing.priceUsd || '0').toFixed(2)}</Typography>
+          <Typography variant="subtitle1" fontWeight={800}>${parseFloat(listing.priceUsd || listing.priceCredits / 100 || '0').toFixed(2)}</Typography>
           <Button variant="contained" size="large" onClick={() => setBuyDialog({ open: true, busy: false })} startIcon={<BoltIcon />}>Buy Now</Button>
         </Box>
       )}
@@ -353,14 +353,14 @@ export default function ListingDetailPage() {
         <DialogContent>
           <Stack spacing={2}>
             <Typography variant="body1">
-              Buy <strong>{listing?.name}</strong> for <strong>${listing ? parseFloat(listing.priceUsd || '0').toFixed(2) : '0.00'}</strong>
+              Buy <strong>{listing?.name}</strong> for <strong>${listing ? parseFloat(listing.priceUsd || listing.priceCredits / 100 || '0').toFixed(2) : '0.00'}</strong>
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Pay securely with PayPal. You'll receive the card in your collection immediately after payment.
             </Typography>
             {listing && (
               <PayPalButton
-                amount={parseFloat(listing.priceUsd || '0').toFixed(2)}
+                amount={parseFloat(listing.priceUsd || listing.priceCredits / 100 || '0').toFixed(2)}
                 listingId={listing.id}
                 onSuccess={() => {
                   setBuyDialog({ open: false, busy: false });
