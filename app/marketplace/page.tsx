@@ -6,100 +6,34 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useUser } from '@stackframe/stack';
-import { CardOptionsProvider } from '@cardEditor/cardOptions';
-import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
-import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
-import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
+import { 
+  CardDisplayWrapper, 
+  LazyCardRenderer, 
+  useCardLoadingState, 
+  normalizeCardData,
+  CardData 
+} from '@components/CardDisplayWrapper';
 
-type Listing = {
-  id: number;
-  cardId: number;
+interface Listing extends CardData {
+  // Marketplace-specific fields
+  id: number; // listing ID
   priceCredits: number;
   priceUsd: string;
   sellerUserId: string;
   sellerUsername?: string;
   createdAt: string;
-  cardName: string;
-  cardType: string;
-  cardSubtype?: string;
-  cardSupertype?: string;
-  cardRarity?: string;
-  primaryImage?: string;
-  primaryThumb?: string;
-};
+}
 
-// Helper function to create card state from listing data
-const createCardStateFromListing = (listing: Listing): any | null => {
-  if (!listing.cardName || !listing.cardType) return null;
 
-  // Create basic state from available listing data
-  const getTypeIdFromName = (typeName: string): number => {
-    const typeMap: Record<string, number> = {
-      'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
-      'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
-    };
-    return typeMap[typeName] || 1;
-  };
-  
-  const getSupertypeIdFromName = (supertypeName?: string): number => {
-    const supertypeMap: Record<string, number> = {
-      'Pokémon': 1, 'Pokemon': 1, 'Trainer': 2, 'Energy': 3
-    };
-    return supertypeMap[supertypeName || 'Pokemon'] || 1;
-  };
-  
-  const getSubtypeIdFromName = (subtypeName?: string): number => {
-    if (!subtypeName) return 1; // Basic
-    const subtypeMap: Record<string, number> = {
-      'Basic': 1, 'Stage 1': 2, 'Stage 2': 3, 'Item': 4, 'Supporter': 5, 'Stadium': 6
-    };
-    return subtypeMap[subtypeName] || 1;
-  };
-  
-  const getRarityIdFromName = (rarityName?: string): number => {
-    if (rarityName === 'Character Rare') return 8;
-    if (rarityName === 'Rare') return 3;
-    if (rarityName === 'Uncommon') return 2;
-    return 1; // Default to common
-  };
-  
-  const typeId = getTypeIdFromName(listing.cardType);
-  const supertypeId = getSupertypeIdFromName(listing.cardSupertype);
-  const subtypeId = getSubtypeIdFromName(listing.cardSubtype);
-  const rarityId = getRarityIdFromName(listing.cardRarity);
-  
-  return {
-    name: listing.cardName,
-    hitpoints: 100, // Default HP since not available in marketplace API
-    supertypeId: supertypeId,
-    typeId: typeId,
-    subtypeId: subtypeId,
-    rarityId: rarityId,
-    rarityIconId: rarityId,
-    typeImgId: typeId,
-    hasAbility: false,
-    hasMove2: false,
-    baseSetId: 1,
-    illustrator: 'PlayMore TCG',
-    cardNumber: '001',
-    totalInSet: '150',
-    dexEntry: '',
-    dexStats: '',
-    setIconId: 1,
-    rotationIconId: 1,
-    ...(listing.primaryImage && {
-      backgroundImg: {
-        src: listing.primaryImage
-      }
-    })
-  };
-};
 
 export default function MarketplacePage() {
   const user = useUser();
   const router = useRouter();
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  // Use the new card loading hook
+  const { handleCardLoad, isCardLoaded } = useCardLoadingState();
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'new'|'price_asc'|'price_desc'>('new');
   const [page, setPage] = useState(1);
@@ -112,7 +46,7 @@ export default function MarketplacePage() {
   const [debouncedMax, setDebouncedMax] = useState<number | undefined>(undefined);
 
   const filteredListings = (items: Listing[]) => {
-    const typeFiltered = selectedTypes.length > 0 ? items.filter(i => selectedTypes.includes(i.cardType)) : items;
+    const typeFiltered = selectedTypes.length > 0 ? items.filter(i => selectedTypes.includes(i.type)) : items;
     return typeFiltered;
   };
 
@@ -132,10 +66,22 @@ export default function MarketplacePage() {
         }
         const data = await res.json();
         if (!active) return;
-        const rows: Listing[] = Array.isArray(data?.data) ? data.data : [];
-        console.log('Marketplace API response:', { data, rows, total: data?.total }); // Debug log
+        // Normalize the listing data for consistent field naming
+        const normalizedListings: Listing[] = Array.isArray(data?.data) 
+          ? data.data.map((listing: any) => ({
+              ...normalizeCardData(listing),
+              // Keep marketplace-specific fields
+              id: listing.id,
+              priceCredits: listing.priceCredits,
+              priceUsd: listing.priceUsd,
+              sellerUserId: listing.sellerUserId,
+              sellerUsername: listing.sellerUsername,
+              createdAt: listing.createdAt
+            }))
+          : [];
+        console.log('Marketplace API response:', { data, normalizedListings, total: data?.total }); // Debug log
         setTotal(Number(data?.total || 0));
-        setListings(rows);
+        setListings(normalizedListings);
       } catch (error) {
         console.error('Error fetching marketplace data:', error);
         if (active) setListings([]);
@@ -292,63 +238,44 @@ export default function MarketplacePage() {
               </Grid>
             )) : filteredListings(listings).map((l) => (
               <Grid item xs={12} sm={6} md={4} key={l.id}>
-                <Card sx={{ transition: 'transform 0.2s ease, box-shadow 0.2s ease', '&:hover': { transform: 'translateY(-4px)', boxShadow: 6 } }}>
-                  <CardActionArea
-                    onClick={() => router.push(`/marketplace/${l.id}`)}
-                    aria-label={`View ${l.cardName} listing for $${parseFloat(l.priceUsd).toFixed(2)}`}
-                    sx={{ position: 'relative', cursor: 'pointer', '&:hover .viewHint, &:focus-visible .viewHint': { opacity: 1, transform: 'translateY(0)' } }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#f8f9fa', position: 'relative' }}>
-                      {(() => {
-                        // For now, prioritize static images until we can ensure CardDisplay works with marketplace data
-                        if (l.primaryImage) {
-                          return <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />;
-                        }
-                        
-                        // Try CardDisplay as fallback
-                        const cardState = createCardStateFromListing(l);
-                        if (cardState) {
-                          return (
-                            <div style={{ 
-                              width: 200, 
-                              aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
-                              position: 'relative'
-                            }}>
-                              <CardOptionsProvider initialState={cardState}>
-                                <CardStylesProvider>
-                                  <CardDisplay showFrame={true} disableParallax={true} />
-                                </CardStylesProvider>
-                              </CardOptionsProvider>
-                            </div>
-                          );
-                        }
-                        
-                        return <div style={{ width: 200, height: 280, background: '#eee', borderRadius: 8 }} />;
-                      })()}
-                      <Box sx={{ position: 'absolute', top: 12, left: 12, bgcolor: 'success.main', color: 'success.contrastText', px: 1, py: 0.5, borderRadius: 1, fontSize: 12, fontWeight: 700 }}>
-                        ${parseFloat(l.priceUsd).toFixed(2)}
+                <LazyCardRenderer
+                  card={l}
+                  isLoaded={isCardLoaded(l.id)}
+                  onLoad={() => handleCardLoad(l.id)}
+                >
+                  <Card sx={{ transition: 'transform 0.2s ease, box-shadow 0.2s ease', '&:hover': { transform: 'translateY(-4px)', boxShadow: 6 } }}>
+                    <CardActionArea
+                      onClick={() => router.push(`/marketplace/${l.id}`)}
+                      aria-label={`View ${l.name} listing for $${parseFloat(l.priceUsd).toFixed(2)}`}
+                      sx={{ position: 'relative', cursor: 'pointer', '&:hover .viewHint, &:focus-visible .viewHint': { opacity: 1, transform: 'translateY(0)' } }}
+                    >
+                      <Box sx={{ p: 1, backgroundColor: '#f8f9fa', display: 'flex', justifyContent: 'center', position: 'relative' }}>
+                        <CardDisplayWrapper card={l} />
+                        <Box sx={{ position: 'absolute', top: 12, left: 12, bgcolor: 'success.main', color: 'success.contrastText', px: 1, py: 0.5, borderRadius: 1, fontSize: 12, fontWeight: 700 }}>
+                          ${parseFloat(l.priceUsd).toFixed(2)}
+                        </Box>
                       </Box>
-                    </div>
-                    <CardContent>
-                      <Stack spacing={1}>
-                        <Typography variant="h6">{l.cardName}</Typography>
-                        <Stack direction="row" spacing={1} alignItems="center">
-                          <Chip size="small" label={l.cardType} />
-                          {l.sellerUsername && (
-                            <Tooltip title={`Seller: @${l.sellerUsername}`}>
-                              <Avatar sx={{ width: 24, height: 24, fontSize: 12 }}>{l.sellerUsername.charAt(0).toUpperCase()}</Avatar>
-                            </Tooltip>
-                          )}
-                          {user?.id === l.sellerUserId && <Chip size="small" label="My listing" />}
+                      <CardContent>
+                        <Stack spacing={1}>
+                          <Typography variant="h6">{l.name}</Typography>
+                          <Stack direction="row" spacing={1} alignItems="center">
+                            <Chip size="small" label={l.type} />
+                            {l.sellerUsername && (
+                              <Tooltip title={`Seller: @${l.sellerUsername}`}>
+                                <Avatar sx={{ width: 24, height: 24, fontSize: 12 }}>{l.sellerUsername.charAt(0).toUpperCase()}</Avatar>
+                              </Tooltip>
+                            )}
+                            {user?.id === l.sellerUserId && <Chip size="small" label="My listing" />}
+                          </Stack>
+                          <Stack direction="row" alignItems="center" spacing={0.5} sx={{ color: 'text.secondary', opacity: 0, transform: 'translateY(4px)', transition: 'all 0.2s ease' }} className="viewHint">
+                            <Typography variant="caption" sx={{ fontWeight: 600 }}>View details</Typography>
+                            <ChevronRightIcon fontSize="small" />
+                          </Stack>
                         </Stack>
-                        <Stack direction="row" alignItems="center" spacing={0.5} sx={{ color: 'text.secondary', opacity: 0, transform: 'translateY(4px)', transition: 'all 0.2s ease' }} className="viewHint">
-                          <Typography variant="caption" sx={{ fontWeight: 600 }}>View details</Typography>
-                          <ChevronRightIcon fontSize="small" />
-                        </Stack>
-                      </Stack>
-                    </CardContent>
-                  </CardActionArea>
-                </Card>
+                      </CardContent>
+                    </CardActionArea>
+                  </Card>
+                </LazyCardRenderer>
               </Grid>
             ))}
           </Grid>

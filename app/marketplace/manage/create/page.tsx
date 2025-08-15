@@ -23,7 +23,6 @@ import {
   FormControlLabel,
   MenuItem,
   Alert,
-  Fade,
   Paper,
   IconButton,
   Tooltip
@@ -35,19 +34,21 @@ import {
   FilterList as FilterIcon
 } from '@mui/icons-material';
 import { useUser } from '@stackframe/stack';
-import { CardOptionsProvider } from '@cardEditor/cardOptions';
-import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
-import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
+import { 
+  CardDisplayWrapper, 
+  LazyCardRenderer, 
+  useCardLoadingState 
+} from '@components/CardDisplayWrapper';
 
 interface UserCard {
   id: number;
   name: string;
   type: string;
-  subtype: string | null;
+  subtype?: string;
   supertype: string;
-  rarity: string | null;
-  hitpoints: number | null;
-  isPublic: boolean | null;
+  rarity?: string;
+  hitpoints?: number;
+  isPublic?: boolean;
   createdAt: string;
   primaryImage?: string;
   primaryThumb?: string;
@@ -76,98 +77,17 @@ interface BulkListingItem {
   priceUsd: string;
 }
 
-// Lazy loading card component with intersection observer
-const LazyCardRenderer = ({ 
-  card, 
-  generateCardState, 
-  isLoaded, 
-  onLoad,
-  children 
-}: { 
-  card: UserCard;
-  generateCardState: (card: UserCard) => any;
-  isLoaded: boolean;
-  onLoad: () => void;
-  children: React.ReactNode;
-}) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [hasIntersected, setHasIntersected] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasIntersected) {
-          setIsVisible(true);
-          setHasIntersected(true);
-          onLoad();
-        }
-      },
-      {
-        threshold: 0.1,
-        rootMargin: '50px'
-      }
-    );
-
-    if (cardRef.current) {
-      observer.observe(cardRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [hasIntersected, onLoad]);
-
-  return (
-    <div ref={cardRef}>
-      {isVisible || isLoaded ? (
-        <Fade in={true} timeout={500}>
-          <div>
-            {children}
-          </div>
-        </Fade>
-      ) : (
-        <Card>
-          <Box
-            sx={{
-              p: 1,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              minHeight: 300,
-              backgroundColor: '#f8f9fa'
-            }}
-          >
-            <Skeleton 
-              variant="rectangular" 
-              width={200} 
-              height={278}
-              sx={{ borderRadius: 2 }}
-            />
-          </Box>
-          <CardContent>
-            <Skeleton width="80%" height={24} sx={{ mb: 1 }} />
-            <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-              <Skeleton width={60} height={24} />
-              <Skeleton width={60} height={24} />
-              <Skeleton width={60} height={24} />
-            </Stack>
-            <Stack direction="row" spacing={1}>
-              <Skeleton width="45%" height={36} />
-              <Skeleton width="45%" height={36} />
-            </Stack>
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  );
-};
 
 export default function CreateListingPage() {
   const user = useUser();
   const [cards, setCards] = useState<UserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [cardsLoaded, setCardsLoaded] = useState<Set<number>>(new Set());
   const [initialRender, setInitialRender] = useState(true);
+  
+  // Use the card loading hook
+  const { handleCardLoad, isCardLoaded } = useCardLoadingState();
   
   // Filters and search
   const [searchTerm, setSearchTerm] = useState('');
@@ -187,140 +107,7 @@ export default function CreateListingPage() {
   const [individualPrice, setIndividualPrice] = useState('');
   const [individualBusy, setIndividualBusy] = useState(false);
 
-  // Generate card state for rendering (exactly like GalleryCard logic)
-  const generateCardState = useCallback((card: UserCard) => {
-    if (card.cardEditorState) {
-      console.log(`[${card.name}] Using cardEditorState - Rarity: ${card.rarity} (ID: ${card.cardEditorState.rarityId}), Type: ${card.type} (ID: ${card.cardEditorState.typeId})`);
-      
-      // Check if the cardEditorState has incorrect rarity or type data
-      const isCharacterRare = card.rarity === 'Character Rare';
-      const hasWrongRarity = isCharacterRare && card.cardEditorState.rarityId !== 8;
-      const hasWrongType = card.cardEditorState.typeId === 11 && card.type !== 'Colorless'; // typeId 11 is Colorless
-      
-      if (hasWrongRarity || hasWrongType) {
-        console.log('Fixing incorrect cardEditorState for:', card.name);
-        
-        // Map type string to ID
-        const getTypeIdFromName = (typeName: string): number => {
-          const typeMap: Record<string, number> = {
-            'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
-            'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
-          };
-          return typeMap[typeName] || 1;
-        };
-        
-        const correctedTypeId = getTypeIdFromName(card.type);
-        
-        // Create corrected state
-        const correctedState = {
-          ...card.cardEditorState,
-          rarityId: isCharacterRare ? 8 : card.cardEditorState.rarityId,
-          typeId: correctedTypeId,
-          typeImgId: correctedTypeId, // Fix type image as well
-          rarityIconId: isCharacterRare ? 8 : card.cardEditorState.rarityIconId,
-          subtypeId: 1, // Force Basic subtype which supports Character Rare for most types
-        };
-        
-        console.log(`[${card.name}] CORRECTED: Rarity ${card.cardEditorState.rarityId} → ${correctedState.rarityId}, Type ${card.cardEditorState.typeId} → ${correctedState.typeId}, Subtype: ${correctedState.subtypeId}`);
-        
-        return correctedState;
-      } else {
-        return card.cardEditorState;
-      }
-    } else {
-      console.log('Using fallback state for:', card.name, 'rarity:', card.rarity);
-      // Fallback for older cards - map type strings to IDs
-      const getTypeIdFromName = (typeName: string): number => {
-        const typeMap: Record<string, number> = {
-          'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
-          'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
-        };
-        return typeMap[typeName] || 11;
-      };
 
-      const getSupertypeIdFromName = (supertypeName: string): number => {
-        return supertypeName === 'Trainer' ? 2 : supertypeName === 'Energy' ? 3 : 1;
-      };
-
-      const getSubtypeIdFromName = (subtypeName?: string): number => {
-        if (!subtypeName) return 1;
-        const subtypeMap: Record<string, number> = {
-          'Basic': 1, 'Stage 1': 2, 'Stage 2': 3, 'Baby': 4, 'Restored': 5,
-          'Level-Up': 6, 'MEGA': 7, 'BREAK': 8, 'GX': 9, 'TAG TEAM': 10,
-          'V': 11, 'VMAX': 12, 'VSTAR': 13
-        };
-        return subtypeMap[subtypeName] || 1;
-      };
-
-      const getRarityIdFromName = (rarityName?: string): number => {
-        if (!rarityName) return 1;
-        const rarityMap: Record<string, number> = {
-          'Promo': 1, 'Full Art': 2, 'Golden Full Art': 3, 'Rainbow': 4,
-          'Supporter Full Art': 5, 'Gold Star': 6, 'Gilded': 7, 'Character Rare': 8,
-          'Common': 1, 'Uncommon': 1, 'Rare': 1, 'Rare Holo': 2, 
-          'Rare Holo EX': 2, 'Rare Holo GX': 2, 'Rare Holo V': 2,
-          'Rare Holo VMAX': 2, 'Rare Secret': 3
-        };
-        return rarityMap[rarityName] || 1;
-      };
-
-      return {
-        name: card.name || '',
-        subname: '',
-        backgroundImg: card.imageData?.generated?.[0] ? { src: card.imageData.generated[0] } : undefined,
-        imgLayer1: undefined,
-        imgLayer2: undefined,
-        customSetIconSrc: undefined,
-        prevolveImgSrc: undefined,
-        customTypeImgSrc: undefined,
-        typeImgAmount: 1,
-        cardNumber: '001',
-        totalInSet: '150',
-        hitpoints: card.hitpoints?.toString() || '100',
-        illustrator: card.illustrator || 'PlayMore TCG',
-        weaknessAmount: 2,
-        resistanceAmount: 30,
-        retreatCost: 1,
-        prevolveName: undefined,
-        dexStats: card.dexStats || '',
-        dexEntry: card.dexEntry || '',
-        description: card.description || '',
-        hasAbility: !!card.ability,
-        ability: {
-          name: card.ability?.name || '',
-          description: card.ability?.description || '',
-        },
-        move1: {
-          name: (card.moves as any)?.move1?.name || '',
-          description: (card.moves as any)?.move1?.description || '',
-          damageAmount: (card.moves as any)?.move1?.damageAmount || (card.moves as any)?.move1?.damage || '',
-          damageModifier: (card.moves as any)?.move1?.damageModifier || undefined,
-          energyCost: (card.moves as any)?.move1?.energyCost || [],
-        },
-        hasMove2: !!(card.moves as any)?.move2,
-        move2: {
-          name: (card.moves as any)?.move2?.name || '',
-          description: (card.moves as any)?.move2?.description || '',
-          damageAmount: (card.moves as any)?.move2?.damageAmount || (card.moves as any)?.move2?.damage || '',
-          damageModifier: (card.moves as any)?.move2?.damageModifier || undefined,
-          energyCost: (card.moves as any)?.move2?.energyCost || [],
-        },
-        // Map actual card data to IDs - ensure compatibility
-        baseSetId: 1,
-        supertypeId: getSupertypeIdFromName(card.supertype),
-        typeId: getTypeIdFromName(card.type),
-        subtypeId: 1, // Force Basic subtype for compatibility
-        rarityId: card.rarity === 'Character Rare' ? 8 : 1, // Only set Character Rare for exact match
-        variationId: undefined,
-        weaknessTypeId: undefined,
-        resistanceTypeId: undefined,
-        setIconId: 1,
-        rotationIconId: 1,
-        rarityIconId: 1, // Set to common rarity icon ID for now to avoid conflicts
-        typeImgId: getTypeIdFromName(card.type),
-      };
-    }
-  }, []);
 
   const fetchCards = useCallback(async () => {
     if (!user?.id) return;
@@ -354,9 +141,6 @@ export default function CreateListingPage() {
       // Always replace cards for pagination (not append)
       setCards(cardsWithListingStatus);
       setTotal(data.total || cardsWithListingStatus.length);
-      
-      // Reset loaded cards set when new cards arrive
-      setCardsLoaded(new Set());
       
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load cards');
@@ -413,9 +197,7 @@ export default function CreateListingPage() {
   // Only show unlisted cards (available to list)
   const filteredCards = cards.filter(card => card.listingStatus === 'unlisted');
 
-  const handleCardLoad = useCallback((cardId: number) => {
-    setCardsLoaded(prev => new Set(prev).add(cardId));
-  }, []);
+
 
   const handleCardSelect = (cardId: number, selected: boolean) => {
     setSelectedCards(prev => 
@@ -614,8 +396,7 @@ export default function CreateListingPage() {
       )}
 
       {/* Cards Grid */}
-      <Fade in={!initialRender} timeout={300}>
-        <Grid container spacing={3}>
+      <Grid container spacing={3}>
           {loading && cards.length === 0 ? (
             Array.from({ length: 8 }).map((_, idx) => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={`skeleton-${idx}`}>
@@ -657,8 +438,7 @@ export default function CreateListingPage() {
             <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
               <LazyCardRenderer
                 card={card}
-                generateCardState={generateCardState}
-                isLoaded={cardsLoaded.has(card.id)}
+                isLoaded={isCardLoaded(card.id)}
                 onLoad={() => handleCardLoad(card.id)}
               >
                 <Card sx={{ position: 'relative' }}>
@@ -683,41 +463,7 @@ export default function CreateListingPage() {
                       backgroundColor: '#f8f9fa'
                     }}
                   >
-                    <Box
-                      sx={{
-                        width: 200,
-                        maxWidth: 200,
-                        aspectRatio: '747/1038',
-                        position: 'relative',
-                      }}
-                    >
-                      {(() => {
-                        const cardState = generateCardState(card);
-                        return cardState ? (
-                          <CardOptionsProvider key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} initialState={cardState}>
-                            <CardStylesProvider>
-                              <CardDisplay showFrame={true} disableParallax={true} />
-                            </CardStylesProvider>
-                          </CardOptionsProvider>
-                        ) : (
-                          <Box
-                            sx={{
-                              width: '100%',
-                              height: '100%',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              backgroundColor: '#f5f5f5',
-                              borderRadius: 2,
-                            }}
-                          >
-                            <Typography variant="body2" color="text.secondary">
-                              Loading...
-                            </Typography>
-                          </Box>
-                        );
-                      })()}
-                    </Box>
+                    <CardDisplayWrapper card={card} />
                   </Box>
                   
                   <CardContent>
@@ -759,7 +505,6 @@ export default function CreateListingPage() {
           ))
         )}
         </Grid>
-      </Fade>
 
       {/* Pagination */}
       {total > itemsPerPage && (

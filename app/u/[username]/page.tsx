@@ -3,26 +3,28 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea } from '@mui/material';
+import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea, Skeleton } from '@mui/material';
 import { useParams, useRouter } from 'next/navigation';
 import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Routes from '@routes';
 import Link from 'next/link';
-import { CardOptionsProvider } from '@cardEditor/cardOptions';
-import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
-import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
-import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
+import { 
+  CardDisplayWrapper, 
+  LazyCardRenderer, 
+  useCardLoadingState, 
+  normalizeCardData,
+  type CardData
+} from '@components/CardDisplayWrapper';
 
-type Listing = {
-  id: number;
+type Listing = CardData & {
   cardId: number;
   priceCredits: number;
+  priceUsd: string;
   sellerUserId: string;
   sellerUsername?: string;
-  createdAt: string;
-  cardName: string;
-  cardType: string;
+  cardName?: string;
+  cardType?: string;
   cardSubtype?: string;
   cardSupertype?: string;
   cardRarity?: string;
@@ -30,72 +32,6 @@ type Listing = {
   primaryThumb?: string;
 };
 
-// Helper function to create card state from listing data
-const createCardStateFromListing = (listing: Listing): any | null => {
-  if (!listing.cardName || !listing.cardType) return null;
-
-  // Create basic state from available listing data
-  const getTypeIdFromName = (typeName: string): number => {
-    const typeMap: Record<string, number> = {
-      'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
-      'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
-    };
-    return typeMap[typeName] || 1;
-  };
-  
-  const getSupertypeIdFromName = (supertypeName?: string): number => {
-    const supertypeMap: Record<string, number> = {
-      'Pokémon': 1, 'Pokemon': 1, 'Trainer': 2, 'Energy': 3
-    };
-    return supertypeMap[supertypeName || 'Pokemon'] || 1;
-  };
-  
-  const getSubtypeIdFromName = (subtypeName?: string): number => {
-    if (!subtypeName) return 1; // Basic
-    const subtypeMap: Record<string, number> = {
-      'Basic': 1, 'Stage 1': 2, 'Stage 2': 3, 'Item': 4, 'Supporter': 5, 'Stadium': 6
-    };
-    return subtypeMap[subtypeName] || 1;
-  };
-  
-  const getRarityIdFromName = (rarityName?: string): number => {
-    if (rarityName === 'Character Rare') return 8;
-    if (rarityName === 'Rare') return 3;
-    if (rarityName === 'Uncommon') return 2;
-    return 1; // Default to common
-  };
-  
-  const typeId = getTypeIdFromName(listing.cardType);
-  const supertypeId = getSupertypeIdFromName(listing.cardSupertype);
-  const subtypeId = getSubtypeIdFromName(listing.cardSubtype);
-  const rarityId = getRarityIdFromName(listing.cardRarity);
-  
-  return {
-    name: listing.cardName,
-    hitpoints: 100, // Default HP since not available in marketplace API
-    supertypeId: supertypeId,
-    typeId: typeId,
-    subtypeId: subtypeId,
-    rarityId: rarityId,
-    rarityIconId: rarityId,
-    typeImgId: typeId,
-    hasAbility: false,
-    hasMove2: false,
-    baseSetId: 1,
-    illustrator: 'PlayMore TCG',
-    cardNumber: '001',
-    totalInSet: '150',
-    dexEntry: '',
-    dexStats: '',
-    setIconId: 1,
-    rotationIconId: 1,
-    ...(listing.primaryImage && {
-      backgroundImg: {
-        src: listing.primaryImage
-      }
-    })
-  };
-};
 
 export default function UserProfilePage() {
   const params = useParams();
@@ -114,6 +50,9 @@ export default function UserProfilePage() {
   const [totalListings, setTotalListings] = useState(0);
   const [totalSold, setTotalSold] = useState(0);
   const observer = useRef<IntersectionObserver>();
+  
+  // Use the card loading hook for listings
+  const { handleCardLoad, isCardLoaded } = useCardLoadingState();
 
   const isOwnProfile = useMemo(() => authUser && profile && authUser.id === profile.userId, [authUser, profile]);
 
@@ -202,7 +141,16 @@ export default function UserProfilePage() {
       const res = await fetch(`/api/marketplace?seller=${encodeURIComponent(profile.userId)}&limit=${limit}&offset=${page * limit}`);
       if (!res.ok) throw new Error('Failed to load listings');
       const json = await res.json();
-      const rows: Listing[] = Array.isArray(json?.data) ? json.data : [];
+      const rows: Listing[] = Array.isArray(json?.data) ? json.data.map((item: any) => {
+        const normalized = normalizeCardData(item);
+        // Ensure required fields for CardData compatibility
+        return {
+          ...normalized,
+          supertype: normalized.supertype || normalized.cardSupertype || 'Pokémon',
+          type: normalized.type || normalized.cardType || 'Colorless',
+          name: normalized.name || normalized.cardName || 'Unknown Card'
+        };
+      }) : [];
       setListings(prev => {
         const existing = new Set(prev.map(l => l.id));
         const fresh = rows.filter(l => !existing.has(l.id));
@@ -321,45 +269,32 @@ export default function UserProfilePage() {
           <Grid container spacing={3}>
             {listings.map((l, index) => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={l.id} ref={index === listings.length - 1 ? (lastItemRef as any) : undefined}>
-                <Card>
-                  <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
-                      {(() => {
-                        // Prioritize static images for now to ensure compatibility
-                        if (l.primaryImage) {
-                          return <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />;
-                        }
-                        
-                        // Try CardDisplay as fallback
-                        const cardState = createCardStateFromListing(l);
-                        if (cardState) {
-                          return (
-                            <div style={{ 
-                              width: 200, 
-                              aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
-                              position: 'relative'
-                            }}>
-                              <CardOptionsProvider initialState={cardState}>
-                                <CardStylesProvider>
-                                  <CardDisplay showFrame={true} disableParallax={true} />
-                                </CardStylesProvider>
-                              </CardOptionsProvider>
-                            </div>
-                          );
-                        }
-                        
-                        return <Box sx={{ width: 200, height: 280, bgcolor: '#eee', borderRadius: 1 }} />;
-                      })()}
-                    </Box>
-                    <CardContent>
-                      <Typography variant="subtitle1" fontWeight={700} noWrap>{l.cardName}</Typography>
-                      <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
-                        <Chip size="small" label={l.cardType} />
-                        <Chip size="small" color="success" label={`${l.priceCredits} credits`} />
-                      </Stack>
-                    </CardContent>
-                  </CardActionArea>
-                </Card>
+                <LazyCardRenderer
+                  card={l}
+                  isLoaded={isCardLoaded(l.id)}
+                  onLoad={() => handleCardLoad(l.id)}
+                >
+                  <Card>
+                    <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
+                        <CardDisplayWrapper 
+                          card={l} 
+                          width={200}
+                          fallbackContent={
+                            <Skeleton variant="rectangular" width={200} height={280} sx={{ borderRadius: 1 }} />
+                          }
+                        />
+                      </Box>
+                      <CardContent>
+                        <Typography variant="subtitle1" fontWeight={700} noWrap>{l.name || l.cardName}</Typography>
+                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                          <Chip size="small" label={l.type || l.cardType} />
+                          <Chip size="small" color="success" label={`$${parseFloat(l.priceUsd || '0').toFixed(2)}`} />
+                        </Stack>
+                      </CardContent>
+                    </CardActionArea>
+                  </Card>
+                </LazyCardRenderer>
               </Grid>
             ))}
           </Grid>

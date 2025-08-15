@@ -19,6 +19,12 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import PayPalProvider from '../../../src/components/PayPalProvider';
 import PayPalButton from '../../../src/components/PayPalButton';
+import { 
+  CardDisplayWrapper, 
+  LazyCardRenderer, 
+  useCardLoadingState, 
+  normalizeCardData 
+} from '@components/CardDisplayWrapper';
 
 export default function ListingDetailPage() {
   const params = useParams();
@@ -35,13 +41,20 @@ export default function ListingDetailPage() {
   const [likesCount, setLikesCount] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [likesBusy, setLikesBusy] = useState<boolean>(false);
+  
+  // Use the card loading hook for related listings
+  const { handleCardLoad, isCardLoaded } = useCardLoadingState();
 
   useEffect(() => {
     let active = true;
     async function load() {
       const res = await fetch(`/api/marketplace/${id}`);
       const data = await res.json();
-      if (active) setListing(data?.data || null);
+      if (active) {
+        // Normalize the listing data for consistent field naming
+        const normalizedListing = data?.data ? normalizeCardData(data.data) : null;
+        setListing(normalizedListing);
+      }
     }
     if (id) load();
     return () => { active = false; };
@@ -127,77 +140,6 @@ export default function ListingDetailPage() {
   const sellerAvatarLetter = (sellerUsername?.[0] || sellerUserId?.[0] || '?').toUpperCase();
   const sellerLinkHandle = sellerUsername || sellerUserId || '';
 
-  // Related listings: same type (best-effort)
-  const [related, setRelated] = useState<any[]>([]);
-  const [recentlyViewed, setRecentlyViewed] = useState<any[]>([]);
-  useEffect(() => {
-    let active = true;
-    async function loadRelated() {
-      if (!listing?.cardType) return;
-      const params = new URLSearchParams({ limit: '12', type: listing.cardType });
-      const res = await fetch(`/api/marketplace?${params.toString()}`);
-      const data = await res.json();
-      const rows = Array.isArray(data?.data) ? data.data.filter((x: any) => x.id !== listing.id) : [];
-      if (active) setRelated(rows);
-    }
-    loadRelated();
-    return () => { active = false; };
-  }, [listing?.cardType, listing?.id]);
-
-  // Track recently viewed listings in localStorage and load details
-  useEffect(() => {
-    if (!listing?.id) return;
-    try {
-      const key = 'recentlyViewedListings';
-      const raw = typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
-      const ids: number[] = raw ? JSON.parse(raw) : [];
-      const next = [listing.id, ...ids.filter((x) => x !== listing.id)].slice(0, 12);
-      window.localStorage.setItem(key, JSON.stringify(next));
-    } catch {}
-  }, [listing?.id]);
-
-  useEffect(() => {
-    let active = true;
-    async function loadRecentlyViewed() {
-      try {
-        const raw = typeof window !== 'undefined' ? window.localStorage.getItem('recentlyViewedListings') : null;
-        const ids: number[] = raw ? JSON.parse(raw) : [];
-        const filtered = ids.filter((x) => x !== listing?.id).slice(0, 12);
-        if (filtered.length === 0) {
-          if (active) setRecentlyViewed([]);
-          return;
-        }
-        const results = await Promise.all(filtered.map(async (lid) => {
-          try {
-            const r = await fetch(`/api/marketplace/${lid}`);
-            const d = await r.json();
-            return d?.data || null;
-          } catch { return null; }
-        }));
-        const rows = results.filter(Boolean).filter((x: any) => x.status === 'active');
-        if (active) setRecentlyViewed(rows);
-      } catch {
-        if (active) setRecentlyViewed([]);
-      }
-    }
-    loadRecentlyViewed();
-    return () => { active = false; };
-  }, [listing?.id]);
-
-  // Simple carousel helpers
-  const createCarouselControls = () => {
-    const ref = useRef<HTMLDivElement | null>(null);
-    const scrollBy = useCallback((dir: -1 | 1) => {
-      const node = ref.current;
-      if (!node) return;
-      const delta = dir * Math.floor(node.clientWidth * 0.9);
-      node.scrollBy({ left: delta, behavior: 'smooth' });
-    }, []);
-    return { ref, scrollBy } as const;
-  };
-
-  const relatedCarousel = createCarouselControls();
-  const recentCarousel = createCarouselControls();
 
   return (
     <PayPalProvider>
@@ -210,12 +152,12 @@ export default function ListingDetailPage() {
               __html: JSON.stringify({
                 '@context': 'https://schema.org/',
                 '@type': 'Product',
-                name: listing.cardName,
+                name: listing.name,
                 sku: String(listing.id),
                 category: 'Collectible Card',
-                image: listing.primaryImage || card?.imageData?.dataUrl || (Array.isArray(card?.imageData?.generated) && card.imageData.generated[0]) || undefined,
+                image: listing.imageData?.dataUrl || (Array.isArray(listing.imageData?.generated) && listing.imageData.generated[0]) || listing.primaryImage || undefined,
                 brand: { '@type': 'Brand', name: 'PlayMore TCG' },
-                description: `Custom ${listing.cardType} trading card on PlayMore TCG`,
+                description: `Custom ${listing.type} trading card on PlayMore TCG`,
               }),
             }}
           />
@@ -225,7 +167,7 @@ export default function ListingDetailPage() {
         <Breadcrumbs aria-label="breadcrumb">
           <MUILink component={Link} href="/">Home</MUILink>
           <MUILink component={Link} href="/marketplace">Marketplace</MUILink>
-          <Typography color="text.primary">{listing?.cardName || 'Listing'}</Typography>
+          <Typography color="text.primary">{listing?.name || 'Listing'}</Typography>
         </Breadcrumbs>
         <Typography variant="h4" fontWeight={800}>Product Details</Typography>
       </Stack>
@@ -234,24 +176,28 @@ export default function ListingDetailPage() {
         <Grid container spacing={4}>
           <Grid item xs={12} md={6}>
             <Card>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#f8f9fa' }}>
-                {(() => {
-                  const primaryImage = selectedImageUrl || listing.primaryImage || card?.imageData?.dataUrl || (Array.isArray(card?.imageData?.generated) && card.imageData.generated[0]);
-                  if (primaryImage) {
-                    return (
-                      <img
-                        src={primaryImage as string}
-                        alt={listing.cardName}
-                        style={{ width: 320, height: 'auto', borderRadius: 8, cursor: 'zoom-in' }}
-                        onClick={() => setImageDialogOpen(true)}
-                      />
-                    );
-                  }
-                  return (
-                    <Skeleton variant="rectangular" width={320} height={420} sx={{ borderRadius: 1 }} />
-                  );
-                })()}
-              </div>
+              <Box 
+                sx={{ 
+                  p: 2, 
+                  backgroundColor: '#f8f9fa', 
+                  display: 'flex', 
+                  justifyContent: 'center',
+                  cursor: 'zoom-in'
+                }}
+                onClick={() => setImageDialogOpen(true)}
+              >
+                {listing ? (
+                  <CardDisplayWrapper 
+                    card={listing} 
+                    width={320}
+                    fallbackContent={
+                      <Skeleton variant="rectangular" width={320} height={420} sx={{ borderRadius: 1 }} />
+                    }
+                  />
+                ) : (
+                  <Skeleton variant="rectangular" width={320} height={420} sx={{ borderRadius: 1 }} />
+                )}
+              </Box>
               {(Array.isArray(card?.imageData?.thumbs) && card!.imageData!.thumbs!.length > 0) && (
                 <Box sx={{ display: 'flex', gap: 1, p: 1.5, justifyContent: 'center', flexWrap: 'wrap' }}>
                   {card!.imageData!.thumbs!.slice(0, 6).map((t: string, idx: number) => (
@@ -277,9 +223,9 @@ export default function ListingDetailPage() {
           </Grid>
           <Grid item xs={12} md={6}>
             <Stack spacing={2} sx={{ position: isMdUp ? 'sticky' : 'static', top: 84 }}>
-              <Typography variant="h5" fontWeight={700}>{listing.cardName}</Typography>
+              <Typography variant="h5" fontWeight={700}>{listing.name}</Typography>
               <Stack direction="row" spacing={1} alignItems="center">
-                <Chip size="small" label={listing.cardType} />
+                <Chip size="small" label={listing.type} />
                 <Chip size="small" color="success" label={`$${parseFloat(listing.priceUsd || '0').toFixed(2)}`} />
                 <Tooltip title="Share">
                   <IconButton size="small" onClick={() => navigator?.clipboard?.writeText(window.location.href)} aria-label="Copy product link">
@@ -400,78 +346,14 @@ export default function ListingDetailPage() {
         </Box>
       )}
 
-      {related.length > 0 && (
-        <Box sx={{ mt: 4 }}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-            <Typography variant="h6">Related Listings</Typography>
-            <Stack direction="row" spacing={1}>
-              <IconButton onClick={() => relatedCarousel.scrollBy(-1)} aria-label="Scroll left"><ChevronLeftIcon /></IconButton>
-              <IconButton onClick={() => relatedCarousel.scrollBy(1)} aria-label="Scroll right"><ChevronRightIcon /></IconButton>
-            </Stack>
-          </Stack>
-          <Box ref={relatedCarousel.ref} sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1, scrollBehavior: 'smooth' }}>
-            {related.map((l) => (
-              <Box key={l.id} sx={{ minWidth: 200 }}>
-                <Card>
-                  <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 1, bgcolor: '#f8f9fa' }}>
-                      {l.primaryImage ? (
-                        <img src={l.primaryImage} alt={l.cardName} style={{ width: 160, height: 'auto', borderRadius: 8 }} />
-                      ) : (
-                        <Box sx={{ width: 160, height: 220, bgcolor: '#eee', borderRadius: 1 }} />
-                      )}
-                    </Box>
-                    <CardContent>
-                      <Typography variant="body2" fontWeight={700} noWrap>{l.cardName}</Typography>
-                      <Typography variant="caption" color="text.secondary">${parseFloat(l.priceUsd || '0').toFixed(2)}</Typography>
-                    </CardContent>
-                  </CardActionArea>
-                </Card>
-              </Box>
-            ))}
-          </Box>
-        </Box>
-      )}
 
-      {recentlyViewed.length > 0 && (
-        <Box sx={{ mt: 3 }}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-            <Typography variant="h6">Recently Viewed</Typography>
-            <Stack direction="row" spacing={1}>
-              <IconButton onClick={() => recentCarousel.scrollBy(-1)} aria-label="Scroll left"><ChevronLeftIcon /></IconButton>
-              <IconButton onClick={() => recentCarousel.scrollBy(1)} aria-label="Scroll right"><ChevronRightIcon /></IconButton>
-            </Stack>
-          </Stack>
-          <Box ref={recentCarousel.ref} sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1, scrollBehavior: 'smooth' }}>
-            {recentlyViewed.map((l) => (
-              <Box key={l.id} sx={{ minWidth: 200 }}>
-                <Card>
-                  <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 1, bgcolor: '#f8f9fa' }}>
-                      {l.primaryImage ? (
-                        <img src={l.primaryImage} alt={l.cardName} style={{ width: 160, height: 'auto', borderRadius: 8 }} />
-                      ) : (
-                        <Box sx={{ width: 160, height: 220, bgcolor: '#eee', borderRadius: 1 }} />
-                      )}
-                    </Box>
-                    <CardContent>
-                      <Typography variant="body2" fontWeight={700} noWrap>{l.cardName}</Typography>
-                      <Typography variant="caption" color="text.secondary">${parseFloat(l.priceUsd || '0').toFixed(2)}</Typography>
-                    </CardContent>
-                  </CardActionArea>
-                </Card>
-              </Box>
-            ))}
-          </Box>
-        </Box>
-      )}
 
       <Dialog open={buyDialog.open} onClose={() => !buyDialog.busy && setBuyDialog({ open: false, busy: false })} maxWidth="sm" fullWidth>
         <DialogTitle>Complete Purchase</DialogTitle>
         <DialogContent>
           <Stack spacing={2}>
             <Typography variant="body1">
-              Buy <strong>{listing?.cardName}</strong> for <strong>${listing ? parseFloat(listing.priceUsd || '0').toFixed(2) : '0.00'}</strong>
+              Buy <strong>{listing?.name}</strong> for <strong>${listing ? parseFloat(listing.priceUsd || '0').toFixed(2) : '0.00'}</strong>
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Pay securely with PayPal. You'll receive the card in your collection immediately after payment.
@@ -500,19 +382,19 @@ export default function ListingDetailPage() {
       {/* Image zoom dialog */}
       <Dialog open={imageDialogOpen} onClose={() => setImageDialogOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography variant="subtitle1">{listing?.cardName}</Typography>
+          <Typography variant="subtitle1">{listing?.name}</Typography>
           <IconButton onClick={() => setImageDialogOpen(false)} aria-label="Close image preview">
             <CloseIcon />
           </IconButton>
         </DialogTitle>
         <DialogContent dividers sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {(() => {
-            const primaryImage = selectedImageUrl || listing?.primaryImage || card?.imageData?.dataUrl || (Array.isArray(card?.imageData?.generated) && card.imageData.generated[0]);
+            const primaryImage = selectedImageUrl || listing?.imageData?.dataUrl || (Array.isArray(listing?.imageData?.generated) && listing.imageData.generated[0]) || listing?.primaryImage;
             if (primaryImage) {
               return (
                 <img
                   src={primaryImage as string}
-                  alt={listing?.cardName || 'Card'}
+                  alt={listing?.name || 'Card'}
                   style={{ width: '100%', height: 'auto', borderRadius: 8 }}
                 />
               );
