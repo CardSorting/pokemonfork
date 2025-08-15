@@ -21,8 +21,6 @@ import {
   Pagination,
   Checkbox,
   FormControlLabel,
-  Tabs,
-  Tab,
   MenuItem,
   Alert,
   Fade,
@@ -173,7 +171,6 @@ export default function CreateListingPage() {
   
   // Filters and search
   const [searchTerm, setSearchTerm] = useState('');
-  const [filter, setFilter] = useState<'all' | 'unlisted' | 'listed'>('unlisted');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const itemsPerPage = 24;
@@ -407,17 +404,14 @@ export default function CreateListingPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [searchTerm, filter]);
+  }, [searchTerm]);
 
   useEffect(() => {
     fetchCards();
   }, [fetchCards]);
 
-  const filteredCards = cards.filter(card => {
-    if (filter === 'unlisted') return card.listingStatus === 'unlisted';
-    if (filter === 'listed') return card.listingStatus === 'active';
-    return true;
-  });
+  // Only show unlisted cards (available to list)
+  const filteredCards = cards.filter(card => card.listingStatus === 'unlisted');
 
   const handleCardLoad = useCallback((cardId: number) => {
     setCardsLoaded(prev => new Set(prev).add(cardId));
@@ -553,15 +547,13 @@ export default function CreateListingPage() {
         </Stack>
       </Stack>
 
-      {/* Filters and Search */}
+      {/* Search and Bulk Actions */}
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Stack direction="row" alignItems="center" spacing={2} sx={{ flexWrap: 'wrap' }}>
-            <Tabs value={filter} onChange={(_, v) => setFilter(v)}>
-              <Tab value="unlisted" label="Available to List" />
-              <Tab value="listed" label="Already Listed" />
-              <Tab value="all" label="All Cards" />
-            </Tabs>
+            <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
+              Cards Available to List
+            </Typography>
             
             <Box sx={{ flexGrow: 1 }} />
             
@@ -575,13 +567,13 @@ export default function CreateListingPage() {
               }}
             />
             
-            {filter === 'unlisted' && filteredCards.length > 0 && (
+            {filteredCards.length > 0 && (
               <Stack direction="row" spacing={1}>
                 <FormControlLabel
                   control={
                     <Checkbox
-                      checked={filteredCards.filter(c => c.listingStatus === 'unlisted').every(c => selectedCards.includes(c.id))}
-                      indeterminate={selectedCards.length > 0 && selectedCards.length < filteredCards.filter(c => c.listingStatus === 'unlisted').length}
+                      checked={filteredCards.every(c => selectedCards.includes(c.id))}
+                      indeterminate={selectedCards.length > 0 && selectedCards.length < filteredCards.length}
                       onChange={handleSelectAll}
                     />
                   }
@@ -670,18 +662,16 @@ export default function CreateListingPage() {
                 onLoad={() => handleCardLoad(card.id)}
               >
                 <Card sx={{ position: 'relative' }}>
-                  {card.listingStatus === 'unlisted' && (
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={selectedCards.includes(card.id)}
-                          onChange={(e) => handleCardSelect(card.id, e.target.checked)}
-                        />
-                      }
-                      label=""
-                      sx={{ position: 'absolute', top: 8, left: 8, zIndex: 1 }}
-                    />
-                  )}
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={selectedCards.includes(card.id)}
+                        onChange={(e) => handleCardSelect(card.id, e.target.checked)}
+                      />
+                    }
+                    label=""
+                    sx={{ position: 'absolute', top: 8, left: 8, zIndex: 1 }}
+                  />
                   
                   <Box
                     sx={{
@@ -738,25 +728,7 @@ export default function CreateListingPage() {
                       
                       <Stack direction="row" spacing={1} alignItems="center">
                         <Chip size="small" label={card.type} />
-                        {card.listingStatus === 'active' && card.currentPrice && (
-                          <Chip 
-                            size="small" 
-                            color="success" 
-                            label={`$${card.currentPrice.toFixed(2)}`} 
-                          />
-                        )}
-                        <Chip
-                          size="small"
-                          color={
-                            card.listingStatus === 'active' ? 'success' :
-                            card.listingStatus === 'unlisted' ? 'default' : 'warning'
-                          }
-                          label={
-                            card.listingStatus === 'active' ? 'Listed' :
-                            card.listingStatus === 'unlisted' ? 'Available' : 
-                            card.listingStatus
-                          }
-                        />
+                        <Chip size="small" color="default" label="Available" />
                       </Stack>
                       
                       <Stack direction="row" spacing={1}>
@@ -770,28 +742,14 @@ export default function CreateListingPage() {
                           View
                         </Button>
                         
-                        {card.listingStatus === 'unlisted' && (
-                          <Button
-                            variant="contained"
-                            size="small"
-                            fullWidth
-                            onClick={() => setIndividualCard(card)}
-                          >
-                            List
-                          </Button>
-                        )}
-                        
-                        {card.listingStatus === 'active' && (
-                          <Button
-                            component={Link}
-                            href={`/marketplace/${card.currentListingId}`}
-                            variant="contained"
-                            size="small"
-                            fullWidth
-                          >
-                            Manage
-                          </Button>
-                        )}
+                        <Button
+                          variant="contained"
+                          size="small"
+                          fullWidth
+                          onClick={() => setIndividualCard(card)}
+                        >
+                          List
+                        </Button>
                       </Stack>
                     </Stack>
                   </CardContent>
@@ -825,23 +783,18 @@ export default function CreateListingPage() {
       {!loading && filteredCards.length === 0 && (
         <Paper sx={{ p: 4, textAlign: 'center' }}>
           <Typography variant="h6" color="text.secondary" gutterBottom>
-            {filter === 'unlisted' ? 'No cards available to list' : 
-             filter === 'listed' ? 'No active listings' : 'No cards found'}
+            No cards available to list
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            {filter === 'unlisted' ? 'All your cards are already listed or create some new cards first.' :
-             filter === 'listed' ? 'You haven\'t created any listings yet.' :
-             searchTerm ? 'Try adjusting your search terms.' : 'Create some cards first to get started.'}
+            {searchTerm ? 'No cards match your search. Try adjusting your search terms.' : 'All your cards are already listed or you need to create some new cards first.'}
           </Typography>
-          {filter !== 'listed' && (
-            <Button
-              component={Link}
-              href="/creator"
-              variant="contained"
-            >
-              Create New Card
-            </Button>
-          )}
+          <Button
+            component={Link}
+            href="/creator"
+            variant="contained"
+          >
+            Create New Card
+          </Button>
         </Paper>
       )}
 
