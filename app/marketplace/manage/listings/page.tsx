@@ -77,7 +77,7 @@ export default function ManageMarketplaceListingsPage() {
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
         <Typography variant="h5" fontWeight={800}>Manage Listings</Typography>
         <Stack direction="row" spacing={1}>
-          <Button component={Link} href="/gallery" variant="contained">List a Card</Button>
+          <Button component={Link} href="/marketplace/manage/create" variant="contained">Create New Listing</Button>
         </Stack>
       </Stack>
 

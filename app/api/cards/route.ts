@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cardQueries } from '../../../src/db/queries';
 import { dbUtils } from '../../../src/db/utils';
+import { stackServerApp } from '../../../stack';
 import type { CreateCardRequest, CardFilters } from '../../../src/db/types';
 
 function stringifyUnknownError(error: unknown): string {
@@ -44,16 +45,24 @@ export async function GET(request: NextRequest) {
     // Default to summary to reduce payload unless explicitly requested
     const view = (searchParams.get('view') || 'summary').toLowerCase();
 
+    // Get current user for authentication checks
+    const currentUser = await stackServerApp.getUser();
+    const isOwnerRequest = currentUser && userId === currentUser.id;
+
     let cards;
 
     // Handle search
     if (search) {
       const safeLimit = Math.max(1, Math.min(50, parseInt(limit, 10) || 20));
       const safeOffset = Math.max(0, parseInt(offset, 10) || 0);
+      
+      // For owner requests, allow searching both public and private cards
+      const searchPublicOnly = isOwnerRequest ? false : isPublic !== 'false';
+      
       cards =
         view === 'summary'
-          ? await cardQueries.searchByNameSummary(search, isPublic !== 'false', safeLimit, safeOffset)
-          : await cardQueries.searchByName(search, isPublic !== 'false', safeLimit, safeOffset);
+          ? await cardQueries.searchByNameSummary(search, searchPublicOnly, safeLimit, safeOffset)
+          : await cardQueries.searchByName(search, searchPublicOnly, safeLimit, safeOffset);
     } else {
       // Handle filters
       const filters: CardFilters = {
@@ -61,9 +70,14 @@ export async function GET(request: NextRequest) {
         offset: Math.max(0, parseInt(offset, 10) || 0),
       };
 
-      if (isPublic !== null) {
+      // For owner requests, include private cards unless explicitly excluded
+      if (isPublic !== null && !isOwnerRequest) {
+        filters.isPublic = isPublic === 'true';
+      } else if (isPublic !== null && isOwnerRequest) {
+        // Owner can explicitly filter by public/private
         filters.isPublic = isPublic === 'true';
       }
+      // If isPublic is null and it's an owner request, include both public and private
 
       if (userId) {
         filters.userId = userId;

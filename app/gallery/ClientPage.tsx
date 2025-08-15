@@ -170,9 +170,14 @@ const ClientGalleryPage: FC = () => {
               My Card Collection
             </Typography>
             {user?.id && (
-              <Button component={Link} href="/marketplace/manage/listings" variant="outlined">
-                Manage Listings
-              </Button>
+              <Stack direction="row" spacing={2}>
+                <Button component={Link} href="/marketplace/manage/create" variant="contained">
+                  Create Listings
+                </Button>
+                <Button component={Link} href="/marketplace/manage/listings" variant="outlined">
+                  Manage Listings
+                </Button>
+              </Stack>
             )}
           </Stack>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>

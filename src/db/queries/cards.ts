@@ -145,18 +145,22 @@ export const cardQueries = {
   // Search cards by name (full records, but capped)
   searchByName: async (
     searchTerm: string,
-    isPublic = true,
+    publicOnly = true,
     limit = 50,
     offset = 0,
   ): Promise<Card[]> => {
     const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
     const safeOffset = Math.max(0, Math.floor(offset));
+    
+    const conditions = [like(cards.name, `%${searchTerm}%`)];
+    if (publicOnly) {
+      conditions.push(eq(cards.isPublic, true));
+    }
+    
     return db
       .select()
       .from(cards)
-      .where(
-        and(like(cards.name, `%${searchTerm}%`), eq(cards.isPublic, isPublic)),
-      )
+      .where(and(...conditions))
       .orderBy(desc(cards.createdAt))
       .limit(safeLimit)
       .offset(safeOffset);
@@ -165,7 +169,7 @@ export const cardQueries = {
   // Search cards by name (summary, minimal columns, capped)
   searchByNameSummary: async (
     searchTerm: string,
-    isPublic = true,
+    publicOnly = true,
     limit = 50,
     offset = 0,
   ): Promise<Array<{
@@ -214,7 +218,9 @@ export const cardQueries = {
       })
       .from(cards)
       .where(
-        and(like(cards.name, `%${searchTerm}%`), eq(cards.isPublic, isPublic)),
+        publicOnly 
+          ? and(like(cards.name, `%${searchTerm}%`), eq(cards.isPublic, true))
+          : like(cards.name, `%${searchTerm}%`)
       )
       .orderBy(desc(cards.createdAt))
       .limit(safeLimit)

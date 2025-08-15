@@ -27,6 +27,7 @@ export default function ManageLayout({ children }: { children: React.ReactNode }
           <Typography variant="overline" sx={{ mb: 1, color: 'text.secondary' }}>Seller</Typography>
           <NavItem href="/marketplace/manage/analytics" label="Dashboard Analytics" active={pathname?.startsWith('/marketplace/manage/analytics') ?? false} />
           <NavItem href="/marketplace/manage/listings" label="Manage Listings" active={pathname?.startsWith('/marketplace/manage/listings') ?? false} />
+          <NavItem href="/marketplace/manage/create" label="Create Listings" active={pathname?.startsWith('/marketplace/manage/create') ?? false} />
           <Typography variant="overline" sx={{ mt: 2, mb: 1, color: 'text.secondary' }}>Shortcuts</Typography>
           <NavItem href="/marketplace" label="Back to Marketplace" active={false} />
           <NavItem href="/gallery" label="My Collection" active={false} />
