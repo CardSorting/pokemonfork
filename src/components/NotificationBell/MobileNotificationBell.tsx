@@ -38,22 +38,41 @@ const NotificationBadge = styled(Badge)(({ theme }) => ({
 export const MobileNotificationBell: React.FC = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const router = useRouter();
   const user = useUser();
 
   // Fetch unread count
-  const fetchUnreadCount = async () => {
+  const fetchUnreadCount = async (retryCount = 0) => {
     if (!user) return;
     
     try {
       setLoading(true);
-      const response = await fetch('/api/notifications/count');
+      setHasError(false);
+      
+      const response = await fetch('/api/notifications/count', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
       if (response.ok) {
         const data = await response.json();
         setUnreadCount(data.data?.unreadCount || 0);
+        setHasError(false);
+      } else {
+        console.error('Failed to fetch notification count: HTTP', response.status);
+        setHasError(true);
       }
     } catch (error) {
       console.error('Failed to fetch notification count:', error);
+      setHasError(true);
+      
+      // Retry once after a delay if it's the first attempt
+      if (retryCount === 0) {
+        setTimeout(() => fetchUnreadCount(1), 2000);
+      }
     } finally {
       setLoading(false);
     }
