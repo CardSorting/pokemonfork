@@ -5,10 +5,13 @@ import { dbUtils } from '../../../../../src/db/utils';
 export async function GET(_request: NextRequest, context: { params: Promise<{ username: string }> }) {
   try {
     dbUtils.validateEnv();
-    const { username } = await context.params;
-    if (!username || typeof username !== 'string') {
+    const { username: rawUsername } = await context.params;
+    if (!rawUsername || typeof rawUsername !== 'string') {
       return NextResponse.json({ success: false, error: 'Username is required' }, { status: 400 });
     }
+
+    // Decode the username to handle URL-encoded usernames (e.g., "Bozo%20Egg" -> "Bozo Egg")
+    const username = decodeURIComponent(rawUsername);
 
     const user = await userQueries.getByUsername(username);
     if (!user) {

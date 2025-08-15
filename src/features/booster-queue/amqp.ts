@@ -18,8 +18,18 @@ async function loadAmqp(): Promise<any> {
 export async function getConnection(): Promise<any> {
   if (!connection) {
     const amqp = await loadAmqp();
-    connection = await amqp.connect(amqpUrl);
-    console.log('[AMQP] Connected to RabbitMQ');
+    
+    console.log('[AMQP] Attempting to connect to RabbitMQ...');
+    console.log('[AMQP] URL format:', amqpUrl.replace(/:\/\/[^@]+@/, '://***:***@')); // Hide credentials
+    
+    try {
+      connection = await amqp.connect(amqpUrl);
+      console.log('[AMQP] Successfully connected to RabbitMQ');
+    } catch (error) {
+      console.error('[AMQP] Connection failed:', error);
+      console.error('[AMQP] Check your AMQP_URL format and RabbitMQ server status');
+      throw error;
+    }
     
     connection.on('error', (err: unknown) => {
       console.error('[AMQP] Connection error:', err);

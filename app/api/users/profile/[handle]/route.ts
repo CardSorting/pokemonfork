@@ -10,10 +10,13 @@ export const runtime = 'edge';
 export async function GET(_request: NextRequest, context: { params: Promise<{ handle: string }> }) {
   try {
     dbUtils.validateEnv();
-    const { handle } = await context.params;
-    if (!handle || typeof handle !== 'string') {
+    const { handle: rawHandle } = await context.params;
+    if (!rawHandle || typeof rawHandle !== 'string') {
       return NextResponse.json({ success: false, error: 'Handle is required' }, { status: 400 });
     }
+
+    // Decode the handle to handle URL-encoded usernames (e.g., "Bozo%20Egg" -> "Bozo Egg")
+    const handle = decodeURIComponent(rawHandle);
 
     let user = await userQueries.getByUsername(handle);
     if (!user) {
@@ -83,9 +86,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ha
     dbUtils.validateEnv();
     const currentUser = await stackServerApp.getUser();
     if (!currentUser) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    const { handle } = await context.params;
+    const { handle: rawHandle } = await context.params;
     const body = await request.json().catch(() => ({}));
     const action = (body?.action || '').toString();
+
+    // Decode the handle to handle URL-encoded usernames (e.g., "Bozo%20Egg" -> "Bozo Egg")
+    const handle = decodeURIComponent(rawHandle);
 
     let target = await userQueries.getByUsername(handle);
     if (!target) target = await userQueries.getByUserId(handle);
