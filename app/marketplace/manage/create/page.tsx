@@ -37,6 +37,9 @@ import {
   FilterList as FilterIcon
 } from '@mui/icons-material';
 import { useUser } from '@stackframe/stack';
+import { CardOptionsProvider } from '@cardEditor/cardOptions';
+import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
+import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 
 interface UserCard {
   id: number;
@@ -53,6 +56,20 @@ interface UserCard {
   listingStatus?: 'unlisted' | 'active' | 'sold' | 'canceled';
   currentListingId?: number;
   currentPrice?: number;
+  imageData?: {
+    dataUrl?: string;
+    width?: number;
+    height?: number;
+    generated?: string[];
+    thumbs?: string[];
+  };
+  cardEditorState?: any;
+  illustrator?: string;
+  description?: string;
+  dexStats?: string;
+  dexEntry?: string;
+  ability?: any;
+  moves?: any;
 }
 
 interface BulkListingItem {
@@ -72,7 +89,7 @@ export default function CreateListingPage() {
   const [filter, setFilter] = useState<'all' | 'unlisted' | 'listed'>('unlisted');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
+  const itemsPerPage = 24;
   
   // Selection and bulk operations
   const [selectedCards, setSelectedCards] = useState<number[]>([]);
@@ -86,6 +103,110 @@ export default function CreateListingPage() {
   const [individualPrice, setIndividualPrice] = useState('');
   const [individualBusy, setIndividualBusy] = useState(false);
 
+  // Generate card state for rendering (similar to GalleryCard logic)
+  const generateCardState = useCallback((card: UserCard) => {
+    if (card.cardEditorState) {
+      // Check if the cardEditorState has incorrect rarity or type data
+      const isCharacterRare = card.rarity === 'Character Rare';
+      const hasWrongRarity = isCharacterRare && card.cardEditorState.rarityId !== 8;
+      const hasWrongType = card.cardEditorState.typeId === 11 && card.type !== 'Colorless';
+      
+      if (hasWrongRarity || hasWrongType) {
+        // Map type string to ID
+        const getTypeIdFromName = (typeName: string): number => {
+          const typeMap: Record<string, number> = {
+            'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
+            'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+          };
+          return typeMap[typeName] || 1;
+        };
+        
+        const correctedTypeId = getTypeIdFromName(card.type);
+        
+        // Create corrected state
+        return {
+          ...card.cardEditorState,
+          rarityId: isCharacterRare ? 8 : card.cardEditorState.rarityId,
+          typeId: correctedTypeId,
+          typeImgId: correctedTypeId,
+          rarityIconId: isCharacterRare ? 8 : card.cardEditorState.rarityIconId,
+          subtypeId: 1,
+        };
+      } else {
+        return card.cardEditorState;
+      }
+    } else {
+      // Fallback for older cards
+      const getTypeIdFromName = (typeName: string): number => {
+        const typeMap: Record<string, number> = {
+          'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
+          'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+        };
+        return typeMap[typeName] || 11;
+      };
+
+      const getSupertypeIdFromName = (supertypeName: string): number => {
+        return supertypeName === 'Trainer' ? 2 : supertypeName === 'Energy' ? 3 : 1;
+      };
+
+      const getSubtypeIdFromName = (subtypeName?: string): number => {
+        if (!subtypeName) return 1;
+        const subtypeMap: Record<string, number> = {
+          'Basic': 1, 'Stage 1': 2, 'Stage 2': 3, 'Baby': 4, 'Restored': 5,
+          'Level-Up': 6, 'MEGA': 7, 'BREAK': 8, 'GX': 9, 'TAG TEAM': 10,
+          'V': 11, 'VMAX': 12, 'VSTAR': 13
+        };
+        return subtypeMap[subtypeName] || 1;
+      };
+
+      const getRarityIdFromName = (rarityName?: string): number => {
+        if (!rarityName) return 1;
+        const rarityMap: Record<string, number> = {
+          'Promo': 1, 'Full Art': 2, 'Golden Full Art': 3, 'Rainbow': 4,
+          'Supporter Full Art': 5, 'Gold Star': 6, 'Gilded': 7, 'Character Rare': 8,
+          'Common': 1, 'Uncommon': 1, 'Rare': 1, 'Rare Holo': 2, 
+          'Rare Holo EX': 2, 'Rare Holo GX': 2, 'Rare Holo V': 2,
+          'Rare Holo VMAX': 2, 'Rare Secret': 3
+        };
+        return rarityMap[rarityName] || 1;
+      };
+
+      return {
+        name: card.name || '',
+        subname: '',
+        backgroundImg: card.imageData?.generated?.[0] ? { src: card.imageData.generated[0] } : undefined,
+        imgLayer1: undefined,
+        imgLayer2: undefined,
+        customSetIconSrc: undefined,
+        prevolveImgSrc: undefined,
+        customTypeImgSrc: undefined,
+        typeImgAmount: 1,
+        hitpoints: card.hitpoints || 60,
+        supertypeId: getSupertypeIdFromName(card.supertype),
+        typeId: getTypeIdFromName(card.type),
+        subtypeId: getSubtypeIdFromName(card.subtype || undefined),
+        rarityId: getRarityIdFromName(card.rarity || undefined),
+        rarityIconId: getRarityIdFromName(card.rarity || undefined),
+        typeImgId: getTypeIdFromName(card.type),
+        hasAbility: Boolean(card.ability?.name),
+        hasMove2: Boolean(card.moves && Array.isArray(card.moves) && card.moves.length > 1),
+        baseSetId: 1,
+        illustrator: card.illustrator || 'PlayMore TCG',
+        cardNumber: '001',
+        totalInSet: '150',
+        dexEntry: card.dexEntry || '',
+        dexStats: card.dexStats || '',
+        setIconId: 1,
+        rotationIconId: 1,
+        ability: card.ability || { name: '', text: '' },
+        moves: card.moves || [{ name: 'Tackle', damage: '20', cost: ['Colorless'], text: '' }],
+        weakness: { type: 'Fire', amount: '×2' },
+        resistance: null,
+        retreatCost: ['Colorless']
+      };
+    }
+  }, []);
+
   const fetchCards = useCallback(async () => {
     if (!user?.id) return;
     
@@ -95,13 +216,13 @@ export default function CreateListingPage() {
     try {
       const params = new URLSearchParams({
         userId: user.id,
-        limit: '24',
-        offset: String((page - 1) * 24),
-        view: 'summary'
+        limit: String(itemsPerPage),
+        offset: String((page - 1) * itemsPerPage),
+        view: 'full' // Get full card data for proper rendering
       });
       
       // Include both public and private cards for owner
-      // This requires API modification to allow owners to see their private cards
+      // Don't set isPublic parameter to get both public and private cards
       
       if (searchTerm.trim()) {
         params.set('search', searchTerm.trim());
@@ -115,14 +236,9 @@ export default function CreateListingPage() {
       const data = await response.json();
       const cardsWithListingStatus = await enrichCardsWithListingStatus(data.data);
       
-      if (page === 1) {
-        setCards(cardsWithListingStatus);
-      } else {
-        setCards(prev => [...prev, ...cardsWithListingStatus]);
-      }
-      
+      // Always replace cards for pagination (not append)
+      setCards(cardsWithListingStatus);
       setTotal(data.total || cardsWithListingStatus.length);
-      setHasMore(cardsWithListingStatus.length === 24);
       
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load cards');
@@ -151,10 +267,10 @@ export default function CreateListingPage() {
       const listingMap = new Map(listingData.data?.map((l: any) => [l.cardId, l]) || []);
       
       return cards.map(card => {
-        const listing = listingMap.get(card.id);
+        const listing: any = listingMap.get(card.id);
         return {
           ...card,
-          listingStatus: listing ? (listing.status as 'active' | 'sold' | 'canceled') : 'unlisted',
+          listingStatus: listing ? (listing.status as 'active' | 'sold' | 'canceled') : ('unlisted' as const),
           currentListingId: listing?.id,
           currentPrice: listing?.priceUsd ? parseFloat(listing.priceUsd) : undefined
         };
@@ -166,7 +282,6 @@ export default function CreateListingPage() {
 
   useEffect(() => {
     setPage(1);
-    setCards([]);
   }, [searchTerm, filter]);
 
   useEffect(() => {
@@ -408,30 +523,45 @@ export default function CreateListingPage() {
                   />
                 )}
                 
-                <Box sx={{ p: 2, textAlign: 'center', bgcolor: '#f8f9fa' }}>
-                  {card.primaryImage || card.primaryThumb ? (
-                    <img
-                      src={card.primaryImage || card.primaryThumb}
-                      alt={card.name}
-                      style={{ width: '100%', maxWidth: 200, height: 'auto', borderRadius: 8 }}
-                    />
-                  ) : (
-                    <Box
-                      sx={{
-                        width: '100%',
-                        height: 280,
-                        bgcolor: '#eee',
-                        borderRadius: 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <Typography variant="body2" color="text.secondary">
-                        No Preview
-                      </Typography>
-                    </Box>
-                  )}
+                <Box 
+                  sx={{ 
+                    p: 1, 
+                    textAlign: 'center', 
+                    bgcolor: '#f8f9fa',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    minHeight: 280
+                  }}
+                >
+                  {(() => {
+                    const cardState = generateCardState(card);
+                    return cardState ? (
+                      <CardOptionsProvider key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} initialState={cardState}>
+                        <CardStylesProvider>
+                          <Box sx={{ transform: 'scale(0.6)', transformOrigin: 'center' }}>
+                            <CardDisplay showFrame={true} disableParallax={true} />
+                          </Box>
+                        </CardStylesProvider>
+                      </CardOptionsProvider>
+                    ) : (
+                      <Box
+                        sx={{
+                          width: '100%',
+                          height: 280,
+                          bgcolor: '#eee',
+                          borderRadius: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      >
+                        <Typography variant="body2" color="text.secondary">
+                          Loading Preview...
+                        </Typography>
+                      </Box>
+                    );
+                  })()}
                 </Box>
                 
                 <CardContent>
@@ -505,16 +635,21 @@ export default function CreateListingPage() {
         )}
       </Grid>
 
-      {/* Load More */}
-      {hasMore && cards.length > 0 && (
+      {/* Pagination */}
+      {total > itemsPerPage && (
         <Stack alignItems="center" sx={{ mt: 4 }}>
-          <Button
-            variant="outlined"
-            onClick={() => setPage(p => p + 1)}
-            disabled={loading}
-          >
-            {loading ? 'Loading...' : 'Load More'}
-          </Button>
+          <Pagination
+            count={Math.ceil(total / itemsPerPage)}
+            page={page}
+            onChange={(_, newPage) => setPage(newPage)}
+            color="primary"
+            size="large"
+            showFirstButton
+            showLastButton
+          />
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            Showing {((page - 1) * itemsPerPage) + 1} - {Math.min(page * itemsPerPage, total)} of {total} cards
+          </Typography>
         </Stack>
       )}
 
