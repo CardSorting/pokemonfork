@@ -702,13 +702,15 @@ export default function CreateListingPage() {
              filter === 'listed' ? 'You haven\'t created any listings yet.' :
              searchTerm ? 'Try adjusting your search terms.' : 'Create some cards first to get started.'}
           </Typography>
-          <Button
-            component={Link}
-            href="/creator"
-            variant="contained"
-          >
-            Create New Card
-          </Button>
+          {filter !== 'listed' && (
+            <Button
+              component={Link}
+              href="/creator"
+              variant="contained"
+            >
+              Create New Card
+            </Button>
+          )}
         </Paper>
       )}
 
