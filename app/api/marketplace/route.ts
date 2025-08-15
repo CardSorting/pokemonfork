@@ -54,6 +54,22 @@ export async function GET(request: NextRequest) {
         cardSubtype: cards.subtype,
         cardSupertype: cards.supertype,
         cardRarity: cards.rarity,
+        // Additional card fields for display
+        name: cards.name,
+        type: cards.type,
+        subtype: cards.subtype,
+        supertype: cards.supertype,
+        rarity: cards.rarity,
+        hitpoints: cards.hitpoints,
+        isPublic: cards.isPublic,
+        imageData: cards.imageData,
+        cardEditorState: cards.cardEditorState,
+        illustrator: cards.illustrator,
+        description: cards.description,
+        dexStats: cards.dexStats,
+        dexEntry: cards.dexEntry,
+        ability: cards.ability,
+        moves: cards.moves,
         primaryImage: sql<string>`(COALESCE((${cards.imageData} -> 'generated' ->> 0), NULL))`,
         primaryThumb: sql<string>`(COALESCE((${cards.imageData} -> 'thumbs' ->> 0), NULL))`,
       })
@@ -73,6 +89,7 @@ export async function GET(request: NextRequest) {
       .select({ count: sql<number>`COUNT(*)` })
       .from(marketplaceListings)
       .innerJoin(cards, eq(cards.id, marketplaceListings.cardId))
+      .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
       .where(where);
     const total = totalRows?.[0]?.count ?? 0;
 

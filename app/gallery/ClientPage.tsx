@@ -2,7 +2,7 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import { FC, useEffect, useState, useCallback, useRef, memo } from 'react';
+import { FC, useEffect, useState, useCallback, memo } from 'react';
 import { 
   Box, 
   Container, 
@@ -15,156 +15,171 @@ import {
   Stack,
   Chip,
   Paper,
-  Pagination
+  Pagination,
+  Card,
+  CardContent,
+  CardActions,
+  IconButton,
+  Tooltip
 } from '@mui/material';
+import { Share as ShareIcon, Visibility as VisibilityIcon, FavoriteBorder as FavoriteBorderIcon, Favorite as FavoriteIcon, ChatBubbleOutline as CommentIcon } from '@mui/icons-material';
 import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import OpenPackButton from '../../src/components/OpenPackButton';
 import BoosterCardBackSkeleton from '../../src/components/BoosterCardBack/Skeleton';
 import Routes from '@routes';
-import NextDynamic from 'next/dynamic';
-import GalleryCardSkeleton from '../../src/components/GalleryCard/Skeleton';
+import { 
+  CardDisplayWrapper, 
+  LazyCardRenderer, 
+  useCardLoadingState, 
+  usePagination,
+  normalizeCardData,
+  CardData 
+} from '@components/CardDisplayWrapper';
+import { useRouter } from 'next/navigation';
 
-const GalleryCard = NextDynamic(() => import('../../src/components/GalleryCard'), {
-  loading: () => <GalleryCardSkeleton />,
-});
-
-interface UserCard {
-  id: number;
-  name: string;
-  type: string;
-  subtype?: string;
-  supertype: string;
-  rarity?: string;
-  hitpoints?: number;
+interface UserCard extends CardData {
   isPublic: boolean;
-  imageData?: {
-    dataUrl?: string;
-    width?: number;
-    height?: number;
-    generated?: string[];
-    thumbs?: string[];
-  };
-  cardEditorState?: any;
   createdAt: string;
 }
 
-// Lazy loading card component with intersection observer for gallery
-const LazyGalleryCardRenderer = memo(({ 
-  card, 
-  isLoaded, 
-  onLoad,
-  children 
-}: { 
-  card: UserCard;
-  isLoaded: boolean;
-  onLoad: () => void;
-  children: React.ReactNode;
-}) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [hasIntersected, setHasIntersected] = useState(false);
-  const [imagePreloaded, setImagePreloaded] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
+// Gallery card component using the new CardDisplayWrapper
+const GalleryCardComponent = ({ card, onShare }: { card: UserCard; onShare: (card: UserCard) => void }) => {
+  const router = useRouter();
+  const user = useUser();
+  const [likesCount, setLikesCount] = useState<number>(0);
+  const [isLiked, setIsLiked] = useState<boolean>(false);
 
-  // Preload images when visible
+  // Load initial likes state
   useEffect(() => {
-    if (isVisible && !imagePreloaded) {
-      const preloadImages = async () => {
-        const promises: Promise<void>[] = [];
-        
-        // Preload primary image
-        const anyCard: any = card as any;
-        const primaryImage = anyCard.primaryImage || 
-                           card.imageData?.dataUrl || 
-                           (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]);
-        
-        if (primaryImage) {
-          promises.push(
-            new Promise<void>((resolve) => {
-              const img = new Image();
-              img.onload = () => resolve();
-              img.onerror = () => resolve(); // Don't fail on error
-              img.src = primaryImage;
-            })
-          );
-        }
-        
-        // Preload thumbnails if available
-        if (card.imageData?.thumbs) {
-          card.imageData.thumbs.forEach((thumb: string) => {
-            if (thumb) {
-              promises.push(
-                new Promise<void>((resolve) => {
-                  const img = new Image();
-                  img.onload = () => resolve();
-                  img.onerror = () => resolve();
-                  img.src = thumb;
-                })
-              );
-            }
-          });
-        }
-        
-        await Promise.allSettled(promises);
-        setImagePreloaded(true);
-      };
+    if (user?.id) {
+      // Load likes count and user's like status
+      fetch(`/api/cards/${card.id}/likes`)
+        .then(res => res.json())
+        .then(data => {
+          setLikesCount(data.count || 0);
+          setIsLiked(data.isLiked || false);
+        })
+        .catch(err => console.error('Failed to load likes:', err));
+    }
+  }, [card.id, user?.id]);
+
+  const handleLike = async () => {
+    if (!user?.id) return;
+    
+    try {
+      const res = await fetch(`/api/cards/${card.id}/likes`, {
+        method: isLiked ? 'DELETE' : 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
       
-      preloadImages();
-    }
-  }, [isVisible, imagePreloaded, card]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasIntersected) {
-          setIsVisible(true);
-          setHasIntersected(true);
-          onLoad();
-        }
-      },
-      {
-        threshold: 0.01, // Load earlier
-        rootMargin: '300px' // Even larger margin for smoother experience
+      if (res.ok) {
+        setIsLiked(!isLiked);
+        setLikesCount(prev => isLiked ? prev - 1 : prev + 1);
       }
-    );
-
-    if (cardRef.current) {
-      observer.observe(cardRef.current);
+    } catch (err) {
+      console.error('Failed to update like:', err);
     }
+  };
 
-    return () => observer.disconnect();
-  }, [hasIntersected, onLoad]);
+  const handleCardClick = () => {
+    router.push(`/gallery/${card.id}`);
+  };
 
   return (
-    <div ref={cardRef} style={{ minHeight: '500px' }}>
-      {isVisible || isLoaded ? (
-        <Fade in={imagePreloaded} timeout={150}>
-          <div>
-            {children}
-          </div>
-        </Fade>
-      ) : (
-        <GalleryCardSkeleton />
-      )}
-    </div>
+    <Card sx={{ 
+      height: '100%', 
+      display: 'flex', 
+      flexDirection: 'column',
+      transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+      '&:hover': {
+        transform: 'translateY(-4px)',
+        boxShadow: 4,
+      }
+    }}>
+      <Box 
+        sx={{ 
+          p: 1, 
+          backgroundColor: '#f8f9fa', 
+          display: 'flex', 
+          justifyContent: 'center',
+          cursor: 'pointer'
+        }}
+        onClick={handleCardClick}
+      >
+        <CardDisplayWrapper 
+          card={card} 
+          width={200}
+          showFrame={true}
+          disableParallax={true}
+        />
+      </Box>
+      
+      <CardContent sx={{ flexGrow: 1 }}>
+        <Typography variant="h6" component="h3" gutterBottom>
+          {card.name}
+        </Typography>
+        <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+          <Chip label={card.type} size="small" />
+          {card.rarity && <Chip label={card.rarity} size="small" variant="outlined" />}
+        </Stack>
+        <Typography variant="body2" color="text.secondary">
+          Created {new Date(card.createdAt).toLocaleDateString()}
+        </Typography>
+      </CardContent>
+      
+      <CardActions sx={{ justifyContent: 'space-between', px: 2, pb: 2 }}>
+        <Stack direction="row" spacing={1}>
+          <Tooltip title={isLiked ? "Unlike" : "Like"}>
+            <IconButton 
+              size="small" 
+              onClick={handleLike}
+              color={isLiked ? "error" : "default"}
+              disabled={!user?.id}
+            >
+              {isLiked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+            </IconButton>
+          </Tooltip>
+          <Typography variant="caption" sx={{ alignSelf: 'center' }}>
+            {likesCount}
+          </Typography>
+        </Stack>
+        
+        <Stack direction="row" spacing={1}>
+          <Tooltip title="View Details">
+            <IconButton 
+              size="small" 
+              onClick={handleCardClick}
+            >
+              <VisibilityIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Share Card">
+            <IconButton 
+              size="small" 
+              onClick={() => onShare(card)}
+            >
+              <ShareIcon />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      </CardActions>
+    </Card>
   );
-});
-
-LazyGalleryCardRenderer.displayName = 'LazyGalleryCardRenderer';
+};
 
 const ClientGalleryPage: FC = () => {
   const user = useUser();
   const [cards, setCards] = useState<UserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // Private filtering removed; gallery shows public cards only
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const itemsPerPage = 20;
-  const [cardsLoaded, setCardsLoaded] = useState<Set<number>>(new Set());
   const [initialRender, setInitialRender] = useState(true);
   const [isClient, setIsClient] = useState(false);
+  
+  // Use the new hooks from CardDisplayWrapper
+  const { handleCardLoad, isCardLoaded } = useCardLoadingState();
+  const { page, setPage, total, setTotal, itemsPerPage, offset } = usePagination(20);
 
   const fetchUserCards = useCallback(async () => {
     if (!user) return;
@@ -172,18 +187,23 @@ const ClientGalleryPage: FC = () => {
     setError(null);
     
     try {
-      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=${itemsPerPage}&offset=${(page - 1) * itemsPerPage}&view=summary`);
+      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=${itemsPerPage}&offset=${offset}&view=summary`);
       if (!response.ok) {
         throw new Error('Failed to fetch cards');
       }
       const data = await response.json();
       
-      // Replace cards for pagination (not append)
-      setCards(data.data || []);
-      setTotal(data.total || data.data?.length || 0);
+      // Normalize card data and replace cards for pagination (not append)
+      const normalizedCards = Array.isArray(data.data) 
+        ? data.data.map((card: any) => ({
+            ...normalizeCardData(card),
+            isPublic: card.isPublic,
+            createdAt: card.createdAt
+          }))
+        : [];
       
-      // Reset loaded cards set when new cards arrive
-      setCardsLoaded(new Set());
+      setCards(normalizedCards);
+      setTotal(data.total || normalizedCards.length || 0);
       
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load cards');
@@ -194,7 +214,7 @@ const ClientGalleryPage: FC = () => {
         setInitialRender(false);
       }
     }
-  }, [user, page, itemsPerPage, initialRender]);
+  }, [user, page, itemsPerPage, offset, initialRender]);
 
   useEffect(() => {
     setIsClient(true);
@@ -232,9 +252,7 @@ const ClientGalleryPage: FC = () => {
     }
   };
 
-  const handleCardLoad = useCallback((cardId: number) => {
-    setCardsLoaded(prev => new Set(prev).add(cardId));
-  }, []);
+
 
   const totalPublic = cards.length;
 
@@ -321,7 +339,40 @@ const ClientGalleryPage: FC = () => {
           <Grid container spacing={3}>
             {Array.from(new Array(8)).map((_, index) => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
-                <GalleryCardSkeleton />
+                <Card>
+                  <Box
+                    sx={{
+                      p: 1,
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      minHeight: 300,
+                      backgroundColor: '#f8f9fa'
+                    }}
+                  >
+                    <Box 
+                      component="div"
+                      sx={{
+                        width: 200,
+                        height: 278,
+                        borderRadius: 2,
+                        backgroundColor: '#e0e0e0',
+                        animation: 'pulse 1.5s ease-in-out infinite'
+                      }}
+                    />
+                  </Box>
+                  <CardContent>
+                    <Box sx={{ width: '80%', height: 24, backgroundColor: '#e0e0e0', borderRadius: 1, mb: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
+                    <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+                      <Box sx={{ width: 60, height: 24, backgroundColor: '#e0e0e0', borderRadius: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
+                      <Box sx={{ width: 60, height: 24, backgroundColor: '#e0e0e0', borderRadius: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
+                    </Stack>
+                    <Stack direction="row" spacing={1}>
+                      <Box sx={{ width: '45%', height: 36, backgroundColor: '#e0e0e0', borderRadius: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
+                      <Box sx={{ width: '45%', height: 36, backgroundColor: '#e0e0e0', borderRadius: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
+                    </Stack>
+                  </CardContent>
+                </Card>
               </Grid>
             ))}
           </Grid>
@@ -372,13 +423,16 @@ const ClientGalleryPage: FC = () => {
           <Grid container spacing={3}>
             {cards.map((card) => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-                <LazyGalleryCardRenderer
+                <LazyCardRenderer
                   card={card}
-                  isLoaded={cardsLoaded.has(card.id)}
+                  isLoaded={isCardLoaded(card.id)}
                   onLoad={() => handleCardLoad(card.id)}
+                  threshold={0.01}
+                  rootMargin="300px"
+                  skeletonHeight={500}
                 >
-                  <GalleryCard card={card} onShare={handleShareCard} />
-                </LazyGalleryCardRenderer>
+                  <GalleryCardComponent card={card} onShare={handleShareCard} />
+                </LazyCardRenderer>
               </Grid>
             ))}
           </Grid>

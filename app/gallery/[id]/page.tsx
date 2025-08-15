@@ -59,10 +59,11 @@ import { useRouter, useParams } from 'next/navigation';
 import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Link from 'next/link';
-import Routes from '@routes';
-import { CardOptionsProvider } from '@cardEditor/cardOptions';
-import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
-import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
+import { 
+  CardDisplayWrapper, 
+  normalizeCardData,
+  CardData 
+} from '@components/CardDisplayWrapper';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 
 const Transition = React.forwardRef(function Transition(
@@ -72,28 +73,10 @@ const Transition = React.forwardRef(function Transition(
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
-interface UserCard {
-  id: number;
-  name: string;
-  type: string;
-  subtype?: string;
-  supertype: string;
-  rarity?: string;
-  hitpoints?: number;
+interface UserCard extends CardData {
   isPublic: boolean;
-  illustrator?: string;
   cardNumber?: string;
   totalInSet?: string;
-  dexEntry?: string;
-  dexStats?: string;
-  imageData?: {
-    dataUrl?: string;
-    width?: number;
-    height?: number;
-    generated?: string[];
-    thumbs?: string[];
-  };
-  cardEditorState?: any;
   createdAt: string;
   updatedAt?: string;
   userId?: string;
@@ -108,7 +91,6 @@ const CardDetailPage: FC = () => {
   const [card, setCard] = useState<UserCard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [cardState, setCardState] = useState<any>(null);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -135,85 +117,19 @@ const CardDetailPage: FC = () => {
         }
         
         const data = await response.json();
-        setCard(data.data);
         
-        // Restore card editor state
-        if (data.data.cardEditorState) {
-          // Check if the cardEditorState has incorrect rarity or type data and fix it
-          const isCharacterRare = data.data.rarity === 'Character Rare';
-          const hasWrongRarity = isCharacterRare && data.data.cardEditorState.rarityId !== 8;
-          const hasWrongType = data.data.cardEditorState.typeId === 11 && data.data.type !== 'Colorless';
-          
-          if (hasWrongRarity || hasWrongType) {
-            // Map type string to ID
-            const getTypeIdFromName = (typeName: string): number => {
-              const typeMap: Record<string, number> = {
-                'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
-                'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
-              };
-              return typeMap[typeName] || 1;
-            };
-            
-            const correctedTypeId = getTypeIdFromName(data.data.type);
-            
-            // Create corrected state
-            const correctedState = {
-              ...data.data.cardEditorState,
-              rarityId: isCharacterRare ? 8 : data.data.cardEditorState.rarityId,
-              typeId: correctedTypeId,
-              typeImgId: correctedTypeId,
-              rarityIconId: isCharacterRare ? 8 : data.data.cardEditorState.rarityIconId,
-              subtypeId: 1, // Force Basic subtype for compatibility
-            };
-            
-            setCardState(correctedState);
-          } else {
-            setCardState(data.data.cardEditorState);
-          }
-        } else {
-          // Fallback: create basic state from available card data with correct type mapping
-          const getTypeIdFromName = (typeName: string): number => {
-            const typeMap: Record<string, number> = {
-              'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
-              'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
-            };
-            return typeMap[typeName] || 1;
-          };
-          
-          const getRarityIdFromName = (rarityName?: string): number => {
-            if (rarityName === 'Character Rare') return 8;
-            return 1; // Default to common
-          };
-          
-          const typeId = getTypeIdFromName(data.data.type);
-          const rarityId = getRarityIdFromName(data.data.rarity);
-          
-          setCardState({
-            name: data.data.name,
-            hitpoints: data.data.hitpoints || 100,
-            supertypeId: 1, // Pokemon
-            typeId: typeId,
-            subtypeId: 1, // Basic
-            rarityId: rarityId,
-            rarityIconId: rarityId,
-            typeImgId: typeId,
-            hasAbility: false,
-            hasMove2: false,
-            baseSetId: 1,
-            illustrator: data.data.illustrator || 'PlayMore TCG',
-            cardNumber: data.data.cardNumber || '001',
-            totalInSet: data.data.totalInSet || '150',
-            dexEntry: data.data.dexEntry || '',
-            dexStats: data.data.dexStats || '',
-            setIconId: 1,
-            rotationIconId: 1,
-            ...(data.data.imageData?.generated?.[0] && {
-              backgroundImg: {
-                src: data.data.imageData.generated[0]
-              }
-            })
-          });
-        }
+        // Normalize the card data using the shared utility
+        const normalizedCard = {
+          ...normalizeCardData(data.data),
+          isPublic: data.data.isPublic,
+          cardNumber: data.data.cardNumber,
+          totalInSet: data.data.totalInSet,
+          createdAt: data.data.createdAt,
+          updatedAt: data.data.updatedAt,
+          userId: data.data.userId
+        };
+        
+        setCard(normalizedCard);
 
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load card');
@@ -285,7 +201,7 @@ const CardDetailPage: FC = () => {
   };
 
   const handleDownload = useCallback(() => {
-    if (!isOwner) return;
+    if (!user?.id || !card || user.id !== card.userId) return;
     const primaryImage = getPrimaryImageUrl();
     if (primaryImage) {
       const link = document.createElement('a');
@@ -295,7 +211,7 @@ const CardDetailPage: FC = () => {
       link.click();
       document.body.removeChild(link);
     }
-  }, [card, getPrimaryImageUrl]);
+  }, [card, user?.id, getPrimaryImageUrl]);
 
   const handleFullscreenOpen = useCallback(() => {
     setFullscreenOpen(true);
@@ -664,15 +580,17 @@ const CardDetailPage: FC = () => {
                       position: 'relative'
                     }}
                   >
-                    {cardState ? (
+                    {card && (
                       <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
-                        <CardOptionsProvider initialState={cardState}>
-                          <CardStylesProvider>
-                            <CardDisplay showFrame={true} disableParallax={false} />
-                          </CardStylesProvider>
-                        </CardOptionsProvider>
+                        <CardDisplayWrapper 
+                          card={card} 
+                          showFrame={true} 
+                          disableParallax={false}
+                          width={500}
+                        />
                       </div>
-                    ) : getPrimaryImageUrl() ? (
+                    )}
+                    {!card && getPrimaryImageUrl() && (
                       <picture>
                         <source
                           type="image/webp"
@@ -681,7 +599,7 @@ const CardDetailPage: FC = () => {
                         />
                         <img
                           src={getPrimaryImageUrl()!}
-                          alt={card.name}
+                          alt="Card"
                           onLoad={handleImageLoad}
                           onClick={handleFullscreenOpen}
                           decoding="async"
@@ -690,22 +608,23 @@ const CardDetailPage: FC = () => {
                             width: '100%',
                             height: 'auto',
                             borderRadius: '12px',
-                            boxShadow: `0 20px 40px ${getCardTypeColor(card.type)}30, 0 8px 16px rgba(0,0,0,0.15)`,
+                            boxShadow: `0 20px 40px #88888830, 0 8px 16px rgba(0,0,0,0.15)`,
                             objectFit: 'contain',
                             cursor: 'pointer',
                             transition: 'all 0.3s ease',
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.transform = 'scale(1.02) translateY(-4px)';
-                            e.currentTarget.style.boxShadow = `0 25px 50px ${getCardTypeColor(card.type)}40, 0 12px 20px rgba(0,0,0,0.2)`;
+                            e.currentTarget.style.boxShadow = `0 25px 50px #88888840, 0 12px 20px rgba(0,0,0,0.2)`;
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.transform = '';
-                            e.currentTarget.style.boxShadow = `0 20px 40px ${getCardTypeColor(card.type)}30, 0 8px 16px rgba(0,0,0,0.15)`;
+                            e.currentTarget.style.boxShadow = `0 20px 40px #88888830, 0 8px 16px rgba(0,0,0,0.15)`;
                           }}
                         />
                       </picture>
-                    ) : (
+                    )}
+                    {!card && !getPrimaryImageUrl() && (
                       <Box
                         sx={{
                           width: '100%',
@@ -959,15 +878,16 @@ const CardDetailPage: FC = () => {
               maxHeight: '100%'
             }}
           >
-            {cardState ? (
+            {card && (
               <div style={{ transform: 'scale(1.5)' }}>
-                <CardOptionsProvider initialState={cardState}>
-                  <CardStylesProvider>
-                    <CardDisplay showFrame={true} disableParallax={true} />
-                  </CardStylesProvider>
-                </CardOptionsProvider>
+                <CardDisplayWrapper 
+                  card={card} 
+                  showFrame={true} 
+                  disableParallax={true}
+                />
               </div>
-            ) : getPrimaryImageUrl() ? (
+            )}
+            {!card && getPrimaryImageUrl() && (
               <picture>
                 <source
                   type="image/webp"
@@ -976,7 +896,7 @@ const CardDetailPage: FC = () => {
                 />
                 <img
                   src={getPrimaryImageUrl()!}
-                  alt={card.name}
+                  alt="Card"
                   decoding="async"
                   style={{
                     maxWidth: '90vw',
@@ -986,7 +906,7 @@ const CardDetailPage: FC = () => {
                   }}
                 />
               </picture>
-            ) : null}
+            )}
           </Box>
         </DialogContent>
       </Dialog>

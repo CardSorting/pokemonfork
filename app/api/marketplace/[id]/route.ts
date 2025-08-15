@@ -70,11 +70,12 @@ export async function POST(
     if (action !== 'update_price' && listing.status !== 'active') return NextResponse.json({ error: 'Listing is not active' }, { status: 409 });
     if (action === 'update_price') {
       if (listing.sellerUserId !== currentUser.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-      const nextPrice = parseInt(body?.priceCredits, 10);
-      if (!Number.isFinite(nextPrice) || nextPrice <= 0) return NextResponse.json({ error: 'Invalid price' }, { status: 400 });
+      const priceUsd = parseFloat(body?.priceUsd || body?.priceCredits); // Support both USD and legacy credits
+      const priceCredits = Math.round(priceUsd * 100); // Convert USD to credits for backward compatibility
+      if (!Number.isFinite(priceUsd) || priceUsd <= 0) return NextResponse.json({ error: 'Invalid price' }, { status: 400 });
       const res = await db
         .update(marketplaceListings)
-        .set({ priceCredits: nextPrice, updatedAt: new Date() })
+        .set({ priceCredits, priceUsd: priceUsd.toFixed(2), updatedAt: new Date() })
         .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.sellerUserId, currentUser.id)));
       return NextResponse.json({ success: res.rowCount > 0 });
     }

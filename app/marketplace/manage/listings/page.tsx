@@ -4,21 +4,27 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Container, Grid, Card, CardContent, Typography, Button, Stack, Chip, Skeleton, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Tooltip, Tabs, Tab, TextField, MenuItem, Checkbox, FormControlLabel, Box, Pagination } from '@mui/material';
 import { useUser } from '@stackframe/stack';
+import { 
+  CardDisplayWrapper, 
+  LazyCardRenderer, 
+  useCardLoadingState, 
+  normalizeCardData,
+  CardData 
+} from '@components/CardDisplayWrapper';
 
-type Listing = {
-  id: number;
-  cardId: number;
+interface Listing extends CardData {
+  // Marketplace-specific fields
+  id: number; // listing ID
   priceCredits: number;
+  priceUsd: number;
   sellerUserId: string;
   sellerUsername?: string;
   createdAt: string;
-  cardName: string;
-  cardType: string;
-  primaryImage?: string;
-  primaryThumb?: string;
   status?: 'active' | 'sold' | 'canceled';
   soldAt?: string | null;
-};
+}
+
+
 
 export default function ManageMarketplaceListingsPage() {
   const user = useUser();
@@ -35,6 +41,9 @@ export default function ManageMarketplaceListingsPage() {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkDialog, setBulkDialog] = useState<{ open: boolean, price: string, busy: boolean }>({ open: false, price: '', busy: false });
   const [bulkCancelDialog, setBulkCancelDialog] = useState<{ open: boolean, busy: boolean }>({ open: false, busy: false });
+  
+  // Use the new card loading hook
+  const { handleCardLoad, isCardLoaded } = useCardLoadingState();
 
   useEffect(() => {
     let mounted = true;
@@ -42,14 +51,29 @@ export default function ManageMarketplaceListingsPage() {
       if (!user?.id) { setMyListings(null); setLoading(false); return; }
       setLoading(true);
       try {
-        const params = new URLSearchParams({ limit: '50', offset: String((page - 1) * 50), seller: user.id, status: activeTab });
+        const params = new URLSearchParams({ limit: '24', offset: String((page - 1) * 24), seller: user.id, status: activeTab });
         if (search.trim()) params.set('search', search.trim());
         if (sort) params.set('sort', sort);
         const res = await fetch(`/api/marketplace?${params.toString()}`);
         const data = await res.json();
         if (mounted) {
           setTotal(Number(data?.total || 0));
-          setMyListings(Array.isArray(data?.data) ? data.data : []);
+          // Normalize the card data for consistent field naming
+          const normalizedListings = Array.isArray(data?.data) 
+            ? data.data.map((listing: any) => ({
+                ...normalizeCardData(listing),
+                // Keep marketplace-specific fields
+                id: listing.id,
+                priceCredits: listing.priceCredits,
+                priceUsd: listing.priceUsd,
+                sellerUserId: listing.sellerUserId,
+                sellerUsername: listing.sellerUsername,
+                createdAt: listing.createdAt,
+                status: listing.status,
+                soldAt: listing.soldAt
+              }))
+            : [];
+          setMyListings(normalizedListings);
         }
       } catch {
         if (mounted) setMyListings([]);
@@ -71,6 +95,8 @@ export default function ManageMarketplaceListingsPage() {
     setEditId(null);
     setEditPrice('');
   }, [activeTab, search, page]);
+
+
 
   return (
     <Container maxWidth="lg" sx={{ py: 2 }}>
@@ -119,8 +145,8 @@ export default function ManageMarketplaceListingsPage() {
 
       <Grid container spacing={3} sx={{ mt: 1 }}>
         {loading ? (
-          Array.from({ length: 6 }).map((_, idx) => (
-            <Grid item xs={12} sm={6} md={4} key={`sk-${idx}`}>
+          Array.from({ length: 8 }).map((_, idx) => (
+            <Grid item xs={12} sm={6} md={4} lg={3} key={`sk-${idx}`}>
               <Card>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#f8f9fa' }}>
                   <Skeleton variant="rectangular" width={200} height={280} sx={{ borderRadius: 1 }} />
@@ -134,73 +160,81 @@ export default function ManageMarketplaceListingsPage() {
           ))
         ) : (myListings && myListings.length > 0 ? (
           myListings.map((l) => (
-            <Grid item xs={12} sm={6} md={4} key={`mine-${l.id}`}>
-              <Card>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#f8f9fa' }}>
-                  {l.primaryImage ? (
-                    <img src={l.primaryImage} alt={l.cardName} style={{ width: 200, height: 'auto', borderRadius: 8 }} />
-                  ) : (
-                    <div style={{ width: 200, height: 280, background: '#eee', borderRadius: 8 }} />
-                  )}
-                </div>
-                <CardContent>
-                  <Stack spacing={1}>
-                    <Stack direction="row" alignItems="center" justifyContent="space-between">
-                      <Typography variant="h6">{l.cardName}</Typography>
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={selectedIds.includes(l.id)}
-                            onChange={(e) => {
-                              setSelectedIds(prev => e.target.checked ? [...prev, l.id] : prev.filter(id => id !== l.id));
-                            }}
-                          />
-                        }
-                        label="Select"
+            <Grid item xs={12} sm={6} md={4} lg={3} key={`mine-${l.id}`}>
+              <LazyCardRenderer
+                card={l}
+                isLoaded={isCardLoaded(l.id)}
+                onLoad={() => handleCardLoad(l.id)}
+              >
+                <Card sx={{ position: 'relative' }}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={selectedIds.includes(l.id)}
+                        onChange={(e) => {
+                          setSelectedIds(prev => e.target.checked ? [...prev, l.id] : prev.filter(id => id !== l.id));
+                        }}
                       />
+                    }
+                    label=""
+                    sx={{ position: 'absolute', top: 8, left: 8, zIndex: 1 }}
+                  />
+                  
+                  <Box
+                    sx={{
+                      p: 1,
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      minHeight: 300,
+                      backgroundColor: '#f8f9fa'
+                    }}
+                  >
+                    <CardDisplayWrapper card={l} />
+                  </Box>
+                  
+                  <CardContent>
+                    <Stack spacing={1}>
+                      <Typography variant="h6" sx={{ fontSize: '1rem' }}>{l.name}</Typography>
+                      <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: 'wrap' }}>
+                        <Chip size="small" label={l.type} />
+                        {editId === l.id ? (
+                          <Stack direction="row" spacing={1} alignItems="center">
+                            <TextField size="small" type="number" value={editPrice} onChange={(e) => setEditPrice(e.target.value)} sx={{ width: 80 }} />
+                            <Button size="small" variant="contained" onClick={async () => {
+                              const next = parseFloat(editPrice);
+                              if (!Number.isFinite(next) || next <= 0) return;
+                              try {
+                                const res = await fetch(`/api/marketplace/${l.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_price', priceUsd: next }) });
+                                if (res.ok) {
+                                  setMyListings(prev => (prev || []).map(x => x.id === l.id ? { ...x, priceUsd: next } : x));
+                                  setEditId(null);
+                                  setEditPrice('');
+                                }
+                              } catch {}
+                            }}>Save</Button>
+                            <Button size="small" onClick={() => { setEditId(null); setEditPrice(''); }}>Cancel</Button>
+                          </Stack>
+                        ) : (
+                          <Chip size="small" color="success" label={`$${l.priceUsd}`} />
+                        )}
+                        {l.status && l.status !== 'active' && <Chip size="small" label={l.status} />}
+                      </Stack>
+                      <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
+                        <Button component={Link} href={`/marketplace/${l.id}`} variant="outlined" size="small">View Public</Button>
+                        {activeTab === 'active' && (
+                          <>
+                            {editId === l.id ? null : (
+                              <Button variant="text" size="small" onClick={() => { setEditId(l.id); setEditPrice(String(l.priceUsd)); }}>Edit Price</Button>
+                            )}
+                            <Button variant="text" size="small" color="error" onClick={() => setConfirmDialog({ open: true, listing: l, busy: false })}>Cancel</Button>
+                          </>
+                        )}
+                      </Stack>
                     </Stack>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <Chip size="small" label={l.cardType} />
-                      {editId === l.id ? (
-                        <Stack direction="row" spacing={1} alignItems="center">
-                          <TextField size="small" type="number" value={editPrice} onChange={(e) => setEditPrice(e.target.value)} sx={{ width: 120 }} />
-                          <Button size="small" variant="contained" onClick={async () => {
-                            const next = parseInt(editPrice, 10);
-                            if (!Number.isFinite(next) || next <= 0) return;
-                            try {
-                              const res = await fetch(`/api/marketplace/${l.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_price', priceCredits: next }) });
-                              if (res.ok) {
-                                setMyListings(prev => (prev || []).map(x => x.id === l.id ? { ...x, priceCredits: next } : x));
-                                setEditId(null);
-                                setEditPrice('');
-                              }
-                            } catch {}
-                          }}>Save</Button>
-                          <Button size="small" onClick={() => { setEditId(null); setEditPrice(''); }}>Cancel</Button>
-                        </Stack>
-                      ) : (
-                        <Chip size="small" color="success" label={`${l.priceCredits} credits`} />
-                      )}
-                      <Tooltip title="Your listing">
-                        <Avatar sx={{ width: 24, height: 24, fontSize: 12 }}>Y</Avatar>
-                      </Tooltip>
-                      {l.status && l.status !== 'active' && <Chip size="small" label={l.status} />}
-                    </Stack>
-                    <Stack direction="row" spacing={1}>
-                      <Button component={Link} href={`/gallery/${l.cardId}`} variant="contained" size="small">View Card</Button>
-                      <Button component={Link} href={`/marketplace/${l.id}`} variant="outlined" size="small">View Public</Button>
-                      {activeTab === 'active' && (
-                        <>
-                          {editId === l.id ? null : (
-                            <Button variant="text" size="small" onClick={() => { setEditId(l.id); setEditPrice(String(l.priceCredits)); }}>Edit Price</Button>
-                          )}
-                          <Button variant="text" size="small" color="error" onClick={() => setConfirmDialog({ open: true, listing: l, busy: false })}>Cancel</Button>
-                        </>
-                      )}
-                    </Stack>
-                  </Stack>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </LazyCardRenderer>
             </Grid>
           ))
         ) : (
@@ -212,7 +246,7 @@ export default function ManageMarketplaceListingsPage() {
 
       {!!total && (
         <Stack alignItems="center" sx={{ mt: 3 }}>
-          <Pagination count={Math.ceil(total / 50)} page={page} onChange={(_, p) => setPage(p)} color="primary" />
+          <Pagination count={Math.ceil(total / 24)} page={page} onChange={(_, p) => setPage(p)} color="primary" />
         </Stack>
       )}
 
@@ -264,20 +298,20 @@ export default function ManageMarketplaceListingsPage() {
           <Button onClick={() => setBulkDialog({ open: false, price: '', busy: false })} disabled={bulkDialog.busy}>Close</Button>
           <Button
             variant="contained"
-            onClick={async () => {
-              const next = parseInt(bulkDialog.price, 10);
-              if (!Number.isFinite(next) || next <= 0) return;
-              setBulkDialog(prev => ({ ...prev, busy: true }));
-              try {
-                for (const id of selectedIds) {
-                  await fetch(`/api/marketplace/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_price', priceCredits: next }) });
+                          onClick={async () => {
+                const next = parseFloat(bulkDialog.price);
+                if (!Number.isFinite(next) || next <= 0) return;
+                setBulkDialog(prev => ({ ...prev, busy: true }));
+                try {
+                  for (const id of selectedIds) {
+                    await fetch(`/api/marketplace/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_price', priceUsd: next }) });
+                  }
+                  setMyListings(prev => (prev || []).map(x => selectedIds.includes(x.id) ? { ...x, priceUsd: next } : x));
+                  setBulkDialog({ open: false, price: '', busy: false });
+                } catch {
+                  setBulkDialog(prev => ({ ...prev, busy: false }));
                 }
-                setMyListings(prev => (prev || []).map(x => selectedIds.includes(x.id) ? { ...x, priceCredits: next } : x));
-                setBulkDialog({ open: false, price: '', busy: false });
-              } catch {
-                setBulkDialog(prev => ({ ...prev, busy: false }));
-              }
-            }}
+              }}
             disabled={bulkDialog.busy}
           >
             {bulkDialog.busy ? 'Updating…' : 'Apply'}
