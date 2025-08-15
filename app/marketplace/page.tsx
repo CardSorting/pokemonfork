@@ -598,16 +598,23 @@ export default function MarketplacePage() {
                             {listing.name}
                           </Typography>
 
-                          {/* Card Type Only */}
-                          <Chip 
-                            size="small" 
-                            label={listing.type} 
-                            variant="outlined"
-                            sx={{ 
-                              fontSize: '0.75rem',
-                              alignSelf: 'flex-start'
-                            }}
-                          />
+                          {/* Card Type and Price */}
+                          <Stack direction="row" justifyContent="space-between" alignItems="center">
+                            <Chip 
+                              size="small" 
+                              label={listing.type} 
+                              variant="outlined"
+                              sx={{ fontSize: '0.75rem' }}
+                            />
+                            <Typography 
+                              variant="h6" 
+                              fontWeight={700} 
+                              color="success.main"
+                              sx={{ fontSize: '1.1rem' }}
+                            >
+                              ${parseFloat(listing.priceUsd || String(listing.priceCredits / 100) || '0').toFixed(2)}
+                            </Typography>
+                          </Stack>
 
                           {/* Action Area */}
                           <Box sx={{ mt: 'auto', pt: 1 }}>
