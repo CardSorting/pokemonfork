@@ -103,15 +103,19 @@ export default function CreateListingPage() {
   const [individualPrice, setIndividualPrice] = useState('');
   const [individualBusy, setIndividualBusy] = useState(false);
 
-  // Generate card state for rendering (similar to GalleryCard logic)
+  // Generate card state for rendering (exactly like GalleryCard logic)
   const generateCardState = useCallback((card: UserCard) => {
     if (card.cardEditorState) {
+      console.log(`[${card.name}] Using cardEditorState - Rarity: ${card.rarity} (ID: ${card.cardEditorState.rarityId}), Type: ${card.type} (ID: ${card.cardEditorState.typeId})`);
+      
       // Check if the cardEditorState has incorrect rarity or type data
       const isCharacterRare = card.rarity === 'Character Rare';
       const hasWrongRarity = isCharacterRare && card.cardEditorState.rarityId !== 8;
-      const hasWrongType = card.cardEditorState.typeId === 11 && card.type !== 'Colorless';
+      const hasWrongType = card.cardEditorState.typeId === 11 && card.type !== 'Colorless'; // typeId 11 is Colorless
       
       if (hasWrongRarity || hasWrongType) {
+        console.log('Fixing incorrect cardEditorState for:', card.name);
+        
         // Map type string to ID
         const getTypeIdFromName = (typeName: string): number => {
           const typeMap: Record<string, number> = {
@@ -124,19 +128,24 @@ export default function CreateListingPage() {
         const correctedTypeId = getTypeIdFromName(card.type);
         
         // Create corrected state
-        return {
+        const correctedState = {
           ...card.cardEditorState,
           rarityId: isCharacterRare ? 8 : card.cardEditorState.rarityId,
           typeId: correctedTypeId,
-          typeImgId: correctedTypeId,
+          typeImgId: correctedTypeId, // Fix type image as well
           rarityIconId: isCharacterRare ? 8 : card.cardEditorState.rarityIconId,
-          subtypeId: 1,
+          subtypeId: 1, // Force Basic subtype which supports Character Rare for most types
         };
+        
+        console.log(`[${card.name}] CORRECTED: Rarity ${card.cardEditorState.rarityId} → ${correctedState.rarityId}, Type ${card.cardEditorState.typeId} → ${correctedState.typeId}, Subtype: ${correctedState.subtypeId}`);
+        
+        return correctedState;
       } else {
         return card.cardEditorState;
       }
     } else {
-      // Fallback for older cards
+      console.log('Using fallback state for:', card.name, 'rarity:', card.rarity);
+      // Fallback for older cards - map type strings to IDs
       const getTypeIdFromName = (typeName: string): number => {
         const typeMap: Record<string, number> = {
           'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
@@ -181,28 +190,50 @@ export default function CreateListingPage() {
         prevolveImgSrc: undefined,
         customTypeImgSrc: undefined,
         typeImgAmount: 1,
-        hitpoints: card.hitpoints || 60,
-        supertypeId: getSupertypeIdFromName(card.supertype),
-        typeId: getTypeIdFromName(card.type),
-        subtypeId: getSubtypeIdFromName(card.subtype || undefined),
-        rarityId: getRarityIdFromName(card.rarity || undefined),
-        rarityIconId: getRarityIdFromName(card.rarity || undefined),
-        typeImgId: getTypeIdFromName(card.type),
-        hasAbility: Boolean(card.ability?.name),
-        hasMove2: Boolean(card.moves && Array.isArray(card.moves) && card.moves.length > 1),
-        baseSetId: 1,
-        illustrator: card.illustrator || 'PlayMore TCG',
         cardNumber: '001',
         totalInSet: '150',
-        dexEntry: card.dexEntry || '',
+        hitpoints: card.hitpoints?.toString() || '100',
+        illustrator: card.illustrator || 'PlayMore TCG',
+        weaknessAmount: 2,
+        resistanceAmount: 30,
+        retreatCost: 1,
+        prevolveName: undefined,
         dexStats: card.dexStats || '',
+        dexEntry: card.dexEntry || '',
+        description: card.description || '',
+        hasAbility: !!card.ability,
+        ability: {
+          name: card.ability?.name || '',
+          description: card.ability?.description || '',
+        },
+        move1: {
+          name: (card.moves as any)?.move1?.name || '',
+          description: (card.moves as any)?.move1?.description || '',
+          damageAmount: (card.moves as any)?.move1?.damageAmount || (card.moves as any)?.move1?.damage || '',
+          damageModifier: (card.moves as any)?.move1?.damageModifier || undefined,
+          energyCost: (card.moves as any)?.move1?.energyCost || [],
+        },
+        hasMove2: !!(card.moves as any)?.move2,
+        move2: {
+          name: (card.moves as any)?.move2?.name || '',
+          description: (card.moves as any)?.move2?.description || '',
+          damageAmount: (card.moves as any)?.move2?.damageAmount || (card.moves as any)?.move2?.damage || '',
+          damageModifier: (card.moves as any)?.move2?.damageModifier || undefined,
+          energyCost: (card.moves as any)?.move2?.energyCost || [],
+        },
+        // Map actual card data to IDs - ensure compatibility
+        baseSetId: 1,
+        supertypeId: getSupertypeIdFromName(card.supertype),
+        typeId: getTypeIdFromName(card.type),
+        subtypeId: 1, // Force Basic subtype for compatibility
+        rarityId: card.rarity === 'Character Rare' ? 8 : 1, // Only set Character Rare for exact match
+        variationId: undefined,
+        weaknessTypeId: undefined,
+        resistanceTypeId: undefined,
         setIconId: 1,
         rotationIconId: 1,
-        ability: card.ability || { name: '', text: '' },
-        moves: card.moves || [{ name: 'Tackle', damage: '20', cost: ['Colorless'], text: '' }],
-        weakness: { type: 'Fire', amount: '×2' },
-        resistance: null,
-        retreatCost: ['Colorless']
+        rarityIconId: 1, // Set to common rarity icon ID for now to avoid conflicts
+        typeImgId: getTypeIdFromName(card.type),
       };
     }
   }, []);
@@ -523,45 +554,51 @@ export default function CreateListingPage() {
                   />
                 )}
                 
-                <Box 
-                  sx={{ 
-                    p: 1, 
-                    textAlign: 'center', 
-                    bgcolor: '#f8f9fa',
+                <Box
+                  sx={{
+                    p: 1,
                     display: 'flex',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    minHeight: 280
+                    minHeight: 300,
+                    backgroundColor: '#f8f9fa'
                   }}
                 >
-                  {(() => {
-                    const cardState = generateCardState(card);
-                    return cardState ? (
-                      <CardOptionsProvider key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} initialState={cardState}>
-                        <CardStylesProvider>
-                          <Box sx={{ transform: 'scale(0.6)', transformOrigin: 'center' }}>
+                  <Box
+                    sx={{
+                      width: 200,
+                      maxWidth: 200,
+                      aspectRatio: '747/1038',
+                      position: 'relative',
+                    }}
+                  >
+                    {(() => {
+                      const cardState = generateCardState(card);
+                      return cardState ? (
+                        <CardOptionsProvider key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} initialState={cardState}>
+                          <CardStylesProvider>
                             <CardDisplay showFrame={true} disableParallax={true} />
-                          </Box>
-                        </CardStylesProvider>
-                      </CardOptionsProvider>
-                    ) : (
-                      <Box
-                        sx={{
-                          width: '100%',
-                          height: 280,
-                          bgcolor: '#eee',
-                          borderRadius: 1,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}
-                      >
-                        <Typography variant="body2" color="text.secondary">
-                          Loading Preview...
-                        </Typography>
-                      </Box>
-                    );
-                  })()}
+                          </CardStylesProvider>
+                        </CardOptionsProvider>
+                      ) : (
+                        <Box
+                          sx={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: '#f5f5f5',
+                            borderRadius: 2,
+                          }}
+                        >
+                          <Typography variant="body2" color="text.secondary">
+                            Loading...
+                          </Typography>
+                        </Box>
+                      );
+                    })()}
+                  </Box>
                 </Box>
                 
                 <CardContent>
