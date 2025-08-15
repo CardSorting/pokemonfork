@@ -198,9 +198,9 @@ export default function ListingDetailPage() {
                   <Skeleton variant="rectangular" width={320} height={420} sx={{ borderRadius: 1 }} />
                 )}
               </Box>
-              {(Array.isArray(card?.imageData?.thumbs) && card!.imageData!.thumbs!.length > 0) && (
+              {(Array.isArray(listing?.imageData?.thumbs) && listing!.imageData!.thumbs!.length > 0) && (
                 <Box sx={{ display: 'flex', gap: 1, p: 1.5, justifyContent: 'center', flexWrap: 'wrap' }}>
-                  {card!.imageData!.thumbs!.slice(0, 6).map((t: string, idx: number) => (
+                  {listing!.imageData!.thumbs!.slice(0, 6).map((t: string, idx: number) => (
                     <Box
                       key={idx}
                       component="img"
@@ -283,20 +283,20 @@ export default function ListingDetailPage() {
               </Box>
 
               {/* Card details inline */}
-              {card && (
+              {listing && (
                 <Stack spacing={1} sx={{ mt: 2 }}>
                   <Typography variant="subtitle1" fontWeight={700}>Card Details</Typography>
                   <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                    {card.supertype && <Chip size="small" label={card.supertype} />}
-                    {card.subtype && <Chip size="small" variant="outlined" label={card.subtype} />}
-                    {card.rarity && <Chip size="small" color="warning" label={card.rarity} />}
-                    {typeof card.hitpoints === 'number' && <Chip size="small" color="info" label={`${card.hitpoints} HP`} />}
+                    {listing.supertype && <Chip size="small" label={listing.supertype} />}
+                    {listing.subtype && <Chip size="small" variant="outlined" label={listing.subtype} />}
+                    {listing.rarity && <Chip size="small" color="warning" label={listing.rarity} />}
+                    {typeof listing.hitpoints === 'number' && <Chip size="small" color="info" label={`${listing.hitpoints} HP`} />}
                   </Stack>
                   <Typography variant="body2" color="text.secondary">
-                    {card.illustrator ? `Illustrated by ${card.illustrator}` : ''}
+                    {listing.illustrator ? `Illustrated by ${listing.illustrator}` : ''}
                   </Typography>
-                  {(card.cardNumber && card.totalInSet) && (
-                    <Typography variant="body2" color="text.secondary">#{card.cardNumber} of {card.totalInSet}</Typography>
+                  {(listing.cardEditorState?.cardNumber && listing.cardEditorState?.totalInSet) && (
+                    <Typography variant="body2" color="text.secondary">#{listing.cardEditorState.cardNumber} of {listing.cardEditorState.totalInSet}</Typography>
                   )}
                 </Stack>
               )}

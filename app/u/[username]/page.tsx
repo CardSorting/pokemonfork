@@ -117,7 +117,8 @@ export default function UserProfilePage() {
         if (!active) return;
         // Canonicalize: if handle is userId and a username exists, redirect before doing anything else
         const canonical = data?.data?.username as string | null;
-        if (canonical && username !== canonical) {
+        const urlFriendlyCanonical = canonical?.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9\-_.]/g, '').toLowerCase();
+        if (canonical && username !== urlFriendlyCanonical) {
           setRedirecting(true);
           router.replace(Routes.Profile(canonical));
           return;
@@ -146,6 +147,7 @@ export default function UserProfilePage() {
         // Ensure required fields for CardData compatibility
         return {
           ...normalized,
+          id: item.id, // Preserve the original listing ID, not the card ID
           supertype: normalized.supertype || normalized.cardSupertype || 'Pokémon',
           type: normalized.type || normalized.cardType || 'Colorless',
           name: normalized.name || normalized.cardName || 'Unknown Card'

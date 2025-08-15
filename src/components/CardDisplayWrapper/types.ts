@@ -36,7 +36,7 @@ export interface CardData {
   status?: string;
   sellerUserId?: string;
   buyerUserId?: string;
-  soldAt?: string;
+  soldAt?: string | null;
 }
 
 export interface CardDisplayWrapperProps {

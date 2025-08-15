@@ -16,7 +16,7 @@ interface Listing extends CardData {
   // Marketplace-specific fields
   id: number; // listing ID
   priceCredits: number;
-  priceUsd: number;
+  priceUsd: string;
   sellerUserId: string;
   sellerUsername?: string;
   createdAt: string;
@@ -207,7 +207,7 @@ export default function ManageMarketplaceListingsPage() {
                               try {
                                 const res = await fetch(`/api/marketplace/${l.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_price', priceUsd: next }) });
                                 if (res.ok) {
-                                  setMyListings(prev => (prev || []).map(x => x.id === l.id ? { ...x, priceUsd: next } : x));
+                                  setMyListings(prev => (prev || []).map(x => x.id === l.id ? { ...x, priceUsd: next.toFixed(2) } : x));
                                   setEditId(null);
                                   setEditPrice('');
                                 }
@@ -306,7 +306,7 @@ export default function ManageMarketplaceListingsPage() {
                   for (const id of selectedIds) {
                     await fetch(`/api/marketplace/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_price', priceUsd: next }) });
                   }
-                  setMyListings(prev => (prev || []).map(x => selectedIds.includes(x.id) ? { ...x, priceUsd: next } : x));
+                  setMyListings(prev => (prev || []).map(x => selectedIds.includes(x.id) ? { ...x, priceUsd: next.toFixed(2) } : x));
                   setBulkDialog({ open: false, price: '', busy: false });
                 } catch {
                   setBulkDialog(prev => ({ ...prev, busy: false }));
