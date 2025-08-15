@@ -2,10 +2,10 @@ import { db } from '../../db';
 import { boosterUserState, cards } from '../../db/schema';
 import { boosterJobs } from '../../db/schema/booster-jobs';
 import { eq, sql } from 'drizzle-orm';
-import { getInProcessSpecies, DEFAULT_SPECIES_CACHE_TTL_MS } from '../../utils/pokedex';
 import { generateSimpleCardData } from '../generation/card-service';
 import { generateAndStoreImages } from '../generation/image-service';
 import { generateImagePrompt as buildImagePrompt } from '../prompts/image-prompts';
+import { getRandomUniquePokemonName } from '../../utils/pokemon-pool';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
@@ -65,17 +65,7 @@ function buildDistribution(
   return slots;
 }
 
-async function getPokemonPool(baseUrl: string): Promise<string[]> {
-  const sourceUrl = process.env.POKEDEX_UPSTREAM_URL || 'https://pokeapi.co/api/v2/pokemon-species?limit=2000';
-  const cachePath = process.env.POKEDEX_CACHE_PATH || `${process.cwd()}/.cache/pokedex-species.json`;
-  try {
-    const { names } = await getInProcessSpecies({ cachePath, ttlMs: DEFAULT_SPECIES_CACHE_TTL_MS, sourceUrl, inProcessTtlMs: 2 * 60 * 1000 });
-    if (Array.isArray(names) && names.length > 0) return names;
-  } catch {}
-  return ['Pikachu','Charmander','Bulbasaur','Squirtle','Eevee','Gengar','Mewtwo'];
-}
-
-function chooseRandom<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
+// Note: getPokemonPool and chooseRandom functions removed - now using getRandomUniquePokemonName directly
 
 /**
  * Thread-safe card generation with proper locking and idempotency
@@ -176,9 +166,8 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
       WHERE user_id = ${userId}
     `);
     
-    // Generate the card data
-    const pool = await getPokemonPool(baseUrl);
-    const pokemonName = chooseRandom(pool);
+    // Generate the card data with unique Pokemon name
+    const pokemonName = await getRandomUniquePokemonName(baseUrl);
     
     let cardJson = await generateSimpleCardData(pokemonName);
     
