@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { 
   Container, 
@@ -78,11 +78,98 @@ interface BulkListingItem {
   priceUsd: string;
 }
 
+// Lazy loading card component with intersection observer
+const LazyCardRenderer = ({ 
+  card, 
+  generateCardState, 
+  isLoaded, 
+  onLoad,
+  children 
+}: { 
+  card: UserCard;
+  generateCardState: (card: UserCard) => any;
+  isLoaded: boolean;
+  onLoad: () => void;
+  children: React.ReactNode;
+}) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const [hasIntersected, setHasIntersected] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasIntersected) {
+          setIsVisible(true);
+          setHasIntersected(true);
+          onLoad();
+        }
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '50px'
+      }
+    );
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasIntersected, onLoad]);
+
+  return (
+    <div ref={cardRef}>
+      {isVisible || isLoaded ? (
+        <Fade in={true} timeout={500}>
+          <div>
+            {children}
+          </div>
+        </Fade>
+      ) : (
+        <Card>
+          <Box
+            sx={{
+              p: 1,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              minHeight: 300,
+              backgroundColor: '#f8f9fa'
+            }}
+          >
+            <Skeleton 
+              variant="rectangular" 
+              width={200} 
+              height={278}
+              sx={{ borderRadius: 2 }}
+            />
+          </Box>
+          <CardContent>
+            <Skeleton width="80%" height={24} sx={{ mb: 1 }} />
+            <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+              <Skeleton width={60} height={24} />
+              <Skeleton width={60} height={24} />
+              <Skeleton width={60} height={24} />
+            </Stack>
+            <Stack direction="row" spacing={1}>
+              <Skeleton width="45%" height={36} />
+              <Skeleton width="45%" height={36} />
+            </Stack>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
+
 export default function CreateListingPage() {
   const user = useUser();
   const [cards, setCards] = useState<UserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cardsLoaded, setCardsLoaded] = useState<Set<number>>(new Set());
+  const [initialRender, setInitialRender] = useState(true);
   
   // Filters and search
   const [searchTerm, setSearchTerm] = useState('');
@@ -271,12 +358,19 @@ export default function CreateListingPage() {
       setCards(cardsWithListingStatus);
       setTotal(data.total || cardsWithListingStatus.length);
       
+      // Reset loaded cards set when new cards arrive
+      setCardsLoaded(new Set());
+      
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load cards');
     } finally {
       setLoading(false);
+      // Set initial render to false after first load
+      if (initialRender) {
+        setTimeout(() => setInitialRender(false), 100);
+      }
     }
-  }, [user?.id, page, searchTerm]);
+  }, [user?.id, page, searchTerm, initialRender]);
 
   // Enrich cards with current listing status
   const enrichCardsWithListingStatus = async (cards: UserCard[]): Promise<UserCard[]> => {
@@ -324,6 +418,10 @@ export default function CreateListingPage() {
     if (filter === 'listed') return card.listingStatus === 'active';
     return true;
   });
+
+  const handleCardLoad = useCallback((cardId: number) => {
+    setCardsLoaded(prev => new Set(prev).add(cardId));
+  }, []);
 
   const handleCardSelect = (cardId: number, selected: boolean) => {
     setSelectedCards(prev => 
@@ -524,153 +622,186 @@ export default function CreateListingPage() {
       )}
 
       {/* Cards Grid */}
-      <Grid container spacing={3}>
-        {loading && cards.length === 0 ? (
-          Array.from({ length: 8 }).map((_, idx) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={`skeleton-${idx}`}>
-              <Card>
-                <Skeleton variant="rectangular" height={280} />
-                <CardContent>
-                  <Skeleton width="80%" height={24} />
-                  <Skeleton width="60%" height={20} />
-                </CardContent>
-              </Card>
-            </Grid>
-          ))
-        ) : (
-          filteredCards.map((card) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-              <Card sx={{ position: 'relative' }}>
-                {card.listingStatus === 'unlisted' && (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={selectedCards.includes(card.id)}
-                        onChange={(e) => handleCardSelect(card.id, e.target.checked)}
-                      />
-                    }
-                    label=""
-                    sx={{ position: 'absolute', top: 8, left: 8, zIndex: 1 }}
-                  />
-                )}
-                
-                <Box
-                  sx={{
-                    p: 1,
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    minHeight: 300,
-                    backgroundColor: '#f8f9fa'
-                  }}
-                >
+      <Fade in={!initialRender} timeout={300}>
+        <Grid container spacing={3}>
+          {loading && cards.length === 0 ? (
+            Array.from({ length: 8 }).map((_, idx) => (
+              <Grid item xs={12} sm={6} md={4} lg={3} key={`skeleton-${idx}`}>
+                <Card>
                   <Box
                     sx={{
-                      width: 200,
-                      maxWidth: 200,
-                      aspectRatio: '747/1038',
-                      position: 'relative',
+                      p: 1,
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      minHeight: 300,
+                      backgroundColor: '#f8f9fa'
                     }}
                   >
-                    {(() => {
-                      const cardState = generateCardState(card);
-                      return cardState ? (
-                        <CardOptionsProvider key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} initialState={cardState}>
-                          <CardStylesProvider>
-                            <CardDisplay showFrame={true} disableParallax={true} />
-                          </CardStylesProvider>
-                        </CardOptionsProvider>
-                      ) : (
-                        <Box
-                          sx={{
-                            width: '100%',
-                            height: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            backgroundColor: '#f5f5f5',
-                            borderRadius: 2,
-                          }}
-                        >
-                          <Typography variant="body2" color="text.secondary">
-                            Loading...
-                          </Typography>
-                        </Box>
-                      );
-                    })()}
+                    <Skeleton 
+                      variant="rectangular" 
+                      width={200} 
+                      height={278}
+                      sx={{ borderRadius: 2 }}
+                    />
                   </Box>
-                </Box>
-                
-                <CardContent>
-                  <Stack spacing={1}>
-                    <Typography variant="h6" noWrap title={card.name}>
-                      {card.name}
-                    </Typography>
-                    
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <Chip size="small" label={card.type} />
-                      {card.listingStatus === 'active' && card.currentPrice && (
-                        <Chip 
-                          size="small" 
-                          color="success" 
-                          label={`$${card.currentPrice.toFixed(2)}`} 
-                        />
-                      )}
-                      <Chip
-                        size="small"
-                        color={
-                          card.listingStatus === 'active' ? 'success' :
-                          card.listingStatus === 'unlisted' ? 'default' : 'warning'
-                        }
-                        label={
-                          card.listingStatus === 'active' ? 'Listed' :
-                          card.listingStatus === 'unlisted' ? 'Available' : 
-                          card.listingStatus
-                        }
-                      />
+                  <CardContent>
+                    <Skeleton width="80%" height={24} sx={{ mb: 1 }} />
+                    <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+                      <Skeleton width={60} height={24} />
+                      <Skeleton width={60} height={24} />
+                      <Skeleton width={60} height={24} />
                     </Stack>
-                    
                     <Stack direction="row" spacing={1}>
-                      <Button
-                        component={Link}
-                        href={`/gallery/${card.id}`}
-                        variant="outlined"
-                        size="small"
-                        fullWidth
-                      >
-                        View
-                      </Button>
+                      <Skeleton width="45%" height={36} />
+                      <Skeleton width="45%" height={36} />
+                    </Stack>
+                  </CardContent>
+                </Card>
+              </Grid>
+            ))
+          ) : (
+          filteredCards.map((card) => (
+            <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+              <LazyCardRenderer
+                card={card}
+                generateCardState={generateCardState}
+                isLoaded={cardsLoaded.has(card.id)}
+                onLoad={() => handleCardLoad(card.id)}
+              >
+                <Card sx={{ position: 'relative' }}>
+                  {card.listingStatus === 'unlisted' && (
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={selectedCards.includes(card.id)}
+                          onChange={(e) => handleCardSelect(card.id, e.target.checked)}
+                        />
+                      }
+                      label=""
+                      sx={{ position: 'absolute', top: 8, left: 8, zIndex: 1 }}
+                    />
+                  )}
+                  
+                  <Box
+                    sx={{
+                      p: 1,
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      minHeight: 300,
+                      backgroundColor: '#f8f9fa'
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 200,
+                        maxWidth: 200,
+                        aspectRatio: '747/1038',
+                        position: 'relative',
+                      }}
+                    >
+                      {(() => {
+                        const cardState = generateCardState(card);
+                        return cardState ? (
+                          <CardOptionsProvider key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} initialState={cardState}>
+                            <CardStylesProvider>
+                              <CardDisplay showFrame={true} disableParallax={true} />
+                            </CardStylesProvider>
+                          </CardOptionsProvider>
+                        ) : (
+                          <Box
+                            sx={{
+                              width: '100%',
+                              height: '100%',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              backgroundColor: '#f5f5f5',
+                              borderRadius: 2,
+                            }}
+                          >
+                            <Typography variant="body2" color="text.secondary">
+                              Loading...
+                            </Typography>
+                          </Box>
+                        );
+                      })()}
+                    </Box>
+                  </Box>
+                  
+                  <CardContent>
+                    <Stack spacing={1}>
+                      <Typography variant="h6" noWrap title={card.name}>
+                        {card.name}
+                      </Typography>
                       
-                      {card.listingStatus === 'unlisted' && (
-                        <Button
-                          variant="contained"
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <Chip size="small" label={card.type} />
+                        {card.listingStatus === 'active' && card.currentPrice && (
+                          <Chip 
+                            size="small" 
+                            color="success" 
+                            label={`$${card.currentPrice.toFixed(2)}`} 
+                          />
+                        )}
+                        <Chip
                           size="small"
-                          fullWidth
-                          onClick={() => setIndividualCard(card)}
-                        >
-                          List
-                        </Button>
-                      )}
+                          color={
+                            card.listingStatus === 'active' ? 'success' :
+                            card.listingStatus === 'unlisted' ? 'default' : 'warning'
+                          }
+                          label={
+                            card.listingStatus === 'active' ? 'Listed' :
+                            card.listingStatus === 'unlisted' ? 'Available' : 
+                            card.listingStatus
+                          }
+                        />
+                      </Stack>
                       
-                      {card.listingStatus === 'active' && (
+                      <Stack direction="row" spacing={1}>
                         <Button
                           component={Link}
-                          href={`/marketplace/${card.currentListingId}`}
-                          variant="contained"
+                          href={`/gallery/${card.id}`}
+                          variant="outlined"
                           size="small"
                           fullWidth
                         >
-                          Manage
+                          View
                         </Button>
-                      )}
+                        
+                        {card.listingStatus === 'unlisted' && (
+                          <Button
+                            variant="contained"
+                            size="small"
+                            fullWidth
+                            onClick={() => setIndividualCard(card)}
+                          >
+                            List
+                          </Button>
+                        )}
+                        
+                        {card.listingStatus === 'active' && (
+                          <Button
+                            component={Link}
+                            href={`/marketplace/${card.currentListingId}`}
+                            variant="contained"
+                            size="small"
+                            fullWidth
+                          >
+                            Manage
+                          </Button>
+                        )}
+                      </Stack>
                     </Stack>
-                  </Stack>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </LazyCardRenderer>
             </Grid>
           ))
         )}
-      </Grid>
+        </Grid>
+      </Fade>
 
       {/* Pagination */}
       {total > itemsPerPage && (

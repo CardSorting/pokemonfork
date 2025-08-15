@@ -14,7 +14,8 @@ import {
   Fade,
   Stack,
   Chip,
-  Paper
+  Paper,
+  Pagination
 } from '@mui/material';
 import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
@@ -48,54 +49,104 @@ interface UserCard {
   createdAt: string;
 }
 
+// Lazy loading card component with intersection observer for gallery
+const LazyGalleryCardRenderer = ({ 
+  card, 
+  isLoaded, 
+  onLoad,
+  children 
+}: { 
+  card: UserCard;
+  isLoaded: boolean;
+  onLoad: () => void;
+  children: React.ReactNode;
+}) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const [hasIntersected, setHasIntersected] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasIntersected) {
+          setIsVisible(true);
+          setHasIntersected(true);
+          onLoad();
+        }
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '50px'
+      }
+    );
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasIntersected, onLoad]);
+
+  return (
+    <div ref={cardRef}>
+      {isVisible || isLoaded ? (
+        <Fade in={true} timeout={500}>
+          <div>
+            {children}
+          </div>
+        </Fade>
+      ) : (
+        <GalleryCardSkeleton />
+      )}
+    </div>
+  );
+};
+
 const ClientGalleryPage: FC = () => {
   const user = useUser();
   const [cards, setCards] = useState<UserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // Private filtering removed; gallery shows public cards only
-  const [page, setPage] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
-  const observer = useRef<IntersectionObserver>();
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const itemsPerPage = 20;
+  const [cardsLoaded, setCardsLoaded] = useState<Set<number>>(new Set());
+  const [initialRender, setInitialRender] = useState(true);
 
   const fetchUserCards = useCallback(async () => {
-    if (!user || !hasMore) return;
+    if (!user) return;
     setLoading(true);
+    setError(null);
+    
     try {
-      const limit = 20;
-      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=${limit}&offset=${page * limit}&view=summary`);
+      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=${itemsPerPage}&offset=${(page - 1) * itemsPerPage}&view=summary`);
       if (!response.ok) {
         throw new Error('Failed to fetch cards');
       }
       const data = await response.json();
-      setCards(prev => {
-        const existingIds = new Set(prev.map(c => c.id));
-        const newCards = data.data.filter((c: UserCard) => !existingIds.has(c.id));
-        return [...prev, ...newCards];
-      });
-      setHasMore(data.data.length === limit);
-      setPage(prev => prev + 1);
+      
+      // Replace cards for pagination (not append)
+      setCards(data.data || []);
+      setTotal(data.total || data.data?.length || 0);
+      
+      // Reset loaded cards set when new cards arrive
+      setCardsLoaded(new Set());
+      
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load cards');
     } finally {
       setLoading(false);
+      // Set initial render to false after first load
+      if (initialRender) {
+        setTimeout(() => setInitialRender(false), 100);
+      }
     }
-  }, [user, page, hasMore]);
+  }, [user, page, itemsPerPage, initialRender]);
 
   useEffect(() => {
     fetchUserCards();
-  }, [user]);
-
-  const lastCardElementRef = useCallback((node: HTMLElement | null) => {
-    if (loading) return;
-    if (observer.current) observer.current.disconnect();
-    observer.current = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && hasMore) {
-        fetchUserCards();
-      }
-    });
-    if (node) observer.current.observe(node);
-  }, [loading, hasMore, fetchUserCards]);
+  }, [fetchUserCards]);
 
   const handleShareCard = (card: UserCard) => {
     const anyCard: any = card as any;
@@ -127,6 +178,10 @@ const ClientGalleryPage: FC = () => {
       }
     }
   };
+
+  const handleCardLoad = useCallback((cardId: number) => {
+    setCardsLoaded(prev => new Set(prev).add(cardId));
+  }, []);
 
   const totalPublic = cards.length;
 
@@ -219,6 +274,16 @@ const ClientGalleryPage: FC = () => {
           </Alert>
         )}
 
+        {loading && cards.length === 0 && (
+          <Grid container spacing={3}>
+            {Array.from(new Array(8)).map((_, index) => (
+              <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
+                <GalleryCardSkeleton />
+              </Grid>
+            ))}
+          </Grid>
+        )}
+
         {!loading && !error && cards.length === 0 && (
           <Fade in={true}>
             <Paper
@@ -261,35 +326,39 @@ const ClientGalleryPage: FC = () => {
         )}
 
         {cards.length > 0 && (
-          <Fade in={true}>
+          <Fade in={!initialRender} timeout={300}>
             <Grid container spacing={3}>
-              {cards.map((card, index) => {
-                if (cards.length === index + 1) {
-                  return (
-                    <Grid item xs={12} sm={6} md={4} lg={3} key={card.id} ref={lastCardElementRef}>
-                      <GalleryCard card={card} onShare={handleShareCard} />
-                    </Grid>
-                  );
-                } else {
-                  return (
-                    <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-                      <GalleryCard card={card} onShare={handleShareCard} />
-                    </Grid>
-                  );
-                }
-              })}
+              {cards.map((card) => (
+                <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+                  <LazyGalleryCardRenderer
+                    card={card}
+                    isLoaded={cardsLoaded.has(card.id)}
+                    onLoad={() => handleCardLoad(card.id)}
+                  >
+                    <GalleryCard card={card} onShare={handleShareCard} />
+                  </LazyGalleryCardRenderer>
+                </Grid>
+              ))}
             </Grid>
           </Fade>
         )}
 
-        {loading && cards.length > 0 && (
-          <Grid container spacing={3} sx={{ mt: 3 }}>
-            {Array.from(new Array(4)).map((_, index) => (
-              <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
-                <GalleryCardSkeleton />
-              </Grid>
-            ))}
-          </Grid>
+        {/* Pagination */}
+        {total > itemsPerPage && (
+          <Stack alignItems="center" sx={{ mt: 4 }}>
+            <Pagination
+              count={Math.ceil(total / itemsPerPage)}
+              page={page}
+              onChange={(_, newPage) => setPage(newPage)}
+              color="primary"
+              size="large"
+              showFirstButton
+              showLastButton
+            />
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              Showing {((page - 1) * itemsPerPage) + 1} - {Math.min(page * itemsPerPage, total)} of {total} cards
+            </Typography>
+          </Stack>
         )}
 
         {!loading && cards.length === 0 && (
