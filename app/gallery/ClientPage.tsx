@@ -2,7 +2,7 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import { FC, useEffect, useState, useCallback, useRef } from 'react';
+import { FC, useEffect, useState, useCallback, useRef, memo } from 'react';
 import { 
   Box, 
   Container, 
@@ -44,13 +44,14 @@ interface UserCard {
     width?: number;
     height?: number;
     generated?: string[];
+    thumbs?: string[];
   };
   cardEditorState?: any;
   createdAt: string;
 }
 
 // Lazy loading card component with intersection observer for gallery
-const LazyGalleryCardRenderer = ({ 
+const LazyGalleryCardRenderer = memo(({ 
   card, 
   isLoaded, 
   onLoad,
@@ -63,7 +64,55 @@ const LazyGalleryCardRenderer = ({
 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [hasIntersected, setHasIntersected] = useState(false);
+  const [imagePreloaded, setImagePreloaded] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+
+  // Preload images when visible
+  useEffect(() => {
+    if (isVisible && !imagePreloaded) {
+      const preloadImages = async () => {
+        const promises: Promise<void>[] = [];
+        
+        // Preload primary image
+        const anyCard: any = card as any;
+        const primaryImage = anyCard.primaryImage || 
+                           card.imageData?.dataUrl || 
+                           (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]);
+        
+        if (primaryImage) {
+          promises.push(
+            new Promise<void>((resolve) => {
+              const img = new Image();
+              img.onload = () => resolve();
+              img.onerror = () => resolve(); // Don't fail on error
+              img.src = primaryImage;
+            })
+          );
+        }
+        
+        // Preload thumbnails if available
+        if (card.imageData?.thumbs) {
+          card.imageData.thumbs.forEach((thumb: string) => {
+            if (thumb) {
+              promises.push(
+                new Promise<void>((resolve) => {
+                  const img = new Image();
+                  img.onload = () => resolve();
+                  img.onerror = () => resolve();
+                  img.src = thumb;
+                })
+              );
+            }
+          });
+        }
+        
+        await Promise.allSettled(promises);
+        setImagePreloaded(true);
+      };
+      
+      preloadImages();
+    }
+  }, [isVisible, imagePreloaded, card]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -75,8 +124,8 @@ const LazyGalleryCardRenderer = ({
         }
       },
       {
-        threshold: 0.1,
-        rootMargin: '50px'
+        threshold: 0.01, // Load earlier
+        rootMargin: '300px' // Even larger margin for smoother experience
       }
     );
 
@@ -88,9 +137,9 @@ const LazyGalleryCardRenderer = ({
   }, [hasIntersected, onLoad]);
 
   return (
-    <div ref={cardRef}>
+    <div ref={cardRef} style={{ minHeight: '500px' }}>
       {isVisible || isLoaded ? (
-        <Fade in={true} timeout={500}>
+        <Fade in={imagePreloaded} timeout={150}>
           <div>
             {children}
           </div>
@@ -100,7 +149,9 @@ const LazyGalleryCardRenderer = ({
       )}
     </div>
   );
-};
+});
+
+LazyGalleryCardRenderer.displayName = 'LazyGalleryCardRenderer';
 
 const ClientGalleryPage: FC = () => {
   const user = useUser();
@@ -113,6 +164,7 @@ const ClientGalleryPage: FC = () => {
   const itemsPerPage = 20;
   const [cardsLoaded, setCardsLoaded] = useState<Set<number>>(new Set());
   const [initialRender, setInitialRender] = useState(true);
+  const [isClient, setIsClient] = useState(false);
 
   const fetchUserCards = useCallback(async () => {
     if (!user) return;
@@ -139,12 +191,13 @@ const ClientGalleryPage: FC = () => {
       setLoading(false);
       // Set initial render to false after first load
       if (initialRender) {
-        setTimeout(() => setInitialRender(false), 100);
+        setInitialRender(false);
       }
     }
   }, [user, page, itemsPerPage, initialRender]);
 
   useEffect(() => {
+    setIsClient(true);
     fetchUserCards();
   }, [fetchUserCards]);
 
@@ -258,16 +311,6 @@ const ClientGalleryPage: FC = () => {
           )}
         </Box>
 
-        {loading && cards.length === 0 && (
-          <Grid container spacing={3}>
-            {Array.from(new Array(8)).map((_, index) => (
-              <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
-                <GalleryCardSkeleton />
-              </Grid>
-            ))}
-          </Grid>
-        )}
-
         {error && (
           <Alert severity="error" sx={{ mb: 4 }}>
             {error}
@@ -326,21 +369,19 @@ const ClientGalleryPage: FC = () => {
         )}
 
         {cards.length > 0 && (
-          <Fade in={!initialRender} timeout={300}>
-            <Grid container spacing={3}>
-              {cards.map((card) => (
-                <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-                  <LazyGalleryCardRenderer
-                    card={card}
-                    isLoaded={cardsLoaded.has(card.id)}
-                    onLoad={() => handleCardLoad(card.id)}
-                  >
-                    <GalleryCard card={card} onShare={handleShareCard} />
-                  </LazyGalleryCardRenderer>
-                </Grid>
-              ))}
-            </Grid>
-          </Fade>
+          <Grid container spacing={3}>
+            {cards.map((card) => (
+              <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+                <LazyGalleryCardRenderer
+                  card={card}
+                  isLoaded={cardsLoaded.has(card.id)}
+                  onLoad={() => handleCardLoad(card.id)}
+                >
+                  <GalleryCard card={card} onShare={handleShareCard} />
+                </LazyGalleryCardRenderer>
+              </Grid>
+            ))}
+          </Grid>
         )}
 
         {/* Pagination */}

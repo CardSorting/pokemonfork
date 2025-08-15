@@ -317,7 +317,7 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          minHeight: 400
+          minHeight: 500
         }}
       >
         <Typography variant="body2" color="text.secondary">
@@ -362,29 +362,11 @@ const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, 
             position: 'relative',
           }}
         >
-          {cardState ? (
-            <CardOptionsProvider key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} initialState={cardState}>
-              <CardStylesProvider>
-                <CardDisplay showFrame={true} disableParallax={true} />
-              </CardStylesProvider>
-            </CardOptionsProvider>
-          ) : (
-            <Box
-              sx={{
-                width: '100%',
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: '#f5f5f5',
-                borderRadius: 2,
-              }}
-            >
-              <Typography variant="body2" color="text.secondary">
-                Loading...
-              </Typography>
-            </Box>
-          )}
+          <CardOptionsProvider key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} initialState={cardState}>
+            <CardStylesProvider>
+              <CardDisplay showFrame={true} disableParallax={true} />
+            </CardStylesProvider>
+          </CardOptionsProvider>
         </Box>
       </Box>
 
