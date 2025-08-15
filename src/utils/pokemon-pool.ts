@@ -5,6 +5,11 @@ import { getInProcessSpecies, DEFAULT_SPECIES_CACHE_TTL_MS } from './pokedex';
  * Enhanced Pokemon pool utilities that generate unique names inspired by real Pokemon
  */
 
+export interface UniquePokemonResult {
+  uniqueName: string;
+  originalName: string;
+}
+
 /**
  * Get a pool of unique Pokemon names generated from real Pokemon names as inspiration
  */
@@ -50,24 +55,34 @@ export async function getUniquePokemonPool(baseUrl: string): Promise<string[]> {
 }
 
 /**
- * Get a single random unique Pokemon name
+ * Get a single random unique Pokemon name with original reference
  */
-export async function getRandomUniquePokemonName(baseUrl: string): Promise<string> {
+export async function getRandomUniquePokemonWithOriginal(baseUrl: string): Promise<UniquePokemonResult> {
   // Get a few original names and pick one to inspire from
   const originalNames = await getOriginalPokemonPool(baseUrl);
   
   if (originalNames.length === 0) {
-    return 'Uniquemon';
+    return { uniqueName: 'Uniquemon', originalName: 'Pikachu' };
   }
   
   const randomOriginal = originalNames[Math.floor(Math.random() * originalNames.length)];
   
   try {
-    return await generateUniquePokemonName(randomOriginal);
+    const uniqueName = await generateUniquePokemonName(randomOriginal);
+    return { uniqueName, originalName: randomOriginal };
   } catch (error) {
     console.error(`Failed to generate unique name inspired by ${randomOriginal}:`, error);
-    return `${randomOriginal}prime`;
+    // Return fallback name but keep original Pokemon reference for data generation
+    return { uniqueName: `${randomOriginal}prime`, originalName: randomOriginal };
   }
+}
+
+/**
+ * Get a single random unique Pokemon name
+ */
+export async function getRandomUniquePokemonName(baseUrl: string): Promise<string> {
+  const result = await getRandomUniquePokemonWithOriginal(baseUrl);
+  return result.uniqueName;
 }
 
 /**

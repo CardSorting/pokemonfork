@@ -5,7 +5,7 @@ import { eq, sql } from 'drizzle-orm';
 import { generateSimpleCardData } from '../generation/card-service';
 import { generateAndStoreImages } from '../generation/image-service';
 import { generateImagePrompt as buildImagePrompt } from '../prompts/image-prompts';
-import { getRandomUniquePokemonName } from '../../utils/pokemon-pool';
+import { getRandomUniquePokemonWithOriginal } from '../../utils/pokemon-pool';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
@@ -166,10 +166,14 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
       WHERE user_id = ${userId}
     `);
     
-    // Generate the card data with unique Pokemon name
-    const pokemonName = await getRandomUniquePokemonName(baseUrl);
+    // Generate the card data with unique Pokemon name but use original for data generation
+    const pokemonResult = await getRandomUniquePokemonWithOriginal(baseUrl);
     
-    let cardJson = await generateSimpleCardData(pokemonName);
+    // Generate card data using the original Pokemon name to ensure proper stats/abilities
+    let cardJson = await generateSimpleCardData(pokemonResult.originalName);
+    
+    // Override the generated name with the unique name for display
+    cardJson = { ...cardJson, name: pokemonResult.uniqueName };
     
     const prompt = buildImagePrompt(cardJson.name, cardJson.typeId, slot, { packSlug: undefined });
     
@@ -266,7 +270,7 @@ export async function generateCardSafe(jobId: number, userId: string, baseUrl: s
     
     const result = {
       rarity: slot,
-      pokemonName,
+      pokemonName: pokemonResult.uniqueName,
       card: cardJson,
       image: imageUrl,
       images: generatedImages,
