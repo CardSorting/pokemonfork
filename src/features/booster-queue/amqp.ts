@@ -19,7 +19,7 @@ export async function getConnection(): Promise<any> {
   if (!connection) {
     const amqp = await loadAmqp();
     connection = await amqp.connect(amqpUrl);
-    console.log('[AMQP] Connected to LavinMQ/RabbitMQ');
+    console.log('[AMQP] Connected to RabbitMQ');
     
     connection.on('error', (err: unknown) => {
       console.error('[AMQP] Connection error:', err);

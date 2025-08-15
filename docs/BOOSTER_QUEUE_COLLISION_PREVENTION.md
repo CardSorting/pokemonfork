@@ -54,7 +54,7 @@ WITH current_state AS (
 - Queue index increment is atomic
 - Prevents concurrent modifications to same user's state
 
-### 2. LavinMQ Configuration
+### 2. RabbitMQ Configuration
 
 #### Message Acknowledgment
 - Messages are only acknowledged after successful processing
@@ -76,7 +76,7 @@ Validates that:
 ## How It Works
 
 1. **Job Creation**: API creates job with unique auto-incrementing ID
-2. **Queue Addition**: Job added to LavinMQ with persistent flag
+2. **Queue Addition**: Job added to RabbitMQ with persistent flag
 3. **Worker Processing**:
    - Attempts to acquire lock by updating status from 'pending' to 'processing'
    - If another worker grabbed it, exits gracefully

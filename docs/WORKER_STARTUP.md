@@ -2,7 +2,7 @@
 
 ## Overview
 
-The LavinMQ/RabbitMQ worker for processing booster pack openings is now configured to start automatically when the Next.js application starts up.
+The RabbitMQ worker for processing booster pack openings is now configured to start automatically when the Next.js application starts up.
 
 ## How It Works
 
@@ -22,14 +22,14 @@ instrumentation.ts (runs once at startup)
     ↓
 worker-manager.ts (manages worker lifecycle)
     ↓
-LavinMQ Consumer (processes jobs from queue)
+RabbitMQ Consumer (processes jobs from queue)
 ```
 
 ## Configuration
 
 ### Environment Variables
 
-- `AMQP_URL`: LavinMQ/RabbitMQ connection string (defaults to provided CloudAMQP URL)
+- `AMQP_URL`: RabbitMQ connection string (defaults to provided CloudAMQP URL)
 - `DISABLE_BOOSTER_WORKER`: Set to `true` to disable automatic worker startup
 - `NODE_ENV`: Used to determine retry behavior in production
 
@@ -78,7 +78,7 @@ Response:
 
 ### Logs
 Worker logs are prefixed with `[Worker]` for easy filtering:
-- `[Worker] Starting LavinMQ consumer...`
+- `[Worker] Starting RabbitMQ consumer...`
 - `[Worker] Processing job 123.`
 - `[Worker] Finished job 123.`
 
@@ -137,11 +137,11 @@ module.exports = {
 The worker manager prevents this, but if issues occur:
 1. Check for multiple Node.js processes
 2. Restart the application
-3. Check LavinMQ management console for active consumers
+3. Check RabbitMQ management console for active consumers
 
 ### Connection Issues
 1. Verify AMQP_URL is correct
-2. Check network connectivity to LavinMQ
+2. Check network connectivity to RabbitMQ
 3. Look for connection error logs
 4. Worker auto-retries in production mode
 
@@ -162,5 +162,5 @@ npx tsx src/features/booster-queue/test-concurrent-jobs.ts
 
 - Worker runs in the same process as Next.js by default
 - Access to `/api/worker-status` can be restricted by authentication
-- LavinMQ credentials should be stored securely in environment variables
+- RabbitMQ credentials should be stored securely in environment variables
 - Consider running worker in separate container for isolation in production

@@ -34,7 +34,7 @@ async function startWorker() {
     return;
   }
 
-  console.log('[Worker] Starting LavinMQ consumer...');
+  console.log('[Worker] Starting RabbitMQ consumer...');
   
   try {
     // Load AMQP lazily to avoid throwing if AMQP_URL is missing
@@ -45,7 +45,7 @@ async function startWorker() {
     // Set prefetch to 1 to ensure fair work distribution
     await channel.prefetch(1);
     
-    console.log('[Worker] Waiting for messages from LavinMQ...');
+    console.log('[Worker] Waiting for messages from RabbitMQ...');
     
     // Consume messages from the queue
     const result = await channel.consume(amqpMod.BOOSTER_QUEUE_NAME, async (msg: ConsumeMessage | null) => {

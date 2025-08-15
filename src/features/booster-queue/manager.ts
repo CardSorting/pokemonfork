@@ -16,7 +16,7 @@ export async function addJobToQueue(job: Job) {
   // persistent: true makes the message survive broker restart
   channel.sendToQueue(BOOSTER_QUEUE_NAME, message, { persistent: true });
   
-  console.log(`[Manager] Job ${job.id} added to LavinMQ queue.`);
+  console.log(`[Manager] Job ${job.id} added to RabbitMQ queue.`);
 }
 
-console.log('[Manager] LavinMQ Job Manager initialized.');
+console.log('[Manager] RabbitMQ Job Manager initialized.');
