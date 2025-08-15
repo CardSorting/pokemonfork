@@ -8,4 +8,5 @@ module.exports = withBundleAnalyzer({
   eslint: {
     ignoreDuringBuilds: true,
   },
+  serverExternalPackages: ['@neondatabase/serverless'],
 });
