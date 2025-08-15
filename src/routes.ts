@@ -4,13 +4,21 @@ const assets = '/assets';
 const icons = `${assets}/icons`;
 const symbols = `${assets}/symbols`;
 
+// Helper function to create URL-friendly usernames
+const urlFriendlyUsername = (username: string): string => {
+  return username
+    .replace(/\s+/g, '-') // Replace spaces with hyphens
+    .replace(/[^a-zA-Z0-9\-_.]/g, '') // Remove special characters except hyphens, underscores, and dots
+    .toLowerCase(); // Convert to lowercase for consistency
+};
+
 const Routes = {
   Home: '/',
   Creator: '/creator',
   Booster: '/booster',
     BoosterPacks: '/booster/packs',
   Gallery: '/gallery',
-  Profile: (username: string) => `/u/${encodeURIComponent(username)}`,
+  Profile: (username: string) => `/u/${urlFriendlyUsername(username)}`,
   Admin: '/admin',
   Notifications: '/notifications',
   // Stack Auth handler routes

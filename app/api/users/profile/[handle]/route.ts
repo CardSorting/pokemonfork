@@ -6,6 +6,27 @@ import { notificationService } from '../../../../../src/services/notification-se
 
 export const runtime = 'edge';
 
+// Helper function to convert URL-friendly username back to possible original formats
+const possibleUsernames = (handle: string): string[] => {
+  const candidates = [handle]; // Try as-is first
+  
+  // If it contains hyphens, try converting back to spaces
+  if (handle.includes('-')) {
+    candidates.push(handle.replace(/-/g, ' '));
+  }
+  
+  // Try different case variations
+  const titleCase = handle.replace(/\b\w/g, l => l.toUpperCase());
+  if (titleCase !== handle) {
+    candidates.push(titleCase);
+    if (titleCase.includes('-')) {
+      candidates.push(titleCase.replace(/-/g, ' '));
+    }
+  }
+  
+  return Array.from(new Set(candidates)); // Remove duplicates
+};
+
 // Flexible lookup: treat handle as username first, otherwise as userId
 export async function GET(_request: NextRequest, context: { params: Promise<{ handle: string }> }) {
   try {
@@ -18,7 +39,16 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
     // Decode the handle to handle URL-encoded usernames (e.g., "Bozo%20Egg" -> "Bozo Egg")
     const handle = decodeURIComponent(rawHandle);
 
-    let user = await userQueries.getByUsername(handle);
+    // Try multiple username variations (URL-friendly -> original format)
+    let user = null;
+    const usernameCandidates = possibleUsernames(handle);
+    
+    for (const candidate of usernameCandidates) {
+      user = await userQueries.getByUsername(candidate);
+      if (user) break;
+    }
+    
+    // If no username match, try as userId
     if (!user) {
       user = await userQueries.getByUserId(handle);
     }
@@ -93,8 +123,19 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ha
     // Decode the handle to handle URL-encoded usernames (e.g., "Bozo%20Egg" -> "Bozo Egg")
     const handle = decodeURIComponent(rawHandle);
 
-    let target = await userQueries.getByUsername(handle);
-    if (!target) target = await userQueries.getByUserId(handle);
+    // Try multiple username variations (URL-friendly -> original format)
+    let target = null;
+    const usernameCandidates = possibleUsernames(handle);
+    
+    for (const candidate of usernameCandidates) {
+      target = await userQueries.getByUsername(candidate);
+      if (target) break;
+    }
+    
+    // If no username match, try as userId
+    if (!target) {
+      target = await userQueries.getByUserId(handle);
+    }
     if (!target) return NextResponse.json({ success: false, error: 'User not found' }, { status: 404 });
     if (target.userId === currentUser.id) return NextResponse.json({ success: false, error: 'Cannot follow yourself' }, { status: 400 });
 
