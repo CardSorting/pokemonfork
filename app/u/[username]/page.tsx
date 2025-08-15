@@ -131,7 +131,10 @@ export default function UserProfilePage() {
     return (letter || '?').toUpperCase();
   }, [profile, isOwnProfile, authUser?.displayName, authUser?.primaryEmail]);
 
-  const avatarSrc = useMemo(() => (isOwnProfile ? (authUser?.profileImageUrl || null) : (profile?.avatarUrl || null)), [isOwnProfile, authUser?.profileImageUrl, profile?.avatarUrl]);
+  const avatarSrc = useMemo(() => {
+    // Prefer API-generated avatar URL for consistency, fallback to Stack Auth profile image for own profile
+    return profile?.avatarUrl || (isOwnProfile ? authUser?.profileImageUrl : null) || null;
+  }, [profile?.avatarUrl, isOwnProfile, authUser?.profileImageUrl]);
 
   const shareUrl = useMemo(() => {
     if (!profile) return '';
@@ -270,7 +273,7 @@ export default function UserProfilePage() {
             </Avatar>
             <Box sx={{ flex: 1 }}>
               <Typography variant="h4" sx={{ fontWeight: 800 }}>
-                {profileName || (loadingProfile ? 'Loading…' : 'Profile')}
+                {profileName || (loadingProfile ? 'Loading…' : username ? `@${username}` : 'Profile')}
               </Typography>
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                 <Chip label={`${totalListings} listings`} size="small" />
@@ -285,28 +288,24 @@ export default function UserProfilePage() {
                 Share Profile
               </Button>
             ) : (
-              <Stack direction="row" spacing={1}>
-                <Button 
-                  variant={profile?.isFollowing ? 'outlined' : 'contained'}
-                  onClick={async () => {
-                    if (!profile) return;
-                    try {
-                      const res = await fetch(`/api/users/profile/${encodeURIComponent(profile.username || profile.userId)}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ action: profile.isFollowing ? 'unfollow' : 'follow' }),
-                      });
-                      if (!res.ok) return;
-                      const data = await res.json();
-                      setProfile((p) => p ? ({ ...p, followers: data?.data?.followers ?? p.followers, following: data?.data?.following ?? p.following, isFollowing: data?.data?.isFollowing ?? p.isFollowing }) : p);
-                    } catch {}
-                  }}
-                >
-                  {profile?.isFollowing ? 'Following' : 'Follow'}
-                </Button>
-                <Button variant="outlined" onClick={() => router.push(Routes.BoosterPacks)}>Open Packs</Button>
-                <Button variant="contained" onClick={() => router.push(Routes.Creator)}>Create Card</Button>
-              </Stack>
+              <Button 
+                variant={profile?.isFollowing ? 'outlined' : 'contained'}
+                onClick={async () => {
+                  if (!profile) return;
+                  try {
+                    const res = await fetch(`/api/users/profile/${encodeURIComponent(profile.username || profile.userId)}`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ action: profile.isFollowing ? 'unfollow' : 'follow' }),
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    setProfile((p) => p ? ({ ...p, followers: data?.data?.followers ?? p.followers, following: data?.data?.following ?? p.following, isFollowing: data?.data?.isFollowing ?? p.isFollowing }) : p);
+                  } catch {}
+                }}
+              >
+                {profile?.isFollowing ? 'Following' : 'Follow'}
+              </Button>
             )}
           </Stack>
           {/* Tabs removed; profile shows collection only */}
