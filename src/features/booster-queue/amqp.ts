@@ -237,7 +237,7 @@ export async function getPooledChannel(): Promise<any> {
       await pooledChannel.confirmSelect();
       
       // Set per-consumer prefetch (more granular than channel-level)
-      await pooledChannel.basicQos(2, 0, false); // prefetchCount=2, global=false
+      await pooledChannel.prefetch(2, false); // prefetchCount=2, global=false
       
       channelPool.channels.push(pooledChannel);
     }
@@ -258,7 +258,7 @@ export async function getStreamChannel(): Promise<any> {
   
   // Optimize for stream throughput
   await streamChannel.confirmSelect();
-  await streamChannel.basicQos(0, 0, false); // No prefetch limit for streams
+  // No prefetch limit for streams (use default)
   
   return streamChannel;
 }

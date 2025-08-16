@@ -46,7 +46,7 @@ export class RabbitMQNativeWorker {
       this.isRunning = true;
 
       // Enhanced prefetch: Use per-consumer prefetch (more granular)
-      await this.channel.basicQos(this.config.concurrency, 0, false);
+      await this.channel.prefetch(this.config.concurrency, false);
       
       console.log(`[Worker:${this.config.workerId}] 📊 Per-consumer prefetch set to ${this.config.concurrency} (enhanced fair dispatch)`);
 

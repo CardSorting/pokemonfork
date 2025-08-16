@@ -108,20 +108,18 @@ export class RabbitMQNativeManager {
         );
       });
 
-      if (published) {
-        console.log(`[RabbitMQ-Native] ✅ Job ${job.id} (${job.type}) confirmed with priority ${job.priority}`);
-        
-        // Send metrics to stream for real-time monitoring
-        await this.publishMetrics({
-          event: 'job_submitted',
-          jobId: job.id,
-          jobType: job.type,
-          priority: job.priority,
-          timestamp: new Date().toISOString()
-        });
-        
-        return true;
-      }
+      console.log(`[RabbitMQ-Native] ✅ Job ${job.id} (${job.type}) confirmed with priority ${job.priority}`);
+      
+      // Send metrics to stream for real-time monitoring
+      await this.publishMetrics({
+        event: 'job_submitted',
+        jobId: job.id,
+        jobType: job.type,
+        priority: job.priority,
+        timestamp: new Date().toISOString()
+      });
+      
+      return published;
     } catch (error) {
       console.error(`[RabbitMQ-Native] ❌ Failed to submit job ${job.id}:`, error);
       return false;
