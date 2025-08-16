@@ -5,13 +5,14 @@
  */
 
 import type { Channel, ConsumeMessage } from 'amqplib';
-import { getChannel } from './amqp';
+import { getChannel, getPooledChannel } from './amqp';
 import { EXCHANGES, ROUTING_KEYS, type RabbitMQJob, publishJobResult } from './rabbitmq-native';
 
 export interface WorkerConfig {
   workerId: string;
   queues: string[];
   concurrency: number; // Number of messages to prefetch (RabbitMQ handles fair dispatch)
+  usePooledChannel?: boolean; // Use pooled channel for high concurrency
 }
 
 export class RabbitMQNativeWorker {
@@ -31,20 +32,23 @@ export class RabbitMQNativeWorker {
       return;
     }
 
-    console.log(`[Worker:${this.config.workerId}] 🎬 Starting RabbitMQ native worker`);
+    console.log(`[Worker:${this.config.workerId}] 🎬 Starting RabbitMQ native worker with advanced features`);
     
     try {
-      this.channel = await getChannel();
+      // Use pooled channel for better concurrency or dedicated channel
+      this.channel = this.config.usePooledChannel 
+        ? await getPooledChannel()
+        : await getChannel();
+        
       if (!this.channel) {
         throw new Error('Failed to get channel');
       }
       this.isRunning = true;
 
-      // Critical: Set prefetch count for fair dispatch
-      // RabbitMQ will automatically distribute work fairly among workers
-      await this.channel.prefetch(this.config.concurrency);
+      // Enhanced prefetch: Use per-consumer prefetch (more granular)
+      await this.channel.basicQos(this.config.concurrency, 0, false);
       
-      console.log(`[Worker:${this.config.workerId}] 📊 Prefetch set to ${this.config.concurrency} (RabbitMQ fair dispatch enabled)`);
+      console.log(`[Worker:${this.config.workerId}] 📊 Per-consumer prefetch set to ${this.config.concurrency} (enhanced fair dispatch)`);
 
       // Start consuming from each assigned queue
       for (const queueName of this.config.queues) {
@@ -53,15 +57,19 @@ export class RabbitMQNativeWorker {
           (msg) => this.handleMessage(msg),
           {
             noAck: false, // Manual acknowledgment for reliability
-            consumerTag: `${this.config.workerId}_${queueName}`
+            consumerTag: `${this.config.workerId}_${queueName}`,
+            exclusive: false, // Allow multiple consumers on same queue
+            arguments: {
+              'x-consumer-timeout': 300000 // 5 minute consumer timeout
+            }
           }
         );
         
         this.consumerTags.push(consumerTag);
-        console.log(`[Worker:${this.config.workerId}] 📡 Consuming from ${queueName}`);
+        console.log(`[Worker:${this.config.workerId}] 📡 Consuming from ${queueName} (Quorum Queue)`);
       }
 
-      console.log(`[Worker:${this.config.workerId}] ✅ Worker started, RabbitMQ handling load balancing`);
+      console.log(`[Worker:${this.config.workerId}] ✅ Worker started with DLX, Quorum Queues, advanced prefetch`);
       
     } catch (error) {
       console.error(`[Worker:${this.config.workerId}] ❌ Failed to start:`, error);
@@ -140,15 +148,15 @@ export class RabbitMQNativeWorker {
         await publishJobResult(job.id, false, null, error instanceof Error ? error.message : 'Unknown error');
       } catch {}
 
-      // Handle retry logic using RabbitMQ's built-in mechanisms
+      // Enhanced retry logic using DLX and retry headers
       if (this.shouldRetry(msg)) {
         // Reject and requeue - RabbitMQ handles retry distribution
         this.channel.nack(msg, false, true);
-        console.log(`[Worker:${this.config.workerId}] 🔄 Message requeued for retry`);
+        console.log(`[Worker:${this.config.workerId}] 🔄 Message requeued for retry (will use DLX if max retries exceeded)`);
       } else {
-        // Reject without requeue - message goes to DLX if configured
+        // Reject without requeue - message goes to Dead Letter Exchange
         this.channel.nack(msg, false, false);
-        console.log(`[Worker:${this.config.workerId}] ❌ Message rejected (max retries exceeded)`);
+        console.log(`[Worker:${this.config.workerId}] ❌ Message sent to DLX (max retries exceeded)`);
       }
     } finally {
       this.activeJobs.delete(messageId);
@@ -156,17 +164,25 @@ export class RabbitMQNativeWorker {
   }
 
   private shouldRetry(msg: ConsumeMessage): boolean {
-    // Use RabbitMQ headers to track retry count
+    // Enhanced retry logic using RabbitMQ headers and DLX integration
     const retryCount = (msg.properties.headers?.['x-retry-count'] || 0) as number;
-    const maxRetries = 3;
+    const maxRetries = parseInt(process.env.RABBITMQ_MAX_RETRIES || '3');
+    const dlxRetries = (msg.properties.headers?.['x-death']?.length || 0) as number;
     
-    // Add retry header for next attempt
-    if (retryCount < maxRetries) {
+    // Check both manual retry count and DLX death count
+    const totalRetries = retryCount + dlxRetries;
+    
+    if (totalRetries < maxRetries) {
+      // Update retry headers for tracking
       msg.properties.headers = msg.properties.headers || {};
       msg.properties.headers['x-retry-count'] = retryCount + 1;
+      msg.properties.headers['x-last-retry-at'] = new Date().toISOString();
+      
+      console.log(`[Worker:${this.config.workerId}] Retry ${totalRetries + 1}/${maxRetries} for message ${msg.properties.messageId}`);
       return true;
     }
     
+    console.log(`[Worker:${this.config.workerId}] Max retries (${maxRetries}) exceeded for message ${msg.properties.messageId}`);
     return false;
   }
 
@@ -254,32 +270,43 @@ export class RabbitMQWorkerPool {
   async initialize() {
     console.log('[RabbitMQ-WorkerPool] 🚀 Initializing RabbitMQ native worker pool');
 
-    // Create workers that let RabbitMQ handle all distribution
+    // Create workers with advanced RabbitMQ features
     const workerConfigs: WorkerConfig[] = [
       {
         workerId: 'general_worker_1',
-        queues: ['booster.jobs'], // Full jobs
-        concurrency: 2 // RabbitMQ fair dispatch with prefetch=2
+        queues: ['booster.jobs'], // Full jobs on quorum queue
+        concurrency: 3, // Increased for quorum queue efficiency
+        usePooledChannel: false // Dedicated channel for reliability
       },
       {
         workerId: 'general_worker_2', 
         queues: ['booster.jobs'],
-        concurrency: 2
+        concurrency: 3,
+        usePooledChannel: false
       },
       {
-        workerId: 'subtask_worker',
-        queues: [
-          'booster.subtask.names',
-          'booster.subtask.cards', 
-          'booster.subtask.images'
-        ],
-        concurrency: 3 // Can handle multiple subtask types
+        workerId: 'subtask_worker_high_priority',
+        queues: ['booster.subtask.names'], // Fast name generation
+        concurrency: 5, // High throughput for names
+        usePooledChannel: true // Use pooled channel for speed
+      },
+      {
+        workerId: 'subtask_worker_cards',
+        queues: ['booster.subtask.cards'], // Card generation (lazy queue)
+        concurrency: 2, // Moderate throughput
+        usePooledChannel: true
+      },
+      {
+        workerId: 'subtask_worker_images', 
+        queues: ['booster.subtask.images'], // Image generation (lazy queue)
+        concurrency: 1, // Low concurrency for resource-intensive work
+        usePooledChannel: false // Dedicated channel for large payloads
       }
     ];
 
-    // Add more workers based on CPU cores - let RabbitMQ distribute optimally
+    // Add CPU-optimized workers with advanced features
     const cpuCount = require('os').cpus().length;
-    const additionalWorkers = Math.max(0, cpuCount - 3);
+    const additionalWorkers = Math.max(0, Math.floor(cpuCount * 0.75) - 5); // More conservative scaling
     
     for (let i = 0; i < additionalWorkers; i++) {
       workerConfigs.push({
@@ -289,7 +316,8 @@ export class RabbitMQWorkerPool {
           'booster.subtask.names',
           'booster.subtask.cards'
         ],
-        concurrency: 2
+        concurrency: 2,
+        usePooledChannel: i % 2 === 0 // Alternate between pooled and dedicated
       });
     }
 
@@ -299,7 +327,7 @@ export class RabbitMQWorkerPool {
       this.workers.set(config.workerId, worker);
     }
 
-    console.log(`[RabbitMQ-WorkerPool] ✅ Created ${this.workers.size} workers, RabbitMQ will optimize distribution`);
+    console.log(`[RabbitMQ-WorkerPool] ✅ Created ${this.workers.size} workers with Quorum Queues, DLX, Channel Pooling`);
   }
 
   async startAll() {

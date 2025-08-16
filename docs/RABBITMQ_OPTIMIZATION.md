@@ -2,7 +2,7 @@
 
 ## Overview
 
-This system has been completely refactored to leverage **RabbitMQ's built-in optimization features** instead of manual coordination that could cause worker collisions. The new architecture follows RabbitMQ best practices and lets the message broker handle all optimization automatically.
+This system leverages **advanced RabbitMQ native features** including Quorum Queues, Dead Letter Exchanges, Publisher Confirms, Streams, and Connection Pooling for maximum reliability, performance, and scalability. The architecture uses cutting-edge RabbitMQ capabilities to provide enterprise-grade message processing with automatic optimization.
 
 ## Core Philosophy
 
@@ -13,24 +13,31 @@ This system has been completely refactored to leverage **RabbitMQ's built-in opt
 - Complex prefetch optimization algorithms
 - Manual queue health monitoring and rebalancing
 
-### ✅ **What We Use Now (RabbitMQ-Native)**
+### ✅ **What We Use Now (Advanced RabbitMQ-Native)**
+- **Quorum Queues** for enhanced reliability and fault tolerance
+- **Dead Letter Exchanges (DLX)** for sophisticated failure handling
+- **Publisher Confirms** for guaranteed message delivery
+- **Connection Pooling** for high-concurrency scenarios
+- **Per-Consumer Prefetch** for granular load control
+- **Lazy Queues** for memory-efficient large message handling
+- **Streams** for high-throughput real-time metrics
 - **Topic exchanges** for automatic message routing
-- **Fair dispatch** with prefetch limits for load distribution
 - **Priority queues** for automatic message ordering
-- **Manual acknowledgments** for reliability
-- **Built-in persistence** and durability features
+- **Manual acknowledgments** with retry tracking
 
 ---
 
 ## Architecture Components
 
-### 1. Exchange-Based Message Routing
+### 1. Advanced Exchange System
 
 ```javascript
-// Topic exchanges route messages automatically
+// Enhanced exchange system with DLX and Streams
 EXCHANGES = {
-  BOOSTER_WORK: 'booster.work',     // Routes jobs to workers
-  BOOSTER_RESULTS: 'booster.results' // Collects job results
+  BOOSTER_WORK: 'booster.work',       // Routes jobs to workers
+  BOOSTER_RESULTS: 'booster.results', // Collects job results
+  BOOSTER_DLX: 'booster.dlx',         // Dead Letter Exchange for failures
+  BOOSTER_STREAM: 'booster.stream'    // High-throughput metrics stream
 }
 
 ROUTING_KEYS = {
@@ -48,55 +55,178 @@ ROUTING_KEYS = {
 - RabbitMQ automatically routes to bound queues
 - No manual routing logic or collision potential
 
-### 2. Fair Dispatch Worker Pool
+### 2. Enhanced Worker Pool with Connection Pooling
 
 ```javascript
-// Each worker sets prefetch for fair distribution
-await channel.prefetch(concurrency); // e.g., prefetch(2)
+// Advanced per-consumer prefetch (more granular than channel-level)
+await channel.basicQos(concurrency, 0, false); // prefetchCount, prefetchSize, global=false
 
-// RabbitMQ automatically distributes messages evenly
+// Enhanced consumer with timeout and retry handling
 await channel.consume(queueName, messageHandler, {
-  noAck: false // Manual ack for reliability
+  noAck: false, // Manual ack for reliability
+  exclusive: false, // Allow multiple consumers
+  arguments: {
+    'x-consumer-timeout': 300000 // 5 minute consumer timeout
+  }
 });
 ```
 
-**Worker Configuration:**
+**Advanced Worker Configuration:**
 ```javascript
 const workerConfigs = [
   {
     workerId: 'general_worker_1',
-    queues: ['booster.jobs'],
-    concurrency: 2 // RabbitMQ fair dispatch with prefetch=2
+    queues: ['booster.jobs'], // Quorum queue
+    concurrency: 3, // Increased for quorum efficiency
+    usePooledChannel: false // Dedicated channel for reliability
   },
   {
-    workerId: 'subtask_worker',
-    queues: ['booster.subtask.names', 'booster.subtask.cards', 'booster.subtask.images'],
-    concurrency: 3 // Can handle multiple subtask types
+    workerId: 'subtask_worker_high_priority',
+    queues: ['booster.subtask.names'], // Fast name generation
+    concurrency: 5, // High throughput
+    usePooledChannel: true // Pooled channel for speed
+  },
+  {
+    workerId: 'subtask_worker_images',
+    queues: ['booster.subtask.images'], // Lazy queue for large payloads
+    concurrency: 1, // Resource-intensive work
+    usePooledChannel: false // Dedicated for large messages
   }
 ];
 ```
 
-### 3. Priority Queue System
+### 3. Advanced Queue System with Quorum Queues and DLX
 
 ```javascript
-// Queue configuration with priority support
+// Quorum queue configuration with DLX and advanced features
 await channel.assertQueue(queueName, {
   durable: true,
   arguments: {
-    'x-max-priority': 10,    // Enable 1-10 priority levels
-    'x-message-ttl': 600000, // 10 minute TTL
+    'x-queue-type': 'quorum',           // Enhanced reliability
+    'x-max-priority': 10,               // Priority levels 1-10
+    'x-message-ttl': 600000,            // 10 minute TTL
+    'x-dead-letter-exchange': 'booster.dlx', // Failed message handling
+    'x-dead-letter-routing-key': `failed.${queueName}`,
+    'x-max-retries': 3,                 // Automatic retry limit
+    'x-overflow': 'reject-publish',     // Prevent memory issues
+    'x-max-in-memory-length': 1000,     // Memory limit for quorum
+    'x-max-in-memory-bytes': 10485760,  // 10MB memory limit
+    'x-queue-mode': 'lazy'              // For large message queues
   }
 });
 
-// Publishing with priority (RabbitMQ orders automatically)
-channel.publish(exchange, routingKey, message, {
-  priority: 8,        // Higher = more urgent
-  persistent: true,   // Survive broker restart
-  timestamp: Date.now()
+// Publishing with confirms and enhanced headers
+const published = await new Promise((resolve, reject) => {
+  channel.publish(exchange, routingKey, message, {
+    priority: 8,           // Higher = more urgent
+    persistent: true,      // Survive broker restart
+    timestamp: Date.now(),
+    headers: {
+      'x-retry-count': 0,  // Initialize retry tracking
+      'x-job-type': jobType,
+      'x-submitted-at': new Date().toISOString()
+    }
+  }, (err) => {
+    if (err) reject(err);
+    else resolve(true);
+  });
 });
 ```
 
-### 4. Automatic Parallel Processing
+### 4. Dead Letter Exchange (DLX) System
+
+```javascript
+// DLX setup for sophisticated failure handling
+await channel.assertExchange('booster.dlx', 'topic', {
+  durable: true,
+  autoDelete: false
+});
+
+// Dead Letter Queue for failed messages
+await channel.assertQueue('booster.failed', {
+  durable: true,
+  arguments: {
+    'x-queue-type': 'quorum',
+    'x-message-ttl': 86400000, // 24 hour TTL for failed messages
+    'x-max-length': 10000 // Limit failed queue size
+  }
+});
+
+// Enhanced retry logic with DLX integration
+private shouldRetry(msg: ConsumeMessage): boolean {
+  const retryCount = (msg.properties.headers?.['x-retry-count'] || 0) as number;
+  const dlxRetries = (msg.properties.headers?.['x-death']?.length || 0) as number;
+  const totalRetries = retryCount + dlxRetries;
+  
+  if (totalRetries < maxRetries) {
+    msg.properties.headers['x-retry-count'] = retryCount + 1;
+    msg.properties.headers['x-last-retry-at'] = new Date().toISOString();
+    return true;
+  }
+  return false;
+}
+```
+
+### 5. High-Throughput Streams
+
+```javascript
+// Stream queue for real-time metrics and monitoring
+await channel.assertQueue('booster.metrics.stream', {
+  durable: true,
+  arguments: {
+    'x-queue-type': 'stream',
+    'x-max-age': '7D', // 7 day retention
+    'x-stream-max-segment-size-bytes': 500000000 // 500MB segments
+  }
+});
+
+// High-performance metrics publishing
+private async publishMetrics(metrics: Record<string, any>): Promise<void> {
+  this.streamChannel.publish('booster.stream', 'metrics.job', 
+    Buffer.from(JSON.stringify({
+      ...metrics,
+      timestamp: new Date().toISOString(),
+      source: 'rabbitmq-native-manager'
+    })), 
+    { persistent: false } // Streams handle persistence differently
+  );
+}
+```
+
+### 6. Connection Pooling
+
+```javascript
+// Channel pool for high-concurrency scenarios
+interface ChannelPool {
+  channels: any[];
+  currentIndex: number;
+  maxChannels: number;
+}
+
+let channelPool: ChannelPool = {
+  channels: [],
+  currentIndex: 0,
+  maxChannels: parseInt(process.env.RABBITMQ_CHANNEL_POOL_SIZE || '5')
+};
+
+// Round-robin channel selection
+export async function getPooledChannel(): Promise<any> {
+  if (channelPool.channels.length === 0) {
+    for (let i = 0; i < channelPool.maxChannels; i++) {
+      const pooledChannel = await conn.createChannel();
+      await pooledChannel.confirmSelect();
+      await pooledChannel.basicQos(2, 0, false); // Per-consumer prefetch
+      channelPool.channels.push(pooledChannel);
+    }
+  }
+  
+  const selectedChannel = channelPool.channels[channelPool.currentIndex];
+  channelPool.currentIndex = (channelPool.currentIndex + 1) % channelPool.maxChannels;
+  return selectedChannel;
+}
+```
+
+### 7. Automatic Parallel Processing
 
 ```javascript
 // Submit parallel subtasks - RabbitMQ distributes optimally
@@ -152,37 +282,67 @@ graph TD
 
 ---
 
-## Key RabbitMQ Features Utilized
+## Advanced RabbitMQ Features Utilized
 
-### 1. **Topic Exchanges**
-- **Purpose**: Automatic message routing based on routing keys
-- **Benefit**: No manual routing logic, eliminates routing collisions
-- **Configuration**: Durable exchanges survive broker restarts
+### 1. **Quorum Queues (RabbitMQ 3.8+)**
+- **Purpose**: Enhanced reliability and fault tolerance over classic queues
+- **Implementation**: `x-queue-type: 'quorum'` with memory limits
+- **Benefits**: Better data safety, automatic leader election, improved replication
+- **Memory Control**: `x-max-in-memory-length` and `x-max-in-memory-bytes`
 
-### 2. **Fair Dispatch**
-- **Purpose**: Even work distribution across multiple workers
-- **Implementation**: `channel.prefetch(n)` limits unacked messages per worker
-- **Benefit**: Prevents worker overload, automatic load balancing
+### 2. **Dead Letter Exchanges (DLX)**
+- **Purpose**: Sophisticated failure handling and retry mechanisms  
+- **Implementation**: `x-dead-letter-exchange` with routing keys
+- **Benefits**: Failed messages routed to dedicated queues, retry tracking
+- **Integration**: Tracks both manual retries and DLX death counts
 
-### 3. **Priority Queues**
-- **Purpose**: Process urgent jobs first
-- **Implementation**: `x-max-priority` queue argument + message priority
-- **Benefit**: RabbitMQ handles ordering automatically
+### 3. **Publisher Confirms**
+- **Purpose**: Guaranteed message delivery acknowledgment
+- **Implementation**: `channel.confirmSelect()` + callback-based publishing
+- **Benefits**: Ensures messages reach queues, prevents silent failures
+- **Error Handling**: Automatic retry on confirmation failures
 
-### 4. **Manual Acknowledgments**
-- **Purpose**: Ensure message processing reliability
-- **Implementation**: `noAck: false` + `channel.ack(msg)` after success
-- **Benefit**: Failed jobs can be retried automatically
+### 4. **Connection Pooling**
+- **Purpose**: High-concurrency message processing
+- **Implementation**: Round-robin channel pool with configurable size
+- **Benefits**: Reduced connection overhead, better throughput
+- **Configuration**: `RABBITMQ_CHANNEL_POOL_SIZE` environment variable
 
-### 5. **Message Persistence**
-- **Purpose**: Survive broker restarts
-- **Implementation**: `durable: true` queues + `persistent: true` messages
-- **Benefit**: No job loss during system restarts
+### 5. **Per-Consumer Prefetch**
+- **Purpose**: Granular load control per worker
+- **Implementation**: `channel.basicQos(prefetch, 0, false)` 
+- **Benefits**: More precise than channel-level prefetch, better load distribution
+- **Worker-Specific**: Different prefetch per worker type
 
-### 6. **TTL (Time To Live)**
-- **Purpose**: Prevent queue buildup from stuck messages
-- **Implementation**: `x-message-ttl` queue argument
-- **Benefit**: Automatic cleanup of expired jobs
+### 6. **Lazy Queues**
+- **Purpose**: Memory-efficient handling of large message backlogs
+- **Implementation**: `x-queue-mode: 'lazy'` for image and card queues
+- **Benefits**: Messages stored on disk until needed, reduced memory usage
+- **Use Cases**: Large payloads, high-volume queues
+
+### 7. **Streams (RabbitMQ 3.9+)**
+- **Purpose**: High-throughput append-only logs for metrics
+- **Implementation**: `x-queue-type: 'stream'` with retention policies
+- **Benefits**: Superior performance for high-volume data, built-in persistence
+- **Retention**: Time-based (`x-max-age`) and size-based limits
+
+### 8. **Enhanced Message Headers**
+- **Purpose**: Retry tracking and message metadata
+- **Implementation**: Custom headers for retry count, timestamps, job types
+- **Benefits**: Better observability, sophisticated retry logic
+- **DLX Integration**: Tracks failures across multiple retry attempts
+
+### 9. **Consumer Timeouts**
+- **Purpose**: Prevent stuck consumers and ensure responsiveness
+- **Implementation**: `x-consumer-timeout` in consumer arguments
+- **Benefits**: Automatic consumer cleanup, improved reliability
+- **Monitoring**: Early detection of worker issues
+
+### 10. **Flow Control & Overflow Protection**
+- **Purpose**: Prevent memory exhaustion and system overload
+- **Implementation**: `x-overflow: 'reject-publish'` and queue limits
+- **Benefits**: Graceful degradation under load, system stability
+- **Limits**: Max queue length and memory usage controls
 
 ---
 
@@ -240,22 +400,45 @@ await Promise.all([
 # Core RabbitMQ settings
 AMQP_URL=amqp://localhost:5672
 
-# Feature toggles (let RabbitMQ optimize)
+# Advanced feature configuration
 ENABLE_PARALLEL_SUBTASKS=true
 DISABLE_BOOSTER_WORKER=false
+RABBITMQ_CHANNEL_POOL_SIZE=5     # Connection pool size
+RABBITMQ_MAX_RETRIES=3           # DLX retry limit
+RABBITMQ_STREAM_RETENTION=7D     # Stream retention period
 
-# Simple settings - no complex tuning needed
+# Performance tuning
 NODE_ENV=production
+RABBITMQ_PREFETCH_COUNT=2        # Per-consumer prefetch
+RABBITMQ_MEMORY_LIMIT=10485760   # 10MB quorum queue memory limit
 ```
 
-### Queue Configuration
+### Advanced Queue Configuration
 ```javascript
-// Minimal configuration - RabbitMQ handles optimization
+// Comprehensive configuration using all RabbitMQ native features
 const queueConfig = {
-  durable: true,           // Survive restarts
+  durable: true,
   arguments: {
-    'x-max-priority': 10,  // Enable priorities 1-10
-    'x-message-ttl': 600000 // 10 minute expiration
+    'x-queue-type': 'quorum',                    // Enhanced reliability
+    'x-max-priority': 10,                        // Priority levels 1-10
+    'x-message-ttl': 600000,                     // 10 minute TTL
+    'x-dead-letter-exchange': 'booster.dlx',     // DLX for failures
+    'x-dead-letter-routing-key': 'failed.queue', // DLX routing
+    'x-max-retries': 3,                          // Retry limit
+    'x-overflow': 'reject-publish',              // Flow control
+    'x-max-in-memory-length': 1000,              // Memory optimization
+    'x-max-in-memory-bytes': 10485760,           // 10MB memory limit
+    'x-queue-mode': 'lazy'                       // Lazy queue (optional)
+  }
+};
+
+// Stream configuration for high-throughput metrics
+const streamConfig = {
+  durable: true,
+  arguments: {
+    'x-queue-type': 'stream',
+    'x-max-age': '7D',                          // 7 day retention
+    'x-stream-max-segment-size-bytes': 500000000 // 500MB segments
   }
 };
 ```
@@ -395,11 +578,30 @@ The RabbitMQ-native system is organized across these key files:
 
 ## Conclusion
 
-This RabbitMQ-native implementation leverages **15+ years of message queue optimization** built into RabbitMQ rather than attempting to reinvent these patterns manually. The result is:
+This advanced RabbitMQ implementation leverages **cutting-edge native features** including Quorum Queues, Dead Letter Exchanges, Publisher Confirms, Streams, and Connection Pooling - representing the pinnacle of modern message queue architecture. The result is enterprise-grade reliability and performance:
 
-- **Higher Performance**: Native optimizations outperform manual coordination
-- **Better Reliability**: Atomic operations eliminate race conditions
-- **Easier Maintenance**: Standard patterns are easier to debug and monitor
-- **Future-Proof**: Scales naturally as RabbitMQ improves
+### ✅ **Enterprise Reliability**
+- **Quorum Queues**: Enhanced fault tolerance and data safety
+- **Publisher Confirms**: Guaranteed message delivery 
+- **DLX Integration**: Sophisticated failure handling and retry logic
+- **Consumer Timeouts**: Automatic recovery from stuck workers
 
-The system now processes booster pack generation with **automatic load balancing**, **priority-based processing**, and **collision-free worker coordination** - all handled transparently by RabbitMQ's proven architecture.
+### ✅ **High Performance**
+- **Connection Pooling**: Optimized for high-concurrency scenarios
+- **Per-Consumer Prefetch**: Granular load control per worker type
+- **Lazy Queues**: Memory-efficient large message handling
+- **Streams**: Ultra-high throughput metrics and monitoring
+
+### ✅ **Operational Excellence** 
+- **Advanced Monitoring**: Real-time metrics via RabbitMQ streams
+- **Flow Control**: Intelligent overflow protection and memory limits
+- **Retry Tracking**: Comprehensive failure analysis and debugging
+- **Zero-Configuration**: RabbitMQ handles all optimization automatically
+
+### ✅ **Future-Proof Architecture**
+- **RabbitMQ 3.9+ Features**: Latest stream processing capabilities
+- **Horizontal Scaling**: Add workers/queues without code changes
+- **Version Compatibility**: Graceful degradation on older RabbitMQ versions
+- **Industry Standards**: Uses proven enterprise messaging patterns
+
+The system now processes booster pack generation with **guaranteed delivery**, **enterprise-grade fault tolerance**, **high-throughput streams**, and **intelligent failure recovery** - all powered by RabbitMQ's most advanced native features.

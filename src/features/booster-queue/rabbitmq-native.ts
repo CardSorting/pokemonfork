@@ -4,12 +4,14 @@
  * No manual worker coordination - let RabbitMQ handle everything
  */
 
-import { getChannel } from './amqp';
+import { getChannel, getPooledChannel, getStreamChannel } from './amqp';
 
 // Simple exchange and queue configuration using RabbitMQ best practices
 export const EXCHANGES = {
   BOOSTER_WORK: 'booster.work',
-  BOOSTER_RESULTS: 'booster.results'
+  BOOSTER_RESULTS: 'booster.results',
+  BOOSTER_DLX: 'booster.dlx',
+  BOOSTER_STREAM: 'booster.stream'
 } as const;
 
 export const ROUTING_KEYS = {
@@ -35,59 +37,20 @@ export interface RabbitMQJob {
 
 export class RabbitMQNativeManager {
   private channel: any = null;
+  private streamChannel: any = null;
   private isInitialized = false;
 
   async initialize() {
-    console.log('[RabbitMQ-Native] 🚀 Initializing RabbitMQ native queue system');
+    console.log('[RabbitMQ-Native] 🚀 Initializing RabbitMQ native queue system with advanced features');
     
+    // Get main channel (already configured in amqp.ts)
     this.channel = await getChannel();
     
-    // Declare exchanges - let RabbitMQ handle routing
-    await this.channel.assertExchange(EXCHANGES.BOOSTER_WORK, 'topic', {
-      durable: true,
-      autoDelete: false
-    });
-    
-    await this.channel.assertExchange(EXCHANGES.BOOSTER_RESULTS, 'topic', {
-      durable: true,
-      autoDelete: false
-    });
-
-    // Declare work queues with RabbitMQ optimizations
-    const workQueues = [
-      { name: 'booster.jobs', routingKey: ROUTING_KEYS.JOB_SUBMIT, priority: 5 },
-      { name: 'booster.subtask.names', routingKey: ROUTING_KEYS.SUBTASK_NAME, priority: 8 },
-      { name: 'booster.subtask.cards', routingKey: ROUTING_KEYS.SUBTASK_CARD, priority: 7 },
-      { name: 'booster.subtask.images', routingKey: ROUTING_KEYS.SUBTASK_IMAGE, priority: 6 }
-    ];
-
-    for (const queue of workQueues) {
-      // Let RabbitMQ handle all queue optimization
-      await this.channel.assertQueue(queue.name, {
-        durable: true,
-        arguments: {
-          'x-max-priority': 10, // Enable priority
-          'x-message-ttl': 600000, // 10 minute TTL
-          // RabbitMQ will handle fair dispatch automatically with proper prefetch
-        }
-      });
-
-      // Bind queue to work exchange
-      await this.channel.bindQueue(queue.name, EXCHANGES.BOOSTER_WORK, queue.routingKey);
-    }
-
-    // Result queue for job completion notifications
-    await this.channel.assertQueue('booster.results', {
-      durable: true,
-      arguments: {
-        'x-message-ttl': 3600000, // 1 hour TTL for results
-      }
-    });
-
-    await this.channel.bindQueue('booster.results', EXCHANGES.BOOSTER_RESULTS, 'job.*');
+    // Get dedicated stream channel for high-throughput monitoring
+    this.streamChannel = await getStreamChannel();
 
     this.isInitialized = true;
-    console.log('[RabbitMQ-Native] ✅ RabbitMQ native system initialized');
+    console.log('[RabbitMQ-Native] ✅ RabbitMQ native system initialized with DLX, Quorum Queues, Streams');
   }
 
   async submitJob(job: Omit<RabbitMQJob, 'timestamp'>): Promise<boolean> {
@@ -115,27 +78,49 @@ export class RabbitMQNativeManager {
           routingKey = ROUTING_KEYS.JOB_SUBMIT;
       }
 
-      // Publish to exchange - RabbitMQ routes to appropriate queue automatically
-      const published = this.channel.publish(
-        EXCHANGES.BOOSTER_WORK,
-        routingKey,
-        Buffer.from(JSON.stringify(fullJob)),
-        {
-          persistent: true, // Survive broker restart
-          priority: job.priority, // RabbitMQ handles priority ordering
-          messageId: `${job.id}_${job.type}_${Date.now()}`,
-          correlationId: job.correlationId || `job_${job.id}`,
-          timestamp: Date.now(),
-          deliveryMode: 2 // Persistent
-        }
-      );
+      // Publish with confirm - guaranteed delivery with RabbitMQ's publisher confirms
+      const published = await new Promise<boolean>((resolve, reject) => {
+        this.channel.publish(
+          EXCHANGES.BOOSTER_WORK,
+          routingKey,
+          Buffer.from(JSON.stringify(fullJob)),
+          {
+            persistent: true, // Survive broker restart
+            priority: job.priority, // RabbitMQ handles priority ordering
+            messageId: `${job.id}_${job.type}_${Date.now()}`,
+            correlationId: job.correlationId || `job_${job.id}`,
+            timestamp: Date.now(),
+            deliveryMode: 2, // Persistent
+            headers: {
+              'x-retry-count': 0, // Initialize retry tracking
+              'x-job-type': job.type,
+              'x-submitted-at': new Date().toISOString()
+            }
+          },
+          (err: Error | null) => {
+            if (err) {
+              console.error(`[RabbitMQ-Native] ❌ Publish confirmation failed for job ${job.id}:`, err);
+              reject(err);
+            } else {
+              resolve(true);
+            }
+          }
+        );
+      });
 
       if (published) {
-        console.log(`[RabbitMQ-Native] ✅ Job ${job.id} (${job.type}) submitted with priority ${job.priority}`);
+        console.log(`[RabbitMQ-Native] ✅ Job ${job.id} (${job.type}) confirmed with priority ${job.priority}`);
+        
+        // Send metrics to stream for real-time monitoring
+        await this.publishMetrics({
+          event: 'job_submitted',
+          jobId: job.id,
+          jobType: job.type,
+          priority: job.priority,
+          timestamp: new Date().toISOString()
+        });
+        
         return true;
-      } else {
-        console.warn(`[RabbitMQ-Native] ⚠️  Job ${job.id} publish returned false (flow control)`);
-        return false;
       }
     } catch (error) {
       console.error(`[RabbitMQ-Native] ❌ Failed to submit job ${job.id}:`, error);
@@ -220,15 +205,62 @@ export class RabbitMQNativeManager {
       timestamp: new Date().toISOString()
     };
 
-    this.channel.publish(
-      EXCHANGES.BOOSTER_RESULTS,
-      routingKey,
-      Buffer.from(JSON.stringify(resultMessage)),
-      {
-        persistent: true,
-        timestamp: Date.now()
-      }
-    );
+    // Publish with confirm for guaranteed delivery
+    return new Promise((resolve, reject) => {
+      this.channel.publish(
+        EXCHANGES.BOOSTER_RESULTS,
+        routingKey,
+        Buffer.from(JSON.stringify(resultMessage)),
+        {
+          persistent: true,
+          timestamp: Date.now(),
+          headers: {
+            'x-result-type': success ? 'success' : 'failure',
+            'x-completed-at': new Date().toISOString()
+          }
+        },
+        (err: Error | null) => {
+          if (err) {
+            console.error(`[RabbitMQ-Native] ❌ Result publish failed for job ${jobId}:`, err);
+            reject(err);
+          } else {
+            // Send completion metrics to stream
+            this.publishMetrics({
+              event: success ? 'job_completed' : 'job_failed',
+              jobId,
+              success,
+              error: error || null,
+              timestamp: new Date().toISOString()
+            }).catch(console.error);
+            resolve();
+          }
+        }
+      );
+    });
+  }
+
+  // High-throughput metrics publishing to stream
+  private async publishMetrics(metrics: Record<string, any>): Promise<void> {
+    if (!this.streamChannel) return;
+
+    try {
+      this.streamChannel.publish(
+        EXCHANGES.BOOSTER_STREAM,
+        'metrics.job',
+        Buffer.from(JSON.stringify({
+          ...metrics,
+          timestamp: metrics.timestamp || new Date().toISOString(),
+          source: 'rabbitmq-native-manager'
+        })),
+        {
+          persistent: false, // Streams handle persistence differently
+          timestamp: Date.now()
+        }
+      );
+    } catch (error) {
+      // Don't let metrics failures affect main job processing
+      console.warn('[RabbitMQ-Native] ⚠️  Metrics publish failed:', error);
+    }
   }
 
   // Simple health check that uses RabbitMQ's built-in queue inspection
