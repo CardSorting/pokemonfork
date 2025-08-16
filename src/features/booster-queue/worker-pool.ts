@@ -38,6 +38,9 @@ export class AdvancedWorkerPool {
     try {
       const { getChannel } = await import('./amqp');
       this.channel = await getChannel();
+      if (!this.channel) {
+        throw new Error('Failed to get channel');
+      }
       
       // Create worker instances
       for (const config of workerConfigs) {
@@ -122,7 +125,7 @@ export class AdvancedWorkerPool {
         const config: WorkerConfig = {
           workerId: `auto_worker_${i}`,
           concurrency: 2,
-          queues: [QUEUES.BOOSTER_NORMAL, QUEUES.SUBTASK_NAMES, QUEUES.SUBTASK_CARDS],
+          queues: [QUEUES.BOOSTER_JOBS, QUEUES.SUBTASK_NAMES, QUEUES.SUBTASK_CARDS],
           prefetchCount: 3
         };
         
@@ -412,13 +415,13 @@ export function getDefaultWorkerConfigs(): WorkerConfig[] {
     {
       workerId: 'general_worker_1',
       concurrency: 2,
-      queues: [QUEUES.BOOSTER_HIGH_PRIORITY, QUEUES.BOOSTER_NORMAL],
+      queues: [QUEUES.BOOSTER_JOBS],
       prefetchCount: 2
     },
     {
       workerId: 'general_worker_2', 
       concurrency: 2,
-      queues: [QUEUES.BOOSTER_NORMAL, QUEUES.BOOSTER_LOW_PRIORITY],
+      queues: [QUEUES.BOOSTER_JOBS],
       prefetchCount: 3
     },
     // Specialized workers for subtasks
@@ -426,21 +429,21 @@ export function getDefaultWorkerConfigs(): WorkerConfig[] {
       workerId: 'subtask_worker_names',
       concurrency: 3,
       queues: [QUEUES.SUBTASK_NAMES],
-      specializations: ['names'],
+      specializations: ['names'] as SubtaskType[],
       prefetchCount: 5
     },
     {
       workerId: 'subtask_worker_cards',
       concurrency: 2,
       queues: [QUEUES.SUBTASK_CARDS],
-      specializations: ['cards'],
+      specializations: ['cards'] as SubtaskType[],
       prefetchCount: 3
     },
     {
       workerId: 'subtask_worker_images',
       concurrency: 1, // Images are resource intensive
       queues: [QUEUES.SUBTASK_IMAGES],
-      specializations: ['images'], 
+      specializations: ['images'] as SubtaskType[], 
       prefetchCount: 1
     }
   ].slice(0, workerCount + 2); // Adjust based on available resources

@@ -39,9 +39,7 @@ export class QueueShardManager {
     
     // Create sharded queues for each main queue type
     const baseQueues = [
-      QUEUES.BOOSTER_HIGH_PRIORITY,
-      QUEUES.BOOSTER_NORMAL,
-      QUEUES.BOOSTER_LOW_PRIORITY,
+      QUEUES.BOOSTER_JOBS,
       QUEUES.SUBTASK_NAMES,
       QUEUES.SUBTASK_CARDS,
       QUEUES.SUBTASK_IMAGES
@@ -124,7 +122,7 @@ export class QueueShardManager {
     const channel = await getChannel();
     const now = Date.now();
     
-    for (const [shardId, queueName] of this.shards.entries()) {
+    for (const [shardId, queueName] of Array.from(this.shards.entries())) {
       try {
         const queueInfo = await channel.checkQueue(queueName);
         const currentStats = this.shardStats.get(shardId)!;
@@ -220,15 +218,11 @@ export class QueueShardManager {
   private getBaseQueueName(jobType: string, priority: string): string {
     switch (jobType) {
       case 'booster':
-        switch (priority) {
-          case 'high': return QUEUES.BOOSTER_HIGH_PRIORITY;
-          case 'low': return QUEUES.BOOSTER_LOW_PRIORITY;
-          default: return QUEUES.BOOSTER_NORMAL;
-        }
+        return QUEUES.BOOSTER_JOBS;
       case 'names': return QUEUES.SUBTASK_NAMES;
       case 'cards': return QUEUES.SUBTASK_CARDS;
       case 'images': return QUEUES.SUBTASK_IMAGES;
-      default: return QUEUES.BOOSTER_NORMAL;
+      default: return QUEUES.BOOSTER_JOBS;
     }
   }
 

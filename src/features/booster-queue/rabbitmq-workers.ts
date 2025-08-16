@@ -35,6 +35,9 @@ export class RabbitMQNativeWorker {
     
     try {
       this.channel = await getChannel();
+      if (!this.channel) {
+        throw new Error('Failed to get channel');
+      }
       this.isRunning = true;
 
       // Critical: Set prefetch count for fair dispatch

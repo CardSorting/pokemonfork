@@ -130,7 +130,7 @@ export class ParallelJobManager {
   async getQueueStats() {
     if (!this.channel) await this.initialize();
 
-    const stats = {};
+    const stats: Record<string, any> = {};
     for (const [queueKey, queueName] of Object.entries(QUEUES)) {
       try {
         const queueInfo = await this.channel.checkQueue(queueName);

@@ -69,10 +69,10 @@ export async function GET() {
     return NextResponse.json({
       // RabbitMQ native queue health
       rabbitmq: {
-        healthy: rabbitMQHealth?.healthy || false,
-        queues: rabbitMQHealth?.queues || [],
-        totalMessages: rabbitMQHealth?.queues?.reduce((sum, q) => sum + q.messages, 0) || 0,
-        totalConsumers: rabbitMQHealth?.queues?.reduce((sum, q) => sum + q.consumers, 0) || 0
+        healthy: (rabbitMQHealth && 'healthy' in rabbitMQHealth) ? rabbitMQHealth.healthy : false,
+        queues: (rabbitMQHealth && 'queues' in rabbitMQHealth) ? rabbitMQHealth.queues : [],
+        totalMessages: (rabbitMQHealth && 'queues' in rabbitMQHealth) ? rabbitMQHealth.queues?.reduce((sum, q) => sum + q.messages, 0) || 0 : 0,
+        totalConsumers: (rabbitMQHealth && 'queues' in rabbitMQHealth) ? rabbitMQHealth.queues?.reduce((sum, q) => sum + q.consumers, 0) || 0 : 0
       },
       
       // Worker pool status
@@ -103,7 +103,7 @@ export async function GET() {
       performance: {
         estimated_processing_time_ms: avgProcessingTime[0]?.avgDuration || 60000,
         throughput_per_minute: hourlyStats.find(s => s.status === 'complete')?.count || 0,
-        queue_efficiency: rabbitMQHealth?.healthy ? 0.95 : 0.5, // RabbitMQ is highly efficient when healthy
+        queue_efficiency: (rabbitMQHealth && 'healthy' in rabbitMQHealth && rabbitMQHealth.healthy) ? 0.95 : 0.5, // RabbitMQ is highly efficient when healthy
         optimization_note: 'RabbitMQ handles all load balancing, fair dispatch, and optimization automatically'
       },
       
