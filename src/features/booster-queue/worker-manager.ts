@@ -1,136 +1,94 @@
 /**
- * Worker Manager
- * Manages the lifecycle of the booster queue worker
+ * Simplified Worker Manager
+ * Uses RabbitMQ-native workers for automatic optimization
  */
 
-import type { Job } from './manager';
-import type { Channel, ConsumeMessage } from 'amqplib';
+import { getRabbitMQWorkerPool } from './rabbitmq-workers';
 
-let workerStarted = false;
-let consumerTag: string | null = null;
-let channelInstance: Channel | null = null;
+let workerPoolStarted = false;
 
-async function processJob(job: Job) {
-  console.log(`[Worker] Processing job ${job.id}.`);
-  try {
-    // Dynamically import to avoid loading database at module initialization
-    const { generateCardSafe } = await import('./processing-safe');
-    const result = await generateCardSafe(job.id, job.userId, job.baseUrl);
-    if (result) {
-      console.log(`[Worker] Finished job ${job.id}.`);
-    } else {
-      console.log(`[Worker] Job ${job.id} was handled by another worker.`);
-    }
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error(`[Worker] Failed job ${job.id}:`, errorMessage);
-    // Error is already recorded in the database by generateCardSafe
-  }
-}
-
-async function startWorker() {
-  if (workerStarted) {
-    console.log('[Worker] Already started, skipping initialization');
+async function startWorkerPool() {
+  if (workerPoolStarted) {
+    console.log('[WorkerManager] RabbitMQ worker pool already started');
     return;
   }
 
-  console.log('[Worker] Starting RabbitMQ consumer...');
+  console.log('[WorkerManager] 🚀 Starting RabbitMQ native worker pool...');
   
   try {
-    // Load AMQP lazily to avoid throwing if AMQP_URL is missing
-    const amqpMod = await import('./amqp');
-    const channel = await amqpMod.getChannel();
-    channelInstance = channel;
+    const workerPool = await getRabbitMQWorkerPool();
+    await workerPool.startAll();
     
-    // Set prefetch to 1 to ensure fair work distribution
-    await channel.prefetch(1);
-    
-    console.log('[Worker] Waiting for messages from RabbitMQ...');
-    
-    // Consume messages from the queue
-    const result = await channel.consume(amqpMod.BOOSTER_QUEUE_NAME, async (msg: ConsumeMessage | null) => {
-      if (msg && channelInstance) {
-        try {
-          const job: Job = JSON.parse(msg.content.toString());
-          await processJob(job);
-          
-          // Acknowledge the message after successful processing
-          channelInstance.ack(msg);
-        } catch (error) {
-          console.error('[Worker] Error processing message:', error);
-          
-          // Reject the message and requeue it for retry
-          channelInstance.nack(msg, false, true);
-        }
-      }
-    });
-    
-    consumerTag = result.consumerTag;
-    workerStarted = true;
-    console.log('[Worker] Successfully started with consumer tag:', consumerTag);
+    workerPoolStarted = true;
+    console.log('[WorkerManager] ✅ RabbitMQ native worker pool started successfully');
     
   } catch (error) {
-    console.error('[Worker] Failed to start consumer:', error);
-    workerStarted = false;
+    console.error('[WorkerManager] ❌ Failed to start worker pool:', error);
+    workerPoolStarted = false;
     
-    // In production, we might want to retry after a delay
+    // Retry in production
     if (process.env.NODE_ENV === 'production') {
-      console.log('[Worker] Will retry in 5 seconds...');
-      setTimeout(() => startWorker(), 5000);
+      console.log('[WorkerManager] Will retry in 5 seconds...');
+      setTimeout(() => startWorkerPool(), 5000);
     }
   }
 }
 
-async function stopWorker() {
-  console.log('[Worker] Stopping...');
-  
-  if (channelInstance && consumerTag) {
-    try {
-      await channelInstance.cancel(consumerTag);
-      console.log('[Worker] Consumer cancelled');
-    } catch (error) {
-      console.error('[Worker] Error cancelling consumer:', error);
-    }
-  }
+async function stopWorkerPool() {
+  console.log('[WorkerManager] 🛑 Stopping RabbitMQ native worker pool...');
   
   try {
-    const amqpMod = await import('./amqp');
-    await amqpMod.closeConnection();
-  } catch {}
-  workerStarted = false;
-  consumerTag = null;
-  channelInstance = null;
-  
-  console.log('[Worker] Stopped');
+    const workerPool = await getRabbitMQWorkerPool();
+    await workerPool.stopAll();
+    
+    workerPoolStarted = false;
+    console.log('[WorkerManager] ✅ RabbitMQ native worker pool stopped');
+    
+  } catch (error) {
+    console.error('[WorkerManager] Error stopping worker pool:', error);
+  }
 }
 
 // Handle graceful shutdown
 process.on('SIGTERM', async () => {
-  console.log('[Worker] SIGTERM received, shutting down gracefully...');
-  await stopWorker();
+  console.log('[WorkerManager] SIGTERM received, shutting down gracefully...');
+  await stopWorkerPool();
   process.exit(0);
 });
 
 process.on('SIGINT', async () => {
-  console.log('[Worker] SIGINT received, shutting down gracefully...');
-  await stopWorker();
+  console.log('[WorkerManager] SIGINT received, shutting down gracefully...');
+  await stopWorkerPool();
   process.exit(0);
 });
 
 // Export functions for external control
 export async function startWorkerProcess() {
   if (process.env.DISABLE_BOOSTER_WORKER === 'true') {
-    console.log('[Worker] Booster worker disabled by environment variable');
+    console.log('[WorkerManager] Booster workers disabled by environment variable');
     return;
   }
   
-  await startWorker();
+  await startWorkerPool();
 }
 
 export async function stopWorkerProcess() {
-  await stopWorker();
+  await stopWorkerPool();
 }
 
 export function isWorkerRunning() {
-  return workerStarted;
+  return workerPoolStarted;
+}
+
+export async function getWorkerStatus() {
+  try {
+    const workerPool = await getRabbitMQWorkerPool();
+    return workerPool.getStatus();
+  } catch (error) {
+    return { 
+      isRunning: false, 
+      error: error instanceof Error ? error.message : 'Unknown error',
+      note: 'RabbitMQ handles all optimization automatically'
+    };
+  }
 }

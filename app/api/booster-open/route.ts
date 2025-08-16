@@ -88,23 +88,54 @@ export async function POST(request: NextRequest) {
     console.log(`[booster-open] Created job with id: ${job.id}`);
 
     const baseUrl = new URL('/', request.url).origin;
-    // Default priority is 10. Lower is higher priority.
-    console.log(`[booster-open] Adding job ${job.id} to queue.`);
+    console.log(`[booster-open] 🚀 Adding job ${job.id} to RabbitMQ native queue system`);
+    
     try {
-      const { addJobToQueue } = await import('../../../src/features/booster-queue/manager');
-      await addJobToQueue({ id: job.id, userId: currentUser.id, baseUrl });
-      console.log(`[booster-open] Job ${job.id} added to queue.`);
-      return NextResponse.json({ jobId: job.id });
+      // Use RabbitMQ-native system that handles all optimization automatically
+      const { submitRabbitMQJob, getRabbitMQNativeManager } = await import('../../../src/features/booster-queue/rabbitmq-native');
+      
+      // Check RabbitMQ health
+      const manager = await getRabbitMQNativeManager();
+      const health = await manager.getQueueHealth();
+      
+      if (!health.healthy) {
+        console.warn(`[booster-open] RabbitMQ unhealthy, falling back to inline processing for job ${job.id}`);
+        throw new Error('RabbitMQ is unhealthy');
+      }
+      
+      // Determine priority (1-10, RabbitMQ handles ordering)
+      let priority = 5; // Default priority
+      // You could implement premium user logic here
+      // if (await isPremiumUser(currentUser.id)) priority = 8;
+      
+      // Submit to RabbitMQ - it handles all distribution and optimization
+      const useParallel = process.env.ENABLE_PARALLEL_SUBTASKS !== 'false';
+      const success = await submitRabbitMQJob(job.id, currentUser.id, baseUrl, useParallel, priority);
+      
+      if (success) {
+        console.log(`[booster-open] ✅ Job ${job.id} submitted to RabbitMQ (parallel: ${useParallel}, priority: ${priority})`);
+        return NextResponse.json({ 
+          jobId: job.id,
+          priority,
+          parallel: useParallel,
+          system: 'rabbitmq-native'
+        });
+      } else {
+        console.warn(`[booster-open] ⚠️  RabbitMQ submission failed for job ${job.id}, trying fallback`);
+        throw new Error('RabbitMQ submission failed');
+      }
     } catch (queueErr) {
-      console.error('[booster-open] Queueing failed, attempting inline processing:', queueErr);
+      console.error('[booster-open] ❌ RabbitMQ submission failed, attempting inline processing:', queueErr);
       try {
+        // Fallback to direct processing if RabbitMQ fails
         const { generateCardSafe } = await import('../../../src/features/booster-queue/processing-safe');
+        console.log(`[booster-open] 🔧 Starting inline processing for job ${job.id}`);
         await generateCardSafe(job.id, currentUser.id, baseUrl);
-        console.log(`[booster-open] Inline processing complete for job ${job.id}.`);
-        return NextResponse.json({ jobId: job.id });
+        console.log(`[booster-open] ✅ Inline processing complete for job ${job.id}`);
+        return NextResponse.json({ jobId: job.id, inline: true });
       } catch (inlineErr) {
-        console.error('[booster-open] Inline processing failed:', inlineErr);
-        return NextResponse.json({ error: 'Failed to enqueue or process job' }, { status: 500 });
+        console.error('[booster-open] ❌ Inline processing also failed:', inlineErr);
+        return NextResponse.json({ error: 'All processing methods failed' }, { status: 500 });
       }
     }
   } catch (e) {

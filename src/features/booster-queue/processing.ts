@@ -6,6 +6,7 @@ import { generateSimpleCardData } from '../generation/card-service';
 import { generateAndStoreImages } from '../generation/image-service';
 import { generateImagePrompt as buildImagePrompt } from '../prompts/image-prompts';
 import { getRandomUniquePokemonName } from '../../utils/pokemon-pool';
+import { robustAsync, parallelSettled } from '../../utils/async-utils';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
@@ -63,23 +64,117 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
   const slot = (rarityQueue[queueIndex] as BoosterCardSlot) || 'common';
   const nextIndex = queueIndex + 1;
 
-  const pokemonName = await getRandomUniquePokemonName(baseUrl);
+  // Orchestrated parallel processing with timeouts and fallbacks
+  console.log(`[generateCard] Starting parallel processing for job ${jobId}`);
+  
+  const parallelTasks = [
+    // Task 1: Get Pokemon name (30s timeout)
+    async () => {
+      return await robustAsync(
+        () => getRandomUniquePokemonName(baseUrl),
+        {
+          timeoutMs: 30000,
+          maxRetries: 2,
+          fallback: async () => {
+            console.warn(`[generateCard] Using fallback Pokemon name for job ${jobId}`);
+            return `GeneratedMon${Date.now()}`;
+          },
+          onTimeout: () => console.warn(`[generateCard] Pokemon name generation timed out for job ${jobId}`)
+        }
+      );
+    },
+    // Task 2: Pre-generate image prompt (this doesn't depend on Pokemon name yet)
+    async () => {
+      // We'll generate a generic prompt first, then customize it later
+      return buildImagePrompt('placeholder', 11, slot, { packSlug: undefined });
+    }
+  ];
 
-  const cardJson = await generateSimpleCardData(pokemonName);
+  const [pokemonNameResult, genericPromptResult] = await parallelSettled(parallelTasks, {
+    timeoutMs: 35000
+  });
 
-  let packSlug: string | undefined;
-  const prompt = buildImagePrompt(cardJson.name, cardJson.typeId, slot, { packSlug });
+  const pokemonName = pokemonNameResult.status === 'fulfilled' 
+    ? pokemonNameResult.value! 
+    : `FallbackMon${Date.now()}`;
 
+  console.log(`[generateCard] Pokemon name resolved: ${pokemonName} for job ${jobId}`);
+
+  // Generate card data with robust timeout
+  const cardJson = await robustAsync(
+    () => generateSimpleCardData(pokemonName),
+    {
+      timeoutMs: 45000,
+      maxRetries: 2,
+      fallback: async () => {
+        console.warn(`[generateCard] Using fallback card data for job ${jobId}`);
+        return {
+          name: pokemonName,
+          subname: null,
+          hitpoints: 70,
+          supertypeId: 1,
+          typeId: 11,
+          subtypeId: 1,
+          variationId: null,
+          rarityId: 8,
+          weaknessTypeId: 3,
+          resistanceTypeId: null,
+          retreatCost: 1,
+          illustrator: 'PlayMore TCG',
+          cardNumber: '001',
+          totalInSet: '150',
+          dexStats: 'Generated Pokemon',
+          dexEntry: 'A mysterious Pokemon that appeared from the digital realm.',
+          description: 'A unique Pokemon created by AI.',
+          hasAbility: false,
+          ability: null,
+          move1: {
+            name: 'Quick Attack',
+            description: 'A swift strike.',
+            damageAmount: 30,
+            damageModifier: null,
+            energyCost: [{ amount: 1, typeId: 11 }]
+          },
+          hasMove2: false,
+          move2: null
+        };
+      },
+      onTimeout: () => console.warn(`[generateCard] Card data generation timed out for job ${jobId}`)
+    }
+  );
+
+  console.log(`[generateCard] Card data generated for job ${jobId}`);
+
+  // Generate proper image prompt now that we have card data
+  const prompt = buildImagePrompt(cardJson.name, cardJson.typeId, slot, { packSlug: undefined });
+
+  // Generate and upload images with timeout and fallback
   let generatedImages: string[] = [];
   let generatedThumbs: string[] = [];
   let imageUrl: string | null = null;
+  
   try {
-    const img = await generateAndStoreImages(prompt, 1, undefined, true);
-    generatedImages = img.images;
-    generatedThumbs = img.thumbs;
+    const imageResult = await robustAsync(
+      () => generateAndStoreImages(prompt, 1, undefined, true),
+      {
+        timeoutMs: 60000, // Longer timeout for image generation
+        maxRetries: 1,
+        fallback: async () => {
+          console.warn(`[generateCard] Image generation failed, continuing without image for job ${jobId}`);
+          return { images: [], thumbs: [], stored: false, model: 'fallback' };
+        },
+        onTimeout: () => console.warn(`[generateCard] Image generation timed out for job ${jobId}`)
+      }
+    );
+    
+    generatedImages = imageResult.images;
+    generatedThumbs = imageResult.thumbs;
     imageUrl = generatedImages[0] || null;
-  } catch {
-    // leave empty
+    
+    console.log(`[generateCard] Image generation completed for job ${jobId}, got ${generatedImages.length} images`);
+  } catch (error) {
+    console.error(`[generateCard] Image generation failed for job ${jobId}:`, error);
+    // Continue without image
   }
 
   const cardEditorState = {
