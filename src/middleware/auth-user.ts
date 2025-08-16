@@ -6,8 +6,8 @@ interface AuthenticatedUser {
   id: string;
   email?: string;
   username?: string;
-  displayName?: string;
-  primaryEmail?: string;
+  displayName?: string | null;
+  primaryEmail?: string | null;
 }
 
 export interface UserContext {

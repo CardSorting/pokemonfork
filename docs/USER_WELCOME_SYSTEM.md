@@ -6,7 +6,7 @@ This document describes the graceful user welcome system implemented for PlayMor
 
 The welcome system provides a seamless onboarding experience with multiple fallback mechanisms to ensure reliability:
 
-- **100 welcome credits** for new users (configurable via `WELCOME_CREDITS` environment variable)
+- **24 welcome credits** for new users (configurable via `WELCOME_CREDITS` environment variable)
 - **Atomic database operations** to prevent race conditions
 - **Multiple fallback mechanisms** for graceful error handling
 - **Rich welcome messaging** with onboarding tips
@@ -17,8 +17,8 @@ The welcome system provides a seamless onboarding experience with multiple fallb
 ### Core Components
 
 1. **Constants** (`src/constants.ts`)
-   - `WELCOME_CREDITS`: Configurable via environment variable (default: 100)
-   - `BOOSTER_COST_CREDITS`: Cost for opening booster packs (25)
+   - `WELCOME_CREDITS`: Configurable via environment variable (default: 24)
+   - `BOOSTER_COST_CREDITS`: Cost for opening booster packs (6)
 
 2. **User Service** (`src/services/user-service.ts`)
    - `ensureUserExists()`: Main entry point for user creation
@@ -59,7 +59,7 @@ WITH user_upsert AS (
 ),
 welcome_credit_tx AS (
   INSERT INTO credit_transactions (user_id, delta, reason, ...)
-  SELECT user_id, 100, 'welcome_bonus', ...
+  SELECT user_id, 24, 'welcome_bonus', ...
   FROM user_upsert
   WHERE was_inserted = true
 )
@@ -74,10 +74,10 @@ Returns enriched response for new users:
 
 ```json
 {
-  "credits": 100,
+  "credits": 24,
   "isNewUser": true,
-  "welcomeMessage": "🎉 Welcome to PlayMore TCG! You received 100 credits to get started!",
-  "boosterInfo": "🎁 With your 100 credits, you can open 4 booster packs right away!",
+  "welcomeMessage": "🎉 Welcome to PlayMore TCG! You received 24 credits to get started!",
+  "boosterInfo": "🎁 With your 24 credits, you can open 4 booster packs right away!",
   "onboardingTips": [
     "🃏 Open booster packs to discover new cards",
     "🎨 Create custom cards with our card editor",
@@ -98,8 +98,8 @@ Automatically creates users and provides enhanced logging for new users opening 
 ### Environment Variables
 
 ```bash
-# Welcome credits amount (default: 100)
-WELCOME_CREDITS=100
+# Welcome credits amount (default: 24)
+WELCOME_CREDITS=24
 ```
 
 ### Constants
@@ -121,9 +121,9 @@ The system includes multiple layers of error handling:
 
 ### Console Logs
 
-- ✅ `[userService] Welcome! New user {userId} received {credits} credits`
-- ✅ `[booster-open] 🎉 New user {userId} opening their first booster with {credits} welcome credits!`
-- ✅ `[Auth Middleware] 🎉 Welcome {userId}! Awarded {credits} credits`
+- ✅ `[userService] Welcome! New user {userId} received 24 credits`
+- ✅ `[booster-open] 🎉 New user {userId} opening their first booster with 24 welcome credits!`
+- ✅ `[Auth Middleware] 🎉 Welcome {userId}! Awarded 24 credits`
 
 ### Database Tracking
 

@@ -14,15 +14,26 @@ interface UserCard {
   };
 }
 
-export default function EmbedCardPage({ params }: { params: { id: string } }) {
+export default function EmbedCardPage({ params }: { params: Promise<{ id: string }> }) {
   const [card, setCard] = useState<UserCard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [cardId, setCardId] = useState<string | null>(null);
 
   useEffect(() => {
+    const setId = async () => {
+      const resolvedParams = await params;
+      setCardId(resolvedParams.id);
+    };
+    setId();
+  }, [params]);
+
+  useEffect(() => {
+    if (!cardId) return;
+    
     const run = async () => {
       try {
-        const res = await fetch(`/api/cards/${params.id}`, { cache: 'no-store' });
+        const res = await fetch(`/api/cards/${cardId}`, { cache: 'no-store' });
         if (!res.ok) {
           setError('Card not found');
           return;
@@ -36,7 +47,7 @@ export default function EmbedCardPage({ params }: { params: { id: string } }) {
       }
     };
     run();
-  }, [params.id]);
+  }, [cardId]);
 
   const getPrimaryImageUrl = (): string | undefined => {
     if (!card) return undefined;

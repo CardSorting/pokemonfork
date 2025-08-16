@@ -157,7 +157,7 @@ export default function CreditsPage() {
                       Total: {getTotalCredits(pkg)} credits
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {Math.floor(getTotalCredits(pkg) / 25)} booster packs
+                      {Math.floor(getTotalCredits(pkg) / 6)} booster packs
                     </Typography>
                   </CardContent>
                   <CardActions sx={{ p: 2, justifyContent: 'center' }}>
@@ -217,7 +217,7 @@ export default function CreditsPage() {
 
           <Box textAlign="center" sx={{ mt: 4 }}>
             <Typography variant="body2" color="text.secondary">
-              Credits are used to open booster packs (25 credits = 25¢ each) and will be used for future features.
+              Credits are used to open booster packs (6 credits = 6¢ each) and will be used for future features.
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Payments are securely processed by PayPal.

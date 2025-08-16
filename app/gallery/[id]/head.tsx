@@ -4,7 +4,8 @@ import { dbUtils } from '../../../src/db/utils';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
 
-export default async function Head({ params }: { params: { id: string } }) {
+export default async function Head(context: { params: Promise<{ id: string }> }) {
+  const params = await context.params;
   const id = Number(params.id);
   let title = 'Card | PlayMore TCG';
   let description = 'Create and share custom Pokémon cards with PlayMore TCG.';

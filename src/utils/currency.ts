@@ -1,5 +1,5 @@
 // Currency conversion utilities
-// Conversion rate: 25 credits = $0.25 (1 credit = $0.01)
+// Conversion rate: 6 credits = $0.06 (1 credit = $0.01)
 export const CREDITS_PER_USD = 100;
 export const USD_PER_CREDIT = 0.01;
 

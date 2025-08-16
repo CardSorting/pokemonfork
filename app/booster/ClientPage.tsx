@@ -295,7 +295,7 @@ const BoosterClientPage: FC = () => {
                 <Stack direction="row" spacing={1} alignItems="center">
                   <Chip
                     size="small"
-                    label={`Cost: ${drop.creditCost ?? 25} credits`}
+                    label={`Cost: ${drop.creditCost ?? 6} credits`}
                     sx={{
                       bgcolor: 'rgba(255,255,255,0.15)',
                       color: 'white',

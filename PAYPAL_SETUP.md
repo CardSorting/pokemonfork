@@ -59,8 +59,8 @@ NEXT_PUBLIC_ADMIN_USER_ID="eba02976-5458-4ca9-843d-8a5d4a9ad8d0"
 
 ## Credit Pricing Structure
 
-- **Conversion Rate**: 25 credits = $0.25 (1 credit = $0.01)
-- **Booster Packs**: Cost 25 credits each (25 cents)
+- **Conversion Rate**: 6 credits = $0.06 (1 credit = $0.01)
+- **Booster Packs**: Cost 6 credits each (6 cents)
 - **Credit Packages**:
   - Starter Pack: 100 credits + 0 bonus = $0.99
   - Value Pack: 250 credits + 25 bonus = $2.25 (most popular)

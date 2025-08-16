@@ -1,6 +1,7 @@
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
 
-export default function Head({ params }: { params: { id: string } }) {
+export default async function Head(context: { params: Promise<{ id: string }> }) {
+  const params = await context.params;
   const url = `${SITE_URL}/embed/card/${params.id}`;
   return (
     <>

@@ -26,6 +26,12 @@ export const notificationQueries = {
   ): Promise<Notification[]> => {
     const { limit = 20, offset = 0, unreadOnly = false } = options;
     
+    const whereConditions = [eq(notifications.userId, userId)];
+    
+    if (unreadOnly) {
+      whereConditions.push(eq(notifications.isRead, false));
+    }
+
     let query = db
       .select({
         id: notifications.id,
@@ -44,11 +50,7 @@ export const notificationQueries = {
       .from(notifications)
       .leftJoin(users, eq(notifications.fromUserId, users.userId))
       .leftJoin(cards, eq(notifications.cardId, cards.id))
-      .where(eq(notifications.userId, userId));
-
-    if (unreadOnly) {
-      query = query.where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
-    }
+      .where(and(...whereConditions));
 
     return query
       .orderBy(desc(notifications.createdAt))
@@ -83,19 +85,16 @@ export const notificationQueries = {
    */
   markAsRead: async (userId: string, notificationIds?: number[]): Promise<boolean> => {
     try {
-      let query = db.update(notifications).set({ isRead: true });
+      const whereConditions = [eq(notifications.userId, userId)];
       
       if (notificationIds && notificationIds.length > 0) {
-        query = query.where(
-          and(
-            eq(notifications.userId, userId),
-            sql`${notifications.id} = ANY(${notificationIds})`
-          )
-        );
-      } else {
-        // Mark all as read for user
-        query = query.where(eq(notifications.userId, userId));
+        whereConditions.push(sql`${notifications.id} = ANY(${notificationIds})`);
       }
+      
+      const query = db
+        .update(notifications)
+        .set({ isRead: true })
+        .where(and(...whereConditions));
       
       await query;
       return true;
