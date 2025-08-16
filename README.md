@@ -1,6 +1,8 @@
 # PlayMoreTCG.com
 PlayMoreTCG.com lets you create your own custom Pokémon cards in the modern Sword and Shield format, including Pokémon-V, V-Max and Full Art Trainers!
 
+*Updated pricing: Booster packs now cost only 6 credits (6¢) each!*
+
 ### [Use the tool on https://playmoretcg.com](https://playmoretcg.com)
 \
 ![Screenshot of application](./docs/screenshot1.png)
