@@ -3,7 +3,8 @@
  * Distributes jobs across multiple sharded queues based on user ID, priority, and load
  */
 
-import { getChannel, QUEUES } from './amqp';
+import { getChannel, getPooledChannel, QUEUES } from './amqp';
+import { EXCHANGES, ROUTING_KEYS, getRabbitMQNativeManager } from './rabbitmq-native';
 import crypto from 'crypto';
 
 export interface ShardConfig {
@@ -27,17 +28,20 @@ export class QueueShardManager {
   private shardStats = new Map<string, ShardStats>();
   private roundRobinCounter = 0;
   private lastRebalance = Date.now();
+  private nativeManager: any = null;
 
   constructor(config: ShardConfig = { shardCount: 4, shardingStrategy: 'user_hash' }) {
     this.config = config;
   }
 
   async initialize() {
-    console.log(`[QueueSharding] 🚀 Initializing ${this.config.shardCount} shards`);
+    console.log(`[QueueSharding] 🚀 Initializing ${this.config.shardCount} shards with RabbitMQ native features`);
     
+    // Get native manager for advanced features
+    this.nativeManager = await getRabbitMQNativeManager();
     const channel = await getChannel();
     
-    // Create sharded queues for each main queue type
+    // Create sharded queues for each main queue type with advanced RabbitMQ features
     const baseQueues = [
       QUEUES.BOOSTER_JOBS,
       QUEUES.SUBTASK_NAMES,
@@ -50,22 +54,29 @@ export class QueueShardManager {
         const shardId = `${baseQueue}_shard_${i}`;
         const queueName = `${baseQueue}_shard_${i}`;
         
-        // Create sharded queue
+        // Create advanced sharded queue with native RabbitMQ features
         await channel.assertQueue(queueName, {
           durable: true,
           arguments: {
-            'x-max-priority': 10,
-            'x-message-ttl': 300000,
-            'x-max-length': 500, // Smaller per shard
-            'x-overflow': 'reject-publish'
+            'x-queue-type': 'quorum',               // Use quorum queues for reliability
+            'x-max-priority': 10,                   // Priority support
+            'x-message-ttl': 300000,                // 5 minute TTL
+            'x-max-length': 500,                    // Smaller per shard
+            'x-overflow': 'reject-publish',         // Flow control
+            'x-dead-letter-exchange': EXCHANGES.BOOSTER_DLX,  // DLX integration
+            'x-dead-letter-routing-key': `failed.${queueName}`,
+            'x-max-retries': 3,                     // Retry limit
+            'x-max-in-memory-length': 200,          // Memory optimization
+            'x-max-in-memory-bytes': 5242880,       // 5MB per shard
+            'x-queue-mode': baseQueue.includes('images') ? 'lazy' : undefined  // Lazy for images
           }
         });
 
-        // Bind to exchange with shard-specific routing
+        // Bind to native work exchange with enhanced routing
         await channel.bindQueue(
           queueName, 
-          'booster_exchange', 
-          `${baseQueue.replace('booster_queue', 'booster').replace('subtask_', 'subtask.')}.shard.${i}`
+          EXCHANGES.BOOSTER_WORK, 
+          `${this.getRoutingKeyFromQueue(baseQueue)}.shard.${i}`
         );
 
         this.shards.set(shardId, queueName);
@@ -80,7 +91,14 @@ export class QueueShardManager {
       }
     }
 
-    console.log(`[QueueSharding] ✅ Created ${this.shards.size} sharded queues`);
+    console.log(`[QueueSharding] ✅ Created ${this.shards.size} sharded queues with Quorum Queues, DLX, and advanced features`);
+  }
+
+  private getRoutingKeyFromQueue(queueName: string): string {
+    if (queueName.includes('subtask_names')) return ROUTING_KEYS.SUBTASK_NAME;
+    if (queueName.includes('subtask_cards')) return ROUTING_KEYS.SUBTASK_CARD;
+    if (queueName.includes('subtask_images')) return ROUTING_KEYS.SUBTASK_IMAGE;
+    return ROUTING_KEYS.JOB_SUBMIT;
   }
 
   /**
@@ -102,24 +120,23 @@ export class QueueShardManager {
   }
 
   /**
-   * Get routing key for publishing to sharded queue
+   * Get routing key for publishing to sharded queue using native RabbitMQ routing
    */
   getShardedRoutingKey(userId: string, jobType: string, priority: string = 'normal'): string {
     const baseQueue = this.getBaseQueueName(jobType, priority);
     const shardIndex = this.getShardIndex(userId, baseQueue);
     
-    const baseRoutingKey = baseQueue
-      .replace('booster_queue', 'booster')
-      .replace('subtask_', 'subtask.');
+    // Use native routing keys from the enhanced system
+    const baseRoutingKey = this.getRoutingKeyFromQueue(baseQueue);
     
     return `${baseRoutingKey}.shard.${shardIndex}`;
   }
 
   /**
-   * Update shard statistics
+   * Update shard statistics using pooled channels for better performance
    */
   async updateShardStats() {
-    const channel = await getChannel();
+    const channel = await getPooledChannel();
     const now = Date.now();
     
     for (const [shardId, queueName] of Array.from(this.shards.entries())) {
@@ -200,7 +217,7 @@ export class QueueShardManager {
   }
 
   /**
-   * Purge specific shard
+   * Purge specific shard using pooled channel
    */
   async purgeShard(shardId: string): Promise<number> {
     const queueName = this.shards.get(shardId);
@@ -208,10 +225,10 @@ export class QueueShardManager {
       throw new Error(`Shard ${shardId} not found`);
     }
 
-    const channel = await getChannel();
+    const channel = await getPooledChannel();
     const result = await channel.purgeQueue(queueName);
     
-    console.log(`[QueueSharding] 🧹 Purged ${result.messageCount} messages from shard ${shardId}`);
+    console.log(`[QueueSharding] 🧹 Purged ${result.messageCount} messages from shard ${shardId} (Quorum Queue)`);
     return result.messageCount;
   }
 

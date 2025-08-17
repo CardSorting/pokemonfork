@@ -327,7 +327,8 @@ class WorkerInstance {
         jobId: job.id,
         subtaskType: 'names',
         result: { pokemonName: name },
-        duration: Date.now() - startTime
+        duration: Date.now() - startTime,
+        timestamp: new Date().toISOString()
       };
     } catch (error) {
       return {
@@ -335,7 +336,8 @@ class WorkerInstance {
         subtaskType: 'names',
         result: null,
         error: error instanceof Error ? error.message : 'Unknown error',
-        duration: Date.now() - startTime
+        duration: Date.now() - startTime,
+        timestamp: new Date().toISOString()
       };
     }
   }
@@ -351,7 +353,8 @@ class WorkerInstance {
         jobId: job.id,
         subtaskType: 'cards',
         result: { cardData },
-        duration: Date.now() - startTime
+        duration: Date.now() - startTime,
+        timestamp: new Date().toISOString()
       };
     } catch (error) {
       return {
@@ -359,7 +362,8 @@ class WorkerInstance {
         subtaskType: 'cards',
         result: null,
         error: error instanceof Error ? error.message : 'Unknown error',
-        duration: Date.now() - startTime
+        duration: Date.now() - startTime,
+        timestamp: new Date().toISOString()
       };
     }
   }
@@ -375,7 +379,8 @@ class WorkerInstance {
         jobId: job.id,
         subtaskType: 'images',
         result: { images },
-        duration: Date.now() - startTime
+        duration: Date.now() - startTime,
+        timestamp: new Date().toISOString()
       };
     } catch (error) {
       return {
@@ -383,7 +388,8 @@ class WorkerInstance {
         subtaskType: 'images',
         result: null,
         error: error instanceof Error ? error.message : 'Unknown error',
-        duration: Date.now() - startTime
+        duration: Date.now() - startTime,
+        timestamp: new Date().toISOString()
       };
     }
   }
