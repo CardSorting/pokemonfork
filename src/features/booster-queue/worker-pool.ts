@@ -411,46 +411,60 @@ export async function getWorkerPool(): Promise<AdvancedWorkerPool> {
   return workerPoolInstance;
 }
 
-// Default worker configuration
+// Default worker configuration with CloudAMQP optimizations
 export function getDefaultWorkerConfigs(): WorkerConfig[] {
   const numCPUs = require('os').cpus().length;
-  const workerCount = Math.max(2, Math.min(numCPUs, 4)); // 2-4 workers based on CPU cores
+  const isCloudAMQP = (process.env.AMQP_URL || '').includes('cloudamqp.com');
   
-  return [
+  // CloudAMQP requires more conservative worker configuration
+  const workerCount = isCloudAMQP 
+    ? Math.max(1, Math.min(numCPUs, 2)) // 1-2 workers for CloudAMQP
+    : Math.max(2, Math.min(numCPUs, 4)); // 2-4 workers for other services
+  
+  const baseConfigs = [
     // General purpose workers
     {
       workerId: 'general_worker_1',
-      concurrency: 2,
+      concurrency: isCloudAMQP ? 1 : 2,
       queues: [QUEUES.BOOSTER_JOBS],
-      prefetchCount: 2
+      prefetchCount: isCloudAMQP ? 1 : 2
     },
     {
       workerId: 'general_worker_2', 
-      concurrency: 2,
+      concurrency: isCloudAMQP ? 1 : 2,
       queues: [QUEUES.BOOSTER_JOBS],
-      prefetchCount: 3
+      prefetchCount: isCloudAMQP ? 1 : 3
     },
     // Specialized workers for subtasks
     {
       workerId: 'subtask_worker_names',
-      concurrency: 3,
+      concurrency: isCloudAMQP ? 2 : 3,
       queues: [QUEUES.SUBTASK_NAMES],
       specializations: ['names'] as SubtaskType[],
-      prefetchCount: 5
+      prefetchCount: isCloudAMQP ? 2 : 5
     },
     {
       workerId: 'subtask_worker_cards',
-      concurrency: 2,
+      concurrency: isCloudAMQP ? 1 : 2,
       queues: [QUEUES.SUBTASK_CARDS],
       specializations: ['cards'] as SubtaskType[],
-      prefetchCount: 3
+      prefetchCount: isCloudAMQP ? 1 : 3
     },
     {
       workerId: 'subtask_worker_images',
-      concurrency: 1, // Images are resource intensive
+      concurrency: 1, // Images are always resource intensive
       queues: [QUEUES.SUBTASK_IMAGES],
       specializations: ['images'] as SubtaskType[], 
-      prefetchCount: 1
+      prefetchCount: 1 // Always 1 for images
     }
-  ].slice(0, workerCount + 2); // Adjust based on available resources
+  ];
+
+  // Adjust based on available resources and CloudAMQP limits
+  const finalConfigs = baseConfigs.slice(0, workerCount + (isCloudAMQP ? 1 : 2));
+  
+  if (isCloudAMQP) {
+    console.log('[WorkerPool] 🌤️  CloudAMQP detected: using conservative worker configuration');
+  }
+  
+  return finalConfigs;
 }

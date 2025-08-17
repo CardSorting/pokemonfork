@@ -25,10 +25,24 @@ interface ChannelPool {
   maxChannels: number;
 }
 
+// Dynamic channel pool sizing based on service type
+const getOptimalChannelPoolSize = (): number => {
+  const envSize = process.env.RABBITMQ_CHANNEL_POOL_SIZE;
+  if (envSize) return parseInt(envSize);
+  
+  const amqpUrl = process.env.AMQP_URL || '';
+  if (amqpUrl.includes('cloudamqp.com')) {
+    return 2; // CloudAMQP has stricter limits, use smaller pool
+  } else if (amqpUrl.includes('amazonaws.com')) {
+    return 3; // AWS managed service, moderate pool
+  }
+  return 5; // Default for self-hosted or other services
+};
+
 let channelPool: ChannelPool = {
   channels: [],
   currentIndex: 0,
-  maxChannels: parseInt(process.env.RABBITMQ_CHANNEL_POOL_SIZE || '5')
+  maxChannels: getOptimalChannelPoolSize()
 };
 
 async function loadAmqp(): Promise<any> {
@@ -59,10 +73,23 @@ export async function getConnection(): Promise<any> {
           connectionTimeout: 15000,
         };
         
-        // For CloudAMQP and other hosted services, add additional options
-        if (amqpUrl.includes('cloudamqp.com') || amqpUrl.includes('amazonaws.com')) {
-          connectionOptions.frameMax = 0x1000; // 4KB frame size for better compatibility
-          connectionOptions.channelMax = 100;   // Limit channels for hosted services
+        // Enhanced CloudAMQP compatibility optimizations
+        const isCloudAMQP = amqpUrl.includes('cloudamqp.com');
+        const isAWS = amqpUrl.includes('amazonaws.com');
+        const isHostedService = isCloudAMQP || isAWS || amqpUrl.includes('amqp.eu-') || amqpUrl.includes('amqp.us-');
+        
+        if (isHostedService) {
+          // CloudAMQP specific optimizations
+          connectionOptions.frameMax = isCloudAMQP ? 0x800 : 0x1000; // 2KB for CloudAMQP, 4KB for others
+          connectionOptions.channelMax = isCloudAMQP ? 50 : 100;     // Lower channel limit for CloudAMQP
+          connectionOptions.heartbeat = 60;                          // Longer heartbeat for hosted services
+          connectionOptions.connectionTimeout = 20000;               // Extended timeout for network latency
+          
+          // CloudAMQP has stricter memory and connection limits
+          if (isCloudAMQP) {
+            connectionOptions.maxMessageSize = 128 * 1024; // 128KB max message size
+            console.log('[AMQP] 🌤️  CloudAMQP optimizations applied');
+          }
         }
         
         console.log(`[AMQP] Connection attempt ${retryCount + 1}/${maxRetries}`);
@@ -170,10 +197,11 @@ export async function getChannel(): Promise<any> {
       });
       
       // Check RabbitMQ version support for advanced features
-      const supportsQuorum = await checkQuorumSupport(channel);
-      const supportsStreams = await checkStreamSupport(channel);
+      const isCloudAMQP = amqpUrl.includes('cloudamqp.com');
+      const supportsQuorum = isCloudAMQP ? false : await checkQuorumSupport(channel); // CloudAMQP often doesn't support quorum
+      const supportsStreams = isCloudAMQP ? false : await checkStreamSupport(channel); // CloudAMQP doesn't support streams
       
-      console.log(`[AMQP] Feature support - Quorum: ${supportsQuorum}, Streams: ${supportsStreams}`);
+      console.log(`[AMQP] Feature support - Quorum: ${supportsQuorum}, Streams: ${supportsStreams}${isCloudAMQP ? ' (CloudAMQP detected - using classic queues)' : ''}`);
       
       const workQueues = [
         { 
@@ -203,22 +231,32 @@ export async function getChannel(): Promise<any> {
       ];
       
       for (const queue of workQueues) {
-        const queueArgs: Record<string, any> = {
-          'x-max-priority': 10,
-          'x-message-ttl': 600000,
-          'x-dead-letter-exchange': 'booster.dlx',
-          'x-dead-letter-routing-key': `failed.${queue.name}`
-        };
+        const queueArgs: Record<string, any> = {};
+        
+        // CloudAMQP-optimized queue configuration
+        if (isCloudAMQP) {
+          // Conservative settings for CloudAMQP
+          queueArgs['x-max-priority'] = 5;           // Lower priority levels for CloudAMQP
+          queueArgs['x-message-ttl'] = 300000;       // 5 minutes TTL (shorter for CloudAMQP)
+          queueArgs['x-max-length'] = 1000;          // Limit queue size for CloudAMQP
+          // Skip DLX for CloudAMQP as it may not be supported on all plans
+        } else {
+          // Full feature set for other providers
+          queueArgs['x-max-priority'] = 10;
+          queueArgs['x-message-ttl'] = 600000;
+          queueArgs['x-dead-letter-exchange'] = 'booster.dlx';
+          queueArgs['x-dead-letter-routing-key'] = `failed.${queue.name}`;
+        }
 
         // Add quorum-specific features if supported
         if (queue.type === 'quorum' && supportsQuorum) {
           queueArgs['x-queue-type'] = 'quorum';
-          queueArgs['x-max-in-memory-length'] = 1000;
-          queueArgs['x-max-in-memory-bytes'] = 10485760;
+          queueArgs['x-max-in-memory-length'] = isCloudAMQP ? 500 : 1000;
+          queueArgs['x-max-in-memory-bytes'] = isCloudAMQP ? 5242880 : 10485760; // 5MB for CloudAMQP, 10MB for others
         }
 
-        // Add lazy queue mode if supported
-        if (queue.lazy) {
+        // Add lazy queue mode if supported and not CloudAMQP
+        if (queue.lazy && !isCloudAMQP) {
           try {
             queueArgs['x-queue-mode'] = 'lazy';
           } catch (error) {
@@ -234,30 +272,36 @@ export async function getChannel(): Promise<any> {
         await channel.bindQueue(queue.name, 'booster.work', queue.routingKey);
       }
 
-      // Dead Letter Queue
-      const dlxArgs: Record<string, any> = {
-        'x-message-ttl': 86400000,
-        'x-max-length': 10000
-      };
-      
-      if (supportsQuorum) {
-        dlxArgs['x-queue-type'] = 'quorum';
+      // Dead Letter Queue (only if not CloudAMQP)
+      if (!isCloudAMQP) {
+        const dlxArgs: Record<string, any> = {
+          'x-message-ttl': 86400000,
+          'x-max-length': 10000
+        };
+        
+        if (supportsQuorum) {
+          dlxArgs['x-queue-type'] = 'quorum';
+        }
+
+        await channel.assertQueue('booster.failed', {
+          durable: true,
+          arguments: dlxArgs
+        });
+        await channel.bindQueue('booster.failed', 'booster.dlx', 'failed.*');
       }
 
-      await channel.assertQueue('booster.failed', {
-        durable: true,
-        arguments: dlxArgs
-      });
-      await channel.bindQueue('booster.failed', 'booster.dlx', 'failed.*');
-
-      // Results queue
-      const resultsArgs: Record<string, any> = {
-        'x-message-ttl': 3600000
-      };
+      // Results queue with CloudAMQP optimizations
+      const resultsArgs: Record<string, any> = {};
       
-      if (supportsQuorum) {
-        resultsArgs['x-queue-type'] = 'quorum';
-        resultsArgs['x-max-in-memory-length'] = 500;
+      if (isCloudAMQP) {
+        resultsArgs['x-message-ttl'] = 1800000;      // 30 minutes for CloudAMQP
+        resultsArgs['x-max-length'] = 500;           // Smaller queue for CloudAMQP
+      } else {
+        resultsArgs['x-message-ttl'] = 3600000;      // 1 hour for other services
+        if (supportsQuorum) {
+          resultsArgs['x-queue-type'] = 'quorum';
+          resultsArgs['x-max-in-memory-length'] = 500;
+        }
       }
 
       await channel.assertQueue(QUEUES.RESULTS, {
@@ -266,8 +310,8 @@ export async function getChannel(): Promise<any> {
       });
       await channel.bindQueue(QUEUES.RESULTS, 'booster.results', 'job.*');
 
-      // Metrics stream (if supported) or regular queue fallback
-      if (supportsStreams) {
+      // Metrics queue with CloudAMQP optimizations
+      if (supportsStreams && !isCloudAMQP) {
         await channel.assertQueue('booster.metrics.stream', {
           durable: true,
           arguments: {
@@ -277,13 +321,20 @@ export async function getChannel(): Promise<any> {
           }
         });
       } else {
-        console.log('[AMQP] Streams not supported, using regular queue for metrics');
+        console.log(`[AMQP] ${isCloudAMQP ? 'CloudAMQP detected' : 'Streams not supported'}, using regular queue for metrics`);
+        const metricsArgs: Record<string, any> = {};
+        
+        if (isCloudAMQP) {
+          metricsArgs['x-message-ttl'] = 43200000;   // 12 hours for CloudAMQP
+          metricsArgs['x-max-length'] = 10000;       // Smaller queue for CloudAMQP
+        } else {
+          metricsArgs['x-message-ttl'] = 86400000;   // 24 hours for others
+          metricsArgs['x-max-length'] = 100000;
+        }
+        
         await channel.assertQueue('booster.metrics.stream', {
           durable: true,
-          arguments: {
-            'x-message-ttl': 86400000, // 24 hours
-            'x-max-length': 100000
-          }
+          arguments: metricsArgs
         });
       }
       await channel.bindQueue('booster.metrics.stream', 'booster.stream', 'metrics.*');
@@ -376,16 +427,19 @@ export async function getPooledChannel(): Promise<any> {
   if (channelPool.channels.length === 0) {
     // Initialize pool
     const conn = await getConnection();
+    const isCloudAMQP = (process.env.AMQP_URL || '').includes('cloudamqp.com');
+    
     for (let i = 0; i < channelPool.maxChannels; i++) {
       const pooledChannel = await conn.createChannel();
       await pooledChannel.confirmSelect();
       
-      // Set per-consumer prefetch (more granular than channel-level)
-      await pooledChannel.prefetch(2, false); // prefetchCount=2, global=false
+      // CloudAMQP-optimized prefetch settings
+      const prefetchCount = isCloudAMQP ? 1 : 2; // Lower prefetch for CloudAMQP
+      await pooledChannel.prefetch(prefetchCount, false);
       
       channelPool.channels.push(pooledChannel);
     }
-    console.log(`[AMQP] ✅ Channel pool initialized with ${channelPool.maxChannels} channels`);
+    console.log(`[AMQP] ✅ Channel pool initialized with ${channelPool.maxChannels} channels${isCloudAMQP ? ' (CloudAMQP optimized)' : ''}`);
   }
 
   // Round-robin channel selection

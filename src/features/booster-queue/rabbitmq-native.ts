@@ -56,6 +56,7 @@ export class RabbitMQNativeManager {
   async submitJob(job: Omit<RabbitMQJob, 'timestamp'>): Promise<boolean> {
     if (!this.isInitialized) await this.initialize();
 
+    const isCloudAMQP = (process.env.AMQP_URL || '').includes('cloudamqp.com');
     const fullJob: RabbitMQJob = {
       ...job,
       timestamp: new Date().toISOString()
@@ -78,25 +79,39 @@ export class RabbitMQNativeManager {
           routingKey = ROUTING_KEYS.JOB_SUBMIT;
       }
 
+      const message = Buffer.from(JSON.stringify(fullJob));
+      
+      // CloudAMQP message size check
+      if (isCloudAMQP && message.length > 128 * 1024) {
+        console.warn(`[RabbitMQ-Native] ⚠️  Message size ${message.length} bytes exceeds CloudAMQP recommended limit for job ${job.id}`);
+      }
+
       // Publish with confirm - guaranteed delivery with RabbitMQ's publisher confirms
       const published = await new Promise<boolean>((resolve, reject) => {
+        const messageOptions: any = {
+          persistent: true,
+          priority: Math.min(job.priority, isCloudAMQP ? 5 : 10), // CloudAMQP supports max 5 priority levels
+          messageId: `${job.id}_${job.type}_${Date.now()}`,
+          correlationId: job.correlationId || `job_${job.id}`,
+          timestamp: Date.now(),
+          deliveryMode: 2,
+          headers: {
+            'x-retry-count': 0,
+            'x-job-type': job.type,
+            'x-submitted-at': new Date().toISOString()
+          }
+        };
+
+        // Add expiration for CloudAMQP to prevent queue buildup
+        if (isCloudAMQP) {
+          messageOptions.expiration = '300000'; // 5 minutes for CloudAMQP
+        }
+
         this.channel.publish(
           EXCHANGES.BOOSTER_WORK,
           routingKey,
-          Buffer.from(JSON.stringify(fullJob)),
-          {
-            persistent: true, // Survive broker restart
-            priority: job.priority, // RabbitMQ handles priority ordering
-            messageId: `${job.id}_${job.type}_${Date.now()}`,
-            correlationId: job.correlationId || `job_${job.id}`,
-            timestamp: Date.now(),
-            deliveryMode: 2, // Persistent
-            headers: {
-              'x-retry-count': 0, // Initialize retry tracking
-              'x-job-type': job.type,
-              'x-submitted-at': new Date().toISOString()
-            }
-          },
+          message,
+          messageOptions,
           (err: Error | null) => {
             if (err) {
               console.error(`[RabbitMQ-Native] ❌ Publish confirmation failed for job ${job.id}:`, err);
@@ -108,16 +123,18 @@ export class RabbitMQNativeManager {
         );
       });
 
-      console.log(`[RabbitMQ-Native] ✅ Job ${job.id} (${job.type}) confirmed with priority ${job.priority}`);
+      console.log(`[RabbitMQ-Native] ✅ Job ${job.id} (${job.type}) confirmed with priority ${Math.min(job.priority, isCloudAMQP ? 5 : 10)}${isCloudAMQP ? ' (CloudAMQP optimized)' : ''}`);
       
-      // Send metrics to stream for real-time monitoring
-      await this.publishMetrics({
-        event: 'job_submitted',
-        jobId: job.id,
-        jobType: job.type,
-        priority: job.priority,
-        timestamp: new Date().toISOString()
-      });
+      // Send metrics to stream for real-time monitoring (skip if CloudAMQP to reduce load)
+      if (!isCloudAMQP) {
+        await this.publishMetrics({
+          event: 'job_submitted',
+          jobId: job.id,
+          jobType: job.type,
+          priority: job.priority,
+          timestamp: new Date().toISOString()
+        });
+      }
       
       return published;
     } catch (error) {
@@ -134,7 +151,12 @@ export class RabbitMQNativeManager {
   ): Promise<boolean> {
     if (!this.isInitialized) await this.initialize();
 
+    const isCloudAMQP = (process.env.AMQP_URL || '').includes('cloudamqp.com');
     const correlationId = `parallel_${jobId}_${Date.now()}`;
+
+    // CloudAMQP-adjusted priority calculations
+    const maxPriority = isCloudAMQP ? 5 : 10;
+    const normalizedPriority = Math.min(priority, maxPriority);
 
     // Submit all subtasks to RabbitMQ - let it handle the distribution
     const subtasks: Array<Omit<RabbitMQJob, 'timestamp'>> = [
@@ -143,7 +165,7 @@ export class RabbitMQNativeManager {
         userId,
         baseUrl,
         type: 'subtask_name',
-        priority: Math.min(priority + 2, 10), // Names get higher priority
+        priority: Math.min(normalizedPriority + (isCloudAMQP ? 1 : 2), maxPriority), // Names get higher priority
         parentJobId: jobId,
         correlationId,
         metadata: { subtask: 'name' }
@@ -153,7 +175,7 @@ export class RabbitMQNativeManager {
         userId,
         baseUrl,
         type: 'subtask_card',
-        priority: priority,
+        priority: normalizedPriority,
         parentJobId: jobId,
         correlationId,
         metadata: { subtask: 'card' }
@@ -163,22 +185,40 @@ export class RabbitMQNativeManager {
         userId,
         baseUrl,
         type: 'subtask_image',
-        priority: Math.max(priority - 1, 1), // Images get lower priority
+        priority: Math.max(normalizedPriority - 1, 1), // Images get lower priority
         parentJobId: jobId,
         correlationId,
         metadata: { subtask: 'image' }
       }
     ];
 
-    // Submit all subtasks - RabbitMQ will distribute them optimally
-    const results = await Promise.allSettled(
-      subtasks.map(subtask => this.submitJob(subtask))
-    );
+    // CloudAMQP: Submit sequentially to avoid overwhelming the connection
+    // Other services: Submit in parallel for speed
+    let results;
+    if (isCloudAMQP) {
+      console.log(`[RabbitMQ-Native] 🌤️  CloudAMQP detected: submitting ${subtasks.length} subtasks sequentially`);
+      results = [];
+      for (const subtask of subtasks) {
+        try {
+          const result = await this.submitJob(subtask);
+          results.push({ status: 'fulfilled', value: result });
+          // Small delay between submissions for CloudAMQP
+          await new Promise(resolve => setTimeout(resolve, 50));
+        } catch (error) {
+          results.push({ status: 'rejected', reason: error });
+        }
+      }
+    } else {
+      // Submit all subtasks in parallel - RabbitMQ will distribute them optimally
+      results = await Promise.allSettled(
+        subtasks.map(subtask => this.submitJob(subtask))
+      );
+    }
 
     const successCount = results.filter(r => r.status === 'fulfilled' && r.value).length;
     
     if (successCount === subtasks.length) {
-      console.log(`[RabbitMQ-Native] ✅ All ${subtasks.length} subtasks submitted for job ${jobId}`);
+      console.log(`[RabbitMQ-Native] ✅ All ${subtasks.length} subtasks submitted for job ${jobId}${isCloudAMQP ? ' (CloudAMQP sequential)' : ''}`);
       return true;
     } else {
       console.warn(`[RabbitMQ-Native] ⚠️  Only ${successCount}/${subtasks.length} subtasks submitted for job ${jobId}`);
