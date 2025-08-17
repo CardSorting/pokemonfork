@@ -24,7 +24,12 @@ export class PokemonNameGeneratorService {
   private defaultOptions: Required<NameGenerationOptions>;
 
   constructor(options: NameGenerationOptions = {}) {
-    this.cacheDirectory = options.cacheDirectory || path.join(process.cwd(), '.cache');
+    // Use /tmp for serverless environments, fallback to process.cwd()/.cache for local
+    const defaultCacheDir = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+      ? '/tmp/.cache'
+      : path.join(process.cwd(), '.cache');
+    
+    this.cacheDirectory = options.cacheDirectory || defaultCacheDir;
     this.defaultOptions = {
       temperature: 0.8, // Higher temperature for more creative names
       maxRetries: 3,
