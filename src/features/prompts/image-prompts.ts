@@ -2,6 +2,50 @@ type Rarity = 'common' | 'uncommon' | 'rare';
 
 const chooseRandom = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
+// Emotion states that influence the overall mood
+const emotionalStates: string[] = [
+  'fierce and determined', 'serene and peaceful', 'playful and mischievous', 'wise and ancient',
+  'protective and loyal', 'mysterious and enigmatic', 'energetic and spirited', 'calm and collected',
+  'proud and majestic', 'curious and inquisitive', 'gentle and nurturing', 'wild and untamed',
+];
+
+// Weather conditions for environmental coherence
+const weatherConditions: string[] = [
+  'during a gentle rainfall', 'under clear starlit skies', 'in swirling mist', 'amid floating cherry blossoms',
+  'during a thunderstorm', 'in brilliant sunshine', 'under an aurora display', 'in a snowfall',
+  'during twilight hours', 'in morning dew', 'under storm clouds', 'in a sandstorm',
+];
+
+// Color palettes that create visual coherence
+const colorPalettes: Record<string, string[]> = {
+  warm: ['golden amber tones', 'rich crimson highlights', 'warm sunset hues', 'bronze and copper accents'],
+  cool: ['deep sapphire blues', 'silver moonlight tones', 'icy crystalline colors', 'ethereal purple shades'],
+  earth: ['rich forest greens', 'warm earth browns', 'stone gray textures', 'autumn leaf colors'],
+  mystical: ['iridescent rainbow effects', 'otherworldly glowing colors', 'prismatic light refractions', 'cosmic nebula hues'],
+  monochrome: ['dramatic black and white contrast', 'sepia vintage tones', 'charcoal sketch effects', 'ink wash gradients'],
+};
+
+// Composition rules for better visual structure
+const compositionTechniques: string[] = [
+  'rule of thirds positioning', 'spiral composition leading to the subject', 'triangular balance arrangement',
+  'golden ratio proportions', 'symmetrical reflection layout', 'diagonal movement lines',
+  'framing with natural elements', 'foreground-midground-background layering',
+];
+
+// Texture and surface details for tactile quality
+const textureDetails: string[] = [
+  'with intricate scale patterns', 'showing soft fur textures', 'featuring crystalline surfaces',
+  'with weathered battle scars', 'displaying metallic sheen', 'showing flowing energy auras',
+  'with ancient runic markings', 'featuring translucent qualities', 'showing elemental particle effects',
+];
+
+// Background complexity levels for environmental coherence
+const backgroundComplexity: Record<Rarity, string[]> = {
+  common: ['simple gradient backdrop', 'minimal environmental hints', 'soft bokeh background'],
+  uncommon: ['detailed environmental scene', 'atmospheric depth layers', 'rich textural backgrounds'],
+  rare: ['elaborate fantasy landscape', 'multiple environmental layers', 'cinematic depth of field', 'magical particle effects'],
+};
+
 const typeEnvironments: Record<number, string[]> = {
   1: ['in a lush, ancient forest', 'amidst giant, glowing mushrooms', 'in a sun-dappled jungle'],
   2: ['in a volcanic landscape', 'inside a roaring inferno', 'on a scorched battlefield'],
@@ -83,54 +127,85 @@ function seededPick<T>(items: T[], seedKey: string, fallback?: T): T {
   return items[idx];
 }
 
-export const generateImagePrompt = (pokemonName: string, typeId: number, rarity: Rarity, options?: PromptOptions): string => {
-  const rarityFinish = rarity === 'rare'
-    ? 'The illustration has a radiant holographic foil finish, shimmering with energy and sparkling.'
-    : rarity === 'uncommon'
-    ? 'The illustration has a subtle glossy finish.'
-    : 'The illustration has a classic matte print finish.';
-
+// Enhanced coherence system that creates thematic consistency
+function selectCoherentElements(seedBase: string, useSeeded: boolean, typeId: number, rarity: Rarity) {
+  // Choose a color palette that matches the Pokemon type
+  const typePaletteMap: Record<number, keyof typeof colorPalettes> = {
+    1: 'earth', 2: 'warm', 3: 'cool', 4: 'cool', 5: 'mystical', 
+    6: 'earth', 7: 'monochrome', 8: 'cool', 9: 'mystical', 10: 'mystical', 11: 'warm'
+  };
+  const paletteKey = typePaletteMap[typeId] || 'warm';
+  const palette = colorPalettes[paletteKey];
+  
+  // Select coherent elements based on the chosen palette and type
   const environments = typeEnvironments[typeId] || typeEnvironments[11];
-  const seedBase = `${options?.packSlug || ''}|${pokemonName}|${typeId}|${rarity}`;
-  const useSeeded = Boolean(options?.packSlug);
   const environment = useSeeded ? seededPick(environments, `env:${seedBase}`) : chooseRandom(environments);
   const action = useSeeded ? seededPick(dynamicActions, `act:${seedBase}`) : chooseRandom(dynamicActions);
   const atmosphere = useSeeded ? seededPick(atmosphericModifiers, `atm:${seedBase}`) : chooseRandom(atmosphericModifiers);
   const camera = useSeeded ? seededPick(cameraEffects, `cam:${seedBase}`) : chooseRandom(cameraEffects);
   const lighting = useSeeded ? seededPick(lightingEffects, `lit:${seedBase}`) : chooseRandom(lightingEffects);
+  const emotion = useSeeded ? seededPick(emotionalStates, `emo:${seedBase}`) : chooseRandom(emotionalStates);
+  const weather = useSeeded ? seededPick(weatherConditions, `wea:${seedBase}`) : chooseRandom(weatherConditions);
+  const colorTone = useSeeded ? seededPick(palette, `col:${seedBase}`) : chooseRandom(palette);
+  const composition = useSeeded ? seededPick(compositionTechniques, `comp:${seedBase}`) : chooseRandom(compositionTechniques);
+  const texture = useSeeded ? seededPick(textureDetails, `tex:${seedBase}`) : chooseRandom(textureDetails);
+  const background = useSeeded ? seededPick(backgroundComplexity[rarity], `bg:${seedBase}`) : chooseRandom(backgroundComplexity[rarity]);
 
-  // Dynamic artist selection (blend two artists 30% of the time)
+  return { environment, action, atmosphere, camera, lighting, emotion, weather, colorTone, composition, texture, background };
+}
+
+export const generateImagePrompt = (pokemonName: string, typeId: number, rarity: Rarity, options?: PromptOptions): string => {
+  const rarityFinish = rarity === 'rare'
+    ? 'The illustration has a radiant holographic foil finish, shimmering with energy and sparkling with prismatic light.'
+    : rarity === 'uncommon'
+    ? 'The illustration has a subtle glossy finish with gentle light reflections.'
+    : 'The illustration has a classic matte print finish with rich, saturated colors.';
+
+  const seedBase = `${options?.packSlug || ''}|${pokemonName}|${typeId}|${rarity}`;
+  const useSeeded = Boolean(options?.packSlug);
+  
+  // Get coherent elements that work together thematically
+  const elements = selectCoherentElements(seedBase, useSeeded, typeId, rarity);
+
+  // Dynamic artist selection with enhanced blending logic
   let artistStatement: string;
   const blendThreshold = useSeeded ? (hashStringToInt(`blend:${seedBase}`) % 100) / 100 : Math.random();
-  if (blendThreshold < 0.3 && artistStyles.length >= 2) {
+  if (blendThreshold < 0.35 && artistStyles.length >= 2) {
     const artist1 = useSeeded ? seededPick(artistStyles, `a1:${seedBase}`) : chooseRandom(artistStyles);
     let artist2 = useSeeded ? seededPick(artistStyles, `a2:${seedBase}`) : chooseRandom(artistStyles);
-    // Ensure we don't pick the same artist twice
     while (artist1 === artist2) {
       if (useSeeded) {
-        // Nudge seed to get a different pick
         artist2 = seededPick(artistStyles, `a2b:${seedBase}${artist2}`);
       } else {
         artist2 = chooseRandom(artistStyles);
       }
     }
-    artistStatement = `in the blended style of ${artist1} and ${artist2}`;
+    artistStatement = `masterfully blending the artistic styles of ${artist1} and ${artist2}`;
   } else {
     const solo = useSeeded ? seededPick(artistStyles, `a0:${seedBase}`) : chooseRandom(artistStyles);
-    artistStatement = `in the style of ${solo}`;
+    artistStatement = `in the distinctive style of ${solo}`;
   }
 
-  const mainDescription = `A full-body illustration of ${pokemonName} ${action} ${environment}.`;
-  const sceneDetails = `The scene is captured with ${camera} and bathed in ${lighting}, creating a ${atmosphere} atmosphere.`;
-  const artStyle = `The artwork is ${artistStatement}, featuring ${artStyleDirectives.join(', ')}.`;
+  // Construct the enhanced prompt with better flow and coherence
+  const characterDescription = `A magnificent full-body illustration of ${pokemonName}, portrayed as ${elements.emotion},`;
+  const actionAndSetting = `${elements.action} ${elements.environment} ${elements.weather}.`;
+  const physicalDetails = `The Pokémon is depicted ${elements.texture}, rendered with ${elements.colorTone}.`;
+  const technicalComposition = `The composition follows ${elements.composition}, captured with ${elements.camera} and illuminated by ${elements.lighting}.`;
+  const atmosphericDetails = `The scene conveys a ${elements.atmosphere} mood with ${elements.background}.`;
+  const artisticStyle = `The artwork is created ${artistStatement}, showcasing ${artStyleDirectives.join(', ')}.`;
+  const finalDetails = `${rarityFinish}`;
   const negativePromptSection = `Negative prompts: ${negativePrompts}.`;
+
   const promptParts = [
-    mainDescription,
-    sceneDetails,
-    artStyle,
-    rarityFinish,
+    characterDescription,
+    actionAndSetting,
+    physicalDetails,
+    technicalComposition,
+    atmosphericDetails,
+    artisticStyle,
+    finalDetails,
     negativePromptSection
-  ].filter(Boolean) as string[];
+  ].filter(Boolean);
 
   return promptParts.join(' ');
 };

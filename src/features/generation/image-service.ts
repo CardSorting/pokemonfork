@@ -1,13 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
 import { backblazeStorage } from '../../utils/storage/backblaze';
+import { generateImagePrompt as generatePrompt } from '../prompts/image-prompts';
 
 export async function generateImagePrompt(pokemonName: string, typeId: number, rarity: 'common' | 'uncommon' | 'rare'): Promise<string> {
-  // Reuse existing prompt generator in src/features/prompts if desired by importing, but keep here to avoid HTTP.
-  const typeNames: Record<number, string> = {
-    1: 'Grass', 2: 'Fire', 3: 'Water', 4: 'Lightning', 5: 'Psychic', 6: 'Fighting', 7: 'Dark', 8: 'Metal', 9: 'Dragon', 10: 'Fairy', 11: 'Colorless',
-  };
-  const typeName = typeNames[typeId] || 'Colorless';
-  return `High-quality illustration of ${pokemonName}, ${rarity} rarity styling, ${typeName}-type theme, trading card art, centered composition, soft background, detailed lighting, no text, no borders.`;
+  return generatePrompt(pokemonName, typeId, rarity);
 }
 
 export async function generateAndStoreImages(prompt: string, numberOfImages = 1, model?: string, enforceStorage = true): Promise<{ images: string[]; thumbs: string[]; stored: boolean; model: string; }> {
