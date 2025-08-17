@@ -6,6 +6,8 @@ import { eq } from 'drizzle-orm';
 import { dbUtils } from '../../../src/db/utils';
 import { userService } from '../../../src/services/user-service';
 import { notificationService } from '../../../src/services/notification-service';
+import { CreditService } from '../../../src/services/credit-service';
+import { addSecurityHeaders } from '../../../src/middleware/credit-validation';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -49,25 +51,27 @@ export async function GET() {
       // Continue anyway to avoid breaking the credits check
     }
 
-    const row = await db
-      .select({ credits: users.credits })
-      .from(users)
-      .where(eq(users.userId, currentUser.id))
-      .limit(1);
-    const credits = row[0]?.credits ?? 0;
-    return NextResponse.json(
+    // Use the enhanced credit service for balance retrieval
+    const balance = await CreditService.getBalance(currentUser.id);
+    const credits = balance?.balance ?? 0;
+    
+    let response = NextResponse.json(
       { 
         credits,
+        isActive: balance?.isActive ?? false,
         ...welcomeData
       },
       { headers: { 'Cache-Control': 'private, max-age=15, stale-while-revalidate=60', 'Vary': 'Cookie' } }
     );
+    
+    return addSecurityHeaders(response);
   } catch (e) {
     console.error('[credits] GET error', e);
-    return NextResponse.json(
+    let response = NextResponse.json(
       { credits: null },
       { status: 200, headers: { 'Cache-Control': 'no-store' } }
     );
+    return addSecurityHeaders(response);
   }
 }
 

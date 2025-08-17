@@ -4,6 +4,7 @@ import { db } from '../../../../src/db';
 import { paypalTransactions, users, creditTransactions } from '../../../../src/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { getCreditPackageById, getTotalCredits } from '../../../../src/utils/credit-packages';
+import { CreditService } from '../../../../src/services/credit-service';
 
 const PAYPAL_CLIENT_ID = process.env.PAYPAL_CLIENT_ID;
 const PAYPAL_CLIENT_SECRET = process.env.PAYPAL_CLIENT_SECRET;
@@ -94,43 +95,27 @@ export async function POST(request: NextRequest) {
     const captureId = captureData.purchase_units?.[0]?.payments?.captures?.[0]?.id;
     const totalCredits = getTotalCredits(creditPackage);
 
-    // Process the credit purchase atomically
-    const result = await db.execute(sql`
-      WITH update_user AS (
-        UPDATE users
-        SET credits = credits + ${totalCredits},
-            updated_at = CURRENT_TIMESTAMP
-        WHERE user_id = ${currentUser.id}
-        RETURNING user_id, credits
-      ),
-      update_transaction AS (
-        UPDATE paypal_transactions
-        SET status = 'completed',
-            paypal_capture_id = ${captureId},
-            paypal_status = 'COMPLETED',
-            updated_at = CURRENT_TIMESTAMP
-        WHERE paypal_order_id = ${orderID}
-        RETURNING id
-      ),
-      insert_credit_transaction AS (
-        INSERT INTO credit_transactions (user_id, delta, reason, created_at)
-        VALUES (${currentUser.id}, ${totalCredits}, 'paypal_purchase', CURRENT_TIMESTAMP)
-        RETURNING id
-      )
-      SELECT
-        (SELECT credits FROM update_user) as new_balance,
-        (SELECT 1 FROM update_transaction) as transaction_ok,
-        (SELECT 1 FROM insert_credit_transaction) as credit_tx_ok;
-    `);
+    // Add credits using the atomic service
+    const creditResult = await CreditService.addCredits({
+      userId: currentUser.id,
+      amount: totalCredits,
+      reason: 'paypal_purchase',
+      metadata: { 
+        paypalOrderId: orderID,
+        paypalCaptureId: captureId,
+        packageId: packageId
+      }
+    });
 
-    const ok = result?.rows?.[0];
-    if (!ok || !ok.transaction_ok || !ok.credit_tx_ok) {
-      // If atomic operation failed, mark transaction as failed
+    if (!creditResult.success) {
+      console.error('[PayPal] Credit addition failed:', creditResult.error);
+      
+      // Mark transaction as failed
       await db
         .update(paypalTransactions)
         .set({
           status: 'failed',
-          paypalStatus: 'PROCESSING_FAILED',
+          paypalStatus: 'CREDIT_PROCESSING_FAILED',
           updatedAt: new Date(),
         })
         .where(eq(paypalTransactions.paypalOrderId, orderID));
@@ -138,12 +123,28 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Credit purchase processing failed' }, { status: 409 });
     }
 
+    // Update PayPal transaction record
+    try {
+      await db
+        .update(paypalTransactions)
+        .set({
+          status: 'completed',
+          paypalCaptureId: captureId,
+          paypalStatus: 'COMPLETED',
+          updatedAt: new Date(),
+        })
+        .where(eq(paypalTransactions.paypalOrderId, orderID));
+    } catch (updateError) {
+      console.error('[PayPal] Failed to update transaction status:', updateError);
+      // Credits were already added, so don't fail the request
+    }
+
     return NextResponse.json({ 
       success: true, 
       captureId,
       creditsAdded: totalCredits,
-      newBalance: ok.new_balance,
-      transactionId: transaction.id 
+      newBalance: creditResult.newBalance,
+      transactionId: creditResult.transactionId 
     });
 
   } catch (error) {

@@ -6,6 +6,7 @@ import { users } from '../../../src/db/schema/users';
 import { creditTransactions } from '../../../src/db/schema/credit-transactions';
 import { and, desc, eq, gt, isNull, lte, or, sql } from 'drizzle-orm';
 import { userService } from '../../../src/services/user-service';
+import { CreditService } from '../../../src/services/credit-service';
 import { BOOSTER_COST_CREDITS } from '../../../src/constants';
 
 
@@ -39,46 +40,71 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to prepare user account' }, { status: 500 });
     }
 
+    // First validate user has enough credits
+    const hasCredits = await CreditService.hasEnoughCredits(currentUser.id, BOOSTER_COST_CREDITS);
+    if (!hasCredits) {
+      const balance = await CreditService.getBalance(currentUser.id);
+      const msg = balance ? 'Not enough credits' : 'Account not found';
+      return NextResponse.json({ error: msg }, { status: 403 });
+    }
+
     let createdJobId: number | null = null;
     try {
-      // Atomically: ensure user has credits, decrement credits, create job, and record transaction
-      const delta = -BOOSTER_COST_CREDITS;
+      // Atomically: create job, deduct credits, and record transaction
       const result = await db.execute(sql`
-        WITH updated_user AS (
+        WITH inserted_job AS (
+          INSERT INTO booster_jobs (user_id, status, created_at, updated_at)
+          VALUES (${currentUser.id}, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          RETURNING id
+        ),
+        credit_deduction AS (
           UPDATE users
           SET credits = credits - ${BOOSTER_COST_CREDITS},
               updated_at = CURRENT_TIMESTAMP
-          WHERE user_id = ${currentUser.id} AND credits >= ${BOOSTER_COST_CREDITS}
-          RETURNING user_id
+          WHERE user_id = ${currentUser.id} 
+            AND credits >= ${BOOSTER_COST_CREDITS}
+            AND is_active = true
+          RETURNING user_id, credits as new_balance
         ),
-        inserted_job AS (
-          INSERT INTO booster_jobs (user_id, status, created_at, updated_at)
-          SELECT ${currentUser.id}, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-          WHERE EXISTS (SELECT 1 FROM updated_user)
-          RETURNING id
-        ),
-        inserted_tx AS (
+        transaction_log AS (
           INSERT INTO credit_transactions (user_id, delta, reason, job_id, created_at)
-          SELECT ${currentUser.id}, ${delta}, 'booster_open', inserted_job.id, CURRENT_TIMESTAMP
-          FROM inserted_job
-          RETURNING 1
+          SELECT 
+            ${currentUser.id}, 
+            ${-BOOSTER_COST_CREDITS}, 
+            'booster_open',
+            ij.id,
+            CURRENT_TIMESTAMP
+          FROM inserted_job ij
+          WHERE EXISTS (SELECT 1 FROM credit_deduction)
+          RETURNING id as transaction_id
         )
-        SELECT id FROM inserted_job;
+        SELECT 
+          ij.id as job_id,
+          cd.new_balance,
+          tl.transaction_id
+        FROM inserted_job ij
+        CROSS JOIN credit_deduction cd
+        CROSS JOIN transaction_log tl;
       `);
 
       const row = result?.rows?.[0];
       if (!row) {
-        // Determine specific reason: likely insufficient credits
-        const userRes = await db
-          .select({ credits: users.credits })
-          .from(users)
-          .where(eq(users.userId, currentUser.id))
-          .limit(1);
-        const credits = userRes[0]?.credits ?? 0;
-        const msg = credits < BOOSTER_COST_CREDITS ? 'Not enough credits' : 'Unavailable';
-        return NextResponse.json({ error: msg }, { status: 403 });
+        // Check specific failure reason
+        const balance = await CreditService.getBalance(currentUser.id);
+        if (!balance) {
+          return NextResponse.json({ error: 'Account not found' }, { status: 403 });
+        }
+        if (!balance.isActive) {
+          return NextResponse.json({ error: 'Account is inactive' }, { status: 403 });
+        }
+        if (balance.balance < BOOSTER_COST_CREDITS) {
+          return NextResponse.json({ error: 'Not enough credits' }, { status: 403 });
+        }
+        return NextResponse.json({ error: 'Transaction failed' }, { status: 500 });
       }
-      createdJobId = Number((row as any).id);
+      
+      createdJobId = Number(row.job_id);
+      console.log(`[booster-open] Successfully charged ${BOOSTER_COST_CREDITS} credits. New balance: ${row.new_balance}`);
     } catch (err) {
       console.error('[booster-open] Failed to charge credits and create job:', err);
       return NextResponse.json({ error: 'Failed to open booster. Please try again later.' }, { status: 500 });
@@ -135,6 +161,25 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ jobId: job.id, inline: true });
       } catch (inlineErr) {
         console.error('[booster-open] ❌ Inline processing also failed:', inlineErr);
+        
+        // Refund credits since processing failed
+        try {
+          const refundResult = await CreditService.addCredits({
+            userId: currentUser.id,
+            amount: BOOSTER_COST_CREDITS,
+            reason: 'booster_processing_failed',
+            jobId: job.id
+          });
+          
+          if (refundResult.success) {
+            console.log(`[booster-open] 💰 Refunded ${BOOSTER_COST_CREDITS} credits to user ${currentUser.id} due to processing failure`);
+          } else {
+            console.error(`[booster-open] ❌ Failed to refund credits: ${refundResult.error}`);
+          }
+        } catch (refundErr) {
+          console.error('[booster-open] ❌ Credit refund failed:', refundErr);
+        }
+        
         return NextResponse.json({ error: 'All processing methods failed' }, { status: 500 });
       }
     }
