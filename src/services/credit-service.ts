@@ -272,7 +272,7 @@ export class CreditService {
 
       return {
         balance: user.credits,
-        isActive: user.isActive
+        isActive: user.isActive ?? false
       };
     } catch (error) {
       console.error('[CreditService.getBalance] Error:', error);
