@@ -279,6 +279,11 @@ export class RabbitMQNativeManager {
 
   // High-throughput metrics publishing to stream
   private async publishMetrics(metrics: Record<string, any>): Promise<void> {
+    // Skip metrics publishing if not enabled
+    if (process.env.ENABLE_METRICS_QUEUE !== 'true') {
+      return;
+    }
+    
     if (!this.streamChannel) return;
 
     try {

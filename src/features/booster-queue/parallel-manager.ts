@@ -185,6 +185,11 @@ export class ParallelJobManager {
 
   // High-throughput metrics publishing to RabbitMQ stream
   private async publishMetrics(metrics: Record<string, any>): Promise<void> {
+    // Skip metrics publishing if not enabled
+    if (process.env.ENABLE_METRICS_QUEUE !== 'true') {
+      return;
+    }
+    
     if (!this.streamChannel) return;
 
     try {

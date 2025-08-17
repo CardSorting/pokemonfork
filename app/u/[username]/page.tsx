@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea, Skeleton } from '@mui/material';
+import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea, Skeleton, Tabs, Tab } from '@mui/material';
 import { useParams, useRouter } from 'next/navigation';
 import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
@@ -32,6 +32,11 @@ type Listing = CardData & {
   primaryThumb?: string;
 };
 
+type UserCard = CardData & {
+  isPublic: boolean;
+  createdAt: string;
+};
+
 
 export default function UserProfilePage() {
   const params = useParams();
@@ -41,15 +46,22 @@ export default function UserProfilePage() {
 
   const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string; followers?: number; following?: number; isFollowing?: boolean; avatarUrl?: string } | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
+  const [collection, setCollection] = useState<UserCard[]>([]);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [loadingListings, setLoadingListings] = useState(false);
+  const [loadingCollection, setLoadingCollection] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
   const [page, setPage] = useState(0);
+  const [collectionPage, setCollectionPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
+  const [collectionHasMore, setCollectionHasMore] = useState(true);
   const [totalListings, setTotalListings] = useState(0);
+  const [totalCollection, setTotalCollection] = useState(0);
   const [totalSold, setTotalSold] = useState(0);
+  const [activeTab, setActiveTab] = useState(0);
   const observer = useRef<IntersectionObserver>();
+  const collectionObserver = useRef<IntersectionObserver>();
   
   // Use the card loading hook for listings
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
@@ -168,19 +180,62 @@ export default function UserProfilePage() {
     }
   }, [profile, page, hasMore, redirecting]);
 
+  const fetchCollection = useCallback(async () => {
+    if (redirecting || !profile || !collectionHasMore) return;
+    setLoadingCollection(true);
+    try {
+      const limit = 24;
+      const res = await fetch(`/api/cards?userId=${encodeURIComponent(profile.userId)}&isPublic=true&limit=${limit}&offset=${collectionPage * limit}&view=summary`);
+      if (!res.ok) throw new Error('Failed to load collection');
+      const json = await res.json();
+      const rows: UserCard[] = Array.isArray(json?.data) ? json.data.map((item: any) => {
+        const normalized = normalizeCardData(item);
+        return {
+          ...normalized,
+          id: item.id,
+          supertype: normalized.supertype || item.cardSupertype || 'Pokémon',
+          type: normalized.type || item.cardType || 'Colorless',
+          name: normalized.name || item.cardName || 'Unknown Card',
+          isPublic: item.isPublic,
+          createdAt: item.createdAt
+        };
+      }) : [];
+      setCollection(prev => {
+        const existing = new Set(prev.map(c => c.id));
+        const fresh = rows.filter(c => !existing.has(c.id));
+        return [...prev, ...fresh];
+      });
+      setTotalCollection(Number(json?.total || 0));
+      setCollectionHasMore(rows.length === limit);
+      setCollectionPage(p => p + 1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load collection');
+    } finally {
+      setLoadingCollection(false);
+    }
+  }, [profile, collectionPage, collectionHasMore, redirecting]);
+
   useEffect(() => {
     if (profile) {
       setListings([]);
+      setCollection([]);
       setPage(0);
+      setCollectionPage(0);
       setHasMore(true);
+      setCollectionHasMore(true);
       setTotalListings(0);
+      setTotalCollection(0);
       setTotalSold(0);
     }
   }, [profile?.userId]);
 
   useEffect(() => {
-    if (!redirecting && profile) fetchListings();
-  }, [profile, redirecting, fetchListings]);
+    if (!redirecting && profile && activeTab === 0) fetchListings();
+  }, [profile, redirecting, fetchListings, activeTab]);
+
+  useEffect(() => {
+    if (!redirecting && profile && activeTab === 1) fetchCollection();
+  }, [profile, redirecting, fetchCollection, activeTab]);
 
   // Fetch sold count metric
   useEffect(() => {
@@ -212,6 +267,17 @@ export default function UserProfilePage() {
     if (node) observer.current.observe(node);
   }, [loadingListings, hasMore, fetchListings]);
 
+  const collectionLastItemRef = useCallback((node: HTMLElement | null) => {
+    if (loadingCollection) return;
+    if (collectionObserver.current) collectionObserver.current.disconnect();
+    collectionObserver.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && collectionHasMore) {
+        fetchCollection();
+      }
+    });
+    if (node) collectionObserver.current.observe(node);
+  }, [loadingCollection, collectionHasMore, fetchCollection]);
+
   return (
     <>
       <SEO title={profile?.username ? `@${profile.username} • Store` : 'Seller Store'} description="Browse this seller's active marketplace listings." />
@@ -227,6 +293,7 @@ export default function UserProfilePage() {
               </Typography>
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                 <Chip label={`${totalListings} listings`} size="small" />
+                <Chip label={`${totalCollection} cards`} size="small" />
                 <Chip label={`${totalSold} sold`} size="small" />
                 {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
                 {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
@@ -258,7 +325,20 @@ export default function UserProfilePage() {
               </Button>
             )}
           </Stack>
-          {/* Tabs removed; profile shows collection only */}
+        </Container>
+      </Box>
+
+      {/* Tabs */}
+      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Container maxWidth="xl">
+          <Tabs 
+            value={activeTab} 
+            onChange={(_, newValue) => setActiveTab(newValue)}
+            aria-label="profile tabs"
+          >
+            <Tab label="Listings" />
+            <Tab label="Collection" />
+          </Tabs>
         </Container>
       </Box>
 
@@ -267,51 +347,106 @@ export default function UserProfilePage() {
           <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>
         )}
 
-        <>
-          <Grid container spacing={3}>
-            {listings.map((l, index) => (
-              <Grid item xs={12} sm={6} md={4} lg={3} key={l.id} ref={index === listings.length - 1 ? (lastItemRef as any) : undefined}>
-                <LazyCardRenderer
-                  card={l}
-                  isLoaded={isCardLoaded(l.id)}
-                  onLoad={() => handleCardLoad(l.id)}
-                >
-                  <Card>
-                    <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
-                        <CardDisplayWrapper 
-                          card={l} 
-                          width={200}
-                          fallbackContent={
-                            <Skeleton variant="rectangular" width={200} height={280} sx={{ borderRadius: 1 }} />
-                          }
-                        />
-                      </Box>
-                      <CardContent>
-                        <Typography variant="subtitle1" fontWeight={700} noWrap>{l.name || l.cardName}</Typography>
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
-                          <Chip size="small" label={l.type || l.cardType} />
-                          <Chip size="small" color="success" label={`$${parseFloat(l.priceUsd || '0').toFixed(2)}`} />
-                        </Stack>
-                      </CardContent>
-                    </CardActionArea>
-                  </Card>
-                </LazyCardRenderer>
-              </Grid>
-            ))}
-          </Grid>
-          {loadingListings && (
-            <Box sx={{ textAlign: 'center', py: 4 }}>
-              <Typography variant="body2" color="text.secondary">Loading…</Typography>
-            </Box>
-          )}
-          {!loadingListings && listings.length === 0 && (
-            <Box sx={{ textAlign: 'center', py: 8 }}>
-              <Typography variant="h6" gutterBottom>No active listings</Typography>
-              <Typography variant="body2" color="text.secondary">Once {profileName || 'this user'} lists items for sale, they will appear here.</Typography>
-            </Box>
-          )}
-        </>
+        {/* Listings Tab */}
+        {activeTab === 0 && (
+          <>
+            <Grid container spacing={3}>
+              {listings.map((l, index) => (
+                <Grid item xs={12} sm={6} md={4} lg={3} key={l.id} ref={index === listings.length - 1 ? (lastItemRef as any) : undefined}>
+                  <LazyCardRenderer
+                    card={l}
+                    isLoaded={isCardLoaded(l.id)}
+                    onLoad={() => handleCardLoad(l.id)}
+                  >
+                    <Card>
+                      <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
+                          <CardDisplayWrapper 
+                            card={l} 
+                            width={200}
+                            fallbackContent={
+                              <Skeleton variant="rectangular" width={200} height={280} sx={{ borderRadius: 1 }} />
+                            }
+                          />
+                        </Box>
+                        <CardContent>
+                          <Typography variant="subtitle1" fontWeight={700} noWrap>{l.name || l.cardName}</Typography>
+                          <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                            <Chip size="small" label={l.type || l.cardType} />
+                            <Chip size="small" color="success" label={`$${parseFloat(l.priceUsd || '0').toFixed(2)}`} />
+                          </Stack>
+                        </CardContent>
+                      </CardActionArea>
+                    </Card>
+                  </LazyCardRenderer>
+                </Grid>
+              ))}
+            </Grid>
+            {loadingListings && (
+              <Box sx={{ textAlign: 'center', py: 4 }}>
+                <Typography variant="body2" color="text.secondary">Loading…</Typography>
+              </Box>
+            )}
+            {!loadingListings && listings.length === 0 && (
+              <Box sx={{ textAlign: 'center', py: 8 }}>
+                <Typography variant="h6" gutterBottom>No active listings</Typography>
+                <Typography variant="body2" color="text.secondary">Once {profileName || 'this user'} lists items for sale, they will appear here.</Typography>
+              </Box>
+            )}
+          </>
+        )}
+
+        {/* Collection Tab */}
+        {activeTab === 1 && (
+          <>
+            <Grid container spacing={3}>
+              {collection.map((c, index) => (
+                <Grid item xs={12} sm={6} md={4} lg={3} key={c.id} ref={index === collection.length - 1 ? (collectionLastItemRef as any) : undefined}>
+                  <LazyCardRenderer
+                    card={c}
+                    isLoaded={isCardLoaded(c.id)}
+                    onLoad={() => handleCardLoad(c.id)}
+                  >
+                    <Card>
+                      <CardActionArea component={Link} href={`/u/${profile?.username || profile?.userId}/card/${c.id}`}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
+                          <CardDisplayWrapper 
+                            card={c} 
+                            width={200}
+                            fallbackContent={
+                              <Skeleton variant="rectangular" width={200} height={280} sx={{ borderRadius: 1 }} />
+                            }
+                          />
+                        </Box>
+                        <CardContent>
+                          <Typography variant="subtitle1" fontWeight={700} noWrap>{c.name}</Typography>
+                          <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                            <Chip size="small" label={c.type} />
+                            {c.rarity && <Chip size="small" variant="outlined" label={c.rarity} />}
+                          </Stack>
+                          <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                            Created {new Date(c.createdAt).toLocaleDateString()}
+                          </Typography>
+                        </CardContent>
+                      </CardActionArea>
+                    </Card>
+                  </LazyCardRenderer>
+                </Grid>
+              ))}
+            </Grid>
+            {loadingCollection && (
+              <Box sx={{ textAlign: 'center', py: 4 }}>
+                <Typography variant="body2" color="text.secondary">Loading…</Typography>
+              </Box>
+            )}
+            {!loadingCollection && collection.length === 0 && (
+              <Box sx={{ textAlign: 'center', py: 8 }}>
+                <Typography variant="h6" gutterBottom>No public cards</Typography>
+                <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't shared any cards publicly yet.</Typography>
+              </Box>
+            )}
+          </>
+        )}
       </Container>
     </>
   );

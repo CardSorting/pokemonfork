@@ -262,7 +262,7 @@ export async function getConnection(): Promise<any> {
         
         // Test the connection with a simple operation
         const testChannel = await connectionState.connection.createChannel();
-        await testChannel.checkQueue('amq.direct'); // Built-in exchange exists on all RabbitMQ instances
+        await testChannel.checkExchange('amq.direct'); // Built-in exchange exists on all RabbitMQ instances
         await testChannel.close();
         console.log('[AMQP] ✅ Connection verified');
         
@@ -313,7 +313,7 @@ function startHealthCheck(): void {
       
       // Simple health check using management info
       const testChannel = await connectionState.connection.createChannel();
-      await testChannel.checkQueue('amq.direct');
+      await testChannel.checkExchange('amq.direct');
       await testChannel.close();
       
       console.log('[AMQP] ✅ Health check passed');
@@ -330,8 +330,16 @@ export async function getChannel(): Promise<any> {
     connectionState.channel = await conn.createChannel();
     
     // Enable publisher confirms for delivery guarantees
-    await connectionState.channel.confirmSelect();
-    console.log('[AMQP] ✅ Publisher confirms enabled');
+    try {
+      if (connectionState.channel && typeof connectionState.channel.confirmSelect === 'function') {
+        await connectionState.channel.confirmSelect();
+        console.log('[AMQP] ✅ Publisher confirms enabled');
+      } else {
+        console.warn('[AMQP] ⚠️  Publisher confirms not available on this channel');
+      }
+    } catch (error) {
+      console.warn('[AMQP] ⚠️  Failed to enable publisher confirms:', error);
+    }
     
     // Setup channel error handling
     connectionState.channel.on('error', (err: unknown) => {
@@ -406,9 +414,8 @@ export async function getChannel(): Promise<any> {
         
         // CloudAMQP-optimized queue configuration
         if (isCloudAMQP) {
-          // Conservative settings for CloudAMQP
-          queueArgs['x-max-priority'] = 5;           // Lower priority levels for CloudAMQP
-          queueArgs['x-message-ttl'] = 300000;       // 5 minutes TTL (shorter for CloudAMQP)
+          // Minimal settings for CloudAMQP to avoid conflicts with existing queues
+          // Don't set priority or TTL if queues already exist
           queueArgs['x-max-length'] = 1000;          // Limit queue size for CloudAMQP
           // Skip DLX for CloudAMQP as it may not be supported on all plans
         } else {
@@ -435,10 +442,26 @@ export async function getChannel(): Promise<any> {
           }
         }
 
-        await connectionState.channel.assertQueue(queue.name, {
-          durable: true,
-          arguments: queueArgs
-        });
+        // For CloudAMQP, try to use existing queue without modifying arguments
+        if (isCloudAMQP) {
+          try {
+            // First try to check if queue exists without modifying it
+            await connectionState.channel.checkQueue(queue.name);
+            console.log(`[AMQP] ✅ Using existing queue: ${queue.name}`);
+          } catch (error) {
+            // Queue doesn't exist, create it with minimal arguments
+            await connectionState.channel.assertQueue(queue.name, {
+              durable: true,
+              arguments: queueArgs
+            });
+            console.log(`[AMQP] ✅ Created new queue: ${queue.name}`);
+          }
+        } else {
+          await connectionState.channel.assertQueue(queue.name, {
+            durable: true,
+            arguments: queueArgs
+          });
+        }
 
         await connectionState.channel.bindQueue(queue.name, 'booster.work', queue.routingKey);
       }
@@ -465,50 +488,35 @@ export async function getChannel(): Promise<any> {
       const resultsArgs: Record<string, any> = {};
       
       if (isCloudAMQP) {
-        resultsArgs['x-message-ttl'] = 1800000;      // 30 minutes for CloudAMQP
-        resultsArgs['x-max-length'] = 500;           // Smaller queue for CloudAMQP
+        try {
+          // First try to check if queue exists without modifying it
+          await connectionState.channel.checkQueue(QUEUES.RESULTS);
+          console.log(`[AMQP] ✅ Using existing queue: ${QUEUES.RESULTS}`);
+        } catch (error) {
+          // Queue doesn't exist, create it with minimal arguments
+          resultsArgs['x-message-ttl'] = 300000;     // 5 minutes to match existing
+          resultsArgs['x-max-length'] = 500;         // Smaller queue for CloudAMQP
+          await connectionState.channel.assertQueue(QUEUES.RESULTS, {
+            durable: true,
+            arguments: resultsArgs
+          });
+          console.log(`[AMQP] ✅ Created new queue: ${QUEUES.RESULTS}`);
+        }
       } else {
         resultsArgs['x-message-ttl'] = 3600000;      // 1 hour for other services
         if (supportsQuorum) {
           resultsArgs['x-queue-type'] = 'quorum';
           resultsArgs['x-max-in-memory-length'] = 500;
         }
+        await connectionState.channel.assertQueue(QUEUES.RESULTS, {
+          durable: true,
+          arguments: resultsArgs
+        });
       }
-
-      await connectionState.channel.assertQueue(QUEUES.RESULTS, {
-        durable: true,
-        arguments: resultsArgs
-      });
       await connectionState.channel.bindQueue(QUEUES.RESULTS, 'booster.results', 'job.*');
 
-      // Metrics queue with CloudAMQP optimizations
-      if (supportsStreams && !isCloudAMQP) {
-        await connectionState.channel.assertQueue('booster.metrics.stream', {
-          durable: true,
-          arguments: {
-            'x-queue-type': 'stream',
-            'x-max-age': '7D',
-            'x-stream-max-segment-size-bytes': 500000000
-          }
-        });
-      } else {
-        console.log(`[AMQP] ${isCloudAMQP ? 'CloudAMQP detected' : 'Streams not supported'}, using regular queue for metrics`);
-        const metricsArgs: Record<string, any> = {};
-        
-        if (isCloudAMQP) {
-          metricsArgs['x-message-ttl'] = 43200000;   // 12 hours for CloudAMQP
-          metricsArgs['x-max-length'] = 10000;       // Smaller queue for CloudAMQP
-        } else {
-          metricsArgs['x-message-ttl'] = 86400000;   // 24 hours for others
-          metricsArgs['x-max-length'] = 100000;
-        }
-        
-        await connectionState.channel.assertQueue('booster.metrics.stream', {
-          durable: true,
-          arguments: metricsArgs
-        });
-      }
-      await connectionState.channel.bindQueue('booster.metrics.stream', 'booster.stream', 'metrics.*');
+      // Metrics queue setup moved to separate function to avoid interfering with core setup
+      // This will be called after the main setup is complete
       
       const features = [];
       if (supportsQuorum) features.push('Quorum Queues');
@@ -517,8 +525,44 @@ export async function getChannel(): Promise<any> {
       
       console.log(`[AMQP] ✅ RabbitMQ configured with: ${features.join(', ')}`);
       
+      // Setup metrics queue separately to avoid interfering with core setup
+      // Use a separate try-catch to ensure it doesn't affect the main channel
+      // Only setup metrics if explicitly enabled
+      if (process.env.ENABLE_METRICS_QUEUE === 'true') {
+        try {
+          await setupMetricsQueue(connectionState.channel, isCloudAMQP, supportsStreams);
+        } catch (error) {
+          console.warn(`[AMQP] ⚠️  Metrics queue setup failed, continuing without metrics:`, error);
+        }
+      } else {
+        console.log(`[AMQP] ⚠️  Metrics queue setup skipped (ENABLE_METRICS_QUEUE not set to 'true')`);
+      }
+      
     } catch (error) {
       console.error('[AMQP] Error setting up advanced features, falling back to basic configuration:', error);
+      
+      // If channel is null due to error, recreate it
+      if (!connectionState.channel) {
+        try {
+          const conn = await getConnection();
+          connectionState.channel = await conn.createChannel();
+          
+          // Setup channel error handling
+          connectionState.channel.on('error', (err: unknown) => {
+            console.error('[AMQP] ❌ Channel error:', err);
+            connectionState.channel = null;
+          });
+          
+          connectionState.channel.on('close', () => {
+            console.log('[AMQP] ⚠️  Channel closed');
+            connectionState.channel = null;
+          });
+        } catch (reconnectError) {
+          console.error('[AMQP] ❌ Failed to recreate channel for fallback:', reconnectError);
+          return null;
+        }
+      }
+      
       await setupBasicQueues(connectionState.channel);
     }
   }
@@ -561,36 +605,169 @@ async function checkStreamSupport(channel: any): Promise<boolean> {
 async function setupBasicQueues(channel: any): Promise<void> {
   console.log('[AMQP] Setting up basic queue configuration...');
   
+  // Check if channel is null
+  if (!channel) {
+    console.error('[AMQP] ❌ Cannot setup basic queues: channel is null');
+    return;
+  }
+  
   const queues = [
     QUEUES.BOOSTER_JOBS,
     QUEUES.SUBTASK_NAMES,
     QUEUES.SUBTASK_CARDS,
     QUEUES.SUBTASK_IMAGES,
-    QUEUES.RESULTS,
-    'booster.failed',
-    'booster.metrics.stream'
+    QUEUES.RESULTS
   ];
 
+  const isCloudAMQP = (process.env.AMQP_URL || '').includes('cloudamqp.com');
+
   for (const queueName of queues) {
-    await channel.assertQueue(queueName, {
-      durable: true,
-      arguments: {
-        'x-message-ttl': 600000,
-        'x-max-priority': 10
+    // Check if channel is still valid before each operation
+    if (!channel) {
+      console.error('[AMQP] ❌ Channel is null, cannot configure queues');
+      return;
+    }
+    
+    const queueArgs: Record<string, any> = {};
+    
+    // For CloudAMQP, use minimal arguments to avoid conflicts
+    if (isCloudAMQP) {
+      try {
+        // First try to check if queue exists without modifying it
+        await channel.checkQueue(queueName);
+        console.log(`[AMQP] ✅ Using existing queue: ${queueName}`);
+        continue; // Skip to next queue
+      } catch (error) {
+        // Queue doesn't exist, create it with minimal arguments
+        queueArgs['x-max-length'] = 1000;
       }
-    });
+    } else {
+      queueArgs['x-message-ttl'] = 600000;
+      queueArgs['x-max-priority'] = 10;
+    }
+
+    try {
+      await channel.assertQueue(queueName, {
+        durable: true,
+        arguments: queueArgs
+      });
+      console.log(`[AMQP] ✅ Queue configured: ${queueName}`);
+    } catch (error) {
+      console.error(`[AMQP] ❌ Failed to configure queue ${queueName}:`, error);
+      // If channel is closed, break out of the loop
+      if (error.message && error.message.includes('Channel closed')) {
+        console.error('[AMQP] ❌ Channel closed during queue setup, aborting');
+        break;
+      }
+    }
   }
 
   // Basic bindings
-  await channel.bindQueue(QUEUES.BOOSTER_JOBS, 'booster.work', 'job.submit');
-  await channel.bindQueue(QUEUES.SUBTASK_NAMES, 'booster.work', 'subtask.name');
-  await channel.bindQueue(QUEUES.SUBTASK_CARDS, 'booster.work', 'subtask.card');
-  await channel.bindQueue(QUEUES.SUBTASK_IMAGES, 'booster.work', 'subtask.image');
-  await channel.bindQueue(QUEUES.RESULTS, 'booster.results', 'job.*');
-  await channel.bindQueue('booster.failed', 'booster.dlx', 'failed.*');
-  await channel.bindQueue('booster.metrics.stream', 'booster.stream', 'metrics.*');
+  if (!channel) {
+    console.error('[AMQP] ❌ Channel is null, cannot setup bindings');
+    return;
+  }
   
-  console.log('[AMQP] ✅ Basic queue configuration complete');
+  try {
+    await channel.bindQueue(QUEUES.BOOSTER_JOBS, 'booster.work', 'job.submit');
+    await channel.bindQueue(QUEUES.SUBTASK_NAMES, 'booster.work', 'subtask.name');
+    await channel.bindQueue(QUEUES.SUBTASK_CARDS, 'booster.work', 'subtask.card');
+    await channel.bindQueue(QUEUES.SUBTASK_IMAGES, 'booster.work', 'subtask.image');
+    await channel.bindQueue(QUEUES.RESULTS, 'booster.results', 'job.*');
+    
+    console.log('[AMQP] ✅ Basic queue configuration complete');
+  } catch (error) {
+    console.error('[AMQP] ❌ Failed to setup queue bindings:', error);
+    if (error.message && error.message.includes('Channel closed')) {
+      console.error('[AMQP] ❌ Channel closed during binding setup');
+    }
+  }
+}
+
+// Setup metrics queue separately to avoid interfering with core setup
+async function setupMetricsQueue(channel: any, isCloudAMQP: boolean, supportsStreams: boolean): Promise<void> {
+  if (!channel) {
+    console.warn(`[AMQP] ⚠️  Channel is null, skipping metrics queue setup`);
+    return;
+  }
+
+  // Check if channel is still valid before proceeding
+  if (channel.connection && channel.connection.closed) {
+    console.warn(`[AMQP] ⚠️  Channel connection is closed, skipping metrics queue setup`);
+    return;
+  }
+
+  try {
+    // First check if the booster.stream exchange exists
+    try {
+      await channel.checkExchange('booster.stream');
+    } catch (error) {
+      console.log(`[AMQP] ⚠️  booster.stream exchange not found, skipping metrics queue setup`);
+      return;
+    }
+
+    // Check if the metrics queue already exists
+    try {
+      await channel.checkQueue('booster.metrics.stream');
+      console.log(`[AMQP] ✅ Using existing metrics queue: booster.metrics.stream`);
+      
+      // Try to bind to the exchange
+      try {
+        await channel.bindQueue('booster.metrics.stream', 'booster.stream', 'metrics.*');
+        console.log(`[AMQP] ✅ Metrics queue binding successful`);
+      } catch (bindError) {
+        console.warn(`[AMQP] ⚠️  Failed to bind metrics queue:`, bindError);
+      }
+      return;
+    } catch (error) {
+      // Queue doesn't exist, create it
+      console.log(`[AMQP] Creating new metrics queue...`);
+    }
+
+    if (supportsStreams && !isCloudAMQP) {
+      await channel.assertQueue('booster.metrics.stream', {
+        durable: true,
+        arguments: {
+          'x-queue-type': 'stream',
+          'x-max-age': '7D',
+          'x-stream-max-segment-size-bytes': 500000000
+        }
+      });
+    } else {
+      console.log(`[AMQP] ${isCloudAMQP ? 'CloudAMQP detected' : 'Streams not supported'}, using regular queue for metrics`);
+      const metricsArgs: Record<string, any> = {};
+      
+      if (isCloudAMQP) {
+        // Create it with minimal arguments for CloudAMQP
+        metricsArgs['x-message-ttl'] = 43200000;   // 12 hours for CloudAMQP
+        metricsArgs['x-max-length'] = 10000;       // Smaller queue for CloudAMQP
+        await channel.assertQueue('booster.metrics.stream', {
+          durable: true,
+          arguments: metricsArgs
+        });
+        console.log(`[AMQP] ✅ Created new metrics queue: booster.metrics.stream`);
+      } else {
+        metricsArgs['x-message-ttl'] = 86400000;   // 24 hours for others
+        metricsArgs['x-max-length'] = 100000;
+        await channel.assertQueue('booster.metrics.stream', {
+          durable: true,
+          arguments: metricsArgs
+        });
+        console.log(`[AMQP] ✅ Created new metrics queue: booster.metrics.stream`);
+      }
+    }
+    
+    // Only try to bind if the queue was created successfully
+    try {
+      await channel.bindQueue('booster.metrics.stream', 'booster.stream', 'metrics.*');
+      console.log(`[AMQP] ✅ Metrics queue configured successfully`);
+    } catch (bindError) {
+      console.warn(`[AMQP] ⚠️  Failed to bind metrics queue, but queue was created:`, bindError);
+    }
+  } catch (error) {
+    console.warn(`[AMQP] ⚠️  Metrics queue setup failed (optional feature):`, error);
+    // Continue with setup - metrics queue is optional
+  }
 }
 
 // Get a channel from the pool (round-robin)
@@ -602,7 +779,15 @@ export async function getPooledChannel(): Promise<any> {
     
     for (let i = 0; i < channelPool.maxChannels; i++) {
       const pooledChannel = await conn.createChannel();
-      await pooledChannel.confirmSelect();
+      
+      // Enable publisher confirms for delivery guarantees
+      try {
+        if (pooledChannel && typeof pooledChannel.confirmSelect === 'function') {
+          await pooledChannel.confirmSelect();
+        }
+      } catch (error) {
+        console.warn(`[AMQP] ⚠️  Failed to enable publisher confirms on pooled channel ${i}:`, error);
+      }
       
       // CloudAMQP-optimized prefetch settings
       const prefetchCount = isCloudAMQP ? 1 : 2; // Lower prefetch for CloudAMQP
@@ -626,7 +811,13 @@ export async function getStreamChannel(): Promise<any> {
   const streamChannel = await conn.createChannel();
   
   // Optimize for stream throughput
-  await streamChannel.confirmSelect();
+  try {
+    if (streamChannel && typeof streamChannel.confirmSelect === 'function') {
+      await streamChannel.confirmSelect();
+    }
+  } catch (error) {
+    console.warn('[AMQP] ⚠️  Failed to enable publisher confirms on stream channel:', error);
+  }
   // No prefetch limit for streams (use default)
   
   return streamChannel;

@@ -336,9 +336,16 @@ export class RabbitMQWorkerPool {
     console.log('[RabbitMQ-WorkerPool] 🎬 Starting all workers');
     this.isRunning = true;
 
-    // Start all workers - RabbitMQ handles load balancing automatically
-    const startPromises = Array.from(this.workers.values()).map(worker => worker.start());
-    await Promise.allSettled(startPromises);
+    // Start workers sequentially to avoid connection conflicts
+    for (const worker of this.workers.values()) {
+      try {
+        await worker.start();
+        // Small delay between worker starts to avoid overwhelming the connection
+        await new Promise(resolve => setTimeout(resolve, 100));
+      } catch (error) {
+        console.error(`[RabbitMQ-WorkerPool] ❌ Failed to start worker ${worker.config.workerId}:`, error);
+      }
+    }
 
     console.log('[RabbitMQ-WorkerPool] ✅ All workers started, RabbitMQ managing load distribution');
   }
