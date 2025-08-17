@@ -343,7 +343,7 @@ export class RabbitMQWorkerPool {
         // Small delay between worker starts to avoid overwhelming the connection
         await new Promise(resolve => setTimeout(resolve, 100));
       } catch (error) {
-        console.error(`[RabbitMQ-WorkerPool] ❌ Failed to start worker ${worker.config.workerId}:`, error);
+        console.error(`[RabbitMQ-WorkerPool] ❌ Failed to start worker ${worker.getStatus().workerId}:`, error);
       }
     }
 
