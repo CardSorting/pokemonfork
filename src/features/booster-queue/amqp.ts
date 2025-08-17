@@ -15,8 +15,35 @@ export const QUEUES = {
 
 export const BOOSTER_QUEUE_NAME = QUEUES.BOOSTER_JOBS; // Backwards compatibility
 
-let connection: any = null;
-let channel: any = null;
+// Connection state management
+interface ConnectionState {
+  connection: any;
+  channel: any;
+  isConnecting: boolean;
+  isReconnecting: boolean;
+  lastConnectAttempt: number;
+  consecutiveFailures: number;
+  healthCheckInterval?: NodeJS.Timeout;
+}
+
+let connectionState: ConnectionState = {
+  connection: null,
+  channel: null,
+  isConnecting: false,
+  isReconnecting: false,
+  lastConnectAttempt: 0,
+  consecutiveFailures: 0
+};
+
+// Connection configuration
+const CONNECTION_CONFIG = {
+  MAX_RETRIES: 5,
+  INITIAL_RETRY_DELAY: 1000,
+  MAX_RETRY_DELAY: 30000,
+  HEALTH_CHECK_INTERVAL: 30000,
+  CONNECTION_TIMEOUT: 15000,
+  GRACEFUL_SHUTDOWN_TIMEOUT: 5000
+};
 
 // Connection pool for high-concurrency scenarios
 interface ChannelPool {
@@ -51,8 +78,132 @@ async function loadAmqp(): Promise<any> {
   return mod as any;
 }
 
+// Exponential backoff retry delay calculation
+function calculateRetryDelay(attemptNumber: number): number {
+  const delay = CONNECTION_CONFIG.INITIAL_RETRY_DELAY * Math.pow(2, attemptNumber - 1);
+  return Math.min(delay, CONNECTION_CONFIG.MAX_RETRY_DELAY);
+}
+
+// Setup connection event handlers for graceful error handling
+function setupConnectionEventHandlers(connection: any): void {
+  connection.on('error', async (err: unknown) => {
+    console.error('[AMQP] ❌ Connection error:', err);
+    await cleanupConnection();
+    
+    // Schedule reconnection with backoff
+    if (!connectionState.isReconnecting) {
+      scheduleReconnection();
+    }
+  });
+  
+  connection.on('close', async () => {
+    console.log('[AMQP] ⚠️  Connection closed');
+    await cleanupConnection();
+    
+    // Schedule reconnection if not intentionally closed
+    if (!connectionState.isReconnecting) {
+      scheduleReconnection();
+    }
+  });
+  
+  connection.on('blocked', (reason: string) => {
+    console.warn('[AMQP] ⚠️  Connection blocked:', reason);
+    console.warn('[AMQP] This may indicate resource constraints on the server');
+  });
+  
+  connection.on('unblocked', () => {
+    console.log('[AMQP] ✅ Connection unblocked');
+  });
+}
+
+// Schedule automatic reconnection with exponential backoff
+function scheduleReconnection(): void {
+  if (connectionState.isReconnecting) {
+    return;
+  }
+  
+  connectionState.isReconnecting = true;
+  const delay = calculateRetryDelay(connectionState.consecutiveFailures);
+  
+  console.log(`[AMQP] Scheduling reconnection in ${delay}ms...`);
+  
+  setTimeout(async () => {
+    try {
+      console.log('[AMQP] Attempting automatic reconnection...');
+      await getConnection();
+      connectionState.isReconnecting = false;
+      console.log('[AMQP] ✅ Automatic reconnection successful');
+    } catch (error) {
+      connectionState.isReconnecting = false;
+      console.error('[AMQP] ❌ Automatic reconnection failed:', error);
+      
+      // Schedule another attempt if we haven't exceeded max retries
+      if (connectionState.consecutiveFailures < CONNECTION_CONFIG.MAX_RETRIES) {
+        scheduleReconnection();
+      } else {
+        console.error('[AMQP] ❌ Max reconnection attempts reached. Manual intervention required.');
+      }
+    }
+  }, delay);
+}
+
+// Clean up connection resources
+async function cleanupConnection(): Promise<void> {
+  // Stop health checks
+  if (connectionState.healthCheckInterval) {
+    clearInterval(connectionState.healthCheckInterval);
+    connectionState.healthCheckInterval = undefined;
+  }
+  
+  // Close pooled channels
+  for (const pooledChannel of channelPool.channels) {
+    try {
+      if (pooledChannel && !pooledChannel.closed) {
+        await pooledChannel.close();
+      }
+    } catch (error) {
+      console.warn('[AMQP] Error closing pooled channel during cleanup:', error);
+    }
+  }
+  channelPool.channels = [];
+  channelPool.currentIndex = 0;
+  
+  // Close main channel
+  if (connectionState.channel && !connectionState.channel.closed) {
+    try {
+      await connectionState.channel.close();
+    } catch (error) {
+      console.warn('[AMQP] Error closing main channel during cleanup:', error);
+    }
+  }
+  connectionState.channel = null;
+  
+  // Connection will be set to null by the event handlers
+  connectionState.connection = null;
+}
+
+// Check if enough time has passed since last connection attempt
+function shouldAttemptConnection(): boolean {
+  if (connectionState.isConnecting || connectionState.isReconnecting) {
+    return false;
+  }
+  
+  const timeSinceLastAttempt = Date.now() - connectionState.lastConnectAttempt;
+  const minDelay = calculateRetryDelay(connectionState.consecutiveFailures);
+  
+  return timeSinceLastAttempt >= minDelay;
+}
+
 export async function getConnection(): Promise<any> {
-  if (!connection) {
+  if (connectionState.connection) {
+    return connectionState.connection;
+  }
+  
+  if (!shouldAttemptConnection()) {
+    throw new Error(`Connection attempt too soon. Wait ${calculateRetryDelay(connectionState.consecutiveFailures)}ms`);
+  }
+  
+  if (!connectionState.connection) {
     if (!amqpUrl) {
       throw new Error('AMQP_URL is not configured - RabbitMQ connection cannot be established');
     }
@@ -62,7 +213,10 @@ export async function getConnection(): Promise<any> {
     console.log('[AMQP] Attempting to connect to RabbitMQ...');
     console.log('[AMQP] URL format:', amqpUrl.replace(/:\/\/[^@]+@/, '://***:***@')); // Hide credentials
     
-    const maxRetries = 3;
+    connectionState.isConnecting = true;
+    connectionState.lastConnectAttempt = Date.now();
+    
+    const maxRetries = CONNECTION_CONFIG.MAX_RETRIES;
     let retryCount = 0;
     
     while (retryCount < maxRetries) {
@@ -70,7 +224,7 @@ export async function getConnection(): Promise<any> {
         // Start with basic connection options
         const connectionOptions: any = {
           heartbeat: 30,
-          connectionTimeout: 15000,
+          connectionTimeout: CONNECTION_CONFIG.CONNECTION_TIMEOUT,
         };
         
         // Enhanced CloudAMQP compatibility optimizations
@@ -79,15 +233,14 @@ export async function getConnection(): Promise<any> {
         const isHostedService = isCloudAMQP || isAWS || amqpUrl.includes('amqp.eu-') || amqpUrl.includes('amqp.us-');
         
         if (isHostedService) {
-          // CloudAMQP specific optimizations
-          connectionOptions.frameMax = isCloudAMQP ? 0x800 : 0x1000; // 2KB for CloudAMQP, 4KB for others
-          connectionOptions.channelMax = isCloudAMQP ? 50 : 100;     // Lower channel limit for CloudAMQP
-          connectionOptions.heartbeat = 60;                          // Longer heartbeat for hosted services
-          connectionOptions.connectionTimeout = 20000;               // Extended timeout for network latency
+          // CloudAMQP specific optimizations - use standard values that work
+          connectionOptions.frameMax = isCloudAMQP ? 131072 : 0x1000; // Use CloudAMQP standard 128KB frame
+          connectionOptions.channelMax = isCloudAMQP ? 200 : 100;      // Use CloudAMQP standard channel limit
+          connectionOptions.heartbeat = 60;                           // Longer heartbeat for hosted services
+          connectionOptions.connectionTimeout = 20000;                // Extended timeout for network latency
           
-          // CloudAMQP has stricter memory and connection limits
+          // CloudAMQP memory optimizations
           if (isCloudAMQP) {
-            connectionOptions.maxMessageSize = 128 * 1024; // 128KB max message size
             console.log('[AMQP] 🌤️  CloudAMQP optimizations applied');
           }
         }
@@ -96,110 +249,128 @@ export async function getConnection(): Promise<any> {
         
         const connectionPromise = amqp.connect(amqpUrl, connectionOptions);
         const timeoutPromise = new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Connection timeout after 15 seconds')), 15000)
+          setTimeout(() => reject(new Error(`Connection timeout after ${CONNECTION_CONFIG.CONNECTION_TIMEOUT}ms`)), CONNECTION_CONFIG.CONNECTION_TIMEOUT)
         );
         
-        connection = await Promise.race([connectionPromise, timeoutPromise]);
+        connectionState.connection = await Promise.race([connectionPromise, timeoutPromise]);
         console.log('[AMQP] ✅ Successfully connected to RabbitMQ');
+        connectionState.consecutiveFailures = 0;
+        connectionState.isConnecting = false;
         
-        // Enhanced error handling
-        connection.on('error', (err: unknown) => {
-          console.error('[AMQP] ❌ Connection error:', err);
-          connection = null;
-          channel = null;
-          channelPool.channels = [];
-          
-          // Attempt reconnection after a delay
-          setTimeout(() => {
-            console.log('[AMQP] Attempting to reconnect...');
-            getConnection().catch(console.error);
-          }, 5000);
-        });
-        
-        connection.on('close', () => {
-          console.log('[AMQP] ⚠️  Connection closed');
-          connection = null;
-          channel = null;
-          channelPool.channels = [];
-        });
-        
-        connection.on('blocked', (reason: string) => {
-          console.warn('[AMQP] ⚠️  Connection blocked:', reason);
-        });
-        
-        connection.on('unblocked', () => {
-          console.log('[AMQP] ✅ Connection unblocked');
-        });
+        // Enhanced error handling with graceful reconnection
+        setupConnectionEventHandlers(connectionState.connection);
         
         // Test the connection with a simple operation
-        const testChannel = await connection.createChannel();
+        const testChannel = await connectionState.connection.createChannel();
         await testChannel.checkQueue('amq.direct'); // Built-in exchange exists on all RabbitMQ instances
         await testChannel.close();
         console.log('[AMQP] ✅ Connection verified');
+        
+        // Start health check monitoring
+        startHealthCheck();
         
         break; // Success, exit retry loop
         
       } catch (error) {
         retryCount++;
+        connectionState.consecutiveFailures++;
         console.error(`[AMQP] ❌ Connection attempt ${retryCount} failed:`, error);
         
         if (retryCount >= maxRetries) {
+          connectionState.isConnecting = false;
           console.error('[AMQP] ❌ All connection attempts failed. Check your AMQP_URL and RabbitMQ server.');
           console.error('[AMQP] Common issues:');
           console.error('  - Incorrect credentials in AMQP_URL');
           console.error('  - RabbitMQ server not running or unreachable');
           console.error('  - Network connectivity issues');
           console.error('  - CloudAMQP instance limits or maintenance');
-          connection = null;
+          connectionState.connection = null;
           throw error;
         }
         
         // Wait before retry with exponential backoff
-        const delay = Math.min(1000 * Math.pow(2, retryCount - 1), 5000);
-        console.log(`[AMQP] Retrying in ${delay}ms...`);
+        const delay = calculateRetryDelay(retryCount);
+        console.log(`[AMQP] Retrying in ${delay}ms... (attempt ${retryCount}/${maxRetries})`);
         await new Promise(resolve => setTimeout(resolve, delay));
       }
     }
   }
-  return connection;
+  return connectionState.connection;
+}
+
+// Start health check monitoring
+function startHealthCheck(): void {
+  if (connectionState.healthCheckInterval) {
+    clearInterval(connectionState.healthCheckInterval);
+  }
+  
+  connectionState.healthCheckInterval = setInterval(async () => {
+    try {
+      if (!connectionState.connection || connectionState.connection.closed) {
+        console.warn('[AMQP] Health check: Connection is closed');
+        return;
+      }
+      
+      // Simple health check using management info
+      const testChannel = await connectionState.connection.createChannel();
+      await testChannel.checkQueue('amq.direct');
+      await testChannel.close();
+      
+      console.log('[AMQP] ✅ Health check passed');
+    } catch (error) {
+      console.error('[AMQP] ❌ Health check failed:', error);
+      // Health check failure will trigger reconnection via error handlers
+    }
+  }, CONNECTION_CONFIG.HEALTH_CHECK_INTERVAL);
 }
 
 export async function getChannel(): Promise<any> {
-  if (!channel) {
+  if (!connectionState.channel) {
     const conn = await getConnection();
-    channel = await conn.createChannel();
+    connectionState.channel = await conn.createChannel();
     
     // Enable publisher confirms for delivery guarantees
-    await channel.confirmSelect();
+    await connectionState.channel.confirmSelect();
     console.log('[AMQP] ✅ Publisher confirms enabled');
+    
+    // Setup channel error handling
+    connectionState.channel.on('error', (err: unknown) => {
+      console.error('[AMQP] ❌ Channel error:', err);
+      connectionState.channel = null;
+    });
+    
+    connectionState.channel.on('close', () => {
+      console.log('[AMQP] ⚠️  Channel closed');
+      connectionState.channel = null;
+    });
     
     try {
       // Create exchanges
-      await channel.assertExchange('booster.work', 'topic', {
+      await connectionState.channel.assertExchange('booster.work', 'topic', {
         durable: true,
         autoDelete: false
       });
 
-      await channel.assertExchange('booster.results', 'topic', {
+      await connectionState.channel.assertExchange('booster.results', 'topic', {
         durable: true,
         autoDelete: false
       });
 
-      await channel.assertExchange('booster.dlx', 'topic', {
+      await connectionState.channel.assertExchange('booster.dlx', 'topic', {
         durable: true,
         autoDelete: false
       });
       console.log('[AMQP] ✅ Dead Letter Exchange created');
 
-      await channel.assertExchange('booster.stream', 'topic', {
+      await connectionState.channel.assertExchange('booster.stream', 'topic', {
         durable: true,
         autoDelete: false
       });
       
       // Check RabbitMQ version support for advanced features
       const isCloudAMQP = amqpUrl.includes('cloudamqp.com');
-      const supportsQuorum = isCloudAMQP ? false : await checkQuorumSupport(channel); // CloudAMQP often doesn't support quorum
-      const supportsStreams = isCloudAMQP ? false : await checkStreamSupport(channel); // CloudAMQP doesn't support streams
+      const supportsQuorum = isCloudAMQP ? false : await checkQuorumSupport(connectionState.channel); // CloudAMQP often doesn't support quorum
+      const supportsStreams = isCloudAMQP ? false : await checkStreamSupport(connectionState.channel); // CloudAMQP doesn't support streams
       
       console.log(`[AMQP] Feature support - Quorum: ${supportsQuorum}, Streams: ${supportsStreams}${isCloudAMQP ? ' (CloudAMQP detected - using classic queues)' : ''}`);
       
@@ -264,12 +435,12 @@ export async function getChannel(): Promise<any> {
           }
         }
 
-        await channel.assertQueue(queue.name, {
+        await connectionState.channel.assertQueue(queue.name, {
           durable: true,
           arguments: queueArgs
         });
 
-        await channel.bindQueue(queue.name, 'booster.work', queue.routingKey);
+        await connectionState.channel.bindQueue(queue.name, 'booster.work', queue.routingKey);
       }
 
       // Dead Letter Queue (only if not CloudAMQP)
@@ -283,11 +454,11 @@ export async function getChannel(): Promise<any> {
           dlxArgs['x-queue-type'] = 'quorum';
         }
 
-        await channel.assertQueue('booster.failed', {
+        await connectionState.channel.assertQueue('booster.failed', {
           durable: true,
           arguments: dlxArgs
         });
-        await channel.bindQueue('booster.failed', 'booster.dlx', 'failed.*');
+        await connectionState.channel.bindQueue('booster.failed', 'booster.dlx', 'failed.*');
       }
 
       // Results queue with CloudAMQP optimizations
@@ -304,15 +475,15 @@ export async function getChannel(): Promise<any> {
         }
       }
 
-      await channel.assertQueue(QUEUES.RESULTS, {
+      await connectionState.channel.assertQueue(QUEUES.RESULTS, {
         durable: true,
         arguments: resultsArgs
       });
-      await channel.bindQueue(QUEUES.RESULTS, 'booster.results', 'job.*');
+      await connectionState.channel.bindQueue(QUEUES.RESULTS, 'booster.results', 'job.*');
 
       // Metrics queue with CloudAMQP optimizations
       if (supportsStreams && !isCloudAMQP) {
-        await channel.assertQueue('booster.metrics.stream', {
+        await connectionState.channel.assertQueue('booster.metrics.stream', {
           durable: true,
           arguments: {
             'x-queue-type': 'stream',
@@ -332,12 +503,12 @@ export async function getChannel(): Promise<any> {
           metricsArgs['x-max-length'] = 100000;
         }
         
-        await channel.assertQueue('booster.metrics.stream', {
+        await connectionState.channel.assertQueue('booster.metrics.stream', {
           durable: true,
           arguments: metricsArgs
         });
       }
-      await channel.bindQueue('booster.metrics.stream', 'booster.stream', 'metrics.*');
+      await connectionState.channel.bindQueue('booster.metrics.stream', 'booster.stream', 'metrics.*');
       
       const features = [];
       if (supportsQuorum) features.push('Quorum Queues');
@@ -348,10 +519,10 @@ export async function getChannel(): Promise<any> {
       
     } catch (error) {
       console.error('[AMQP] Error setting up advanced features, falling back to basic configuration:', error);
-      await setupBasicQueues(channel);
+      await setupBasicQueues(connectionState.channel);
     }
   }
-  return channel;
+  return connectionState.channel;
 }
 
 // Check if quorum queues are supported
@@ -461,24 +632,67 @@ export async function getStreamChannel(): Promise<any> {
   return streamChannel;
 }
 
-export async function closeConnection(): Promise<void> {
-  // Close pooled channels
-  for (const pooledChannel of channelPool.channels) {
+// Graceful shutdown with timeout
+export async function closeConnection(force: boolean = false): Promise<void> {
+  console.log('[AMQP] Initiating graceful shutdown...');
+  
+  // Prevent new connections during shutdown
+  connectionState.isReconnecting = true;
+  
+  const shutdownPromise = cleanupConnection();
+  
+  if (force) {
+    // Force immediate shutdown
+    await shutdownPromise;
+  } else {
+    // Graceful shutdown with timeout
+    const timeoutPromise = new Promise<void>((resolve) => {
+      setTimeout(() => {
+        console.warn('[AMQP] Graceful shutdown timeout, forcing close');
+        resolve();
+      }, CONNECTION_CONFIG.GRACEFUL_SHUTDOWN_TIMEOUT);
+    });
+    
+    await Promise.race([shutdownPromise, timeoutPromise]);
+  }
+  
+  // Final cleanup of connection
+  if (connectionState.connection && !connectionState.connection.closed) {
     try {
-      await pooledChannel.close();
+      await connectionState.connection.close();
     } catch (error) {
-      console.error('[AMQP] Error closing pooled channel:', error);
+      console.warn('[AMQP] Error closing connection during shutdown:', error);
     }
   }
-  channelPool.channels = [];
-  channelPool.currentIndex = 0;
-
-  if (channel) {
-    await channel.close();
-    channel = null;
-  }
-  if (connection) {
-    await connection.close();
-    connection = null;
-  }
+  
+  connectionState.connection = null;
+  console.log('[AMQP] ✅ Graceful shutdown complete');
 }
+
+// Health check function for external monitoring
+export function getConnectionHealth(): {
+  connected: boolean;
+  consecutiveFailures: number;
+  lastConnectAttempt: number;
+  isReconnecting: boolean;
+} {
+  return {
+    connected: !!(connectionState.connection && !connectionState.connection.closed),
+    consecutiveFailures: connectionState.consecutiveFailures,
+    lastConnectAttempt: connectionState.lastConnectAttempt,
+    isReconnecting: connectionState.isReconnecting
+  };
+}
+
+// Handle process termination gracefully
+process.on('SIGTERM', async () => {
+  console.log('[AMQP] Received SIGTERM, initiating graceful shutdown...');
+  await closeConnection();
+  process.exit(0);
+});
+
+process.on('SIGINT', async () => {
+  console.log('[AMQP] Received SIGINT, initiating graceful shutdown...');
+  await closeConnection();
+  process.exit(0);
+});
