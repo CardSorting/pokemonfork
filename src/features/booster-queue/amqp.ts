@@ -655,7 +655,7 @@ async function setupBasicQueues(channel: any): Promise<void> {
     } catch (error) {
       console.error(`[AMQP] ❌ Failed to configure queue ${queueName}:`, error);
       // If channel is closed, break out of the loop
-      if (error.message && error.message.includes('Channel closed')) {
+      if (error instanceof Error && error.message && error.message.includes('Channel closed')) {
         console.error('[AMQP] ❌ Channel closed during queue setup, aborting');
         break;
       }
@@ -678,7 +678,7 @@ async function setupBasicQueues(channel: any): Promise<void> {
     console.log('[AMQP] ✅ Basic queue configuration complete');
   } catch (error) {
     console.error('[AMQP] ❌ Failed to setup queue bindings:', error);
-    if (error.message && error.message.includes('Channel closed')) {
+    if (error instanceof Error && error.message && error.message.includes('Channel closed')) {
       console.error('[AMQP] ❌ Channel closed during binding setup');
     }
   }
