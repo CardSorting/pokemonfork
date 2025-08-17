@@ -337,7 +337,7 @@ export class RabbitMQWorkerPool {
     this.isRunning = true;
 
     // Start workers sequentially to avoid connection conflicts
-    for (const worker of this.workers.values()) {
+    for (const worker of Array.from(this.workers.values())) {
       try {
         await worker.start();
         // Small delay between worker starts to avoid overwhelming the connection
