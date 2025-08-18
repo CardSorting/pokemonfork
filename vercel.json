@@ -1,0 +1,22 @@
+{
+  "functions": {
+    "src/app/api/cron/process-jobs/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/workers/process-jobs/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/workers/trigger/route.ts": {
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/process-jobs",
+      "schedule": "*/2 * * * *"
+    }
+  ],
+  "env": {
+    "CRON_SECRET": "@cron_secret"
+  }
+}

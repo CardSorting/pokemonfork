@@ -1,6 +1,6 @@
 /**
  * Cron Job Endpoint for Serverless Job Processing
- * Can be called by Vercel Cron or external services like Uptime Robot
+ * Optimized for Vercel Cron with proper authentication
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -8,59 +8,134 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const maxDuration = 30;
 
-// Simple auth token for cron security
-const CRON_SECRET = process.env.CRON_SECRET || 'development-only-secret';
+function isValidCronRequest(request: NextRequest): boolean {
+  // Vercel Cron authentication
+  const authHeader = request.headers.get('authorization');
+  const cronSecret = process.env.CRON_SECRET;
+  
+  // In development, allow requests without auth
+  if (process.env.NODE_ENV === 'development') {
+    console.log('[Cron] Development mode - skipping auth');
+    return true;
+  }
+  
+  // Production: require auth header
+  if (!authHeader || !cronSecret) {
+    console.error('[Cron] Missing authorization header or CRON_SECRET');
+    return false;
+  }
+  
+  // Support both "Bearer token" and direct token
+  const token = authHeader.startsWith('Bearer ') 
+    ? authHeader.slice(7) 
+    : authHeader;
+    
+  const isValid = token === cronSecret;
+  
+  if (!isValid) {
+    console.error('[Cron] Invalid cron secret provided');
+  }
+  
+  return isValid;
+}
 
 export async function GET(request: NextRequest) {
-  // Check auth token
-  const authHeader = request.headers.get('authorization');
-  const token = authHeader?.replace('Bearer ', '') || request.nextUrl.searchParams.get('token');
+  const startTime = Date.now();
   
-  if (token !== CRON_SECRET) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  // Validate cron request
+  if (!isValidCronRequest(request)) {
+    return NextResponse.json({ 
+      error: 'Unauthorized',
+      message: 'Invalid or missing cron authentication'
+    }, { status: 401 });
   }
 
   try {
-    console.log('[Cron] Starting job processing cycle...');
+    console.log('[Cron] Starting automated job processing cycle...');
     
-    // Call our trigger endpoint to process all queues
+    // Build the base URL for internal API calls
     const baseUrl = process.env.VERCEL_URL 
       ? `https://${process.env.VERCEL_URL}` 
+      : process.env.NEXTAUTH_URL
+      ? process.env.NEXTAUTH_URL
       : 'http://localhost:3000';
       
-    const response = await fetch(`${baseUrl}/api/workers/trigger`, {
+    console.log(`[Cron] Using base URL: ${baseUrl}`);
+    
+    // First, check if there are any pending jobs
+    const healthResponse = await fetch(`${baseUrl}/api/workers/trigger`, {
+      method: 'GET',
+      headers: {
+        'User-Agent': 'Vercel-Cron-Job/1.0',
+      },
+    });
+    
+    if (!healthResponse.ok) {
+      throw new Error(`Health check failed: HTTP ${healthResponse.status}`);
+    }
+    
+    const healthData = await healthResponse.json();
+    const pendingJobs = healthData.totalPendingJobs || 0;
+    
+    console.log(`[Cron] Found ${pendingJobs} pending jobs across all queues`);
+    
+    if (pendingJobs === 0) {
+      console.log('[Cron] No pending jobs - skipping processing');
+      return NextResponse.json({
+        success: true,
+        message: 'No pending jobs to process',
+        pendingJobs: 0,
+        processed: 0,
+        duration: Date.now() - startTime,
+        cronTimestamp: new Date().toISOString()
+      });
+    }
+    
+    // Process jobs with conservative limits for cron
+    const processingResponse = await fetch(`${baseUrl}/api/workers/trigger`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'User-Agent': 'Vercel-Cron-Job/1.0',
       },
       body: JSON.stringify({ 
         queues: 'all',
-        maxJobsPerQueue: 5 // Process up to 5 jobs per queue per cron cycle
+        maxJobsPerQueue: Math.min(5, Math.ceil(pendingJobs / 4)) // Adaptive processing based on queue load
       }),
     });
 
-    if (!response.ok) {
-      throw new Error(`Trigger failed: HTTP ${response.status}`);
+    if (!processingResponse.ok) {
+      throw new Error(`Processing failed: HTTP ${processingResponse.status} - ${processingResponse.statusText}`);
     }
 
-    const result = await response.json();
+    const result = await processingResponse.json();
+    const duration = Date.now() - startTime;
     
-    console.log(`[Cron] Processing complete: ${result.summary.totalProcessed} jobs processed, ${result.summary.totalErrors} errors`);
+    console.log(`[Cron] ✅ Processing completed in ${duration}ms:`);
+    console.log(`[Cron]   - Jobs processed: ${result.summary?.totalProcessed || 0}`);
+    console.log(`[Cron]   - Errors: ${result.summary?.totalErrors || 0}`);
+    console.log(`[Cron]   - Queues processed: ${result.summary?.queuesProcessed || 0}`);
     
     return NextResponse.json({
       success: true,
-      message: 'Cron job processing completed',
+      message: 'Automated cron job processing completed successfully',
+      pendingJobsFound: pendingJobs,
       ...result,
-      cronTimestamp: new Date().toISOString()
+      duration,
+      cronTimestamp: new Date().toISOString(),
+      nextRunEstimate: new Date(Date.now() + 2 * 60 * 1000).toISOString() // Next run in 2 minutes
     });
 
   } catch (error) {
-    console.error('[Cron] Job processing failed:', error);
+    const duration = Date.now() - startTime;
+    console.error('[Cron] ❌ Job processing failed:', error);
     
     return NextResponse.json(
       { 
-        error: 'Cron job failed', 
+        success: false,
+        error: 'Cron job processing failed', 
         message: error instanceof Error ? error.message : 'Unknown error',
+        duration,
         cronTimestamp: new Date().toISOString()
       },
       { status: 500 }
