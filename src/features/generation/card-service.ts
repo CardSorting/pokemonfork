@@ -109,7 +109,7 @@ export async function generateSimpleCardData(pokemonName: string): Promise<Gener
 
   const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY });
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-2.5-pro',
     contents: generateCompleteCardPrompt(pokemonName.trim()),
   } as any);
 
@@ -134,8 +134,8 @@ export async function generateSimpleCardData(pokemonName: string): Promise<Gener
 
   // Check if AI returned template/example data instead of generating new content
   const isTemplateResponse = (
-    cardData.dexEntry === "When several of these Pokémon gather, their electricity can build and cause lightning storms." ||
-    cardData.dexEntry === "This Pokemon is known for its incredible strength and determination in battle." ||
+    cardData.dexEntry === "When several of these gather, their electricity can build and cause lightning storms." ||
+    cardData.dexEntry === "This creature n is known for its incredible strength and determination in battle." ||
     cardData.dexStats === `Height: 1'04" Weight: 13.2 lbs` ||
     cardData.dexStats === `Height: 3'07" Weight: 64.0 lbs` ||
     cardData.cardNumber === "001" ||

@@ -118,7 +118,7 @@ function selectCoherentElements(
   ];
 
   const compositions = [
-    'iconic centered framing',
+    'iconic centered composition',
     'balanced rule-of-thirds layout',
     'slight diagonal tilt for motion',
     'clean wide shot to show presence'

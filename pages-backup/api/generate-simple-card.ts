@@ -24,7 +24,7 @@ Return this exact JSON structure (IMPORTANT: Return ONLY the JSON, no other text
   "cardNumber": "001",
   "totalInSet": "150",
   "dexStats": "Height: 1'04\\" Weight: 13.2 lbs",
-  "dexEntry": "When several of these Pokémon gather, their electricity can build and cause lightning storms.",
+  "dexEntry": "When these create gather, their electricity can build and cause lightning storms.",
   "description": null,
   "hasAbility": false,
   "ability": null,
@@ -95,7 +95,7 @@ export default async function handler(
     });
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-2.5-pro',
       contents: generateCompleteCardPrompt(pokemonName.trim()),
     });
 
