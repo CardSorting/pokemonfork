@@ -18,7 +18,7 @@ export default function TestAuthPage() {
         id: user.id,
         email: user.primaryEmail,
         displayName: user.displayName,
-        username: user.username,
+        username: (user as any).username || 'N/A',
         profileImageUrl: user.profileImageUrl,
       });
     } else {

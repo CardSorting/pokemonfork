@@ -7,8 +7,8 @@ import Link from 'next/link';
 import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Routes from '@routes';
-import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
-import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
+import { CardDisplayWrapper } from '@components/CardDisplayWrapper/CardDisplayWrapper';
+import { CardData } from '@components/CardDisplayWrapper/types';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { useBoosterOpening } from './hooks/useBoosterOpening';
 import BoosterOpening from './components/BoosterOpening';
@@ -49,114 +49,11 @@ type GeneratedCard = {
   move2?: GeneratedMove | null;
 };
 
-// Add type for complete card data
-type CompleteCardData = {
-  id: number;
-  name: string;
-  type: string;
-  subtype?: string;
-  supertype: string;
-  rarity?: string;
-  hitpoints?: number;
-  isPublic?: boolean;
-  cardEditorState?: any;
-  imageData?: {
-    dataUrl?: string;
-    width?: number;
-    height?: number;
-    generated?: string[];
-    thumbs?: string[];
-  };
-  illustrator?: string;
-  description?: string;
-  dexStats?: string;
-  dexEntry?: string;
-  ability?: any;
-  moves?: any;
-  createdAt?: string;
-};
-
 const rarityLabelMap: Record<BoosterSlot, string> = {
   common: 'Common',
   uncommon: 'Uncommon',
   rare: 'Rare',
 };
-
-function useApplyCardToEditor() {
-  const options = useCardOptions();
-  const settersRef = useRef(options);
-
-  useEffect(() => {
-    settersRef.current = options;
-  }, [options]);
-
-  return useCallback((generated: GeneratedCard | undefined, imageDataUrl?: string | null) => {
-    console.log('applyCardToEditor called with:', { generated, imageDataUrl });
-    if (!generated) return;
-
-    const {
-      stateSetter,
-      setName,
-      setSubname,
-      setHitpoints,
-      setIllustrator,
-      setCardNumber,
-      setTotalInSet,
-      setDexStats,
-      setDexEntry,
-      setDescription,
-      setHasAbility,
-      setAbility,
-      setMove1,
-      setHasMove2,
-      setMove2,
-      setBackgroundImg,
-    } = settersRef.current;
-
-    if (generated.supertypeId) stateSetter('supertypeId')(generated.supertypeId);
-    if (generated.typeId) stateSetter('typeId')(generated.typeId);
-    if (generated.subtypeId != null) stateSetter('subtypeId')(generated.subtypeId || undefined);
-    if (generated.variationId != null) stateSetter('variationId')(generated.variationId || undefined);
-    if (generated.rarityId != null) stateSetter('rarityId')(generated.rarityId || undefined);
-    if (generated.weaknessTypeId != null) stateSetter('weaknessTypeId')(generated.weaknessTypeId || undefined);
-    if (generated.resistanceTypeId != null) stateSetter('resistanceTypeId')(generated.resistanceTypeId || undefined);
-
-    if (generated.name) setName(generated.name);
-    setSubname(generated.subname || undefined);
-    if (typeof generated.hitpoints === 'number') setHitpoints(generated.hitpoints);
-    if (typeof generated.retreatCost === 'number') stateSetter('retreatCost')(generated.retreatCost);
-    if (generated.illustrator) setIllustrator(generated.illustrator);
-    if (generated.cardNumber) setCardNumber(generated.cardNumber);
-    if (generated.totalInSet) setTotalInSet(generated.totalInSet);
-    if (generated.dexStats) setDexStats(generated.dexStats);
-    if (generated.dexEntry) setDexEntry(generated.dexEntry);
-    if (generated.description) setDescription(generated.description);
-
-    setHasAbility(!!generated?.hasAbility && !!generated?.ability);
-    if (generated.ability)
-      setAbility({ name: generated.ability.name, description: generated.ability.description } as any);
-    if (generated.move1)
-      setMove1({
-        name: generated.move1.name,
-        description: generated.move1.description,
-        damageAmount: generated.move1.damageAmount ?? '',
-        damageModifier: (generated.move1.damageModifier || undefined) as any,
-        energyCost: (generated.move1.energyCost || []) as any,
-      } as any);
-    const hasMove2 = !!generated?.hasMove2 && !!generated?.move2;
-    setHasMove2(hasMove2);
-    if (hasMove2 && generated.move2)
-      setMove2({
-        name: generated.move2.name,
-        description: generated.move2.description,
-        damageAmount: generated.move2.damageAmount ?? '',
-        damageModifier: (generated.move2.damageModifier || undefined) as any,
-        energyCost: (generated.move2.energyCost || []) as any,
-      } as any);
-
-    if (imageDataUrl) setBackgroundImg({ src: imageDataUrl });
-  }, []);
-}
 
 const BoosterClientPage: FC = () => {
   const params = useParams();
@@ -168,15 +65,8 @@ const BoosterClientPage: FC = () => {
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackText, setSnackText] = useState<string>('');
   const [releaseCountdown, setReleaseCountdown] = useState<string | null>(null);
-  const [completeCardData, setCompleteCardData] = useState<CompleteCardData | null>(null);
-  const applyCardToEditor = useApplyCardToEditor();
-  const cardOptions = useCardOptions();
-  const cardOptionsRef = useRef(cardOptions);
+  const [currentCardData, setCurrentCardData] = useState<CardData | null>(null);
   const appliedCountRef = useRef<number>(0);
-
-  useEffect(() => {
-    cardOptionsRef.current = cardOptions;
-  }, [cardOptions]);
 
   useEffect(() => {
     try {
@@ -199,34 +89,97 @@ const BoosterClientPage: FC = () => {
     } catch {}
   }, [history]);
 
+  const createCardDataFromGenerated = useCallback((generated: GeneratedCard, imageUrl?: string | null, cardId?: number): CardData => {
+    return {
+      id: cardId || Date.now(),
+      name: generated.name || '',
+      type: getTypeNameFromId(generated.typeId),
+      subtype: getSubtypeNameFromId(generated.subtypeId ?? undefined),
+      supertype: getSupertypeNameFromId(generated.supertypeId),
+      rarity: getRarityNameFromId(generated.rarityId ?? undefined),
+      hitpoints: generated.hitpoints,
+      illustrator: generated.illustrator || undefined,
+      description: generated.description || undefined,
+      dexStats: generated.dexStats,
+      dexEntry: generated.dexEntry,
+      ability: generated.ability,
+      moves: generated.move1 || generated.move2 ? [generated.move1, generated.move2].filter(Boolean) : undefined,
+      cardEditorState: {
+        name: generated.name || '',
+        subname: generated.subname || '',
+        backgroundImg: imageUrl ? { src: imageUrl } : undefined,
+        cardNumber: generated.cardNumber || '',
+        totalInSet: generated.totalInSet || '',
+        hitpoints: generated.hitpoints || '',
+        illustrator: generated.illustrator || '',
+        retreatCost: generated.retreatCost || 1,
+        dexStats: generated.dexStats || '',
+        dexEntry: generated.dexEntry || '',
+        description: generated.description || '',
+        hasAbility: !!generated?.hasAbility && !!generated?.ability,
+        ability: generated.ability ? { name: generated.ability.name, description: generated.ability.description } : { name: '', description: '' },
+        move1: generated.move1 ? { 
+          name: generated.move1.name, 
+          description: generated.move1.description, 
+          damageAmount: generated.move1.damageAmount ?? '', 
+          damageModifier: generated.move1.damageModifier || undefined, 
+          energyCost: generated.move1.energyCost || [] 
+        } : { name: '', description: '', damageAmount: '', energyCost: [] },
+        hasMove2: !!generated?.hasMove2 && !!generated?.move2,
+        move2: (!!generated?.hasMove2 && generated.move2) ? { 
+          name: generated.move2.name, 
+          description: generated.move2.description, 
+          damageAmount: generated.move2.damageAmount ?? '', 
+          damageModifier: generated.move2.damageModifier || undefined, 
+          energyCost: generated.move2.energyCost || [] 
+        } : { name: '', description: '', damageAmount: '', energyCost: [] },
+        baseSetId: 2,
+        supertypeId: generated.supertypeId || 1,
+        typeId: generated.typeId || 11,
+        subtypeId: generated.subtypeId || 1,
+        rarityId: generated.rarityId || 1,
+        variationId: generated.variationId,
+        weaknessTypeId: generated.weaknessTypeId,
+        resistanceTypeId: generated.resistanceTypeId,
+        setIconId: 1,
+        typeImgId: generated.typeId || 11,
+        rotationIconId: 1,
+        rarityIconId: generated.rarityId || 1,
+        weaknessAmount: 1,
+        resistanceAmount: 1,
+        prevolveName: '',
+        prevolveImgSrc: '',
+        customSetIconSrc: '',
+        customTypeImgSrc: '',
+        typeImgAmount: 1,
+        imgLayer1: undefined,
+        imgLayer2: undefined,
+      }
+    };
+  }, []);
+
   useEffect(() => {
     if (lastCard) {
       console.log('lastCard received:', lastCard);
-      console.log('lastCard structure:', {
-        rarity: lastCard.rarity,
-        pokemonName: lastCard.pokemonName,
-        card: lastCard.card,
-        image: lastCard.image,
-        createdCardId: lastCard.createdCardId
-      });
       appliedCountRef.current += 1;
-      // Since the API doesn't return a 'card' field, we need to construct the card data
-      // from the available fields and apply it to the editor
-      if (lastCard.pokemonName) {
-        console.log('Applying card data to editor:', {
+      
+      // Create card data from lastCard for CardDisplayWrapper
+      if (lastCard.pokemonName && lastCard.card) {
+        const cardData = createCardDataFromGenerated(lastCard.card, lastCard.image, lastCard.createdCardId);
+        setCurrentCardData(cardData);
+      } else if (lastCard.pokemonName) {
+        // Fallback for when only pokemonName is available
+        const fallbackCard: GeneratedCard = {
           name: lastCard.pokemonName,
-          image: lastCard.image
-        });
-        
-        // Update the card options directly
-        const { setName, setBackgroundImg } = cardOptions;
-        setName(lastCard.pokemonName);
-        if (lastCard.image) {
-          setBackgroundImg({ src: lastCard.image });
-        }
-      } else {
-        console.log('Warning: lastCard.pokemonName is undefined, skipping card application');
+          supertypeId: 1,
+          typeId: 11,
+          subtypeId: 1,
+          rarityId: 1,
+        };
+        const cardData = createCardDataFromGenerated(fallbackCard, lastCard.image, lastCard.createdCardId);
+        setCurrentCardData(cardData);
       }
+
       setHistory((prev) => [
         {
           index: appliedCountRef.current,
@@ -242,59 +195,16 @@ const BoosterClientPage: FC = () => {
       setSnackText(`${lastCard.pokemonName} • ${rarityLabelMap[lastCard.rarity]}`);
       setSnackOpen(true);
 
-      if (lastCard.createdCardId) {
+      // Update card in database if it was created
+      if (lastCard.createdCardId && lastCard.card) {
         setTimeout(async () => {
           try {
-            const generated = lastCard.card;
-            // Ensure we use the correct typeId and rarityId from the generated card
-            const finalTypeId = generated.typeId || cardOptionsRef.current.typeId;
-            const finalRarityId = generated.rarityId || cardOptionsRef.current.rarityId;
-            
-            const cardEditorState = {
-              name: generated.name || '',
-              subname: generated.subname || '',
-              backgroundImg: lastCard.image ? { src: lastCard.image } : cardOptionsRef.current.backgroundImg,
-              imgLayer1: cardOptionsRef.current.imgLayer1,
-              imgLayer2: cardOptionsRef.current.imgLayer2,
-              customSetIconSrc: cardOptionsRef.current.customSetIconSrc,
-              customTypeImgSrc: cardOptionsRef.current.customTypeImgSrc,
-              typeImgAmount: cardOptionsRef.current.typeImgAmount,
-              cardNumber: generated.cardNumber || '',
-              totalInSet: generated.totalInSet || '',
-              hitpoints: generated.hitpoints || '',
-              illustrator: generated.illustrator || '',
-              weaknessAmount: cardOptionsRef.current.weaknessAmount,
-              resistanceAmount: cardOptionsRef.current.resistanceAmount,
-              retreatCost: generated.retreatCost || cardOptionsRef.current.retreatCost,
-              prevolveName: cardOptionsRef.current.prevolveName,
-              prevolveImgSrc: cardOptionsRef.current.prevolveImgSrc,
-              dexStats: generated.dexStats || '',
-              dexEntry: generated.dexEntry || '',
-              description: generated.description || '',
-              hasAbility: !!generated?.hasAbility && !!generated?.ability,
-              ability: generated.ability ? { name: generated.ability.name, description: generated.ability.description } : { name: '', description: '' },
-              move1: generated.move1 ? { name: generated.move1.name, description: generated.move1.description, damageAmount: generated.move1.damageAmount ?? '', damageModifier: generated.move1.damageModifier || undefined, energyCost: generated.move1.energyCost || [] } : { name: '', description: '', damageAmount: '', energyCost: [] },
-              hasMove2: !!generated?.hasMove2 && !!generated?.move2,
-              move2: (!!generated?.hasMove2 && generated.move2) ? { name: generated.move2.name, description: generated.move2.description, damageAmount: generated.move2.damageAmount ?? '', damageModifier: generated.move2.damageModifier || undefined, energyCost: generated.move2.energyCost || [] } : { name: '', description: '', damageAmount: '', energyCost: [] },
-              baseSetId: cardOptionsRef.current.baseSetId,
-              supertypeId: generated.supertypeId || cardOptionsRef.current.supertypeId,
-              typeId: finalTypeId,
-              subtypeId: generated.subtypeId || cardOptionsRef.current.subtypeId,
-              rarityId: finalRarityId,
-              variationId: generated.variationId || cardOptionsRef.current.variationId,
-              weaknessTypeId: generated.weaknessTypeId || cardOptionsRef.current.weaknessTypeId,
-              resistanceTypeId: generated.resistanceTypeId || cardOptionsRef.current.resistanceTypeId,
-              setIconId: cardOptionsRef.current.setIconId,
-              typeImgId: finalTypeId, // Use the same type ID for the type image
-              rotationIconId: cardOptionsRef.current.rotationIconId,
-              rarityIconId: finalRarityId, // Use the rarity ID for the rarity icon
-            };
-
+            const cardData = createCardDataFromGenerated(lastCard.card, lastCard.image, lastCard.createdCardId);
             await fetch(`/api/cards/${lastCard.createdCardId}`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                cardEditorState: cardEditorState,
+                cardEditorState: cardData.cardEditorState,
               }),
             });
           } catch (e) {
@@ -303,17 +213,7 @@ const BoosterClientPage: FC = () => {
         }, 1500);
       }
     }
-  }, [lastCard, applyCardToEditor]);
-
-  // Debug card options state
-  useEffect(() => {
-    console.log('Card options state changed:', {
-      name: cardOptions.name,
-      typeId: cardOptions.typeId,
-      rarityId: cardOptions.rarityId,
-      backgroundImg: cardOptions.backgroundImg
-    });
-  }, [cardOptions.name, cardOptions.typeId, cardOptions.rarityId, cardOptions.backgroundImg]);
+  }, [lastCard, createCardDataFromGenerated]);
 
   const showCanvas = useMemo(() => history.length > 0, [history]);
   const lastRarity = useMemo(() => (history.length > 0 ? history[0].rarity : null), [history]);
@@ -477,7 +377,7 @@ const BoosterClientPage: FC = () => {
                   </Fade>
                 )}
 
-                {showCanvas && !isBusy ? (
+                {showCanvas && !isBusy && currentCardData ? (
                   <Zoom in={showCanvas && !isBusy} timeout={600}>
                     <Box sx={{ 
                       position: 'relative',
@@ -490,9 +390,12 @@ const BoosterClientPage: FC = () => {
                         maxWidth: 400,
                         aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
                       }}>
-                        <CardDisplay 
+                        <CardDisplayWrapper
+                          card={currentCardData}
+                          showFrame={true}
+                          width={400}
+                          aspectRatio={`${cardImgWidth}/${cardImgHeight}`}
                           key={`${lastCard?.createdCardId || 'no-card'}-${lastCard?.pokemonName || 'no-name'}`}
-                          showFrame={true} 
                         />
                       </Box>
                       {lastRarity === 'rare' && (
@@ -709,6 +612,34 @@ const BoosterClientPage: FC = () => {
   );
 };
 
+// Helper functions to convert IDs to names for CardDisplayWrapper
+const getTypeNameFromId = (typeId?: number): string => {
+  const typeMap: Record<number, string> = {
+    1: 'Grass', 2: 'Fire', 3: 'Water', 4: 'Lightning', 5: 'Psychic',
+    6: 'Fighting', 7: 'Dark', 8: 'Metal', 9: 'Dragon', 10: 'Fairy', 11: 'Colorless'
+  };
+  return typeMap[typeId || 11] || 'Colorless';
+};
+
+const getSupertypeNameFromId = (supertypeId?: number): string => {
+  return supertypeId === 2 ? 'Trainer' : supertypeId === 3 ? 'Energy' : 'Pokémon';
+};
+
+const getSubtypeNameFromId = (subtypeId?: number): string => {
+  const subtypeMap: Record<number, string> = {
+    1: 'Basic', 2: 'Stage 1', 3: 'Stage 2', 4: 'Baby', 5: 'Restored',
+    6: 'Level-Up', 7: 'MEGA', 8: 'BREAK', 9: 'GX', 10: 'TAG TEAM',
+    11: 'V', 12: 'VMAX', 13: 'VSTAR'
+  };
+  return subtypeMap[subtypeId || 1] || 'Basic';
+};
+
+const getRarityNameFromId = (rarityId?: number): string => {
+  const rarityMap: Record<number, string> = {
+    1: 'Common', 2: 'Rare Holo', 3: 'Rare Secret', 4: 'Rainbow',
+    5: 'Supporter Full Art', 6: 'Gold Star', 7: 'Gilded', 8: 'Character Rare'
+  };
+  return rarityMap[rarityId || 1] || 'Common';
+};
+
 export default BoosterClientPage;
-
-
