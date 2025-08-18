@@ -36,21 +36,29 @@ export interface RabbitMQJob {
 }
 
 export class RabbitMQNativeManager {
-  private channel: any = null;
-  private streamChannel: any = null;
   private isInitialized = false;
 
   async initialize() {
-    console.log('[RabbitMQ-Native] 🚀 Initializing RabbitMQ native queue system with advanced features');
+    console.log('[RabbitMQ-Native] 🚀 Initializing RabbitMQ native queue system with shared connections');
     
-    // Get main channel (already configured in amqp.ts)
-    this.channel = await getChannel();
+    // Don't create dedicated channels - use shared pool instead
+    // Channels will be retrieved on-demand to prevent multiplication
     
-    // Get dedicated stream channel for high-throughput monitoring
-    this.streamChannel = await getStreamChannel();
-
     this.isInitialized = true;
-    console.log('[RabbitMQ-Native] ✅ RabbitMQ native system initialized with DLX, Quorum Queues, Streams');
+    console.log('[RabbitMQ-Native] ✅ RabbitMQ native system initialized with shared channel pool');
+  }
+
+  private async getWorkChannel() {
+    // Use pooled channel for job submissions to reduce channel count
+    return await getPooledChannel();
+  }
+
+  private async getStreamChannel() {
+    // Only create stream channel when metrics are enabled
+    if (process.env.ENABLE_METRICS_QUEUE !== 'true') {
+      return null;
+    }
+    return await getStreamChannel();
   }
 
   async submitJob(job: Omit<RabbitMQJob, 'timestamp'>): Promise<boolean> {
@@ -107,7 +115,8 @@ export class RabbitMQNativeManager {
           messageOptions.expiration = '300000'; // 5 minutes for CloudAMQP
         }
 
-        this.channel.publish(
+        const channel = await this.getWorkChannel();
+        channel.publish(
           EXCHANGES.BOOSTER_WORK,
           routingKey,
           message,
@@ -244,8 +253,9 @@ export class RabbitMQNativeManager {
     };
 
     // Publish with confirm for guaranteed delivery
-    return new Promise((resolve, reject) => {
-      this.channel.publish(
+    return new Promise(async (resolve, reject) => {
+      const channel = await this.getWorkChannel();
+      channel.publish(
         EXCHANGES.BOOSTER_RESULTS,
         routingKey,
         Buffer.from(JSON.stringify(resultMessage)),
@@ -284,10 +294,11 @@ export class RabbitMQNativeManager {
       return;
     }
     
-    if (!this.streamChannel) return;
+    const streamChannel = await this.getStreamChannel();
+    if (!streamChannel) return;
 
     try {
-      this.streamChannel.publish(
+      streamChannel.publish(
         EXCHANGES.BOOSTER_STREAM,
         'metrics.job',
         Buffer.from(JSON.stringify({
@@ -321,10 +332,11 @@ export class RabbitMQNativeManager {
         'booster.subtask.images'
       ];
 
+      const channel = await this.getWorkChannel();
       const queueStats = await Promise.all(
         queueNames.map(async (name) => {
           try {
-            const info = await this.channel.checkQueue(name);
+            const info = await channel.checkQueue(name);
             return {
               name,
               messages: info.messageCount,

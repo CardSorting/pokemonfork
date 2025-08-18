@@ -15,6 +15,12 @@ export const QUEUES = {
 
 export const BOOSTER_QUEUE_NAME = QUEUES.BOOSTER_JOBS; // Backwards compatibility
 
+// Global connection tracking to prevent multiple instances
+const GLOBAL_CONNECTION_KEY = 'amqp_connection_singleton';
+declare global {
+  var __amqp_singleton: ConnectionState | undefined;
+}
+
 // Connection state management
 interface ConnectionState {
   connection: any;
@@ -24,16 +30,22 @@ interface ConnectionState {
   lastConnectAttempt: number;
   consecutiveFailures: number;
   healthCheckInterval?: NodeJS.Timeout;
+  instanceId: string;
 }
 
-let connectionState: ConnectionState = {
+// Use global singleton to prevent multiple connections across modules
+let connectionState: ConnectionState = global.__amqp_singleton || {
   connection: null,
   channel: null,
   isConnecting: false,
   isReconnecting: false,
   lastConnectAttempt: 0,
-  consecutiveFailures: 0
+  consecutiveFailures: 0,
+  instanceId: `${process.pid}_${Date.now()}`
 };
+
+// Store in global to persist across imports
+global.__amqp_singleton = connectionState;
 
 // Connection configuration
 const CONNECTION_CONFIG = {
@@ -199,6 +211,7 @@ function shouldAttemptConnection(): boolean {
 
 export async function getConnection(): Promise<any> {
   if (connectionState.connection) {
+    console.log(`[AMQP] ♻️  Reusing existing connection (instance: ${connectionState.instanceId})`);
     return connectionState.connection;
   }
   
@@ -256,7 +269,7 @@ export async function getConnection(): Promise<any> {
         );
         
         connectionState.connection = await Promise.race([connectionPromise, timeoutPromise]);
-        console.log('[AMQP] ✅ Successfully connected to RabbitMQ');
+        console.log(`[AMQP] ✅ Successfully connected to RabbitMQ (instance: ${connectionState.instanceId})`);
         connectionState.consecutiveFailures = 0;
         connectionState.isConnecting = false;
         
@@ -807,7 +820,7 @@ export async function getPooledChannel(): Promise<any> {
           
           channelPool.channels.push(pooledChannel);
         }
-        console.log(`[AMQP] ✅ Channel pool initialized with ${channelPool.maxChannels} channels${isCloudAMQP ? ' (CloudAMQP optimized)' : ''}`);
+        console.log(`[AMQP] ✅ Channel pool initialized with ${channelPool.maxChannels} channels${isCloudAMQP ? ' (CloudAMQP optimized)' : ''} (instance: ${connectionState.instanceId})`);
       }
     } finally {
       isInitializingPool = false;

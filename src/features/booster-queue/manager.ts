@@ -1,4 +1,4 @@
-import { getChannel, BOOSTER_QUEUE_NAME, getConnection } from './amqp';
+import { getPooledChannel, BOOSTER_QUEUE_NAME, getConnection } from './amqp';
 import { getRabbitMQNativeManager, type RabbitMQJob } from './rabbitmq-native';
 
 export type Job = {
@@ -99,7 +99,7 @@ export async function getQueueStats(): Promise<QueueStats> {
 
 export async function purgeQueue(): Promise<number> {
   try {
-    const channel = await getChannel();
+    const channel = await getPooledChannel();
     const result = await channel.purgeQueue(BOOSTER_QUEUE_NAME);
     console.log(`[Manager] Purged ${result.messageCount} messages from queue.`);
     return result.messageCount;
