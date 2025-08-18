@@ -73,9 +73,11 @@ function selectCoherentElements(
   ];  
 
   const atmospheres = [
-    'mystical and awe-inspiring', 'tense and dramatic',
-    'grand and legendary', 'dreamlike but intense',
-    'cinematic and world-shaking'
+    'mystical and awe-inspiring',
+    'tense and dramatic',
+    'grand and legendary',
+    'dreamlike and surreal',
+    'bright and energetic'
   ];
 
   const cameras = [
@@ -86,11 +88,11 @@ function selectCoherentElements(
   ];
 
   const lightings = [
-    'ethereal glow from behind',
-    'dramatic contrast of light and shadow',
-    'radiance of elemental sparks',
-    'celestial beams piercing through clouds',
-    'glowing embers illuminating the scene'
+    'soft glowing light',
+    'dramatic shadows',
+    'radiant energy glow',
+    'sunlight shining through clouds',
+    'subtle aura lighting'
   ];
 
   const emotions = [
