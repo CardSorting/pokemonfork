@@ -50,23 +50,35 @@ export class RabbitMQNativeWorker {
       
       console.log(`[Worker:${this.config.workerId}] 📊 Per-consumer prefetch set to ${this.config.concurrency} (enhanced fair dispatch)`);
 
-      // Start consuming from each assigned queue
+      // Start consuming from each assigned queue with enhanced error handling
       for (const queueName of this.config.queues) {
-        const { consumerTag } = await this.channel.consume(
-          queueName,
-          (msg) => this.handleMessage(msg),
-          {
-            noAck: false, // Manual acknowledgment for reliability
-            consumerTag: `${this.config.workerId}_${queueName}`,
-            exclusive: false, // Allow multiple consumers on same queue
-            arguments: {
-              'x-consumer-timeout': 300000 // 5 minute consumer timeout
+        try {
+          // Verify queue exists before consuming
+          await this.channel.checkQueue(queueName);
+          
+          const result = await this.channel.consume(
+            queueName,
+            (msg) => this.handleMessage(msg),
+            {
+              noAck: false, // Manual acknowledgment for reliability
+              consumerTag: `${this.config.workerId}_${queueName}`,
+              exclusive: false, // Allow multiple consumers on same queue
+              arguments: {
+                'x-consumer-timeout': 300000 // 5 minute consumer timeout
+              }
             }
+          );
+          
+          if (result && result.consumerTag) {
+            this.consumerTags.push(result.consumerTag);
+            console.log(`[Worker:${this.config.workerId}] 📡 Successfully consuming from ${queueName} with tag: ${result.consumerTag}`);
+          } else {
+            console.error(`[Worker:${this.config.workerId}] ❌ Failed to get consumer tag for ${queueName}`);
           }
-        );
-        
-        this.consumerTags.push(consumerTag);
-        console.log(`[Worker:${this.config.workerId}] 📡 Consuming from ${queueName} (Quorum Queue)`);
+        } catch (error) {
+          console.error(`[Worker:${this.config.workerId}] ❌ Failed to consume from ${queueName}:`, error);
+          throw error;
+        }
       }
 
       console.log(`[Worker:${this.config.workerId}] ✅ Worker started with DLX, Quorum Queues, advanced prefetch`);
@@ -270,25 +282,25 @@ export class RabbitMQWorkerPool {
   async initialize() {
     console.log('[RabbitMQ-WorkerPool] 🚀 Initializing RabbitMQ native worker pool');
 
-    // Create a minimal, efficient set of workers to prevent channel duplication
+    // Create workers with dedicated channels for proper consumer isolation
     const workerConfigs: WorkerConfig[] = [
       {
         workerId: 'main_worker',
         queues: ['booster.jobs'], // Full jobs
         concurrency: 2,
-        usePooledChannel: true // Use shared pool to reduce channels
+        usePooledChannel: false // Dedicated channel for consumer isolation
       },
       {
         workerId: 'subtask_worker', 
         queues: ['booster.subtask.names', 'booster.subtask.cards'], // Combined subtasks
         concurrency: 3,
-        usePooledChannel: true // Use shared pool
+        usePooledChannel: false // Dedicated channel for consumer isolation
       },
       {
         workerId: 'image_worker',
         queues: ['booster.subtask.images'], // Image generation only
         concurrency: 1,
-        usePooledChannel: true // Use shared pool instead of dedicated
+        usePooledChannel: false // Dedicated channel for consumer isolation
       }
     ];
 

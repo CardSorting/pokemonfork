@@ -94,58 +94,55 @@ export class RabbitMQNativeManager {
         console.warn(`[RabbitMQ-Native] ⚠️  Message size ${message.length} bytes exceeds CloudAMQP recommended limit for job ${job.id}`);
       }
 
-      // Publish with confirm - guaranteed delivery with RabbitMQ's publisher confirms
-      const published = await new Promise<boolean>(async (resolve, reject) => {
-        const messageOptions: any = {
-          persistent: true,
-          priority: Math.min(job.priority, isCloudAMQP ? 5 : 10), // CloudAMQP supports max 5 priority levels
-          messageId: `${job.id}_${job.type}_${Date.now()}`,
-          correlationId: job.correlationId || `job_${job.id}`,
-          timestamp: Date.now(),
-          deliveryMode: 2,
-          headers: {
-            'x-retry-count': 0,
-            'x-job-type': job.type,
-            'x-submitted-at': new Date().toISOString()
-          }
-        };
-
-        // Add expiration for CloudAMQP to prevent queue buildup
-        if (isCloudAMQP) {
-          messageOptions.expiration = '300000'; // 5 minutes for CloudAMQP
+      // Publish with simpler approach - CloudAMQP may not support publisher confirms reliably
+      const messageOptions: any = {
+        persistent: true,
+        priority: Math.min(job.priority, isCloudAMQP ? 5 : 10), // CloudAMQP supports max 5 priority levels
+        messageId: `${job.id}_${job.type}_${Date.now()}`,
+        correlationId: job.correlationId || `job_${job.id}`,
+        timestamp: Date.now(),
+        deliveryMode: 2,
+        headers: {
+          'x-retry-count': 0,
+          'x-job-type': job.type,
+          'x-submitted-at': new Date().toISOString()
         }
+      };
 
-        const channel = await this.getWorkChannel();
-        channel.publish(
-          EXCHANGES.BOOSTER_WORK,
-          routingKey,
-          message,
-          messageOptions,
-          (err: Error | null) => {
-            if (err) {
-              console.error(`[RabbitMQ-Native] ❌ Publish confirmation failed for job ${job.id}:`, err);
-              reject(err);
-            } else {
-              resolve(true);
-            }
-          }
-        );
-      });
-
-      console.log(`[RabbitMQ-Native] ✅ Job ${job.id} (${job.type}) confirmed with priority ${Math.min(job.priority, isCloudAMQP ? 5 : 10)}${isCloudAMQP ? ' (CloudAMQP optimized)' : ''}`);
-      
-      // Send metrics to stream for real-time monitoring (skip if CloudAMQP to reduce load)
-      if (!isCloudAMQP) {
-        await this.publishMetrics({
-          event: 'job_submitted',
-          jobId: job.id,
-          jobType: job.type,
-          priority: job.priority,
-          timestamp: new Date().toISOString()
-        });
+      // Add expiration for CloudAMQP to prevent queue buildup
+      if (isCloudAMQP) {
+        messageOptions.expiration = '300000'; // 5 minutes for CloudAMQP
       }
+
+      const channel = await this.getWorkChannel();
       
-      return published;
+      // Use basic publish for CloudAMQP compatibility
+      const published = channel.publish(
+        EXCHANGES.BOOSTER_WORK,
+        routingKey,
+        message,
+        messageOptions
+      );
+
+      if (published) {
+        console.log(`[RabbitMQ-Native] ✅ Job ${job.id} (${job.type}) published with priority ${Math.min(job.priority, isCloudAMQP ? 5 : 10)}${isCloudAMQP ? ' (CloudAMQP optimized)' : ''}`);
+        
+        // Send metrics to stream for real-time monitoring (skip if CloudAMQP to reduce load)
+        if (!isCloudAMQP) {
+          await this.publishMetrics({
+            event: 'job_submitted',
+            jobId: job.id,
+            jobType: job.type,
+            priority: job.priority,
+            timestamp: new Date().toISOString()
+          });
+        }
+        
+        return true;
+      } else {
+        console.error(`[RabbitMQ-Native] ❌ Failed to publish job ${job.id}`);
+        return false;
+      }
     } catch (error) {
       console.error(`[RabbitMQ-Native] ❌ Failed to submit job ${job.id}:`, error);
       return false;
@@ -252,10 +249,10 @@ export class RabbitMQNativeManager {
       timestamp: new Date().toISOString()
     };
 
-    // Publish with confirm for guaranteed delivery
-    return new Promise(async (resolve, reject) => {
+    // Publish result with simpler approach for CloudAMQP compatibility
+    try {
       const channel = await this.getWorkChannel();
-      channel.publish(
+      const published = channel.publish(
         EXCHANGES.BOOSTER_RESULTS,
         routingKey,
         Buffer.from(JSON.stringify(resultMessage)),
@@ -266,25 +263,27 @@ export class RabbitMQNativeManager {
             'x-result-type': success ? 'success' : 'failure',
             'x-completed-at': new Date().toISOString()
           }
-        },
-        (err: Error | null) => {
-          if (err) {
-            console.error(`[RabbitMQ-Native] ❌ Result publish failed for job ${jobId}:`, err);
-            reject(err);
-          } else {
-            // Send completion metrics to stream
-            this.publishMetrics({
-              event: success ? 'job_completed' : 'job_failed',
-              jobId,
-              success,
-              error: error || null,
-              timestamp: new Date().toISOString()
-            }).catch(console.error);
-            resolve();
-          }
         }
       );
-    });
+
+      if (published) {
+        // Send completion metrics to stream
+        await this.publishMetrics({
+          event: success ? 'job_completed' : 'job_failed',
+          jobId,
+          success,
+          error: error || null,
+          timestamp: new Date().toISOString()
+        }).catch(console.error);
+        
+        console.log(`[RabbitMQ-Native] ✅ Result published for job ${jobId}`);
+      } else {
+        console.error(`[RabbitMQ-Native] ❌ Failed to publish result for job ${jobId}`);
+      }
+    } catch (err) {
+      console.error(`[RabbitMQ-Native] ❌ Result publish failed for job ${jobId}:`, err);
+      throw err;
+    }
   }
 
   // High-throughput metrics publishing to stream
