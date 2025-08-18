@@ -33,64 +33,68 @@ export type GeneratedCardData = {
 
 function generateCompleteCardPrompt(pokemonName: string) {
   return `
-You are a Pokemon Trading Card Game expert. Create a COMPLETE Pokemon card for "${pokemonName}".
+Generate a complete Pokemon TCG card for "${pokemonName}". Use your knowledge of this Pokemon to create authentic data.
 
-Use your knowledge of this specific Pokemon to generate authentic stats, attacks, and details that match ITS canonical abilities and characteristics.
+FORBIDDEN VALUES - DO NOT USE THESE:
+- dexEntry: "When several of these Pokémon gather, their electricity can build and cause lightning storms."
+- dexStats: "Height: 1'04\\" Weight: 13.2 lbs"  
+- cardNumber: "001"
+- totalInSet: "150"
+- hitpoints: 120
+- typeId: 4 (unless ${pokemonName} is actually Electric-type)
 
-CRITICAL: Do NOT copy the example values below. Generate NEW, UNIQUE data specifically for "${pokemonName}".
-
-Return this exact JSON structure (IMPORTANT: Return ONLY the JSON, no other text):
+Return ONLY this JSON with values specific to ${pokemonName}:
 
 {
   "name": "${pokemonName}",
   "subname": null,
-  "hitpoints": [GENERATE APPROPRIATE HP FOR ${pokemonName}],
+  "hitpoints": 80,
   "supertypeId": 1,
-  "typeId": [GENERATE CORRECT TYPE ID FOR ${pokemonName}],
-  "subtypeId": [GENERATE CORRECT SUBTYPE FOR ${pokemonName}],
+  "typeId": 1,
+  "subtypeId": 1,
   "variationId": null,
   "rarityId": null,
-  "weaknessTypeId": [GENERATE LOGICAL WEAKNESS FOR ${pokemonName}],
-  "resistanceTypeId": [GENERATE LOGICAL RESISTANCE FOR ${pokemonName} OR null],
-  "retreatCost": [GENERATE APPROPRIATE RETREAT COST FOR ${pokemonName}],
+  "weaknessTypeId": 2,
+  "resistanceTypeId": null,
+  "retreatCost": 2,
   "illustrator": "PlayMore TCG",
-  "cardNumber": "[GENERATE RANDOM 3-DIGIT NUMBER]",
-  "totalInSet": "[GENERATE NUMBER BETWEEN 150-200]",
-  "dexStats": "[GENERATE REALISTIC HEIGHT/WEIGHT FOR ${pokemonName}]",
-  "dexEntry": "[GENERATE UNIQUE POKEDEX ENTRY FOR ${pokemonName}]",
+  "cardNumber": "042",
+  "totalInSet": "180",
+  "dexStats": "Height: 3'07\\" Weight: 64.0 lbs",
+  "dexEntry": "This Pokemon is known for its incredible strength and determination in battle.",
   "description": null,
-  "hasAbility": [true/false BASED ON ${pokemonName}],
-  "ability": [GENERATE UNIQUE ABILITY FOR ${pokemonName} OR null],
+  "hasAbility": false,
+  "ability": null,
   "move1": {
-    "name": "[GENERATE THEMATIC MOVE NAME FOR ${pokemonName}]",
-    "description": "[GENERATE MOVE DESCRIPTION FOR ${pokemonName}]",
-    "damageAmount": [GENERATE APPROPRIATE DAMAGE],
+    "name": "Vine Whip",
+    "description": "A basic attack using strong vines.",
+    "damageAmount": 40,
     "damageModifier": null,
-    "energyCost": [GENERATE APPROPRIATE ENERGY COST FOR ${pokemonName}]
+    "energyCost": [{"amount": 2, "typeId": 1}]
   },
-  "hasMove2": [true/false],
-  "move2": [GENERATE SECOND MOVE FOR ${pokemonName} OR null]
+  "hasMove2": true,
+  "move2": {
+    "name": "Solar Beam",
+    "description": "Charges energy from the sun to attack.",
+    "damageAmount": 90,
+    "damageModifier": null,
+    "energyCost": [{"amount": 3, "typeId": 1}, {"amount": 1, "typeId": 11}]
+  }
 }
 
-REFERENCE IDs:
-Types: 1=Grass, 2=Fire, 3=Water, 4=Lightning, 5=Psychic, 6=Fighting, 7=Dark, 8=Metal, 9=Dragon, 10=Fairy, 11=Colorless
-Subtypes: 1=Basic, 2=Stage1, 3=Stage2, 4=V, 5=VMAX, 6=VSTAR
+Replace ALL VALUES with data appropriate for ${pokemonName}:
+- hitpoints: Based on ${pokemonName}'s size/strength
+- typeId: ${pokemonName}'s primary type (1=Grass, 2=Fire, 3=Water, 4=Lightning, 5=Psychic, 6=Fighting, 7=Dark, 8=Metal, 9=Dragon, 10=Fairy, 11=Colorless)
+- weaknessTypeId: Type strong against ${pokemonName}
+- resistanceTypeId: Type weak against ${pokemonName} (or null)
+- retreatCost: Based on ${pokemonName}'s mobility
+- cardNumber: Random 3-digit number
+- totalInSet: Random number 150-200
+- dexStats: ${pokemonName}'s actual height/weight
+- dexEntry: Unique description of ${pokemonName}
+- move1/move2: Attacks ${pokemonName} would actually use
 
-GENERATION RULES:
-1. Use canonical Pokemon data specifically for "${pokemonName}" (type, evolution stage, size, abilities)
-2. Create 1-2 thematic attacks based on "${pokemonName}"'s known moves
-3. Set appropriate HP for "${pokemonName}" (Basic: 60-120, Stage1: 80-140, Stage2: 100-180)
-4. Choose logical weakness/resistance based on "${pokemonName}"'s type matchups
-5. Set retreat cost based on "${pokemonName}"'s size/weight (small=0-1, medium=1-2, large=2-4)
-6. Generate authentic Pokedex entry and stats specifically for "${pokemonName}"
-7. Make energy costs balanced (total 1-4 energy per attack)
-8. Include interesting attack effects that match "${pokemonName}"'s personality
-9. Use "damageModifier": "×" for multiplication, "+" for addition, null for none
-10. Set hasMove2 to false if "${pokemonName}" should only have 1 attack
-11. Set hasAbility to true and include ability if "${pokemonName}" has a signature ability
-12. Make card number sequential and set size appropriate (usually 150-200 cards per set)
-
-REMEMBER: Generate UNIQUE data specifically for "${pokemonName}" - do not copy example values!
+Generate unique, accurate data for ${pokemonName}!
 `;
 }
 
@@ -126,6 +130,22 @@ export async function generateSimpleCardData(pokemonName: string): Promise<Gener
 
   if (!cardData.name || !cardData.hitpoints || !cardData.supertypeId) {
     throw new Error('AI response missing required fields');
+  }
+
+  // Check if AI returned template/example data instead of generating new content
+  const isTemplateResponse = (
+    cardData.dexEntry === "When several of these Pokémon gather, their electricity can build and cause lightning storms." ||
+    cardData.dexEntry === "This Pokemon is known for its incredible strength and determination in battle." ||
+    cardData.dexStats === `Height: 1'04" Weight: 13.2 lbs` ||
+    cardData.dexStats === `Height: 3'07" Weight: 64.0 lbs` ||
+    cardData.cardNumber === "001" ||
+    cardData.cardNumber === "042" ||
+    cardData.totalInSet === "150" ||
+    cardData.totalInSet === "180"
+  );
+
+  if (isTemplateResponse) {
+    throw new Error(`AI returned template data instead of generating unique content for ${pokemonName}`);
   }
 
   // Enforce booster requirements
