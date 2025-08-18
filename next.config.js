@@ -5,6 +5,9 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   serverExternalPackages: ['@neondatabase/serverless'],
+  experimental: {
+    serverHostname: '0.0.0.0',
+  },
 };
 
 // Only use bundle analyzer if available and enabled
