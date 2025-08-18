@@ -8,7 +8,7 @@ import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Routes from '@routes';
 import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
-import { CardDisplayWrapper } from '@components/CardDisplayWrapper';
+import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { useBoosterOpening } from './hooks/useBoosterOpening';
 import BoosterOpening from './components/BoosterOpening';
@@ -202,8 +202,19 @@ const BoosterClientPage: FC = () => {
   useEffect(() => {
     if (lastCard) {
       console.log('lastCard received:', lastCard);
+      console.log('lastCard structure:', {
+        rarity: lastCard.rarity,
+        pokemonName: lastCard.pokemonName,
+        card: lastCard.card,
+        image: lastCard.image,
+        createdCardId: lastCard.createdCardId
+      });
       appliedCountRef.current += 1;
-      applyCardToEditor(lastCard.card, lastCard.image);
+      if (lastCard.card) {
+        applyCardToEditor(lastCard.card, lastCard.image);
+      } else {
+        console.log('Warning: lastCard.card is undefined, skipping applyCardToEditor');
+      }
       setHistory((prev) => [
         {
           index: appliedCountRef.current,
@@ -467,47 +478,10 @@ const BoosterClientPage: FC = () => {
                         maxWidth: 400,
                         aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
                       }}>
-                        {lastCard ? (
-                          <CardDisplayWrapper 
-                            card={{
-                              id: lastCard.createdCardId,
-                              name: lastCard.card.name || lastCard.pokemonName,
-                              type: 'Pokémon',
-                              supertype: 'Pokémon',
-                              rarity: lastCard.rarity === 'rare' ? 'Character Rare' : lastCard.rarity === 'uncommon' ? 'Uncommon' : 'Common',
-                              hitpoints: lastCard.card.hitpoints,
-                              isPublic: true,
-                              cardEditorState: {
-                                name: lastCard.card.name || lastCard.pokemonName,
-                                typeId: lastCard.card.typeId || 1,
-                                rarityId: lastCard.card.rarityId || (lastCard.rarity === 'rare' ? 8 : 1),
-                                backgroundImg: lastCard.image ? { src: lastCard.image } : null,
-                              },
-                              imageData: lastCard.image ? {
-                                generated: [lastCard.image],
-                                thumbs: [lastCard.image],
-                              } : undefined,
-                            }}
-                            showFrame={true}
-                            disableParallax={true}
-                          />
-                        ) : (
-                          <Box
-                            sx={{
-                              width: '100%',
-                              height: '100%',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              backgroundColor: '#f0f0f0',
-                              borderRadius: 2,
-                              color: '#666',
-                              fontSize: '0.875rem'
-                            }}
-                          >
-                            No card data
-                          </Box>
-                        )}
+                        <CardDisplay 
+                          key={`${lastCard?.createdCardId || 'no-card'}-${lastCard?.pokemonName || 'no-name'}`}
+                          showFrame={true} 
+                        />
                       </Box>
                       {lastRarity === 'rare' && (
                         <Zoom in={lastRarity === 'rare'} timeout={800}>

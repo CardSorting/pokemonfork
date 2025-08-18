@@ -39,6 +39,8 @@ export async function GET(
 
     const { status, result, error } = job[0];
 
+    console.log('API response for job', jobId, ':', { status, result, error });
+
     return NextResponse.json({
       status,
       card: result,
