@@ -79,10 +79,10 @@ function selectCoherentElements(
   ];
 
   const cameras = [
-    'low-angle heroic perspective',
-    'dramatic close-up with blurred background motion',
-    'wide shot showing epic scale',
-    'dynamic mid-action freeze frame'
+    'straight-on centered view',
+    'slight low angle for emphasis',
+    'dynamic side profile',
+    'close-up focused on intensity'
   ];
 
   const lightings = [
@@ -116,11 +116,10 @@ function selectCoherentElements(
   ];
 
   const compositions = [
-    'iconic centered framing for maximum impact',
-    'dynamic diagonal lines adding motion',
-    'rule-of-thirds dramatic balance',
-    'wide composition showcasing scale',
-    'tight cinematic focus on intensity'
+    'iconic centered framing',
+    'balanced rule-of-thirds layout',
+    'slight diagonal tilt for motion',
+    'clean wide shot to show presence'
   ];
 
   const textures = [
