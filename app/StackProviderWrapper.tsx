@@ -14,10 +14,18 @@ export default function StackProviderWrapper({ children }: StackProviderWrapperP
 
   useEffect(() => {
     try {
+      console.log('Stack Auth env vars:', {
+        projectId: process.env.NEXT_PUBLIC_STACK_PROJECT_ID,
+        publishableClientKey: process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY ? '***' : undefined
+      });
       const stackApp = getStackClientApp();
       setApp(stackApp);
     } catch (error) {
       console.error('Failed to initialize Stack Auth:', error);
+      console.error('Environment variables available:', {
+        projectId: process.env.NEXT_PUBLIC_STACK_PROJECT_ID,
+        publishableClientKey: process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY ? 'present' : 'missing'
+      });
     } finally {
       setIsLoading(false);
     }
