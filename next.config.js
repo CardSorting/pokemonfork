@@ -8,6 +8,12 @@ const nextConfig = {
   experimental: {
     serverHostname: '0.0.0.0',
   },
+  webpack: (config) => {
+    config.ignoreWarnings = [
+      { module: /node_modules\/replicate\/lib\/util\.js/ },
+    ];
+    return config;
+  },
 };
 
 // Only use bundle analyzer if available and enabled
