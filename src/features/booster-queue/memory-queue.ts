@@ -179,23 +179,35 @@ class MemoryQueue extends EventEmitter {
   }
 }
 
-// Singleton instance
-let queueInstance: MemoryQueue | null = null;
-let instanceId: string | null = null;
+// Global singleton instance - ensure it's truly shared across all contexts
+declare global {
+  var __memoryQueueInstance: MemoryQueue | null;
+  var __memoryQueueInstanceId: string | null;
+}
 
 export function getMemoryQueue(): MemoryQueue {
-  if (!queueInstance) {
-    queueInstance = new MemoryQueue();
-    instanceId = `queue-${Date.now()}`;
-    console.log(`[MemoryQueue] Initialized new memory queue instance (ID: ${instanceId})`);
+  if (!global.__memoryQueueInstance) {
+    global.__memoryQueueInstance = new MemoryQueue();
+    global.__memoryQueueInstanceId = `queue-${Date.now()}`;
+    console.log(`[MemoryQueue] Initialized new memory queue instance (ID: ${global.__memoryQueueInstanceId})`);
   }
-  console.log(`[MemoryQueue] Returning queue instance (ID: ${instanceId}), queue size: ${queueInstance?.getQueueSize() || 0}`);
-  return queueInstance;
+  console.log(`[MemoryQueue] Returning queue instance (ID: ${global.__memoryQueueInstanceId}), queue size: ${global.__memoryQueueInstance?.getQueueSize() || 0}`);
+  return global.__memoryQueueInstance;
+}
+
+// Force reset the queue instance (for testing)
+export function resetMemoryQueueInstance(): void {
+  if (global.__memoryQueueInstance) {
+    console.log(`[MemoryQueue] Resetting queue instance (ID: ${global.__memoryQueueInstanceId})`);
+    global.__memoryQueueInstance = null;
+    global.__memoryQueueInstanceId = null;
+  }
 }
 
 export async function resetMemoryQueue(): Promise<void> {
-  if (queueInstance) {
-    await queueInstance.shutdown();
-    queueInstance = null;
+  if (global.__memoryQueueInstance) {
+    await global.__memoryQueueInstance.shutdown();
+    global.__memoryQueueInstance = null;
+    global.__memoryQueueInstanceId = null;
   }
 }
