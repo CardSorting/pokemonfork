@@ -32,7 +32,6 @@ const artistStyles: string[] = [
 ];
 
 const artStyleDirectives = [
-  'official Pokémon TCG art style',
   'vivid storytelling composition',
   'sharp character clarity with painterly backgrounds',
   'immersive cinematic perspective',
