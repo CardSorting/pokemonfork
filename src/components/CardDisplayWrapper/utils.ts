@@ -68,7 +68,7 @@ export const generateCardState = (card: CardData) => {
       subtypeId: getSubtypeIdFromName(normalizedCard.subtype),
       rarityId: getRarityIdFromName(normalizedCard.rarity),
       rarityIconId: getRarityIdFromName(normalizedCard.rarity),
-      baseSetId: 2,
+      baseSetId: 1, // Sword & Shield
       totalInSet: 100,
       cardNumber: '1',
       illustrator: normalizedCard.illustrator || 'Unknown',

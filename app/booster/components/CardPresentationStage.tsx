@@ -232,7 +232,7 @@ const CardPresentationStage: FC<CardPresentationStageProps> = ({
         sx={{
           position: 'relative',
           width: { xs: 280, sm: 350, md: width },
-          maxWidth: width,
+          maxWidth: '100%',
           aspectRatio,
           zIndex: 10,
           animation: animationPhase === 'emerging' ? `${cardEmergence} 1s ease-out` : 'none',
@@ -258,7 +258,7 @@ const CardPresentationStage: FC<CardPresentationStageProps> = ({
         <CardDisplayWrapper
           card={card}
           showFrame={true}
-          width={width}
+          width={{ xs: 280, sm: 320, md: width }}
           aspectRatio={aspectRatio}
         />
 

@@ -43,7 +43,7 @@ export interface CardDisplayWrapperProps {
   card: CardData;
   showFrame?: boolean;
   disableParallax?: boolean;
-  width?: number;
+  width?: number | { xs?: number; sm?: number; md?: number; lg?: number; xl?: number };
   height?: number;
   aspectRatio?: string;
   enableLazyLoading?: boolean;

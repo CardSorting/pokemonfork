@@ -163,9 +163,11 @@ function typeDescription(typeId: number): string {
     4: 'an Electric-type',
     5: 'a Psychic-type',
     6: 'a Fighting-type',
+    7: 'a Dark-type',
     8: 'a Metal-type',
-    9: 'a Fairy-type',
-    10: 'a Dragon-type'
+    9: 'a Dragon-type',
+    10: 'a Fairy-type',
+    11: 'a Colorless-type'
   };
   return map[typeId] || 'of mysterious typing';
 }

@@ -29,8 +29,8 @@ export const CardDisplayWrapper = ({
     <Box
       className={className}
       sx={{
-        width,
-        maxWidth: width,
+        width: typeof width === 'object' ? width : width,
+        maxWidth: typeof width === 'object' ? '100%' : width,
         aspectRatio: height ? 'auto' : aspectRatio,
         height,
         position: 'relative',

@@ -136,7 +136,7 @@ const BoosterClientPage: FC = () => {
           damageModifier: generated.move2.damageModifier || undefined, 
           energyCost: generated.move2.energyCost || [] 
         } : { name: '', description: '', damageAmount: '', energyCost: [] },
-        baseSetId: 2,
+        baseSetId: 1, // Sword & Shield
         supertypeId: generated.supertypeId || 1,
         typeId: generated.typeId || 11,
         subtypeId: generated.subtypeId || 1,
@@ -175,9 +175,9 @@ const BoosterClientPage: FC = () => {
         const fallbackCard: GeneratedCard = {
           name: lastCard.pokemonName,
           supertypeId: 1,
-          typeId: 11,
+          typeId: lastCard.cardEditorState?.typeId || 11, // Use cardEditorState type if available
           subtypeId: 1,
-          rarityId: 1,
+          rarityId: lastCard.cardEditorState?.rarityId || 8, // Use Character Rare as default
         };
         const cardData = createCardDataFromGenerated(fallbackCard, lastCard.imageUrl, lastCard.createdCardId, lastCard.cardEditorState);
         setCurrentCardData(cardData);
@@ -398,7 +398,7 @@ const BoosterClientPage: FC = () => {
                 {/* Enhanced Card Display with Presentation Stage */}
                 {showCanvas && !drawing && currentCardData ? (
                   <Zoom in={showCanvas && !drawing} timeout={600}>
-                    <Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                       <CardPresentationStage
                         card={currentCardData}
                         pack={pack}
