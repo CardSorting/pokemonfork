@@ -22,7 +22,7 @@ const Routes = {
   Admin: '/admin',
   Notifications: '/notifications',
   // NextAuth routes
-  Login: '/api/auth/signin',
+  Login: '/signin',
   PrivacyPolicy: '/privacy-policy',
   CookiePolicy: '/cookie-policy',
   GitHub: {

@@ -8,7 +8,16 @@ import { WELCOME_CREDITS } from '../../constants';
 export const userQueries = {
   // Create a new user
   create: async (userData: NewUser): Promise<User> => {
-    const [newUser] = await db.insert(users).values(userData).returning();
+    // Only include fields that are provided, let database handle defaults
+    const insertData: Partial<NewUser> = {};
+    
+    if (userData.userId !== undefined) insertData.userId = userData.userId;
+    if (userData.email !== undefined) insertData.email = userData.email;
+    if (userData.username !== undefined) insertData.username = userData.username;
+    if (userData.credits !== undefined) insertData.credits = userData.credits;
+    if (userData.isActive !== undefined) insertData.isActive = userData.isActive;
+    
+    const [newUser] = await db.insert(users).values(insertData as NewUser).returning();
     return newUser;
   },
 

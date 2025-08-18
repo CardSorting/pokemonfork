@@ -118,7 +118,9 @@ export const userService = {
     try {
       // Create user with welcome credits
       const newUserData = {
-        ...userData,
+        userId: userData.userId,
+        email: userData.email,
+        username: userData.username,
         credits: WELCOME_CREDITS,
       };
       
@@ -144,7 +146,13 @@ export const userService = {
       console.error('[userService] Failed to create new user:', error);
       
       // Last resort: create user with default credits (0)
-      const basicUser = await userQueries.create(userData);
+      const basicUserData = {
+        userId: userData.userId,
+        email: userData.email,
+        username: userData.username,
+        // Don't set credits, let database default to 0
+      };
+      const basicUser = await userQueries.create(basicUserData);
       
       return {
         user: basicUser,
