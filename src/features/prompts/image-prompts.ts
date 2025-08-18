@@ -2,7 +2,7 @@
 type Rarity = 'common' | 'uncommon' | 'rare';
 type PromptOptions = { packSlug?: string };
 
-// --- Utility functions ---
+// --- Utilities ---
 const chooseRandom = <T>(arr: T[]): T =>
   arr[Math.floor(Math.random() * arr.length)];
 
@@ -10,7 +10,7 @@ function hashStringToInt(input: string): number {
   let hash = 5381;
   for (let i = 0; i < input.length; i++) {
     hash = ((hash << 5) + hash) + input.charCodeAt(i);
-    hash |= 0; // force 32-bit
+    hash |= 0;
   }
   return Math.abs(hash);
 }
@@ -21,7 +21,7 @@ function seededPick<T>(items: T[], seedKey: string, fallback?: T): T {
   return items[idx];
 }
 
-// --- Core constants ---
+// --- Core pools (expanded & cinematic) ---
 const artistStyles: string[] = [
   'Mitsuhiro Arita', 'Ken Sugimori', 'Kagemaru Himeno', 'Atsuko Nishida',
   'Tomokazu Komiya', 'Yuka Morii', 'Shinji Kanda', 'sowsow',
@@ -31,124 +31,149 @@ const artistStyles: string[] = [
   'Souichirou Gunjima', 'kurumitsu', 'Shibuzoh.', 'Narumi Sato'
 ];
 
-const artStyleDirectives: string[] = [
-  'vibrant colors, clean lines',
-  'dynamic and energetic',
-  'detailed and intricate',
-  'painterly and textured'
+const artStyleDirectives = [
+  'official Pokémon TCG art style',
+  'vivid storytelling composition',
+  'sharp character clarity with painterly backgrounds',
+  'immersive cinematic perspective',
+  'careful balance of fantasy and realism'
 ];
 
 const negativePrompts =
   'no text, no words, no watermarks, not blurry, no humans, no borders, ugly, deformed, disfigured';
 
-// --- Full coherent element selector ---
+// --- Element pools (more dramatic) ---
 function selectCoherentElements(
   seedBase: string,
   useSeeded: boolean,
   typeId: number,
   rarity: Rarity
 ) {
-  const palette = [
-    'golden hues', 'deep blues', 'earth tones', 'neon lights',
-    'muted pastels', 'high contrast monochrome', 'iridescent shimmer',
-    'rich crimson', 'emerald greens', 'violet glow'
-  ];
+  const pick = <T>(arr: T[], key: string, fallback: T) =>
+    useSeeded ? seededPick(arr, key, fallback) : chooseRandom(arr);
 
   const environments = [
-    'in a mystical forest', 'on a rocky mountain peak', 'inside a crystal cave',
-    'floating in cosmic space', 'deep underwater ruins', 'on a stormy battlefield',
-    'ancient temple ruins', 'modern city skyline', 'volcanic landscape',
-    'snowy tundra', 'desert wasteland', 'enchanted garden'
+    'in a tranquil forest clearing with glowing flora',
+    'at the edge of a thundering waterfall',
+    'on jagged volcanic cliffs with molten rivers',
+    'soaring above an endless desert with ruins below',
+    'within a storm of auroras across the night sky',
+    'inside a crystalline cavern glowing with inner light',
+    'on a battlefield littered with ancient relics',
+    'emerging from sacred temple gates',
+    'rising above an ocean whirlpool',
+    'in a meadow under meteor showers'
   ];
 
   const actions = [
-    'charging forward', 'unleashing a powerful attack', 'standing majestically',
-    'resting calmly', 'in mid-leap', 'emerging from shadows', 'roaring fiercely',
-    'defending valiantly', 'gliding through the air', 'radiating energy'
+    'channeling elemental energy into a powerful strike',
+    'summoning a radiant aura that warps the air',
+    'leaping forward with explosive speed',
+    'defending with a barrier of raw power',
+    'emitting waves of energy that reshape the surroundings',
+    'in a calm stance, radiating immense presence',
+    'unleashing a signature attack that lights up the scene'
   ];
 
   const atmospheres = [
-    'mystical and dreamlike', 'tense and dramatic', 'serene and peaceful',
-    'chaotic and explosive', 'ethereal and otherworldly', 'dark and ominous',
-    'bright and cheerful', 'epic and grand', 'mysterious and cryptic'
+    'mystical and awe-inspiring', 'tense and dramatic',
+    'grand and legendary', 'dreamlike but intense',
+    'cinematic and world-shaking'
   ];
 
   const cameras = [
-    'dynamic low-angle shot', 'cinematic wide shot', 'dramatic close-up',
-    'overhead perspective', 'dutch angle view', 'side profile emphasis',
-    'three-quarter view', 'extreme long shot', 'intimate portrait framing'
+    'low-angle heroic perspective',
+    'dramatic close-up with blurred background motion',
+    'wide shot showing epic scale',
+    'dynamic mid-action freeze frame'
   ];
 
-  const lighting = [
-    'dramatic chiaroscuro lighting', 'ethereal backlighting',
-    'soft diffused glow', 'intense spotlight', 'radiant aura illumination',
-    'glowing bioluminescence', 'harsh directional light', 'volumetric rays',
-    'flickering dynamic light sources'
+  const lightings = [
+    'ethereal glow from behind',
+    'dramatic contrast of light and shadow',
+    'radiance of elemental sparks',
+    'celestial beams piercing through clouds',
+    'glowing embers illuminating the scene'
   ];
 
   const emotions = [
-    'fierce and determined', 'calm and wise', 'playful and mischievous',
-    'mysterious and enigmatic', 'powerful and commanding', 'gentle and kind',
-    'angry and explosive', 'focused and precise', 'joyful and exuberant'
+    'fierce determination', 'calm but unstoppable focus',
+    'playful confidence', 'mythic majesty',
+    'unshakable resolve'
   ];
 
   const weathers = [
-    'surrounded by lightning storms', 'bathed in golden sunlight',
-    'in pouring rain', 'amidst swirling snow', 'under a starry night sky',
-    'enveloped in mist', 'against a fiery sunset', 'beneath aurora borealis',
-    'amidst falling cherry blossoms'
+    'amid torrential rain and lightning',
+    'surrounded by swirling firestorms',
+    'bathed in falling stardust',
+    'within a spiraling blizzard',
+    'shrouded in heavy mist and fog'
   ];
 
-  const colorTones = [
-    'with a palette of vibrant neon', 'rich earth tones', 'cool blues and silvers',
-    'warm fiery reds and oranges', 'mystical purples and pinks', 'dark shadows with highlights',
-    'metallic sheens', 'soft pastel gradients', 'high saturation primaries',
-    'iridescent rainbow effects'
+  const colors = [
+    'shimmering gold highlights',
+    'deep sapphire tones',
+    'luminous emerald energy',
+    'crimson streaks of power',
+    'iridescent prismatic light'
   ];
 
   const compositions = [
-    'centered focus composition', 'dynamic diagonal composition',
-    'asymmetrical balance', 'radial composition from focal point',
-    'layered depth with foreground elements', 'silhouette emphasis',
-    'rule of thirds positioning', 'minimalist composition',
-    'complex interwoven elements'
+    'iconic centered framing for maximum impact',
+    'dynamic diagonal lines adding motion',
+    'rule-of-thirds dramatic balance',
+    'wide composition showcasing scale',
+    'tight cinematic focus on intensity'
   ];
 
   const textures = [
-    'with intricate scale patterns', 'with metallic armor sheen',
-    'with ethereal mist effects', 'with glowing energy trails',
-    'with organic natural textures', 'with crystalline structures',
-    'with fiery particle effects', 'with watery fluid dynamics',
-    'with rocky rugged details'
+    'with radiant energy sparks',
+    'surrounded by crackling elemental arcs',
+    'with flowing, painterly brushstrokes',
+    'detailed textures showing mythical power'
   ];
 
   const backgrounds = [
-    'detailed natural landscape backdrop', 'abstract energy pattern background',
-    'minimalist gradient background', 'surreal dreamscape environment',
-    'high-tech futuristic setting', 'ancient ruins motif',
-    'celestial cosmic background', 'elemental themed environment',
-    'urban stylized backdrop'
+    'epic landscape painted with grandeur',
+    'minimalist glowing aura backdrop',
+    'starry cosmic field',
+    'swirling elemental vortex',
+    'shattered battlefield horizon'
   ];
 
-  const pick = (arr: string[], key: string, fallback = '') =>
-    useSeeded ? seededPick(arr, `${key}:${seedBase}`, fallback) : chooseRandom(arr);
-
   return {
-    environment: pick(environments, 'env'),
-    action: pick(actions, 'act'),
-    atmosphere: pick(atmospheres, 'atm'),
-    camera: pick(cameras, 'cam'),
-    lighting: pick(lighting, 'light'),
-    emotion: pick(emotions, 'emo'),
-    weather: pick(weathers, 'wthr'),
-    colorTone: pick(colorTones, 'tone'),
-    composition: pick(compositions, 'comp'),
-    texture: pick(textures, 'tex'),
-    background: pick(backgrounds, 'bg')
+    environment: pick(environments, `env:${seedBase}`, environments[0]),
+    action: pick(actions, `act:${seedBase}`, actions[0]),
+    atmosphere: pick(atmospheres, `atm:${seedBase}`, atmospheres[0]),
+    camera: pick(cameras, `cam:${seedBase}`, cameras[0]),
+    lighting: pick(lightings, `lit:${seedBase}`, lightings[0]),
+    emotion: pick(emotions, `emo:${seedBase}`, emotions[0]),
+    weather: pick(weathers, `wth:${seedBase}`, weathers[0]),
+    colorTone: pick(colors, `col:${seedBase}`, colors[0]),
+    composition: pick(compositions, `cmp:${seedBase}`, compositions[0]),
+    texture: pick(textures, `tex:${seedBase}`, textures[0]),
+    background: pick(backgrounds, `bg:${seedBase}`, backgrounds[0])
   };
 }
 
-// --- Optimized generator ---
+// --- Type mapping ---
+function typeDescription(typeId: number): string {
+  const map: Record<number, string> = {
+    1: 'a Grass-type Pokémon, drawing energy from nature',
+    2: 'a Fire-type Pokémon, radiating blazing flames',
+    3: 'a Water-type Pokémon, flowing with aquatic power',
+    4: 'an Electric-type Pokémon, crackling with lightning',
+    5: 'a Psychic-type Pokémon, glowing with psychic aura',
+    6: 'a Fighting-type Pokémon, demonstrating raw strength',
+    7: 'a Dark-type Pokémon, cloaked in shadows',
+    8: 'a Metal-type Pokémon, gleaming with steel energy',
+    9: 'a Fairy-type Pokémon, shimmering with mystical light',
+    10: 'a Dragon-type Pokémon, exuding legendary might'
+  };
+  return map[typeId] || 'a Pokémon of mysterious typing';
+}
+
+// --- Generator ---
 export const generateImagePrompt = (
   pokemonName: string,
   typeId: number,
@@ -157,16 +182,16 @@ export const generateImagePrompt = (
 ): string => {
   const rarityFinish =
     rarity === 'rare'
-      ? 'radiant holographic foil finish, shimmering with prismatic light'
+      ? 'legendary holographic foil with radiant cosmic shimmer, refracting light in all directions'
       : rarity === 'uncommon'
-      ? 'subtle glossy finish with soft reflections'
-      : 'classic matte finish with rich colors';
+      ? 'sleek semi-gloss finish with magical accents'
+      : 'classic matte card finish with timeless Pokémon style';
 
   const seedBase = `${options?.packSlug || ''}|${pokemonName}|${typeId}|${rarity}`;
   const useSeeded = Boolean(options?.packSlug);
   const el = selectCoherentElements(seedBase, useSeeded, typeId, rarity);
 
-  // Condensed artist blending
+  // Artist blending
   let artistStatement: string;
   const blendThreshold = useSeeded
     ? (hashStringToInt(`blend:${seedBase}`) % 100) / 100
@@ -183,7 +208,7 @@ export const generateImagePrompt = (
         ? seededPick(artistStyles, `a2b:${seedBase}${a2}`)
         : chooseRandom(artistStyles);
     }
-    artistStatement = `blending ${a1} and ${a2}`;
+    artistStatement = `fusion of ${a1} and ${a2}`;
   } else {
     const solo = useSeeded
       ? seededPick(artistStyles, `a0:${seedBase}`)
@@ -191,13 +216,14 @@ export const generateImagePrompt = (
     artistStatement = `in the style of ${solo}`;
   }
 
-  // Condensed sections
+  // Final prompt
   return [
-    `Full-body illustration of ${pokemonName}, ${el.emotion}, ${el.action} ${el.environment} ${el.weather}.`,
-    `Depicted ${el.texture}, in ${el.colorTone}, with ${el.composition}, ${el.camera}, and ${el.lighting}.`,
-    `Atmosphere is ${el.atmosphere}, background ${el.background}.`,
+    `Full-body illustration of the Pokémon ${pokemonName}, ${typeDescription(typeId)}.`,
+    `${pokemonName} is ${el.emotion}, ${el.action} ${el.environment}, ${el.weather}.`,
+    `The scene has ${el.atmosphere}, ${el.lighting}, ${el.colorTone}, ${el.composition}, captured as ${el.camera}.`,
+    `Depicted ${el.texture}, with ${el.background}.`,
     `Artwork ${artistStatement}, with ${artStyleDirectives.join(', ')}.`,
-    `Finish: ${rarityFinish}.`,
-    `Negative: ${negativePrompts}.`
+    `Card presentation: ${rarityFinish}.`,
+    `Negative prompt: ${negativePrompts}.`
   ].join(' ');
 };
