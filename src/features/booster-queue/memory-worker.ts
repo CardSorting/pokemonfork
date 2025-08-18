@@ -124,7 +124,8 @@ export class MemoryWorker {
             rarity: result.rarity,
             pokemonName: result.pokemonName,
             imageUrl: result.image,
-            card: result.card
+            card: result.card,
+            cardEditorState: result.cardEditorState
           }
         })
         .where(eq(boosterJobs.id, job.id));

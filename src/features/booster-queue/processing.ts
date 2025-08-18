@@ -262,5 +262,6 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     image: imageUrl,
     images: generatedImages,
     createdCardId: created.id,
+    cardEditorState: cardEditorState,
   };
 }

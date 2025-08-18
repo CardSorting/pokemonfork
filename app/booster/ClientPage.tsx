@@ -89,7 +89,7 @@ const BoosterClientPage: FC = () => {
     } catch {}
   }, [history]);
 
-  const createCardDataFromGenerated = useCallback((generated: GeneratedCard, imageUrl?: string | null, cardId?: number): CardData => {
+  const createCardDataFromGenerated = useCallback((generated: GeneratedCard, imageUrl?: string | null, cardId?: number, cardEditorState?: any): CardData => {
     return {
       id: cardId || Date.now(),
       name: generated.name || '',
@@ -104,7 +104,7 @@ const BoosterClientPage: FC = () => {
       dexEntry: generated.dexEntry,
       ability: generated.ability,
       moves: generated.move1 || generated.move2 ? [generated.move1, generated.move2].filter(Boolean) : undefined,
-      cardEditorState: {
+      cardEditorState: cardEditorState || {
         name: generated.name || '',
         subname: generated.subname || '',
         backgroundImg: imageUrl ? { src: imageUrl } : undefined,
@@ -165,7 +165,7 @@ const BoosterClientPage: FC = () => {
       
       // Create card data from lastCard for CardDisplayWrapper
       if (lastCard.pokemonName && lastCard.card) {
-        const cardData = createCardDataFromGenerated(lastCard.card, lastCard.imageUrl, lastCard.createdCardId);
+        const cardData = createCardDataFromGenerated(lastCard.card, lastCard.imageUrl, lastCard.createdCardId, lastCard.cardEditorState);
         setCurrentCardData(cardData);
       } else if (lastCard.pokemonName) {
         // Fallback for when only pokemonName is available
@@ -176,7 +176,7 @@ const BoosterClientPage: FC = () => {
           subtypeId: 1,
           rarityId: 1,
         };
-        const cardData = createCardDataFromGenerated(fallbackCard, lastCard.imageUrl, lastCard.createdCardId);
+        const cardData = createCardDataFromGenerated(fallbackCard, lastCard.imageUrl, lastCard.createdCardId, lastCard.cardEditorState);
         setCurrentCardData(cardData);
       }
 
@@ -199,7 +199,7 @@ const BoosterClientPage: FC = () => {
       if (lastCard.createdCardId && lastCard.card) {
         setTimeout(async () => {
           try {
-            const cardData = createCardDataFromGenerated(lastCard.card, lastCard.imageUrl, lastCard.createdCardId);
+            const cardData = createCardDataFromGenerated(lastCard.card, lastCard.imageUrl, lastCard.createdCardId, lastCard.cardEditorState);
             await fetch(`/api/cards/${lastCard.createdCardId}`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },

@@ -52,6 +52,7 @@ type JobStatusResponse = {
     imageUrl: string | null;
     images?: string[];
     createdCardId: number;
+    cardEditorState?: any;
   };
   error?: string;
 };
