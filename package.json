@@ -59,6 +59,7 @@
     "@mui/styled-engine": "^5.15.20",
     "@mui/system": "^5.15.20",
     "@neondatabase/serverless": "^1.0.1",
+    "@next/bundle-analyzer": "^15.4.5",
     "@paypal/react-paypal-js": "^8.8.3",
     "@stackframe/stack": "^2.4.8",
     "cookies-next": "^6.1.0",
@@ -83,8 +84,7 @@
   "devDependencies": {
     "@flydotio/dockerfile": "^0.7.10",
     "@gradio/client": "^1.17.0",
-    "@next/bundle-analyzer": "^12.1.4",
-    "@next/eslint-plugin-next": "^12.1.4",
+    "@next/eslint-plugin-next": "^15.4.5",
     "@tailwindcss/postcss": "^4.1.11",
     "@types/fs-extra": "^9.0.13",
     "@types/lodash.merge": "^4.6.7",

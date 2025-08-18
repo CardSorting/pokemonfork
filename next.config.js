@@ -17,6 +17,7 @@ if (process.env.ANALYZE === 'true') {
     config = withBundleAnalyzer(nextConfig);
   } catch (err) {
     console.warn('Bundle analyzer not available:', err.message);
+    // Continue with default config if bundle analyzer is not available
   }
 }
 
