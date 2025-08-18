@@ -8,17 +8,33 @@ import { WELCOME_CREDITS } from '../../constants';
 export const userQueries = {
   // Create a new user
   create: async (userData: NewUser): Promise<User> => {
-    // Only include fields that are provided, let database handle defaults
-    const insertData: Partial<NewUser> = {};
-    
-    if (userData.userId !== undefined) insertData.userId = userData.userId;
-    if (userData.email !== undefined) insertData.email = userData.email;
-    if (userData.username !== undefined) insertData.username = userData.username;
-    if (userData.credits !== undefined) insertData.credits = userData.credits;
-    if (userData.isActive !== undefined) insertData.isActive = userData.isActive;
-    
-    const [newUser] = await db.insert(users).values(insertData as NewUser).returning();
-    return newUser;
+    // Use raw SQL to avoid Drizzle's default value issues
+    const email = userData.email ?? null;
+    const username = userData.username ?? null;
+    const credits = userData.credits ?? 0;
+    const isActive = userData.isActive ?? true;
+
+    const result = await db.execute(sql`
+      INSERT INTO users (user_id, email, username, credits, is_active)
+      VALUES (${userData.userId}, ${email}, ${username}, ${credits}, ${isActive})
+      RETURNING id, user_id, email, username, credits, created_at, updated_at, is_active
+    `);
+
+    const row = result?.rows?.[0];
+    if (!row) {
+      throw new Error('Failed to create user');
+    }
+
+    return {
+      id: Number(row.id),
+      userId: String(row.user_id),
+      email: row.email ? String(row.email) : null,
+      username: row.username ? String(row.username) : null,
+      credits: Number(row.credits),
+      createdAt: row.created_at ? new Date(String(row.created_at)) : null,
+      updatedAt: row.updated_at ? new Date(String(row.updated_at)) : null,
+      isActive: Boolean(row.is_active),
+    };
   },
 
   // Get user by userId
@@ -56,30 +72,92 @@ export const userQueries = {
     userId: string,
     updates: Partial<NewUser>,
   ): Promise<User | null> => {
-    const [updatedUser] = await db
-      .update(users)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(users.userId, userId))
-      .returning();
-    return updatedUser || null;
+    // Build update query dynamically based on provided fields
+    const setParts: string[] = [];
+    const values: any[] = [];
+    let paramIndex = 1;
+
+    if (updates.email !== undefined) {
+      setParts.push(`email = $${paramIndex++}`);
+      values.push(updates.email);
+    }
+    if (updates.username !== undefined) {
+      setParts.push(`username = $${paramIndex++}`);
+      values.push(updates.username);
+    }
+    if (updates.credits !== undefined) {
+      setParts.push(`credits = $${paramIndex++}`);
+      values.push(updates.credits);
+    }
+    if (updates.isActive !== undefined) {
+      setParts.push(`is_active = $${paramIndex++}`);
+      values.push(updates.isActive);
+    }
+
+    if (setParts.length === 0) {
+      // No updates provided, just return existing user
+      return await userQueries.getByUserId(userId);
+    }
+
+    // Always update the updated_at timestamp
+    setParts.push(`updated_at = CURRENT_TIMESTAMP`);
+    values.push(userId); // for WHERE clause
+
+    const result = await db.execute(sql.raw(`
+      UPDATE users 
+      SET ${setParts.join(', ')}
+      WHERE user_id = $${paramIndex}
+      RETURNING id, user_id, email, username, credits, created_at, updated_at, is_active
+    `, values));
+
+    const row = result?.rows?.[0];
+    if (!row) return null;
+
+    return {
+      id: Number(row.id),
+      userId: String(row.user_id),
+      email: row.email ? String(row.email) : null,
+      username: row.username ? String(row.username) : null,
+      credits: Number(row.credits),
+      createdAt: row.created_at ? new Date(String(row.created_at)) : null,
+      updatedAt: row.updated_at ? new Date(String(row.updated_at)) : null,
+      isActive: Boolean(row.is_active),
+    };
   },
 
   // Create or update user (upsert)
   upsert: async (userData: NewUser): Promise<User> => {
-    // Use native Postgres upsert; update only provided fields to avoid unnecessary writes
-    const set: Partial<NewUser & { updatedAt: Date }> = { updatedAt: new Date() } as any;
-    if (userData.email !== undefined) set.email = userData.email;
-    if (userData.username !== undefined) set.username = userData.username;
+    // Use raw SQL for upsert to avoid default value issues
+    const email = userData.email ?? null;
+    const username = userData.username ?? null;
+    const credits = userData.credits ?? 0;
+    const isActive = userData.isActive ?? true;
 
-    const [row] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.userId,
-        set: set as any,
-      })
-      .returning();
-    return row as User;
+    const result = await db.execute(sql`
+      INSERT INTO users (user_id, email, username, credits, is_active)
+      VALUES (${userData.userId}, ${email}, ${username}, ${credits}, ${isActive})
+      ON CONFLICT (user_id) DO UPDATE SET
+        email = CASE WHEN EXCLUDED.email IS NOT NULL THEN EXCLUDED.email ELSE users.email END,
+        username = CASE WHEN EXCLUDED.username IS NOT NULL THEN EXCLUDED.username ELSE users.username END,
+        updated_at = CURRENT_TIMESTAMP
+      RETURNING id, user_id, email, username, credits, created_at, updated_at, is_active
+    `);
+
+    const row = result?.rows?.[0];
+    if (!row) {
+      throw new Error('Failed to upsert user');
+    }
+
+    return {
+      id: Number(row.id),
+      userId: String(row.user_id),
+      email: row.email ? String(row.email) : null,
+      username: row.username ? String(row.username) : null,
+      credits: Number(row.credits),
+      createdAt: row.created_at ? new Date(String(row.created_at)) : null,
+      updatedAt: row.updated_at ? new Date(String(row.updated_at)) : null,
+      isActive: Boolean(row.is_active),
+    };
   },
 
   // Create or update user with welcome credits for new users
