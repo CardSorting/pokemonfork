@@ -1,12 +1,23 @@
-const withBundleAnalyzer = require('@next/bundle-analyzer')({
-  enabled: process.env.ANALYZE === 'true',
-});
-
-module.exports = withBundleAnalyzer({
+const nextConfig = {
   pageExtensions: ['page.tsx', 'ts', 'tsx', 'js', 'jsx'],
   reactStrictMode: true,
   eslint: {
     ignoreDuringBuilds: true,
   },
   serverExternalPackages: ['@neondatabase/serverless'],
-});
+};
+
+// Only use bundle analyzer if available and enabled
+let config = nextConfig;
+if (process.env.ANALYZE === 'true') {
+  try {
+    const withBundleAnalyzer = require('@next/bundle-analyzer')({
+      enabled: true,
+    });
+    config = withBundleAnalyzer(nextConfig);
+  } catch (err) {
+    console.warn('Bundle analyzer not available:', err.message);
+  }
+}
+
+module.exports = config;
