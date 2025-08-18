@@ -49,7 +49,7 @@ type JobStatusResponse = {
     rarity: BoosterSlot;
     pokemonName: string;
     card: GeneratedCard;
-    image: string | null;
+    imageUrl: string | null;
     images?: string[];
     createdCardId: number;
   };

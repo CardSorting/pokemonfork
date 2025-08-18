@@ -61,7 +61,7 @@ const BoosterClientPage: FC = () => {
   const user = useUser();
   const boosterState = useBoosterOpening(pack.slug);
   const { error, lastCard, openSingle, isBusy, drop } = boosterState;
-  const [history, setHistory] = useState<Array<{ index: number; rarity: BoosterSlot; pokemonName: string; image?: string | null; card?: GeneratedCard; createdCardId?: number; ts: number }>>([]);
+  const [history, setHistory] = useState<Array<{ index: number; rarity: BoosterSlot; pokemonName: string; imageUrl?: string | null; card?: GeneratedCard; createdCardId?: number; ts: number }>>([]);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackText, setSnackText] = useState<string>('');
   const [releaseCountdown, setReleaseCountdown] = useState<string | null>(null);
@@ -165,7 +165,7 @@ const BoosterClientPage: FC = () => {
       
       // Create card data from lastCard for CardDisplayWrapper
       if (lastCard.pokemonName && lastCard.card) {
-        const cardData = createCardDataFromGenerated(lastCard.card, lastCard.image, lastCard.createdCardId);
+        const cardData = createCardDataFromGenerated(lastCard.card, lastCard.imageUrl, lastCard.createdCardId);
         setCurrentCardData(cardData);
       } else if (lastCard.pokemonName) {
         // Fallback for when only pokemonName is available
@@ -176,7 +176,7 @@ const BoosterClientPage: FC = () => {
           subtypeId: 1,
           rarityId: 1,
         };
-        const cardData = createCardDataFromGenerated(fallbackCard, lastCard.image, lastCard.createdCardId);
+        const cardData = createCardDataFromGenerated(fallbackCard, lastCard.imageUrl, lastCard.createdCardId);
         setCurrentCardData(cardData);
       }
 
@@ -185,7 +185,7 @@ const BoosterClientPage: FC = () => {
           index: appliedCountRef.current,
           rarity: lastCard.rarity,
           pokemonName: lastCard.pokemonName,
-          image: lastCard.image,
+          imageUrl: lastCard.imageUrl,
           card: lastCard.card,
           createdCardId: lastCard.createdCardId,
           ts: Date.now(),
@@ -199,7 +199,7 @@ const BoosterClientPage: FC = () => {
       if (lastCard.createdCardId && lastCard.card) {
         setTimeout(async () => {
           try {
-            const cardData = createCardDataFromGenerated(lastCard.card, lastCard.image, lastCard.createdCardId);
+            const cardData = createCardDataFromGenerated(lastCard.card, lastCard.imageUrl, lastCard.createdCardId);
             await fetch(`/api/cards/${lastCard.createdCardId}`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
