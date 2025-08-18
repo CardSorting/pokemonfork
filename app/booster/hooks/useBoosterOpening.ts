@@ -113,7 +113,7 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
       switch (json.status) {
         case 'complete':
           setLoadingPhase('ready');
-          setDynamicMessage('🎉 Your unique Pokémon card is ready!');
+          setDynamicMessage('Your unique Pokémon card is ready!');
           setLastCard(json.card || null);
           setDrawing(false);
           clearIntervals();
@@ -125,7 +125,7 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
           break;
         case 'processing':
           setLoadingPhase('generating');
-          setDynamicMessage('🎨 AI is crafting your unique Pokémon card...');
+          setDynamicMessage('AI is crafting your unique Pokémon card...');
           break;
         case 'pending':
         default:
@@ -138,7 +138,7 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
           
           setQueuePosition(estimatedQueuePosition);
           setEstimatedWaitTime(estimatedWait);
-          setDynamicMessage(`⏳ Your request is in the generation queue... (Position: ~${estimatedQueuePosition})`);
+          setDynamicMessage(`Your request is in the generation queue... (Position: ~${estimatedQueuePosition})`);
           break;
       }
     } catch (e) {
@@ -181,7 +181,7 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
     setError(null);
     setLastCard(null);
     setLoadingPhase('queued');
-    setDynamicMessage('🎯 Submitting your request to the generation queue...');
+    setDynamicMessage('Submitting your request to the generation queue...');
 
     try {
       const res = await fetch('/api/booster-open', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ packSlug }) });
