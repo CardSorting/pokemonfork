@@ -39,34 +39,6 @@ const Footer: FC = () => (
     >
       Terms of Service
     </Typography>
-    <Box mx={2.5} py={1}>
-      <FooterDivider />
-    </Box>
-    <Typography
-      variant="h6"
-      align="center"
-      alignSelf="center"
-      component={NextLink}
-      href={Routes.CookiePolicy}
-    >
-      Cookie Policy
-    </Typography>
-    {process.env.NEXT_PUBLIC_ENVIRONMENT !== 'production' && (
-      <>
-        <Box mx={2.5} py={1}>
-          <FooterDivider />
-        </Box>
-        <Typography
-          variant="h6"
-          align="center"
-          alignSelf="center"
-          fontWeight="bold"
-          textTransform="uppercase"
-        >
-          {process.env.NEXT_PUBLIC_ENVIRONMENT}
-        </Typography>
-      </>
-    )}
   </Box>
 );
 
