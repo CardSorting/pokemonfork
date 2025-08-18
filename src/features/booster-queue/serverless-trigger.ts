@@ -126,10 +126,36 @@ export async function checkAndTriggerJobs() {
 
 /**
  * Utility to trigger processing after submitting a job
+ * Uses auto-trigger for Hobby plan compatibility
  */
 export async function afterJobSubmission() {
-  // Small delay to allow job to be queued
-  setTimeout(() => {
-    triggerJobProcessing({ background: true, maxJobsPerQueue: 1 });
-  }, 1000);
+  // Immediate trigger using auto-trigger endpoint
+  setTimeout(async () => {
+    try {
+      const baseUrl = process.env.VERCEL_URL 
+        ? `https://${process.env.VERCEL_URL}` 
+        : process.env.NEXTAUTH_URL
+        ? process.env.NEXTAUTH_URL
+        : 'http://localhost:3000';
+
+      // Use auto-trigger for faster, smaller batch processing
+      const response = await fetch(`${baseUrl}/api/workers/auto-trigger`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        if (result.triggered) {
+          console.log(`[Serverless Trigger] Auto-processed ${result.processed} jobs`);
+        }
+      } else {
+        // Fallback to regular trigger
+        await triggerJobProcessing({ background: true, maxJobsPerQueue: 1 });
+      }
+    } catch (error) {
+      console.warn('[Serverless Trigger] Auto-trigger failed, using fallback:', error);
+      await triggerJobProcessing({ background: true, maxJobsPerQueue: 1 });
+    }
+  }, 500); // Faster trigger
 }

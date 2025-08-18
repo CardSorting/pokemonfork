@@ -83,24 +83,28 @@ export async function GET(request: NextRequest) {
       console.log('[Cron] No pending jobs - skipping processing');
       return NextResponse.json({
         success: true,
-        message: 'No pending jobs to process',
+        message: 'No pending jobs to process (daily cleanup run)',
         pendingJobs: 0,
         processed: 0,
         duration: Date.now() - startTime,
-        cronTimestamp: new Date().toISOString()
+        cronTimestamp: new Date().toISOString(),
+        frequency: 'daily'
       });
     }
     
-    // Process jobs with conservative limits for cron
+    // Process more jobs at once since this runs daily (Hobby plan limitation)
+    const maxJobsPerQueue = Math.max(10, Math.ceil(pendingJobs / 2)); // Process more aggressively
+    console.log(`[Cron] Daily processing: will process up to ${maxJobsPerQueue} jobs per queue`);
+    
     const processingResponse = await fetch(`${baseUrl}/api/workers/trigger`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': 'Vercel-Cron-Job/1.0',
+        'User-Agent': 'Vercel-Cron-Job-Daily/1.0',
       },
       body: JSON.stringify({ 
         queues: 'all',
-        maxJobsPerQueue: Math.min(5, Math.ceil(pendingJobs / 4)) // Adaptive processing based on queue load
+        maxJobsPerQueue: maxJobsPerQueue // Process more jobs since we only run daily
       }),
     });
 
@@ -118,12 +122,13 @@ export async function GET(request: NextRequest) {
     
     return NextResponse.json({
       success: true,
-      message: 'Automated cron job processing completed successfully',
+      message: 'Daily automated job processing completed successfully',
       pendingJobsFound: pendingJobs,
       ...result,
       duration,
       cronTimestamp: new Date().toISOString(),
-      nextRunEstimate: new Date(Date.now() + 2 * 60 * 1000).toISOString() // Next run in 2 minutes
+      frequency: 'daily',
+      nextRunEstimate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // Next run in 24 hours
     });
 
   } catch (error) {

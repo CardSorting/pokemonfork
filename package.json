@@ -22,6 +22,7 @@
     "worker:booster:standalone": "DISABLE_BOOSTER_WORKER=true next dev & tsx src/features/booster-queue/worker.ts",
     "cron:setup": "node scripts/setup-vercel-cron.js",
     "cron:test": "node scripts/test-cron-endpoint.js",
+    "workers:trigger": "curl -X POST http://localhost:3000/api/workers/auto-trigger",
     "seed:drop": "tsx scripts/seed-drop.ts",
     "seed:drops:all": "tsx scripts/seed-drops-for-all-packs.ts",
     "seed:drops:wipe": "tsx scripts/wipe-all-drops.ts",
