@@ -39,7 +39,6 @@ import {
 import { 
   ArrowBack as ArrowBackIcon,
   Share as ShareIcon,
-  Download as DownloadIcon,
   Edit as EditIcon,
   Delete as DeleteIcon,
   Fullscreen as FullscreenIcon,
@@ -157,7 +156,10 @@ const CardDetailPage: FC = () => {
   };
 
   const handleShare = () => {
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
+    const cardUrl = `${siteUrl}/gallery/${cardId}`;
     const primaryImage = getPrimaryImageUrl();
+    
     if (navigator.share && primaryImage) {
       fetch(primaryImage)
         .then(res => res.blob())
@@ -176,20 +178,21 @@ const CardDetailPage: FC = () => {
             navigator.share({
               title: `${card?.name} Pokemon Card`,
               text: `Check out my ${card?.name} Pokemon card created with PlayMore TCG!`,
-              url: window.location.href,
+              url: cardUrl,
             });
           }
         });
     } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
+      navigator.clipboard.writeText(cardUrl);
       alert('Card link copied to clipboard!');
     }
   };
 
   const handleCopyEmbed = async () => {
-    const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
-    const oembed = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com'}/api/oembed?url=${encodeURIComponent(pageUrl)}`;
-    const iframe = `<iframe src="${(process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com')}/embed/card/${card?.id}" width="420" height="680" frameborder="0" allowfullscreen loading="lazy" style="max-width:100%;border:0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);"></iframe>`;
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
+    const pageUrl = `${siteUrl}/gallery/${cardId}`;
+    const oembed = `${siteUrl}/api/oembed?url=${encodeURIComponent(pageUrl)}`;
+    const iframe = `<iframe src="${siteUrl}/embed/card/${card?.id}" width="420" height="680" frameborder="0" allowfullscreen loading="lazy" style="max-width:100%;border:0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);"></iframe>`;
     try {
       await navigator.clipboard?.writeText(iframe);
       alert('Embed code copied to clipboard!');
@@ -201,18 +204,6 @@ const CardDetailPage: FC = () => {
     }
   };
 
-  const handleDownload = useCallback(() => {
-    if (!user?.id || !card || user.id !== card.userId) return;
-    const primaryImage = getPrimaryImageUrl();
-    if (primaryImage) {
-      const link = document.createElement('a');
-      link.download = `${card?.name || 'Pokemon-Card'}.png`;
-      link.href = primaryImage;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-  }, [card, user?.id, getPrimaryImageUrl]);
 
   const handleFullscreenOpen = useCallback(() => {
     setFullscreenOpen(true);
@@ -378,22 +369,6 @@ const CardDetailPage: FC = () => {
                 </IconButton>
               </Tooltip>
               
-              {isOwner && (
-                <Tooltip title="Download Card">
-                  <IconButton 
-                    onClick={handleDownload} 
-                    disabled={!getPrimaryImageUrl()}
-                    sx={{ 
-                      color: 'text.primary',
-                      '&:hover': {
-                        backgroundColor: `${getCardTypeColor(card.type)}20`
-                      }
-                    }}
-                  >
-                    <DownloadIcon />
-                  </IconButton>
-                </Tooltip>
-              )}
             </Stack>
           </Stack>
           
@@ -678,26 +653,6 @@ const CardDetailPage: FC = () => {
                     Share Card
                   </Button>
                   
-                  {isOwner && (
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      size="large"
-                      startIcon={<DownloadIcon />}
-                      onClick={handleDownload}
-                      disabled={!getPrimaryImageUrl()}
-                      sx={{ 
-                        borderColor: getCardTypeColor(card.type),
-                        color: getCardTypeColor(card.type),
-                        '&:hover': {
-                          borderColor: getCardTypeColor(card.type),
-                          backgroundColor: `${getCardTypeColor(card.type)}10`
-                        }
-                      }}
-                    >
-                      Download Image
-                    </Button>
-                  )}
 
                   {isOwner && (
                     <Button
@@ -852,11 +807,6 @@ const CardDetailPage: FC = () => {
               <IconButton color="inherit" onClick={handleZoomIn} disabled={zoomLevel >= 3}>
                 <ZoomInIcon />
               </IconButton>
-              {isOwner && (
-                <IconButton color="inherit" onClick={handleDownload} disabled={!getPrimaryImageUrl()}>
-                  <DownloadIcon />
-                </IconButton>
-              )}
             </Stack>
           </Toolbar>
         </AppBar>
