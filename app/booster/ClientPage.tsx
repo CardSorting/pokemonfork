@@ -12,6 +12,8 @@ import { CardData } from '@components/CardDisplayWrapper/types';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { useBoosterOpening } from './hooks/useBoosterOpening';
 import BoosterOpening from './components/BoosterOpening';
+import AdvancedBoosterPack from './components/AdvancedBoosterPack';
+import CardPresentationStage from './components/CardPresentationStage';
 import { getPackBySlug } from '../../src/features/booster/packs';
 
 type BoosterSlot = 'common' | 'uncommon' | 'rare';
@@ -61,7 +63,7 @@ const BoosterClientPage: FC = () => {
   const { data: session } = useSession();
   const user = session?.user;
   const boosterState = useBoosterOpening(pack.slug);
-  const { error, lastCard, openSingle, isBusy, drop } = boosterState;
+  const { error, lastCard, openSingle, isBusy, drop, drawing, loadingPhase } = boosterState;
   const [history, setHistory] = useState<Array<{ index: number; rarity: BoosterSlot; pokemonName: string; imageUrl?: string | null; card?: GeneratedCard; createdCardId?: number; ts: number }>>([]);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackText, setSnackText] = useState<string>('');
@@ -361,222 +363,66 @@ const BoosterClientPage: FC = () => {
                 </Fade>
               )}
 
-               <BoosterOpening state={boosterState} />
+              {/* Enhanced Loading State */}
+              {drawing && <BoosterOpening state={boosterState} />}
 
               <Box sx={{ position: 'relative', px: { xs: 2, md: 6 } }}>
                 <Box id="temp" sx={{ overflow: 'hidden', height: 0 }} />
+                
+                {/* Welcome State with Advanced Pack */}
                 {!isBusy && history.length === 0 && (
                   <Fade in={true}>
                     <Box sx={{ textAlign: 'center', py: 4 }}>
                       <Typography variant="h6" sx={{ mb: 2, color: 'primary.main', fontWeight: 600 }}>
                         Ready to Open Your First Pack? 🎴
                       </Typography>
-                      <Typography variant="body1" color="text.secondary">
-                        Click "Open Card" to draw a single card with pack-like rarity distribution over time.
+                      <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+                        Click the pack or "Open Card" to draw a single card with pack-like rarity distribution over time.
                       </Typography>
+                      
+                      {/* Advanced Interactive Pack */}
+                      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+                        <AdvancedBoosterPack
+                          pack={pack}
+                          isShaking={false}
+                          isCharging={loadingPhase === 'queued'}
+                          isOpening={drawing}
+                          onClick={() => openSingle(pack.slug)}
+                          disabled={!user?.id || drop?.status === 'inactive' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
+                        />
+                      </Box>
                     </Box>
                   </Fade>
                 )}
 
+                {/* Enhanced Card Display with Presentation Stage */}
                 {showCanvas && !isBusy && currentCardData ? (
                   <Zoom in={showCanvas && !isBusy} timeout={600}>
-                    <Box sx={{ 
-                      position: 'relative',
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                      <Box sx={{
-                        width: { xs: 280, sm: 350, md: 400 },
-                        maxWidth: 400,
-                        aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
-                      }}>
-                        <CardDisplayWrapper
-                          card={currentCardData}
-                          showFrame={true}
-                          width={400}
-                          aspectRatio={`${cardImgWidth}/${cardImgHeight}`}
-                          key={`${lastCard?.createdCardId || 'no-card'}-${lastCard?.pokemonName || 'no-name'}`}
-                        />
-                      </Box>
-                      {lastRarity === 'rare' && (
-                        <Zoom in={lastRarity === 'rare'} timeout={800}>
-                          <Box sx={{ 
-                            position: 'absolute', 
-                            top: 12, 
-                            left: 12, 
-                            background: 'linear-gradient(135deg, rgba(255,215,0,0.95), rgba(255,193,7,0.95))', 
-                            border: '2px solid #ffd700',
-                            px: 2, 
-                            py: 1, 
-                            borderRadius: 2,
-                            boxShadow: '0 4px 16px rgba(255,215,0,0.4)',
-                            animation: 'glow 2s infinite',
-                            '@keyframes glow': {
-                              '0%, 100%': { boxShadow: '0 4px 16px rgba(255,215,0,0.4)' },
-                              '50%': { boxShadow: '0 4px 24px rgba(255,215,0,0.8)' },
-                            },
-                          }}>
-                            <Typography variant="body2" sx={{ fontWeight: 800, color: '#1a1a1a', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                              ⭐ Rare Hit!
-                            </Typography>
-                          </Box>
-                        </Zoom>
-                      )}
+                    <Box>
+                      <CardPresentationStage
+                        card={currentCardData}
+                        pack={pack}
+                        rarity={lastRarity || 'common'}
+                        isNewCard={true}
+                        width={400}
+                        aspectRatio={`${cardImgWidth}/${cardImgHeight}`}
+                        key={`${lastCard?.createdCardId || 'no-card'}-${lastCard?.pokemonName || 'no-name'}`}
+                      />
                     </Box>
                   </Zoom>
-                ) : !isBusy && (
-                  <Fade in={!showCanvas && !isBusy}>
-                    <Box
-                      sx={{
-                        userSelect: 'none',
-                        cursor: 'default',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        minHeight: { xs: 420, md: 540 },
-                        mt: 1,
-                        position: 'relative',
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          position: 'relative',
-                          width: { xs: 260, md: 340 },
-                          height: { xs: 400, md: 520 },
-                          borderRadius: 2,
-                          overflow: 'hidden',
-                          boxShadow: '0 20px 50px rgba(0,0,0,0.3), 0 8px 20px rgba(0,0,0,0.2)',
-                          background: pack.gradient,
-                          transition: 'all 0.3s ease',
-                          '&:hover': {
-                            transform: 'translateY(-8px) scale(1.02)',
-                            boxShadow: '0 28px 60px rgba(0,0,0,0.35), 0 12px 24px rgba(0,0,0,0.25)',
-                          },
-                          '&::before': {
-                            content: '""',
-                            position: 'absolute',
-                            inset: 0,
-                            background:
-                              'radial-gradient(circle at 25% 25%, rgba(255,255,255,0.4), transparent 50%), radial-gradient(circle at 75% 75%, rgba(255,255,255,0.3), transparent 60%)',
-                          },
-                          '&::after': {
-                            content: '""',
-                            position: 'absolute',
-                            top: 0,
-                            left: '-80%',
-                            width: '60%',
-                            height: '100%',
-                            transform: 'skewX(-15deg)',
-                            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)',
-                            animation: 'sheen 4s ease-in-out infinite',
-                          },
-                          '@keyframes sheen': {
-                            '0%': { left: '-80%' },
-                            '50%': { left: '120%' },
-                            '100%': { left: '120%' },
-                          },
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            height: 22,
-                            background:
-                              'repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 6px, rgba(255,255,255,0.32) 6px, rgba(255,255,255,0.32) 12px)',
-                            boxShadow: 'inset 0 -6px 10px rgba(0,0,0,0.2)',
-                          }}
-                        />
-                        <Box
-                          sx={{
-                            position: 'absolute',
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            height: 26,
-                            background:
-                              'repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 6px, rgba(255,255,255,0.28) 6px, rgba(255,255,255,0.28) 12px)',
-                            boxShadow: 'inset 0 6px 12px rgba(0,0,0,0.28)',
-                          }}
-                        />
-                        <Box
-                          sx={{
-                            position: 'absolute',
-                            top: '50%',
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            width: { xs: 160, md: 200 },
-                            height: { xs: 160, md: 200 },
-                            borderRadius: '50%',
-                            background:
-                              'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0.4) 45%, rgba(255,255,255,0.1) 60%, rgba(0,0,0,0.3) 100%)',
-                            boxShadow: '0 12px 32px rgba(0,0,0,0.3), inset 0 4px 12px rgba(255,255,255,0.5)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            textAlign: 'center',
-                            p: 2,
-                            border: '3px solid rgba(255,255,255,0.6)',
-                          }}
-                        >
-                          <Stack spacing={1} alignItems="center">
-                            <Box sx={{ fontSize: '2rem', animation: 'float 3s ease-in-out infinite' }}>
-                              {pack.emoji || '🎴'}
-                            </Box>
-                            <Typography variant="overline" sx={{ 
-                              letterSpacing: 2, 
-                              opacity: 0.9, 
-                              fontWeight: 600,
-                              fontSize: { xs: '0.65rem', md: '0.75rem' }
-                            }}>
-                              POKÉMON Art Card
-                            </Typography>
-                             <Typography variant="h5" sx={{ 
-                              fontWeight: 900, 
-                              textShadow: '0 3px 8px rgba(0,0,0,0.3)',
-                               background: pack.gradient,
-                              WebkitBackgroundClip: 'text',
-                              WebkitTextFillColor: 'transparent',
-                              fontSize: { xs: '1.25rem', md: '1.5rem' }
-                            }}>
-                               {pack.name}
-                            </Typography>
-                            <Typography variant="caption" sx={{ 
-                              opacity: 0.8, 
-                              fontWeight: 500,
-                              fontSize: { xs: '0.65rem', md: '0.75rem' }
-                            }}>
-                              Unique 1 of 1 Cards
-                            </Typography>
-                          </Stack>
-                        </Box>
-                        {[...Array(6)].map((_, i) => (
-                          <Box
-                            key={i}
-                            sx={{
-                              position: 'absolute',
-                              width: 6,
-                              height: 6,
-                              borderRadius: '50%',
-                              background: 'rgba(255,255,255,0.7)',
-                              top: `${20 + i * 12}%`,
-                              left: `${15 + i * 15}%`,
-                              animation: `float ${2 + i * 0.5}s ease-in-out infinite`,
-                              animationDelay: `${i * 0.3}s`,
-                              '@keyframes float': {
-                                '0%, 100%': { transform: 'translateY(0px) scale(1)' },
-                                '50%': { transform: 'translateY(-10px) scale(1.2)' },
-                              },
-                            }}
-                          />
-                        ))}
-                      </Box>
+                ) : drawing ? (
+                  <Fade in={drawing}>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+                      <AdvancedBoosterPack
+                        pack={pack}
+                        isShaking={loadingPhase === 'queued'}
+                        isCharging={loadingPhase === 'generating'}
+                        isOpening={loadingPhase === 'ready'}
+                        disabled={true}
+                      />
                     </Box>
                   </Fade>
-                )}
+                ) : null}
               </Box>
             </CardContent>
           </MuiCard>
