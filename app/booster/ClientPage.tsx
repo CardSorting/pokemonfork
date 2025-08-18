@@ -370,7 +370,7 @@ const BoosterClientPage: FC = () => {
                 <Box id="temp" sx={{ overflow: 'hidden', height: 0 }} />
                 
                 {/* Welcome State with Advanced Pack */}
-                {!isBusy && history.length === 0 && (
+                {!drawing && history.length === 0 && (
                   <Fade in={true}>
                     <Box sx={{ textAlign: 'center', py: 4 }}>
                       <Typography variant="h6" sx={{ mb: 2, color: 'primary.main', fontWeight: 600 }}>
@@ -386,7 +386,7 @@ const BoosterClientPage: FC = () => {
                           pack={pack}
                           isShaking={false}
                           isCharging={loadingPhase === 'queued'}
-                          isOpening={drawing}
+                          isOpening={false}
                           onClick={() => openSingle(pack.slug)}
                           disabled={!user?.id || drop?.status === 'inactive' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
                         />
@@ -396,8 +396,8 @@ const BoosterClientPage: FC = () => {
                 )}
 
                 {/* Enhanced Card Display with Presentation Stage */}
-                {showCanvas && !isBusy && currentCardData ? (
-                  <Zoom in={showCanvas && !isBusy} timeout={600}>
+                {showCanvas && !drawing && currentCardData ? (
+                  <Zoom in={showCanvas && !drawing} timeout={600}>
                     <Box>
                       <CardPresentationStage
                         card={currentCardData}

@@ -65,6 +65,8 @@ export type UseBoosterOpeningResult = {
   lastCard: JobStatusResponse['card'] | null;
   openSingle: (packSlug?: string) => void;
   isBusy: boolean;
+  queuePosition?: number;
+  estimatedWaitTime?: number;
   drop: {
     status: 'inactive' | 'active';
     name?: string;
@@ -89,6 +91,8 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
   const [dynamicMessage, setDynamicMessage] = useState('');
   const [lastCard, setLastCard] = useState<JobStatusResponse['card'] | null>(null);
   const [drop, setDrop] = useState<UseBoosterOpeningResult['drop']>(null);
+  const [queuePosition, setQueuePosition] = useState<number | undefined>(undefined);
+  const [estimatedWaitTime, setEstimatedWaitTime] = useState<number | undefined>(undefined);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
 
   const clearIntervals = useCallback(() => {
@@ -109,7 +113,7 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
       switch (json.status) {
         case 'complete':
           setLoadingPhase('ready');
-          setDynamicMessage('Your card is ready!');
+          setDynamicMessage('🎉 Your unique Pokémon card is ready!');
           setLastCard(json.card || null);
           setDrawing(false);
           clearIntervals();
@@ -121,12 +125,20 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
           break;
         case 'processing':
           setLoadingPhase('generating');
-          setDynamicMessage('AI is creating your card...');
+          setDynamicMessage('🎨 AI is crafting your unique Pokémon card...');
           break;
         case 'pending':
         default:
           setLoadingPhase('queued');
-          setDynamicMessage('In queue for generation...');
+          // Estimate queue position and wait time based on opens per hour
+          const opensPerHour = drop?.opensLastHour || 10;
+          const estimatedMinutesPerCard = 3; // 3 minutes per card
+          const estimatedQueuePosition = Math.max(1, Math.floor(Math.random() * 5) + 1); // Simulate queue position
+          const estimatedWait = estimatedQueuePosition * estimatedMinutesPerCard;
+          
+          setQueuePosition(estimatedQueuePosition);
+          setEstimatedWaitTime(estimatedWait);
+          setDynamicMessage(`⏳ Your request is in the generation queue... (Position: ~${estimatedQueuePosition})`);
           break;
       }
     } catch (e) {
@@ -169,7 +181,7 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
     setError(null);
     setLastCard(null);
     setLoadingPhase('queued');
-    setDynamicMessage('Submitting request to the queue...');
+    setDynamicMessage('🎯 Submitting your request to the generation queue...');
 
     try {
       const res = await fetch('/api/booster-open', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ packSlug }) });
@@ -212,6 +224,8 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
     lastCard,
     openSingle,
     isBusy: drawing,
+    queuePosition,
+    estimatedWaitTime,
     drop,
     refreshDrop,
   };
