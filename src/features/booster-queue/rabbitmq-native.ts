@@ -138,6 +138,17 @@ export class RabbitMQNativeManager {
           });
         }
         
+        // Trigger serverless job processing if in serverless environment
+        const isServerless = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.DISABLE_PERSISTENT_WORKERS;
+        if (isServerless) {
+          // Import dynamically to avoid issues in non-serverless environments
+          import('./serverless-trigger').then(({ afterJobSubmission }) => {
+            afterJobSubmission();
+          }).catch(error => {
+            console.warn('[RabbitMQ-Native] Failed to trigger serverless processing:', error);
+          });
+        }
+        
         return true;
       } else {
         console.error(`[RabbitMQ-Native] ❌ Failed to publish job ${job.id}`);
