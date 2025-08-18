@@ -37,7 +37,7 @@ export async function generateAndStoreImages(prompt: string, numberOfImages = 1,
           guidance: 3.5,
           output_format: "webp",
           output_quality: 90,
-          enhance_prompt: true,
+          enhance_prompt: false,
           go_fast: true,
           image_size: "optimize_for_quality"
         }
