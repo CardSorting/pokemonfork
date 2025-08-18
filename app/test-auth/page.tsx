@@ -20,7 +20,7 @@ export default function TestAuthPage() {
         email: user.email,
         displayName: user.name,
         username: (user as any).username || 'N/A',
-        profileImageUrl: user.profileImageUrl,
+        profileImageUrl: user.image,
       });
     } else {
       setAuthState('Not authenticated');
@@ -29,9 +29,8 @@ export default function TestAuthPage() {
   }, [user]);
 
   const handleSignOut = async () => {
-    if (user) {
-      await user.signOut();
-    }
+    const { signOut } = await import('next-auth/react');
+    await signOut();
   };
 
   return (
@@ -70,7 +69,7 @@ export default function TestAuthPage() {
               <Button 
                 variant="contained" 
                 color="primary" 
-                href="/handler/sign-in"
+                href="/api/auth/signin"
               >
                 Sign In (New Session)
               </Button>
@@ -86,7 +85,7 @@ export default function TestAuthPage() {
             <Button 
               variant="contained" 
               color="primary" 
-              href="/handler/sign-in"
+              href="/api/auth/signin"
             >
               Sign In
             </Button>
@@ -99,16 +98,16 @@ export default function TestAuthPage() {
           Debug Information
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          <strong>Stack Auth Configured:</strong> {Boolean(
-            process.env.NEXT_PUBLIC_STACK_PROJECT_ID && 
-            process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY
+          <strong>NextAuth Configured:</strong> {Boolean(
+            process.env.GOOGLE_CLIENT_ID && 
+            process.env.GOOGLE_CLIENT_SECRET
           ).toString()}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          <strong>Project ID:</strong> {process.env.NEXT_PUBLIC_STACK_PROJECT_ID || 'Not set'}
+          <strong>Google Client ID:</strong> {process.env.GOOGLE_CLIENT_ID ? 'Set' : 'Not set'}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          <strong>Publishable Key:</strong> {process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY ? 'Set' : 'Not set'}
+          <strong>Google Client Secret:</strong> {process.env.GOOGLE_CLIENT_SECRET ? 'Set' : 'Not set'}
         </Typography>
       </Paper>
     </Box>

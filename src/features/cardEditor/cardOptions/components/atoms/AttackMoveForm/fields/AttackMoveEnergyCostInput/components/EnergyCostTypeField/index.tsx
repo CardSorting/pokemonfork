@@ -79,7 +79,7 @@ const EnergyCostTypeField: FC<EnergyCostTypeFieldProps> = ({
       </IconButton>
       <TypeContainer>
         <Image
-          alt={type.name}
+          alt={type.displayName}
           layout="fill"
           objectFit="contain"
           src={Routes.Assets.Icons.TypeBorder(type.slug)}

@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { generateSimpleCardData } from '../generation/card-service';
 import { generateAndStoreImages } from '../generation/image-service';
 import { generateImagePrompt as buildImagePrompt } from '../prompts/image-prompts';
-import { getRandomUniquePokemonName, getRandomUniquePokemonWithOriginal } from '../../utils/pokemon-pool';
+import { getRandomUniquePokemonName, getRandomUniquePokemonWithOriginal, UniquePokemonResult } from '../../utils/pokemon-pool';
 import { robustAsync, parallelSettled } from '../../utils/async-utils';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
@@ -67,7 +67,7 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
   // Orchestrated parallel processing with timeouts and fallbacks
   console.log(`[generateCard] Starting parallel processing for job ${jobId}`);
   
-  const parallelTasks = [
+  const parallelTasks: [() => Promise<UniquePokemonResult>, () => Promise<string>] = [
     // Task 1: Get Pokemon name with original reference (30s timeout)
     async () => {
       return await robustAsync(
@@ -90,9 +90,14 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     }
   ];
 
-  const [pokemonNameResult, genericPromptResult] = await parallelSettled(parallelTasks, {
-    timeoutMs: 35000
-  });
+  // Execute tasks in parallel but handle them separately since they have different return types
+  const pokemonNamePromise = parallelTasks[0]();
+  const genericPromptPromise = parallelTasks[1]();
+  
+  const [pokemonNameResult, genericPromptResult] = await Promise.allSettled([
+    pokemonNamePromise,
+    genericPromptPromise
+  ]);
 
   const pokemonResult = pokemonNameResult.status === 'fulfilled' 
     ? pokemonNameResult.value! 

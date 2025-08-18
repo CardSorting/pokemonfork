@@ -41,7 +41,8 @@ type UserCard = CardData & {
 export default function UserProfilePage() {
   const params = useParams();
   const router = useRouter();
-  const authUser = useUser();
+  const { data: session } = useSession();
+  const authUser = session?.user;
   const username = (params?.username as string) || '';
 
   const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string; followers?: number; following?: number; isFollowing?: boolean; avatarUrl?: string } | null>(null);
@@ -84,8 +85,8 @@ export default function UserProfilePage() {
 
   const avatarSrc = useMemo(() => {
     // Prefer API-generated avatar URL for consistency, fallback to Stack Auth profile image for own profile
-    return profile?.avatarUrl || (isOwnProfile ? authUser?.profileImageUrl : null) || null;
-  }, [profile?.avatarUrl, isOwnProfile, authUser?.profileImageUrl]);
+    return profile?.avatarUrl || (isOwnProfile ? authUser?.image : null) || null;
+  }, [profile?.avatarUrl, isOwnProfile, authUser?.image]);
 
   const shareUrl = useMemo(() => {
     if (!profile) return '';

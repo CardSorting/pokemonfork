@@ -10,6 +10,6 @@ const TooltipButton = forwardRef<HTMLButtonElement, IconButtonProps>(
   ),
 );
 
-TooltipButton.name = 'TooltipButton';
+TooltipButton.displayName = 'TooltipButton';
 
 export default TooltipButton;
