@@ -267,8 +267,6 @@ const SimpleDesktopHeader: FC = () => {
 const DesktopHeader: FC = () => {
   const isStackConfigured = useMemo(() => 
     Boolean(
-      typeof window !== 'undefined' &&
-      (window as any).__STACK_CLIENT_APP__ &&
       process.env.NEXT_PUBLIC_STACK_PROJECT_ID &&
       process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
     ),
