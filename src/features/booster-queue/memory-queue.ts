@@ -80,20 +80,27 @@ class MemoryQueue extends EventEmitter {
   async waitForJob(timeoutMs: number = 30000): Promise<Job | null> {
     const job = await this.getNextJob();
     if (job) {
+      console.log(`[MemoryQueue] Found job immediately: ${job.id}`);
       return job;
     }
 
+    console.log(`[MemoryQueue] No job available, waiting for job-added event (timeout: ${timeoutMs}ms)`);
+    
     // Wait for a job to be added
     return new Promise((resolve) => {
       const timeout = setTimeout(() => {
+        console.log(`[MemoryQueue] Timeout waiting for job, removing listener`);
         this.removeListener('job-added', onJobAdded);
         resolve(null);
       }, timeoutMs);
 
-      const onJobAdded = () => {
+      const onJobAdded = async () => {
+        console.log(`[MemoryQueue] job-added event received, getting next job`);
         clearTimeout(timeout);
         this.removeListener('job-added', onJobAdded);
-        resolve(this.getNextJob());
+        const nextJob = await this.getNextJob();
+        console.log(`[MemoryQueue] Next job from event: ${nextJob?.id || 'null'}`);
+        resolve(nextJob);
       };
 
       this.once('job-added', onJobAdded);
@@ -178,8 +185,9 @@ let queueInstance: MemoryQueue | null = null;
 export function getMemoryQueue(): MemoryQueue {
   if (!queueInstance) {
     queueInstance = new MemoryQueue();
-    console.log('[MemoryQueue] Initialized new memory queue instance');
+    console.log(`[MemoryQueue] Initialized new memory queue instance (ID: ${Date.now()})`);
   }
+  console.log(`[MemoryQueue] Returning queue instance (ID: ${queueInstance ? 'exists' : 'null'}), queue size: ${queueInstance?.getQueueSize() || 0}`);
   return queueInstance;
 }
 

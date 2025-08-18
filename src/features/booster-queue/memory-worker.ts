@@ -26,6 +26,9 @@ export class MemoryWorker {
     
     console.log(`[MemoryWorker-${this.workerId}] Starting worker`);
     
+    // Log worker status after starting
+    console.log(`[MemoryWorker-${this.workerId}] Worker started successfully, isRunning: ${this.isRunning}`);
+    
     // Start the processing loop
     this.processLoop().catch((error) => {
       console.error(`[MemoryWorker-${this.workerId}] Processing loop error:`, error);
@@ -51,23 +54,28 @@ export class MemoryWorker {
   }
 
   private async processLoop(): Promise<void> {
+    let loopCount = 0;
     while (this.isRunning) {
       try {
-        // Wait for a job with timeout
-        const job = await this.queue.waitForJob(5000);
+        loopCount++;
+        // Poll for jobs instead of waiting for events
+        const queueSize = this.queue.getQueueSize();
         
-        if (!job) {
-          // No job available, continue loop
-          continue;
+        // Log status every 10 loops (every 10 seconds)
+        if (loopCount % 10 === 0) {
+          console.log(`[MemoryWorker-${this.workerId}] Status check - queue size: ${queueSize}, isRunning: ${this.isRunning}`);
         }
-
-        if (!this.isRunning) {
-          // Worker was stopped, requeue the job
-          await this.queue.requeueJob(job);
-          break;
+        
+        if (queueSize > 0) {
+          const job = await this.queue.getNextJob();
+          if (job) {
+            console.log(`[MemoryWorker-${this.workerId}] Got job ${job.id}, processing...`);
+            await this.processJob(job);
+          }
+        } else {
+          // No jobs, wait a bit before checking again
+          await new Promise(resolve => setTimeout(resolve, 1000));
         }
-
-        await this.processJob(job);
         
       } catch (error) {
         console.error(`[MemoryWorker-${this.workerId}] Loop error:`, error);
@@ -83,6 +91,14 @@ export class MemoryWorker {
     console.log(`[MemoryWorker-${this.workerId}] Processing job ${job.id} for user ${job.userId}`);
     
     try {
+      // For test jobs, just log and complete
+      if (job.metadata?.test) {
+        console.log(`[MemoryWorker-${this.workerId}] Processing test job ${job.id}`);
+        await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate processing
+        console.log(`[MemoryWorker-${this.workerId}] ✅ Test job ${job.id} completed successfully`);
+        return;
+      }
+      
       // Update job status to processing
       await db.update(boosterJobs)
         .set({ 

@@ -17,10 +17,17 @@ async function startWorkerPool() {
   
   try {
     const workerPool = getMemoryWorkerPool();
+    console.log('[WorkerManager] Got worker pool instance');
+    
     await workerPool.startAll();
+    console.log('[WorkerManager] Worker pool startAll completed');
     
     workerPoolStarted = true;
     console.log('[WorkerManager] ✅ Memory worker pool started successfully');
+    
+    // Log worker status after starting
+    const status = workerPool.getStatus();
+    console.log('[WorkerManager] Worker status after start:', status);
     
   } catch (error) {
     console.error('[WorkerManager] ❌ Failed to start worker pool:', error);
