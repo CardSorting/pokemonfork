@@ -73,55 +73,55 @@ export const userQueries = {
     updates: Partial<NewUser>,
   ): Promise<User | null> => {
     // Build update query dynamically based on provided fields
-    const setParts: string[] = [];
-    const values: any[] = [];
-    let paramIndex = 1;
-
+    const updateData: any = {};
+    
     if (updates.email !== undefined) {
-      setParts.push(`email = $${paramIndex++}`);
-      values.push(updates.email);
+      updateData.email = updates.email;
     }
     if (updates.username !== undefined) {
-      setParts.push(`username = $${paramIndex++}`);
-      values.push(updates.username);
+      updateData.username = updates.username;
     }
     if (updates.credits !== undefined) {
-      setParts.push(`credits = $${paramIndex++}`);
-      values.push(updates.credits);
+      updateData.credits = updates.credits;
     }
     if (updates.isActive !== undefined) {
-      setParts.push(`is_active = $${paramIndex++}`);
-      values.push(updates.isActive);
+      updateData.is_active = updates.isActive;
     }
 
-    if (setParts.length === 0) {
+    if (Object.keys(updateData).length === 0) {
       // No updates provided, just return existing user
       return await userQueries.getByUserId(userId);
     }
 
     // Always update the updated_at timestamp
-    setParts.push(`updated_at = CURRENT_TIMESTAMP`);
-    values.push(userId); // for WHERE clause
+    updateData.updated_at = sql`CURRENT_TIMESTAMP`;
 
-    const result = await db.execute(sql.raw(`
-      UPDATE users 
-      SET ${setParts.join(', ')}
-      WHERE user_id = $${paramIndex}
-      RETURNING id, user_id, email, username, credits, created_at, updated_at, is_active
-    `, values));
+    const result = await db.update(users)
+      .set(updateData)
+      .where(eq(users.userId, userId))
+      .returning({
+        id: users.id,
+        userId: users.userId,
+        email: users.email,
+        username: users.username,
+        credits: users.credits,
+        createdAt: users.createdAt,
+        updatedAt: users.updatedAt,
+        isActive: users.isActive
+      });
 
-    const row = result?.rows?.[0];
+    const row = result[0];
     if (!row) return null;
 
     return {
-      id: Number(row.id),
-      userId: String(row.user_id),
-      email: row.email ? String(row.email) : null,
-      username: row.username ? String(row.username) : null,
-      credits: Number(row.credits),
-      createdAt: row.created_at ? new Date(String(row.created_at)) : null,
-      updatedAt: row.updated_at ? new Date(String(row.updated_at)) : null,
-      isActive: Boolean(row.is_active),
+      id: row.id,
+      userId: row.userId,
+      email: row.email,
+      username: row.username,
+      credits: row.credits || 0,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      isActive: row.isActive,
     };
   },
 
