@@ -7,12 +7,14 @@ app = 'pokecardmaker-net'
 primary_region = 'ord'
 
 [build]
-  [build.args]
-    NEXT_PUBLIC_STACK_PROJECT_ID = "66ff90ff-0a64-4da9-851b-253ce710c900"
-    NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY = "pck_xh8akekakmhqmbjzqrfz5pts1pvcx7tr3f3tyrkkz4g30"
-    NEXT_PUBLIC_PAYPAL_CLIENT_ID = "AYUqilo7wsIqIIKvqbfhYGEJ6dY8MkT6zPee1BLIi69ShlmpdB93FRzhN2S2oD-fTqWq7NOvwnln5ms4"
-    NEXT_PUBLIC_ADMIN_EMAIL = "willcruzdesigner@gmail.com"
-    NEXT_PUBLIC_ADMIN_USER_ID = "eba02976-5458-4ca9-843d-8a5d4a9ad8d0"
+
+[env]
+  NEXT_PUBLIC_STACK_PROJECT_ID = "66ff90ff-0a64-4da9-851b-253ce710c900"
+  NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY = "pck_xh8akekakmhqmbjzqrfz5pts1pvcx7tr3f3tyrkkz4g30"
+  NEXT_PUBLIC_PAYPAL_CLIENT_ID = "AYUqilo7wsIqIIKvqbfhYGEJ6dY8MkT6zPee1BLIi69ShlmpdB93FRzhN2S2oD-fTqWq7NOvwnln5ms4"
+  NEXT_PUBLIC_ADMIN_EMAIL = "willcruzdesigner@gmail.com"
+  NEXT_PUBLIC_ADMIN_USER_ID = "eba02976-5458-4ca9-843d-8a5d4a9ad8d0"
+  NEXT_PUBLIC_ENVIRONMENT = "production"
 
 [http_service]
   internal_port = 3000
