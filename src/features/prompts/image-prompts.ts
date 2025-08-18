@@ -158,18 +158,17 @@ function selectCoherentElements(
 // --- Type mapping ---
 function typeDescription(typeId: number): string {
   const map: Record<number, string> = {
-    1: 'a Grass-type Pokémon, drawing energy from nature',
-    2: 'a Fire-type Pokémon, radiating blazing flames',
-    3: 'a Water-type Pokémon, flowing with aquatic power',
-    4: 'an Electric-type Pokémon, crackling with lightning',
-    5: 'a Psychic-type Pokémon, glowing with psychic aura',
-    6: 'a Fighting-type Pokémon, demonstrating raw strength',
-    7: 'a Dark-type Pokémon, cloaked in shadows',
-    8: 'a Metal-type Pokémon, gleaming with steel energy',
-    9: 'a Fairy-type Pokémon, shimmering with mystical light',
-    10: 'a Dragon-type Pokémon, exuding legendary might'
+    1: 'a Grass-type',
+    2: 'a Fire-type',
+    3: 'a Water-type',
+    4: 'an Electric-type',
+    5: 'a Psychic-type',
+    6: 'a Fighting-type',
+    8: 'a Metal-type',
+    9: 'a Fairy-type',
+    10: 'a Dragon-type'
   };
-  return map[typeId] || 'a Pokémon of mysterious typing';
+  return map[typeId] || 'of mysterious typing';
 }
 
 // --- Generator ---
@@ -217,7 +216,7 @@ export const generateImagePrompt = (
 
   // Final prompt
   return [
-    `Full-body illustration of the Pokémon ${pokemonName}, ${typeDescription(typeId)}.`,
+    `classic anime style drawn illustration of the ${pokemonName}, ${typeDescription(typeId)}.`,
     `${pokemonName} is ${el.emotion}, ${el.action} ${el.environment}, ${el.weather}.`,
     `The scene has ${el.atmosphere}, ${el.lighting}, ${el.colorTone}, ${el.composition}, captured as ${el.camera}.`,
     `Depicted ${el.texture}, with ${el.background}.`,
