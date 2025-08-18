@@ -1,88 +1,32 @@
-import { getPooledChannel, BOOSTER_QUEUE_NAME, getConnection } from './amqp';
-import { getRabbitMQNativeManager, type RabbitMQJob } from './rabbitmq-native';
-
-export type Job = {
-  id: number;
-  userId: string;
-  baseUrl: string;
-  priority?: number;
-  type?: 'full_job' | 'subtask_name' | 'subtask_card' | 'subtask_image';
-  metadata?: Record<string, any>;
-};
-
-export type QueueStats = {
-  isHealthy: boolean;
-  messageCount?: number;
-  consumerCount?: number;
-  lastError?: string;
-  advanced_features?: {
-    quorum_queues: boolean;
-    dead_letter_exchange: boolean;
-    publisher_confirms: boolean;
-    connection_pooling: boolean;
-  };
-};
+import { getMemoryQueue, type Job, type QueueStats } from './memory-queue';
 
 export async function addJobToQueue(job: Job): Promise<boolean> {
-  console.log(`[Manager] Adding new job ${job.id} to advanced RabbitMQ native queue system.`);
+  console.log(`[Manager] Adding new job ${job.id} to memory queue system.`);
   
   try {
-    // Use the advanced native manager with publisher confirms and DLX
-    const nativeManager = await getRabbitMQNativeManager();
-    
-    const rabbitMQJob: Omit<RabbitMQJob, 'timestamp'> = {
-      id: job.id,
-      userId: job.userId,
-      baseUrl: job.baseUrl,
-      type: job.type || 'full_job',
-      priority: job.priority || 5,
-      metadata: {
-        ...job.metadata,
-        submittedVia: 'legacy-manager',
-        legacyCompatibility: true
-      }
-    };
-    
-    // Submit using native manager with guaranteed delivery
-    const success = await nativeManager.submitJob(rabbitMQJob);
+    const queue = getMemoryQueue();
+    const success = await queue.addJob(job);
     
     if (success) {
-      console.log(`[Manager] ✅ Job ${job.id} added to Quorum Queue with publisher confirms and DLX protection.`);
+      console.log(`[Manager] ✅ Job ${job.id} added to memory queue.`);
       return true;
     } else {
-      console.warn(`[Manager] ⚠️  Job ${job.id} submission failed through native manager.`);
+      console.warn(`[Manager] ⚠️  Job ${job.id} submission failed.`);
       return false;
     }
   } catch (error) {
-    console.error(`[Manager] ❌ Failed to add job ${job.id} to native queue:`, error);
+    console.error(`[Manager] ❌ Failed to add job ${job.id} to memory queue:`, error);
     return false;
   }
 }
 
 export async function getQueueStats(): Promise<QueueStats> {
   try {
-    // Use native manager for enhanced queue health information
-    const nativeManager = await getRabbitMQNativeManager();
-    const queueHealth = await nativeManager.getQueueHealth();
-    
-    // Calculate aggregate stats from all queues
-    const totalMessages = queueHealth.queues.reduce((sum, q) => sum + q.messages, 0);
-    const totalConsumers = queueHealth.queues.reduce((sum, q) => sum + q.consumers, 0);
-    
-    return {
-      isHealthy: queueHealth.healthy,
-      messageCount: totalMessages,
-      consumerCount: totalConsumers,
-      advanced_features: {
-        quorum_queues: true,
-        dead_letter_exchange: true,
-        publisher_confirms: true,
-        connection_pooling: true
-      }
-    };
+    const queue = getMemoryQueue();
+    return queue.getStats();
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error('[Manager] Failed to get advanced queue stats:', errorMessage);
+    console.error('[Manager] Failed to get queue stats:', errorMessage);
     
     return {
       isHealthy: false,
@@ -99,10 +43,10 @@ export async function getQueueStats(): Promise<QueueStats> {
 
 export async function purgeQueue(): Promise<number> {
   try {
-    const channel = await getPooledChannel();
-    const result = await channel.purgeQueue(BOOSTER_QUEUE_NAME);
-    console.log(`[Manager] Purged ${result.messageCount} messages from queue.`);
-    return result.messageCount;
+    const queue = getMemoryQueue();
+    const count = await queue.purge();
+    console.log(`[Manager] Purged ${count} messages from queue.`);
+    return count;
   } catch (error) {
     console.error('[Manager] Failed to purge queue:', error);
     throw error;
@@ -111,8 +55,8 @@ export async function purgeQueue(): Promise<number> {
 
 export async function isQueueHealthy(): Promise<boolean> {
   try {
-    const stats = await getQueueStats();
-    return stats.isHealthy;
+    const queue = getMemoryQueue();
+    return queue.isHealthy();
   } catch {
     return false;
   }
@@ -144,4 +88,4 @@ export async function ensureQueueHealth(maxRetries = 3): Promise<boolean> {
   return false;
 }
 
-console.log('[Manager] RabbitMQ Native Job Manager initialized with Quorum Queues, DLX, Publisher Confirms.');
+console.log('[Manager] Memory Queue Job Manager initialized.');

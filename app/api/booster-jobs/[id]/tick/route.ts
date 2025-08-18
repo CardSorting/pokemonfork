@@ -37,8 +37,8 @@ export async function POST(
 
     const baseUrl = new URL('/', request.url).origin;
     try {
-      const { generateCardSafe } = await import('../../../../../src/features/booster-queue/processing-safe');
-      await generateCardSafe(jobId, currentUser.id, baseUrl);
+      const { generateCard } = await import('../../../../../src/features/booster-queue/processing');
+      await generateCard(jobId, currentUser.id, baseUrl);
       return NextResponse.json({ ok: true });
     } catch (e) {
       return NextResponse.json({ error: 'Failed to process job' }, { status: 500 });

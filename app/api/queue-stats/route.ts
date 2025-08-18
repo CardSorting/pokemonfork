@@ -9,12 +9,11 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Get RabbitMQ-native queue statistics
+    // Get memory queue statistics
     const statsPromises = [
-      // RabbitMQ health and queue stats
-      import('../../../src/features/booster-queue/rabbitmq-native').then(async m => {
-        const manager = await m.getRabbitMQNativeManager();
-        return manager.getQueueHealth();
+      // Memory queue health and stats
+      import('../../../src/features/booster-queue/manager').then(async m => {
+        return await m.getQueueStats();
       }),
       // Worker pool status
       import('../../../src/features/booster-queue/worker-manager').then(m =>
@@ -22,7 +21,7 @@ export async function GET() {
       )
     ];
 
-    const [rabbitMQHealth, workerStatus] = await Promise.allSettled(statsPromises).then(results => 
+    const [queueStats, workerStatus] = await Promise.allSettled(statsPromises).then(results => 
       results.map(r => r.status === 'fulfilled' ? r.value : null)
     );
 
@@ -67,16 +66,16 @@ export async function GET() {
       );
 
     return NextResponse.json({
-      // RabbitMQ native queue health
-      rabbitmq: {
-        healthy: (rabbitMQHealth && 'healthy' in rabbitMQHealth) ? rabbitMQHealth.healthy : false,
-        queues: (rabbitMQHealth && 'queues' in rabbitMQHealth) ? rabbitMQHealth.queues : [],
-        totalMessages: (rabbitMQHealth && 'queues' in rabbitMQHealth) ? rabbitMQHealth.queues?.reduce((sum, q) => sum + q.messages, 0) || 0 : 0,
-        totalConsumers: (rabbitMQHealth && 'queues' in rabbitMQHealth) ? rabbitMQHealth.queues?.reduce((sum, q) => sum + q.consumers, 0) || 0 : 0
+      // Memory queue health
+      queue: {
+        healthy: (queueStats && 'isHealthy' in queueStats) ? queueStats.isHealthy : false,
+        messageCount: (queueStats && 'messageCount' in queueStats) ? queueStats.messageCount : 0,
+        consumerCount: (queueStats && 'consumerCount' in queueStats) ? queueStats.consumerCount : 0,
+        lastError: (queueStats && 'lastError' in queueStats) ? queueStats.lastError : null
       },
       
       // Worker pool status
-      workers: workerStatus || { isRunning: false, note: 'RabbitMQ handles optimization automatically' },
+      workers: workerStatus || { isRunning: false, note: 'Memory queue processing' },
       
       // Job statistics from database
       jobs: {
@@ -93,18 +92,17 @@ export async function GET() {
       
       // System capabilities (simplified)
       capabilities: {
-        parallelProcessing: process.env.ENABLE_PARALLEL_SUBTASKS !== 'false',
-        rabbitmqNative: true,
-        fairDispatch: true,
-        priorityQueues: true
+        memoryQueue: true,
+        priorityQueues: true,
+        simpleProcessing: true
       },
       
       // Performance metrics
       performance: {
         estimated_processing_time_ms: avgProcessingTime[0]?.avgDuration || 60000,
         throughput_per_minute: hourlyStats.find(s => s.status === 'complete')?.count || 0,
-        queue_efficiency: (rabbitMQHealth && 'healthy' in rabbitMQHealth && rabbitMQHealth.healthy) ? 0.95 : 0.5, // RabbitMQ is highly efficient when healthy
-        optimization_note: 'RabbitMQ handles all load balancing, fair dispatch, and optimization automatically'
+        queue_efficiency: (queueStats && 'isHealthy' in queueStats && queueStats.isHealthy) ? 0.90 : 0.5,
+        optimization_note: 'Simple in-memory queue with priority support'
       },
       
       timestamp: now.toISOString()

@@ -1,26 +1,26 @@
 /**
  * Simplified Worker Manager
- * Uses RabbitMQ-native workers for automatic optimization
+ * Uses in-memory workers for job processing
  */
 
-import { getRabbitMQWorkerPool } from './rabbitmq-workers';
+import { getMemoryWorkerPool } from './memory-worker';
 
 let workerPoolStarted = false;
 
 async function startWorkerPool() {
   if (workerPoolStarted) {
-    console.log('[WorkerManager] RabbitMQ worker pool already started');
+    console.log('[WorkerManager] Memory worker pool already started');
     return;
   }
 
-  console.log('[WorkerManager] 🚀 Starting RabbitMQ native worker pool...');
+  console.log('[WorkerManager] 🚀 Starting memory worker pool...');
   
   try {
-    const workerPool = await getRabbitMQWorkerPool();
+    const workerPool = getMemoryWorkerPool();
     await workerPool.startAll();
     
     workerPoolStarted = true;
-    console.log('[WorkerManager] ✅ RabbitMQ native worker pool started successfully');
+    console.log('[WorkerManager] ✅ Memory worker pool started successfully');
     
   } catch (error) {
     console.error('[WorkerManager] ❌ Failed to start worker pool:', error);
@@ -35,14 +35,14 @@ async function startWorkerPool() {
 }
 
 async function stopWorkerPool() {
-  console.log('[WorkerManager] 🛑 Stopping RabbitMQ native worker pool...');
+  console.log('[WorkerManager] 🛑 Stopping memory worker pool...');
   
   try {
-    const workerPool = await getRabbitMQWorkerPool();
+    const workerPool = getMemoryWorkerPool();
     await workerPool.stopAll();
     
     workerPoolStarted = false;
-    console.log('[WorkerManager] ✅ RabbitMQ native worker pool stopped');
+    console.log('[WorkerManager] ✅ Memory worker pool stopped');
     
   } catch (error) {
     console.error('[WorkerManager] Error stopping worker pool:', error);
@@ -82,13 +82,13 @@ export function isWorkerRunning() {
 
 export async function getWorkerStatus() {
   try {
-    const workerPool = await getRabbitMQWorkerPool();
+    const workerPool = getMemoryWorkerPool();
     return workerPool.getStatus();
   } catch (error) {
     return { 
       isRunning: false, 
       error: error instanceof Error ? error.message : 'Unknown error',
-      note: 'RabbitMQ handles all optimization automatically'
+      note: 'Memory queue processing'
     };
   }
 }
