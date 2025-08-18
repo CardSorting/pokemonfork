@@ -67,7 +67,7 @@ export class PokemonNameGeneratorService {
     for (let attempt = 1; attempt <= opts.maxRetries; attempt++) {
       try {
         const response = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
+          model: 'gemini-2.5-pro',
           contents: prompt,
           generationConfig: {
             temperature: opts.temperature,
