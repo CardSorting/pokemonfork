@@ -410,18 +410,6 @@ const BoosterClientPage: FC = () => {
                       />
                     </Box>
                   </Zoom>
-                ) : drawing ? (
-                  <Fade in={drawing}>
-                    <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                      <AdvancedBoosterPack
-                        pack={pack}
-                        isShaking={loadingPhase === 'queued'}
-                        isCharging={loadingPhase === 'generating'}
-                        isOpening={loadingPhase === 'ready'}
-                        disabled={true}
-                      />
-                    </Box>
-                  </Fade>
                 ) : null}
               </Box>
             </CardContent>
