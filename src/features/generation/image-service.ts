@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import Replicate from 'replicate';
 import { backblazeStorage } from '../../utils/storage/backblaze';
 import { generateImagePrompt as generatePrompt } from '../prompts/image-prompts';
 
@@ -11,26 +11,43 @@ export async function generateAndStoreImages(prompt: string, numberOfImages = 1,
     throw new Error('Prompt is required');
   }
 
-  if (!process.env.GOOGLE_AI_API_KEY) {
-    throw new Error('Google AI API key not configured');
+  if (!process.env.REPLICATE_API_TOKEN) {
+    throw new Error('Replicate API token not configured');
   }
 
   const imageCountRaw = typeof numberOfImages === 'number' ? numberOfImages : 1;
   const imageCount = Math.max(1, Math.min(4, Math.floor(imageCountRaw)));
 
-  const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY });
-  const modelName = model || 'imagen-4.0-fast-generate-001';
-  const response = await (ai.models as any).generateImages({
-    model: modelName,
-    prompt: prompt.trim(),
-    config: { numberOfImages: imageCount },
+  const replicate = new Replicate({
+    auth: process.env.REPLICATE_API_TOKEN,
   });
 
+  const modelName = (model || 'qwen/qwen-image') as `${string}/${string}` | `${string}/${string}:${string}`;
+  
+  // Generate images one by one since Qwen Image generates one image per call
   const imagesDataUrl: string[] = [];
-  for (const generated of (response as any).generatedImages ?? []) {
-    const imageBytes: string | undefined = generated?.image?.imageBytes;
-    if (typeof imageBytes === 'string' && imageBytes.length > 0) {
-      imagesDataUrl.push(`data:image/png;base64,${imageBytes}`);
+  
+  for (let i = 0; i < imageCount; i++) {
+    try {
+      const output = await replicate.run(modelName, {
+        input: {
+          prompt: prompt.trim(),
+          num_inference_steps: 50
+        }
+      }) as Array<{ url: () => string }>;
+
+      if (output && output.length > 0) {
+        // Fetch the image from the URL and convert to data URL
+        const imageUrl = output[0].url();
+        const response = await fetch(imageUrl);
+        const arrayBuffer = await response.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
+        const base64 = buffer.toString('base64');
+        imagesDataUrl.push(`data:image/webp;base64,${base64}`);
+      }
+    } catch (error) {
+      console.error(`Failed to generate image ${i + 1}:`, error);
+      // Continue with other images if one fails
     }
   }
 

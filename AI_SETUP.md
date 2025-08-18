@@ -13,24 +13,35 @@ This implementation adds ultra-simplified AI card generation to PlayMoreTCG.com.
 ## Setup Instructions
 
 ### 1. Install Dependencies
-Install the Google Generative AI package:
+Install the required AI packages:
 
 ```bash
-npm install @google/genai
+npm install @google/genai replicate
 ```
 
 ### 2. Environment Configuration
 Create a `.env.local` file in the project root:
 
 ```bash
-# Required: Google AI API Key for AI generation
+# Required: Google AI API Key for AI generation (card data)
 GOOGLE_AI_API_KEY=your_google_ai_api_key_here
+
+# Required: Replicate API Token for image generation
+REPLICATE_API_TOKEN=your_replicate_api_token_here
 ```
 
-### 3. Get Google AI API Key
+### 3. Get API Keys
+
+#### Google AI API Key (for card data generation)
 1. Go to [Google AI Studio](https://aistudio.google.com/app/apikey)
 2. Create a new API key
 3. Add it to your `.env.local` file
+
+#### Replicate API Token (for image generation)
+1. Go to [Replicate](https://replicate.com)
+2. Sign up/login and go to your [account settings](https://replicate.com/account/api-tokens)
+3. Create a new API token
+4. Add it to your `.env.local` file
 
 ### 4. Files Added/Modified
 

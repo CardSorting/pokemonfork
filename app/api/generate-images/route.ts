@@ -34,8 +34,8 @@ export async function POST(request: NextRequest) {
     console.error('Image generation error:', error);
     let message = 'Failed to generate images. Please try again.';
     if (error instanceof Error) {
-      if (error.message.includes('API key')) {
-        message = 'Google AI service not properly configured.';
+      if (error.message.includes('API') || error.message.includes('token')) {
+        message = 'Replicate API service not properly configured.';
       }
     }
     return NextResponse.json({ error: message }, { status: 500 });
