@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { generateSimpleCardData } from '../generation/card-service';
 import { generateAndStoreImages } from '../generation/image-service';
 import { generateImagePrompt as buildImagePrompt } from '../prompts/image-prompts';
-import { getRandomUniquePokemonName } from '../../utils/pokemon-pool';
+import { getRandomUniquePokemonName, getRandomUniquePokemonWithOriginal } from '../../utils/pokemon-pool';
 import { robustAsync, parallelSettled } from '../../utils/async-utils';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
@@ -68,16 +68,16 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
   console.log(`[generateCard] Starting parallel processing for job ${jobId}`);
   
   const parallelTasks = [
-    // Task 1: Get Pokemon name (30s timeout)
+    // Task 1: Get Pokemon name with original reference (30s timeout)
     async () => {
       return await robustAsync(
-        () => getRandomUniquePokemonName(baseUrl),
+        () => getRandomUniquePokemonWithOriginal(baseUrl),
         {
           timeoutMs: 30000,
           maxRetries: 2,
           fallback: async () => {
             console.warn(`[generateCard] Using fallback Pokemon name for job ${jobId}`);
-            return `GeneratedMon${Date.now()}`;
+            return { uniqueName: `GeneratedMon${Date.now()}`, originalName: 'Pikachu' };
           },
           onTimeout: () => console.warn(`[generateCard] Pokemon name generation timed out for job ${jobId}`)
         }
@@ -94,15 +94,24 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     timeoutMs: 35000
   });
 
-  const pokemonName = pokemonNameResult.status === 'fulfilled' 
+  const pokemonResult = pokemonNameResult.status === 'fulfilled' 
     ? pokemonNameResult.value! 
-    : `FallbackMon${Date.now()}`;
+    : { uniqueName: `FallbackMon${Date.now()}`, originalName: 'Pikachu' };
 
-  console.log(`[generateCard] Pokemon name resolved: ${pokemonName} for job ${jobId}`);
+  const pokemonName = pokemonResult.uniqueName;
+  const originalName = pokemonResult.originalName;
 
-  // Generate card data with robust timeout
+  console.log(`[generateCard] Pokemon name resolved: ${pokemonName} (inspired by ${originalName}) for job ${jobId}`);
+
+  // Generate card data with robust timeout, using original Pokemon as reference
   const cardJson = await robustAsync(
-    () => generateSimpleCardData(pokemonName),
+    async () => {
+      // Generate card data based on the original Pokemon, then update the name
+      const baseCardData = await generateSimpleCardData(originalName);
+      // Replace the name with our unique name
+      baseCardData.name = pokemonName;
+      return baseCardData;
+    },
     {
       timeoutMs: 45000,
       maxRetries: 2,
