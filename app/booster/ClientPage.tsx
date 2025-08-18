@@ -91,6 +91,7 @@ function useApplyCardToEditor() {
   }, [options]);
 
   return useCallback((generated: GeneratedCard | undefined, imageDataUrl?: string | null) => {
+    console.log('applyCardToEditor called with:', { generated, imageDataUrl });
     if (!generated) return;
 
     const {
@@ -200,6 +201,7 @@ const BoosterClientPage: FC = () => {
 
   useEffect(() => {
     if (lastCard) {
+      console.log('lastCard received:', lastCard);
       appliedCountRef.current += 1;
       applyCardToEditor(lastCard.card, lastCard.image);
       setHistory((prev) => [
@@ -280,29 +282,15 @@ const BoosterClientPage: FC = () => {
     }
   }, [lastCard, applyCardToEditor]);
 
-  // Fetch complete card data when lastCard changes
+  // Debug card options state
   useEffect(() => {
-    if (lastCard?.createdCardId) {
-      const fetchCompleteCardData = async () => {
-        try {
-          const response = await fetch(`/api/cards/${lastCard.createdCardId}`);
-          if (response.ok) {
-            const result = await response.json();
-            if (result.success && result.data) {
-              setCompleteCardData(result.data);
-            }
-          }
-        } catch (error) {
-          console.error('Failed to fetch complete card data:', error);
-        }
-      };
-      
-      fetchCompleteCardData();
-    } else if (!lastCard) {
-      // Clear complete card data when lastCard is null (starting new booster opening)
-      setCompleteCardData(null);
-    }
-  }, [lastCard?.createdCardId, lastCard]);
+    console.log('Card options state changed:', {
+      name: cardOptions.name,
+      typeId: cardOptions.typeId,
+      rarityId: cardOptions.rarityId,
+      backgroundImg: cardOptions.backgroundImg
+    });
+  }, [cardOptions.name, cardOptions.typeId, cardOptions.rarityId, cardOptions.backgroundImg]);
 
   const showCanvas = useMemo(() => history.length > 0, [history]);
   const lastRarity = useMemo(() => (history.length > 0 ? history[0].rarity : null), [history]);
@@ -479,9 +467,27 @@ const BoosterClientPage: FC = () => {
                         maxWidth: 400,
                         aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
                       }}>
-                        {completeCardData ? (
+                        {lastCard ? (
                           <CardDisplayWrapper 
-                            card={completeCardData}
+                            card={{
+                              id: lastCard.createdCardId,
+                              name: lastCard.card.name || lastCard.pokemonName,
+                              type: 'Pokémon',
+                              supertype: 'Pokémon',
+                              rarity: lastCard.rarity === 'rare' ? 'Character Rare' : lastCard.rarity === 'uncommon' ? 'Uncommon' : 'Common',
+                              hitpoints: lastCard.card.hitpoints,
+                              isPublic: true,
+                              cardEditorState: {
+                                name: lastCard.card.name || lastCard.pokemonName,
+                                typeId: lastCard.card.typeId || 1,
+                                rarityId: lastCard.card.rarityId || (lastCard.rarity === 'rare' ? 8 : 1),
+                                backgroundImg: lastCard.image ? { src: lastCard.image } : null,
+                              },
+                              imageData: lastCard.image ? {
+                                generated: [lastCard.image],
+                                thumbs: [lastCard.image],
+                              } : undefined,
+                            }}
                             showFrame={true}
                             disableParallax={true}
                           />
@@ -499,7 +505,7 @@ const BoosterClientPage: FC = () => {
                               fontSize: '0.875rem'
                             }}
                           >
-                            Loading card...
+                            No card data
                           </Box>
                         )}
                       </Box>
