@@ -24,7 +24,7 @@ import {
   Paper
 } from '@mui/material';
 import Link from 'next/link';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import PayPalProvider from '../../../src/components/PayPalProvider';
 import PayPalCreditButton from '../../../src/components/PayPalCreditButton';
 import { getCreditPackageById, getTotalCredits } from '../../../src/utils/credit-packages';
@@ -33,7 +33,8 @@ import { formatUsd } from '../../../src/utils/currency';
 export default function CreditPackagePage() {
   const params = useParams();
   const router = useRouter();
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const packageId = params?.packageId as string;
   
   const [userCredits, setUserCredits] = useState<number | null>(null);

@@ -4,7 +4,7 @@ import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Box, Button, Card as MuiCard, CardContent, Grid, Snackbar, Stack, Tooltip, Typography, Fade, Zoom, Chip, LinearProgress, Skeleton } from '@mui/material';
 import Link from 'next/link';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Routes from '@routes';
 import { CardDisplayWrapper } from '@components/CardDisplayWrapper/CardDisplayWrapper';
@@ -58,7 +58,8 @@ const rarityLabelMap: Record<BoosterSlot, string> = {
 const BoosterClientPage: FC = () => {
   const params = useParams();
   const pack = useMemo(() => getPackBySlug((params as any)?.slug as string | undefined), [params]);
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const boosterState = useBoosterOpening(pack.slug);
   const { error, lastCard, openSingle, isBusy, drop } = boosterState;
   const [history, setHistory] = useState<Array<{ index: number; rarity: BoosterSlot; pokemonName: string; imageUrl?: string | null; card?: GeneratedCard; createdCardId?: number; ts: number }>>([]);

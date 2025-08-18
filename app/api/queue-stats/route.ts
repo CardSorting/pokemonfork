@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
-import { stackServerApp } from '../../../stack';
+import { auth } from '../../../auth';
 
 export async function GET() {
   try {
     // Check if user is authenticated (optional - you might want to restrict access)
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

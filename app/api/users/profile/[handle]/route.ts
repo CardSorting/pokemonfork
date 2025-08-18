@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { followQueries, userQueries } from '../../../../../src/db/queries';
 import { dbUtils } from '../../../../../src/db/utils';
-import { stackServerApp } from '../../../../../stack';
+import { auth } from '../../../../../auth';
 import { notificationService } from '../../../../../src/services/notification-service';
 
 export const runtime = 'edge';
@@ -62,10 +62,11 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
     let following = 0;
     let isFollowing = false;
     try {
-      const currentUser = await stackServerApp.getUser();
+      const session = await auth();
+    const currentUser = session?.user;
       const [counts, followingState] = await Promise.all([
         followQueries.counts(user.userId),
-        currentUser ? followQueries.isFollowing(currentUser.id, user.userId) : Promise.resolve(false),
+        currentUser ? followQueries.isFollowing(currentUser.id!, user.userId) : Promise.resolve(false),
       ]);
       followers = counts.followers;
       following = counts.following;
@@ -114,7 +115,8 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
 export async function POST(request: NextRequest, context: { params: Promise<{ handle: string }> }) {
   try {
     dbUtils.validateEnv();
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     const { handle: rawHandle } = await context.params;
     const body = await request.json().catch(() => ({}));
@@ -137,27 +139,27 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ha
       target = await userQueries.getByUserId(handle);
     }
     if (!target) return NextResponse.json({ success: false, error: 'User not found' }, { status: 404 });
-    if (target.userId === currentUser.id) return NextResponse.json({ success: false, error: 'Cannot follow yourself' }, { status: 400 });
+    if (target.userId === currentUser.id!) return NextResponse.json({ success: false, error: 'Cannot follow yourself' }, { status: 400 });
 
     if (action === 'follow') {
-      const followed = await followQueries.follow(currentUser.id, target.userId);
+      const followed = await followQueries.follow(currentUser.id!, target.userId);
       
       // Create notification for the user being followed
       if (followed) {
         await notificationService.notifyNewFollower(
           target.userId,
-          currentUser.id,
-          currentUser.displayName || currentUser.primaryEmail || undefined
+          currentUser.id!,
+          currentUser.name || currentUser.email || undefined
         );
       }
     } else if (action === 'unfollow') {
-      await followQueries.unfollow(currentUser.id, target.userId);
+      await followQueries.unfollow(currentUser.id!, target.userId);
     } else {
       return NextResponse.json({ success: false, error: 'Invalid action' }, { status: 400 });
     }
 
     const counts = await followQueries.counts(target.userId);
-    const isFollowing = await followQueries.isFollowing(currentUser.id, target.userId);
+    const isFollowing = await followQueries.isFollowing(currentUser.id!, target.userId);
     return NextResponse.json({ success: true, data: { followers: counts.followers, following: counts.following, isFollowing } });
   } catch (error) {
     console.error('Error updating follow state:', error);

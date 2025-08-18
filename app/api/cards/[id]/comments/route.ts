@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cardCommentQueries } from '../../../../../src/db/queries';
 import { dbUtils } from '../../../../../src/db/utils';
-import { stackServerApp } from '../../../../../stack';
+import { auth } from '../../../../../auth';
 
 export async function GET(
   request: NextRequest,
@@ -29,7 +29,8 @@ export async function POST(
 ) {
   try {
     dbUtils.validateEnv();
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     const { id } = await params;
     const cardId = parseInt(id, 10);
@@ -37,7 +38,7 @@ export async function POST(
     const body = await request.json().catch(() => ({}));
     const content = (body?.content || '').toString().trim();
     if (!content) return NextResponse.json({ success: false, error: 'Content required' }, { status: 400 });
-    const row = await cardCommentQueries.add(cardId, currentUser.id, content);
+    const row = await cardCommentQueries.add(cardId, currentUser.id!, content);
     return NextResponse.json({ success: true, data: row });
   } catch (e) {
     console.error('[comments] POST error', e);
@@ -51,12 +52,13 @@ export async function DELETE(
 ) {
   try {
     dbUtils.validateEnv();
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     const url = new URL(request.url);
     const commentId = parseInt(url.searchParams.get('commentId') || '', 10);
     if (Number.isNaN(commentId)) return NextResponse.json({ success: false, error: 'Invalid comment id' }, { status: 400 });
-    const ok = await cardCommentQueries.remove(commentId, currentUser.id);
+    const ok = await cardCommentQueries.remove(commentId, currentUser.id!);
     return NextResponse.json({ success: ok });
   } catch (e) {
     console.error('[comments] DELETE error', e);

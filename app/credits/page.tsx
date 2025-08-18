@@ -19,7 +19,7 @@ import {
   DialogContent,
   DialogActions
 } from '@mui/material';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import PayPalProvider from '../../src/components/PayPalProvider';
@@ -27,7 +27,8 @@ import PayPalCreditButton from '../../src/components/PayPalCreditButton';
 import { CREDIT_PACKAGES, CreditPackage, getTotalCredits } from '../../src/utils/credit-packages';
 
 export default function CreditsPage() {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const router = useRouter();
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);

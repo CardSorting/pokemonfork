@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
 import { sellerBalances, withdrawalRequests, sellerTransactions } from '../../../../src/db/schema';
 import { eq, sql, and, desc } from 'drizzle-orm';
 
 export async function POST(request: NextRequest) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -90,7 +91,8 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -98,7 +100,7 @@ export async function GET(request: NextRequest) {
     const withdrawals = await db
       .select()
       .from(withdrawalRequests)
-      .where(eq(withdrawalRequests.userId, currentUser.id))
+      .where(eq(withdrawalRequests.userId, currentUser.id!))
       .orderBy(desc(withdrawalRequests.requestedAt))
       .limit(20);
 

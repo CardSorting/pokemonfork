@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../../stack';
+import { auth } from '../../../auth';
 import { notificationService } from '../../../src/services/notification-service';
 import { dbUtils } from '../../../src/db/utils';
 
@@ -7,7 +7,8 @@ export async function GET(request: NextRequest) {
   try {
     dbUtils.validateEnv();
     
-    const user = await stackServerApp.getUser();
+    const session = await auth();
+    const user = session?.user;
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -17,13 +18,13 @@ export async function GET(request: NextRequest) {
     const offset = parseInt(searchParams.get('offset') || '0', 10);
     const unreadOnly = searchParams.get('unreadOnly') === 'true';
 
-    const notifications = await notificationService.getUserNotifications(user.id, {
+    const notifications = await notificationService.getUserNotifications(user.id!, {
       limit: Math.min(limit, 100), // Cap at 100
       offset: Math.max(offset, 0),
       unreadOnly,
     });
 
-    const unreadCount = await notificationService.getUnreadCount(user.id);
+    const unreadCount = await notificationService.getUnreadCount(user.id!);
 
     return NextResponse.json({
       success: true,
@@ -47,7 +48,8 @@ export async function POST(request: NextRequest) {
   try {
     dbUtils.validateEnv();
     
-    const user = await stackServerApp.getUser();
+    const session = await auth();
+    const user = session?.user;
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -56,10 +58,10 @@ export async function POST(request: NextRequest) {
     const { action, notificationIds } = body;
 
     if (action === 'markAsRead') {
-      const success = await notificationService.markAsRead(user.id, notificationIds);
+      const success = await notificationService.markAsRead(user.id!, notificationIds);
       
       if (success) {
-        const unreadCount = await notificationService.getUnreadCount(user.id);
+        const unreadCount = await notificationService.getUnreadCount(user.id!);
         return NextResponse.json({
           success: true,
           data: { unreadCount },

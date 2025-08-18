@@ -60,7 +60,7 @@ const VariationSelector: FC = () => {
           (v.subtypes.includes(subtype.id) ||
             v.rarities.includes(rarity?.id ?? 0)) && (
             <MenuItem key={v.slug} value={v.id}>
-              <ListItemText primary={v.displayName} />
+              <ListItemText primary={v.name} />
             </MenuItem>
           ),
       )}

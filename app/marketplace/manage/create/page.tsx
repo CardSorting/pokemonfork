@@ -33,7 +33,7 @@ import {
   Search as SearchIcon,
   FilterList as FilterIcon
 } from '@mui/icons-material';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { 
   CardDisplayWrapper, 
   LazyCardRenderer, 
@@ -80,7 +80,8 @@ interface BulkListingItem {
 
 
 export default function CreateListingPage() {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [cards, setCards] = useState<UserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

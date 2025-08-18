@@ -9,7 +9,7 @@ import {
   NotificationsNone as NotificationsNoneIcon
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import Routes from '@routes';
 
 const NotificationFab = styled(Fab)(({ theme }) => ({
@@ -40,7 +40,8 @@ export const MobileNotificationBell: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const router = useRouter();
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
 
   // Fetch unread count
   const fetchUnreadCount = async (retryCount = 0) => {

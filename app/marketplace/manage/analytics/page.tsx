@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Container, Grid, Card, CardContent, Typography, Stack, Skeleton, TextField, MenuItem, Button, Box, Divider, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert, Chip } from '@mui/material';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { formatUsd } from '../../../../src/utils/currency';
 
 type Listing = {
@@ -15,7 +15,8 @@ type Listing = {
 };
 
 export default function SellerAnalyticsPage() {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [loading, setLoading] = useState(true);
   const [soldRows, setSoldRows] = useState<Listing[]>([]);
   const [credits, setCredits] = useState<number | null>(null);

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cardLikeQueries, cardQueries } from '../../../../../src/db/queries';
 import { dbUtils } from '../../../../../src/db/utils';
-import { stackServerApp } from '../../../../../stack';
+import { auth } from '../../../../../auth';
 import { notificationService } from '../../../../../src/services/notification-service';
 
 export async function GET(
@@ -14,8 +14,9 @@ export async function GET(
     const cardId = parseInt(id, 10);
     if (Number.isNaN(cardId)) return NextResponse.json({ success: false, error: 'Invalid card id' }, { status: 400 });
     const count = await cardLikeQueries.count(cardId);
-    const currentUser = await stackServerApp.getUser();
-    const isLiked = currentUser ? await cardLikeQueries.isLiked(cardId, currentUser.id) : false;
+    const session = await auth();
+    const currentUser = session?.user;
+    const isLiked = currentUser ? await cardLikeQueries.isLiked(cardId, currentUser.id!) : false;
     return NextResponse.json({ success: true, data: { count, isLiked } });
   } catch (e) {
     console.error('[likes] GET error', e);
@@ -29,7 +30,8 @@ export async function POST(
 ) {
   try {
     dbUtils.validateEnv();
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     const { id } = await params;
     const cardId = parseInt(id, 10);
@@ -37,19 +39,19 @@ export async function POST(
     const body = await request.json().catch(() => ({}));
     const action = (body?.action || '').toString();
     if (action === 'like') {
-      const liked = await cardLikeQueries.like(cardId, currentUser.id);
+      const liked = await cardLikeQueries.like(cardId, currentUser.id!);
       
       // Create notification for the card owner
       if (liked) {
         try {
           const card = await cardQueries.getById(cardId);
-          if (card && card.userId && card.userId !== currentUser.id) {
+          if (card && card.userId && card.userId !== currentUser.id!) {
             await notificationService.notifyCardLiked(
               card.userId,
-              currentUser.id,
+              currentUser.id!,
               cardId,
               card.name,
-              currentUser.displayName || currentUser.primaryEmail || undefined
+              currentUser.name || currentUser.email || undefined
             );
           }
         } catch (error) {
@@ -57,12 +59,12 @@ export async function POST(
         }
       }
     } else if (action === 'unlike') {
-      await cardLikeQueries.unlike(cardId, currentUser.id);
+      await cardLikeQueries.unlike(cardId, currentUser.id!);
     } else {
       return NextResponse.json({ success: false, error: 'Invalid action' }, { status: 400 });
     }
     const count = await cardLikeQueries.count(cardId);
-    const isLiked = await cardLikeQueries.isLiked(cardId, currentUser.id);
+    const isLiked = await cardLikeQueries.isLiked(cardId, currentUser.id!);
     return NextResponse.json({ success: true, data: { count, isLiked } });
   } catch (e) {
     console.error('[likes] POST error', e);

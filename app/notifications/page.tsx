@@ -28,7 +28,7 @@ import {
   MarkEmailRead as MarkEmailReadIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 import Routes from '@routes';
@@ -96,7 +96,8 @@ export default function NotificationsPage() {
   const [markingAsRead, setMarkingAsRead] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const theme = useTheme();
 
   const fetchNotifications = async () => {

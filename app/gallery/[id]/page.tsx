@@ -56,7 +56,7 @@ import {
   Lock as LockIcon
 } from '@mui/icons-material';
 import { useRouter, useParams } from 'next/navigation';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import { 
@@ -85,7 +85,8 @@ interface UserCard extends CardData {
 const CardDetailPage: FC = () => {
   const router = useRouter();
   const params = useParams();
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const cardId = params?.id as string;
   
   const [card, setCard] = useState<UserCard | null>(null);

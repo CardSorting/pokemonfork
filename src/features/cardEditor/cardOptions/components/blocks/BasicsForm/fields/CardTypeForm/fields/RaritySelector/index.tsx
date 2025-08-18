@@ -49,7 +49,7 @@ const RaritySelector: FC = () => {
               ?.rarities.includes(r.id) ||
             variation?.rarities.includes(r.id)) && (
             <MenuItem key={r.slug} value={r.id}>
-              <ListItemText primary={r.displayName} />
+              <ListItemText primary={r.name} />
             </MenuItem>
           ),
       )}

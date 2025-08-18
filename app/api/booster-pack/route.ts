@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
 import { boosterJobs } from '../../../src/db/schema/booster-jobs';
 import { desc, eq, gt, isNull, lte, or, and, sql, asc } from 'drizzle-orm';
-import { stackServerApp } from '../../../stack';
+import { auth } from '../../../auth';
 import { users } from '../../../src/db/schema/users';
 import { dbUtils } from '../../../src/db/utils';
 
@@ -14,7 +14,8 @@ export const fetchCache = 'force-no-store';
 export async function GET(request: NextRequest) {
   try {
     await dbUtils.ensurePerformanceIndexes();
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     // Drop system removed: always report active status
 
     // Social proof metrics: recent opens counts
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
       const row = await db
         .select({ credits: users.credits })
         .from(users)
-        .where(eq(users.userId, currentUser.id))
+        .where(eq(users.userId, currentUser.id!))
         .limit(1);
       credits = row[0]?.credits ?? 0;
     }

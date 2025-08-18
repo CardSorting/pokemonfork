@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../../src/db';
 import { marketplaceListings } from '../../../../src/db/schema/marketplace';
 import { eq, inArray } from 'drizzle-orm';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 
 export async function POST(request: NextRequest) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

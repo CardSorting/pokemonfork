@@ -23,7 +23,7 @@ import {
   Tooltip
 } from '@mui/material';
 import { Share as ShareIcon, Visibility as VisibilityIcon, FavoriteBorder as FavoriteBorderIcon, Favorite as FavoriteIcon, ChatBubbleOutline as CommentIcon } from '@mui/icons-material';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import OpenPackButton from '../../src/components/OpenPackButton';
@@ -47,7 +47,8 @@ interface UserCard extends CardData {
 // Gallery card component using the new CardDisplayWrapper
 const GalleryCardComponent = ({ card, onShare }: { card: UserCard; onShare: (card: UserCard) => void }) => {
   const router = useRouter();
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [likesCount, setLikesCount] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
 
@@ -170,7 +171,8 @@ const GalleryCardComponent = ({ card, onShare }: { card: UserCard; onShare: (car
 };
 
 const ClientGalleryPage: FC = () => {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [cards, setCards] = useState<UserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

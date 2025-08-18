@@ -58,7 +58,7 @@ const SetIconSelector: FC = () => {
                 alt=""
               />
             </SelectorListItemIcon>
-            <ListItemText primary={si.displayName} />
+            <ListItemText primary={si.name} />
           </SelectorMenuItem>
         ))}
       </ControlledSelector>

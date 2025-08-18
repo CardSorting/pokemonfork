@@ -18,19 +18,20 @@ import {
   Divider,
 } from '@mui/material';
 import Link from 'next/link';
-import { useUser } from '@stackframe/stack';
+import { useSession, signOut } from 'next-auth/react';
 import Routes from '@routes';
 import { HamburgerFab } from './styles';
 import { MobileNotificationBell } from '@components/NotificationBell/MobileNotificationBell';
 
 const AuthenticatedMobileHeader: FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [username, setUsername] = useState<string | null>(null);
 
   const handleSignOut = async () => {
     setMenuOpen(false);
-    await user?.signOut();
+    await signOut();
   };
 
   useEffect(() => {
@@ -83,15 +84,15 @@ const AuthenticatedMobileHeader: FC = () => {
                 <ListItemButton>
                   <ListItemIcon>
                     <Avatar
-                      src={user.profileImageUrl || undefined}
-                      alt={user.displayName || 'User'}
+                      src={user.image || undefined}
+                      alt={user.name || 'User'}
                       sx={{ width: 32, height: 32 }}
                     >
-                      {user.displayName?.charAt(0) || user.primaryEmail?.charAt(0) || 'U'}
+                      {user.name?.charAt(0) || user.email?.charAt(0) || 'U'}
                     </Avatar>
                   </ListItemIcon>
                   <ListItemText 
-                    primary={user.displayName || user.primaryEmail} 
+                    primary={user.name || user.email} 
                     secondary="Signed in"
                   />
                 </ListItemButton>
@@ -198,15 +199,7 @@ const SimpleMobileHeader: FC = () => {
 };
 
 const MobileHeader: FC = () => {
-  const isStackConfigured = useMemo(() =>
-    Boolean(
-      process.env.NEXT_PUBLIC_STACK_PROJECT_ID &&
-      process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
-    ),
-    [],
-  );
-
-  return isStackConfigured ? <AuthenticatedMobileHeader /> : <SimpleMobileHeader />;
+  return <AuthenticatedMobileHeader />;
 };
 
 export default MobileHeader;

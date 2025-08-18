@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Container, Grid, Card, CardContent, Typography, Button, Stack, Chip, Skeleton, Dialog, DialogTitle, DialogContent, DialogActions, Avatar, Tooltip, Tabs, Tab, TextField, MenuItem, Checkbox, FormControlLabel, Box, Pagination } from '@mui/material';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { 
   CardDisplayWrapper, 
   LazyCardRenderer, 
@@ -27,7 +27,8 @@ interface Listing extends CardData {
 
 
 export default function ManageMarketplaceListingsPage() {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [activeTab, setActiveTab] = useState<'active' | 'sold' | 'canceled'>('active');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'new'|'price_asc'|'price_desc'>('new');

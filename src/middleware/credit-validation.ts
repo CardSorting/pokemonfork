@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../stack';
+import { auth } from '../../auth';
 import { CreditService } from '../services/credit-service';
 
 /**
@@ -28,7 +28,8 @@ export async function validateCreditRequest(
 ): Promise<{ success: true; user: any } | { success: false; error: NextResponse }> {
   try {
     // 1. Authentication check
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return {
         success: false,

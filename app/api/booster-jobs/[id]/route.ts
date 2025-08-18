@@ -2,14 +2,15 @@ import { NextResponse } from 'next/server';
 import { db } from '../../../../src/db';
 import { boosterJobs } from '../../../../src/db/schema/booster-jobs';
 import { eq } from 'drizzle-orm';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -33,7 +34,7 @@ export async function GET(
       .where(eq(boosterJobs.id, jobId))
       .limit(1);
 
-    if (job.length === 0 || job[0].userId !== currentUser.id) {
+    if (job.length === 0 || job[0].userId !== currentUser.id!) {
       return NextResponse.json({ error: 'Job not found or not owned by user' }, { status: 404 });
     }
 

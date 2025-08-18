@@ -4,7 +4,7 @@ import { Button, ButtonProps } from '@mui/material';
 import Link from 'next/link';
 import Routes from '@routes';
 import { useMemo } from 'react';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 
 type Props = Omit<ButtonProps<typeof Link>, 'href'> & {
   label: string;
@@ -12,7 +12,8 @@ type Props = Omit<ButtonProps<typeof Link>, 'href'> & {
 
 // Component that uses Stack Auth when the provider is available
 function AuthenticatedOpenPackButton({ label, ...props }: Props) {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   return (
     <Button component={Link} href={user ? Routes.BoosterPacks : Routes.Login} {...props}>
       {label}

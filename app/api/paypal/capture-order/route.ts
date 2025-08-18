@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
 import { marketplaceListings, paypalTransactions, cards, sellerBalances, sellerTransactions, users } from '../../../../src/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
@@ -29,7 +29,8 @@ async function getPayPalAccessToken() {
 
 export async function POST(request: NextRequest) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
       .from(paypalTransactions)
       .where(and(
         eq(paypalTransactions.paypalOrderId, orderID),
-        eq(paypalTransactions.userId, currentUser.id)
+        eq(paypalTransactions.userId, currentUser.id!)
       ))
       .limit(1);
 
@@ -181,10 +182,10 @@ export async function POST(request: NextRequest) {
       if (cardInfo) {
         await notificationService.notifyCardSold(
           cardInfo.sellerUserId,
-          currentUser.id,
+          currentUser.id!,
           listingId,
           cardInfo.cardName,
-          currentUser.displayName || currentUser.primaryEmail || 'Someone',
+          currentUser.name || currentUser.email || 'Someone',
           parseFloat(cardInfo.priceUsd)
         );
       }

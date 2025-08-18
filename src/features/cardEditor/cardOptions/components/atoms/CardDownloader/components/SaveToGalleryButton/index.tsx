@@ -3,7 +3,7 @@ import { AnalyticsEvent, useAnalytics } from '@features/analytics';
 import { Save as SaveIcon } from '@mui/icons-material';
 import { FC, useCallback, useState } from 'react';
 import useIsMobile from '@hooks/useIsMobile';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { useType } from '@cardEditor/cardOptions/type/hooks';
 import { types } from '@cardEditor/cardOptions/type';
 import { supertypes } from '@cardEditor/cardOptions/supertype';
@@ -16,7 +16,8 @@ import { SaveToGalleryButtonProps } from './types';
 const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props }) => {
   const { isMobile } = useIsMobile();
   const { trackCardCreatorEvent } = useAnalytics();
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const cardOptions = useCardOptions();
   const { getTypeById } = useType();
   const [isLoading, setLoading] = useState<boolean>(false);
@@ -36,10 +37,10 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
       const cardData = {
         name: cardOptions.name || 'Untitled Card',
         description: cardOptions.description || null,
-        type: type?.displayName || 'Normal',
-        subtype: subtype?.displayName || null,
-        supertype: supertype?.displayName || 'Pokémon',
-        rarity: rarity?.displayName || null,
+        type: type?.name || 'Normal',
+        subtype: subtype?.name || null,
+        supertype: supertype?.name || 'Pokémon',
+        rarity: rarity?.name || null,
         hitpoints: cardOptions.hitpoints || null,
         cardNumber: cardOptions.cardNumber || null,
         totalInSet: parseInt(cardOptions.totalInSet || '0', 10) || null,

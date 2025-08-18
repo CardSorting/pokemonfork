@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isWorkerRunning } from '../../../src/features/booster-queue/worker-manager';
-import { stackServerApp } from '../../../stack';
+import { auth } from '../../../auth';
 
 export async function GET(request: NextRequest) {
   try {
     // Optional: Check if user is authenticated (remove if you want public access)
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     
     const status = {
       workerRunning: isWorkerRunning(),

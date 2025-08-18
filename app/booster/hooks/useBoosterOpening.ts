@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState, useRef, useEffect } from 'react';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 
 // Types from page.tsx - can be moved to a shared types file
 type BoosterSlot = 'common' | 'uncommon' | 'rare';
@@ -80,7 +80,8 @@ export type UseBoosterOpeningResult = {
 const POLLING_INTERVAL = 2500; // 2.5 seconds
 
 export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [jobId, setJobId] = useState<string | null>(null);
   const [drawing, setDrawing] = useState(false);
   const [error, setError] = useState<string | null>(null);

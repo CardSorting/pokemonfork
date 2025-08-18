@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 import { notificationService } from '../../../../src/services/notification-service';
 import { dbUtils } from '../../../../src/db/utils';
 
@@ -7,12 +7,13 @@ export async function GET(_request: NextRequest) {
   try {
     dbUtils.validateEnv();
     
-    const user = await stackServerApp.getUser();
+    const session = await auth();
+    const user = session?.user;
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const unreadCount = await notificationService.getUnreadCount(user.id);
+    const unreadCount = await notificationService.getUnreadCount(user.id!);
     
     // Ensure unreadCount is always a valid number
     const safeUnreadCount = typeof unreadCount === 'number' && !isNaN(unreadCount) ? Math.max(0, Math.floor(unreadCount)) : 0;

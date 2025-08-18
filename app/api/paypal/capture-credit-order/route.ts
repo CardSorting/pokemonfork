@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
 import { paypalTransactions, users, creditTransactions } from '../../../../src/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
@@ -30,7 +30,8 @@ async function getPayPalAccessToken() {
 
 export async function POST(request: NextRequest) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest) {
       .from(paypalTransactions)
       .where(and(
         eq(paypalTransactions.paypalOrderId, orderID),
-        eq(paypalTransactions.userId, currentUser.id),
+        eq(paypalTransactions.userId, currentUser.id!),
         eq(paypalTransactions.reason, 'credit_purchase')
       ))
       .limit(1);
@@ -97,7 +98,7 @@ export async function POST(request: NextRequest) {
 
     // Add credits using the atomic service
     const creditResult = await CreditService.addCredits({
-      userId: currentUser.id,
+      userId: currentUser.id!,
       amount: totalCredits,
       reason: 'paypal_purchase',
       metadata: { 

@@ -3,13 +3,14 @@ import Routes from '@routes';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FC, useState, useMemo, useEffect } from 'react';
-import { useUser } from '@stackframe/stack';
+import { useSession, signOut } from 'next-auth/react';
 import { NavItems } from './styles';
 import NotificationBell from '../../components/NotificationBell';
 
 const AuthenticatedDesktopHeader: FC = () => {
   const pathname = usePathname();
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [username, setUsername] = useState<string | null>(null);
   const open = Boolean(anchorEl);
@@ -24,13 +25,13 @@ const AuthenticatedDesktopHeader: FC = () => {
 
   const handleSignOut = async () => {
     handleClose();
-    await user?.signOut();
+    await signOut();
   };
 
   // Check if user is admin [[memory:6236774]]
   const isAdmin = useMemo(() => {
     if (!user) return false;
-    return user.primaryEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL || 
+    return user.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || 
            user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
   }, [user]);
 
@@ -149,14 +150,14 @@ const AuthenticatedDesktopHeader: FC = () => {
               }}
             >
               <Avatar
-                src={user.profileImageUrl || undefined}
-                alt={user.displayName || 'User'}
+                src={user.image || undefined}
+                alt={user.name || 'User'}
                 sx={{ width: 32, height: 32 }}
               >
-                {user.displayName?.charAt(0) || user.primaryEmail?.charAt(0) || 'U'}
+                {user.name?.charAt(0) || user.email?.charAt(0) || 'U'}
               </Avatar>
               <Typography variant="body2" color="inherit">
-                {username ? `@${username}` : (user.displayName || user.primaryEmail)}
+                {username ? `@${username}` : (user.name || user.email)}
               </Typography>
             </Button>
             <Menu
@@ -265,15 +266,7 @@ const SimpleDesktopHeader: FC = () => {
 };
 
 const DesktopHeader: FC = () => {
-  const isStackConfigured = useMemo(() => 
-    Boolean(
-      process.env.NEXT_PUBLIC_STACK_PROJECT_ID &&
-      process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
-    ),
-    [],
-  );
-
-  return isStackConfigured ? <AuthenticatedDesktopHeader /> : <SimpleDesktopHeader />;
+  return <AuthenticatedDesktopHeader />;
 };
 
 export default DesktopHeader;

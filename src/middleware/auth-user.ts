@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../stack';
+import { auth } from '../../auth';
 import { userService } from '../services/user-service';
 
 interface AuthenticatedUser {
   id: string;
   email?: string;
   username?: string;
-  displayName?: string | null;
-  primaryEmail?: string | null;
+  name?: string | null;
+  image?: string | null;
 }
 
 export interface UserContext {
@@ -32,8 +32,9 @@ export async function withAuthenticatedUser<T = any>(
 
   return async (request: NextRequest, context?: T): Promise<NextResponse> => {
     try {
-      // Get authenticated user from Stack Auth
-      const currentUser = await stackServerApp.getUser();
+      // Get authenticated user from Auth.js
+      const session = await auth();
+      const currentUser = session?.user;
       
       if (!currentUser) {
         if (required) {
@@ -50,8 +51,8 @@ export async function withAuthenticatedUser<T = any>(
       // Ensure local user exists if requested
       if (ensureLocalUser) {
         try {
-          const email = (currentUser as any)?.email ?? (currentUser as any)?.primaryEmail ?? undefined;
-          const username = (currentUser as any)?.username ?? (currentUser as any)?.displayName ?? undefined;
+          const email = currentUser.email ?? undefined;
+          const username = currentUser.name ?? undefined;
           
           const result = await userService.ensureUserExists({
             userId: currentUser.id,

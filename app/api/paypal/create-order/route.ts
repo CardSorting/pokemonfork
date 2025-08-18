@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
 import { marketplaceListings, paypalTransactions } from '../../../../src/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -28,7 +28,8 @@ async function getPayPalAccessToken() {
 
 export async function POST(request: NextRequest) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
 
     // Store the transaction in our database
     await db.insert(paypalTransactions).values({
-      userId: currentUser.id,
+      userId: currentUser.id!,
       paypalOrderId: order.id,
       listingId: listingId,
       amountUsd: amount,

@@ -51,7 +51,7 @@ const TypeBarTypeSelector: FC<TypeBarTypeSelectorProps> = ({
               alt=""
             />
           </SelectorListItemIcon>
-          <ListItemText primary={item.displayName} />
+          <ListItemText primary={item.name} />
         </SelectorMenuItem>
       ))}
     </ControlledSelector>

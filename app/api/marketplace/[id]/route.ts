@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../../src/db';
 import { marketplaceListings, users, cards, creditTransactions } from '../../../../src/db';
 import { and, eq, sql } from 'drizzle-orm';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 import { dbUtils } from '../../../../src/db/utils';
 import { notificationService } from '../../../../src/services/notification-service';
 
@@ -73,7 +73,8 @@ export async function POST(
   try {
     dbUtils.validateEnv();
     await dbUtils.ensurePerformanceIndexes();
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { id } = await params;
@@ -88,29 +89,29 @@ export async function POST(
     if (!listing) return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
     if (action !== 'update_price' && listing.status !== 'active') return NextResponse.json({ error: 'Listing is not active' }, { status: 409 });
     if (action === 'update_price') {
-      if (listing.sellerUserId !== currentUser.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      if (listing.sellerUserId !== currentUser.id!) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       const priceUsd = parseFloat(body?.priceUsd || body?.priceCredits); // Support both USD and legacy credits
       const priceCredits = Math.round(priceUsd * 100); // Convert USD to credits for backward compatibility
       if (!Number.isFinite(priceUsd) || priceUsd <= 0) return NextResponse.json({ error: 'Invalid price' }, { status: 400 });
       const res = await db
         .update(marketplaceListings)
         .set({ priceCredits, priceUsd: priceUsd.toFixed(2), updatedAt: new Date() })
-        .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.sellerUserId, currentUser.id)));
+        .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.sellerUserId, currentUser.id!)));
       return NextResponse.json({ success: res.rowCount > 0 });
     }
 
 
     if (action === 'cancel') {
-      if (listing.sellerUserId !== currentUser.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      if (listing.sellerUserId !== currentUser.id!) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       const res = await db
         .update(marketplaceListings)
         .set({ status: 'canceled', updatedAt: new Date() })
-        .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.sellerUserId, currentUser.id)));
+        .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.sellerUserId, currentUser.id!)));
       return NextResponse.json({ success: res.rowCount > 0 });
     }
 
     // action === 'buy'
-    if (listing.sellerUserId === currentUser.id) return NextResponse.json({ error: 'Cannot buy your own listing' }, { status: 400 });
+    if (listing.sellerUserId === currentUser.id!) return NextResponse.json({ error: 'Cannot buy your own listing' }, { status: 400 });
 
     // Atomic purchase: lock listing, deduct buyer credits, mark listing sold, add seller credits (less 10% fee), transfer card ownership
     const result = await db.execute(sql`
@@ -188,10 +189,10 @@ export async function POST(
       if (cardInfo) {
         await notificationService.notifyCardSold(
           listing.sellerUserId,
-          currentUser.id,
+          currentUser.id!,
           listingId,
           cardInfo.cardName,
-          currentUser.displayName || currentUser.primaryEmail || undefined,
+          currentUser.name || currentUser.email || undefined,
           listing.priceCredits
         );
       }

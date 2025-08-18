@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
 import { marketplaceListings, cards, users } from '../../../src/db';
 import { and, desc, eq, sql, gte, lte } from 'drizzle-orm';
-import { stackServerApp } from '../../../stack';
+import { auth } from '../../../auth';
 import { dbUtils } from '../../../src/db/utils';
 
 export const dynamic = 'force-dynamic';
@@ -107,7 +107,8 @@ export async function POST(request: NextRequest) {
   try {
     dbUtils.validateEnv();
     await dbUtils.ensurePerformanceIndexes();
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await request.json().catch(() => ({} as any));
@@ -118,7 +119,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
-    const [card] = await db.select().from(cards).where(and(eq(cards.id, cardId), eq(cards.userId, currentUser.id))).limit(1);
+    const [card] = await db.select().from(cards).where(and(eq(cards.id, cardId), eq(cards.userId, currentUser.id!))).limit(1);
     if (!card) return NextResponse.json({ error: 'Card not found or not owned' }, { status: 404 });
 
     // Prevent duplicate active listing for same card (1 of 1 per card instance)
@@ -131,7 +132,7 @@ export async function POST(request: NextRequest) {
 
     const [row] = await db
       .insert(marketplaceListings)
-      .values({ cardId, sellerUserId: currentUser.id, priceCredits, priceUsd: priceUsd.toFixed(2) })
+      .values({ cardId, sellerUserId: currentUser.id!, priceCredits, priceUsd: priceUsd.toFixed(2) })
       .returning();
 
     return NextResponse.json({ data: row }, { status: 201 });

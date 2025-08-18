@@ -14,7 +14,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { 
   CardDisplayWrapper, 
   LazyCardRenderer, 
@@ -36,7 +36,8 @@ interface Listing extends CardData {
 
 
 export default function MarketplacePage() {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const router = useRouter();
   const isMobile = useMediaQuery('(max-width:960px)');
   const [listings, setListings] = useState<Listing[]>([]);

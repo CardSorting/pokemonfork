@@ -37,13 +37,13 @@ const TypeSelector: FC = () => {
                 alt=""
               />
             </SelectorListItemIcon>
-            <ListItemText primary={item.displayName} />
+            <ListItemText primary={item.name} />
           </SelectorMenuItem>
         );
       }
       return (
         <MenuItem value={item.id} key={item.slug}>
-          <ListItemText primary={item.displayName} />
+          <ListItemText primary={item.name} />
         </MenuItem>
       );
     },

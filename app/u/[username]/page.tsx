@@ -5,7 +5,7 @@ export const fetchCache = 'force-no-store';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea, Skeleton, Tabs, Tab } from '@mui/material';
 import { useParams, useRouter } from 'next/navigation';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Routes from '@routes';
 import Link from 'next/link';
@@ -70,17 +70,17 @@ export default function UserProfilePage() {
 
   const profileName = useMemo(() => {
     if (profile?.username) return `@${profile.username}`;
-    if (isOwnProfile) return (authUser?.displayName || authUser?.primaryEmail || '').toString();
+    if (isOwnProfile) return (authUser?.name || authUser?.email || '').toString();
     if (profile?.userId) return `User ${profile.userId.slice(0, 8)}`;
     return '';
-  }, [profile, isOwnProfile, authUser?.displayName, authUser?.primaryEmail]);
+  }, [profile, isOwnProfile, authUser?.name, authUser?.email]);
 
   const avatarLetter = useMemo(() => {
     const letter = isOwnProfile
-      ? (authUser?.displayName?.[0] || authUser?.primaryEmail?.[0] || profile?.username?.[0] || profile?.userId?.[0])
+      ? (authUser?.name?.[0] || authUser?.email?.[0] || profile?.username?.[0] || profile?.userId?.[0])
       : (profile?.username?.[0] || profile?.userId?.[0]);
     return (letter || '?').toUpperCase();
-  }, [profile, isOwnProfile, authUser?.displayName, authUser?.primaryEmail]);
+  }, [profile, isOwnProfile, authUser?.name, authUser?.email]);
 
   const avatarSrc = useMemo(() => {
     // Prefer API-generated avatar URL for consistency, fallback to Stack Auth profile image for own profile

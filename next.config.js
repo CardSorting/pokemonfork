@@ -5,9 +5,6 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   serverExternalPackages: ['@neondatabase/serverless'],
-  experimental: {
-    serverHostname: '0.0.0.0',
-  },
   webpack: (config) => {
     config.ignoreWarnings = [
       { module: /node_modules\/replicate\/lib\/util\.js/ },

@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
 import { withdrawalRequests } from '../../../../src/db/schema';
 import { desc } from 'drizzle-orm';
 
 export async function GET(request: NextRequest) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Check if user is admin (implement your own admin check logic)
-    const isAdmin = currentUser.primaryEmail === process.env.ADMIN_EMAIL || currentUser.id === process.env.ADMIN_USER_ID;
+    const isAdmin = currentUser.email === process.env.ADMIN_EMAIL || currentUser.id === process.env.ADMIN_USER_ID;
     if (!isAdmin) {
       return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
     }

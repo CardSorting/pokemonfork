@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
 import { boosterJobs } from '../../../src/db/schema/booster-jobs';
-import { stackServerApp } from '../../../stack';
+import { auth } from '../../../auth';
 import { users } from '../../../src/db/schema/users';
 import { creditTransactions } from '../../../src/db/schema/credit-transactions';
 import { and, desc, eq, gt, isNull, lte, or, sql } from 'drizzle-orm';
@@ -13,7 +13,8 @@ import { BOOSTER_COST_CREDITS } from '../../../src/constants';
 export async function POST(request: NextRequest) {
   console.log('[booster-open] Received request.');
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       console.log('[booster-open] Unauthorized.');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -22,11 +23,11 @@ export async function POST(request: NextRequest) {
 
     // Ensure a local user record exists to satisfy FK on booster_jobs.user_id
     try {
-      const email = (currentUser as any)?.email ?? (currentUser as any)?.primaryEmail ?? undefined;
-      const username = (currentUser as any)?.username ?? (currentUser as any)?.displayName ?? undefined;
+      const email = (currentUser as any)?.email ?? (currentUser as any)?.email ?? undefined;
+      const username = (currentUser as any)?.username ?? (currentUser as any)?.name ?? undefined;
       
       const result = await userService.ensureUserExists({
-        userId: currentUser.id,
+        userId: currentUser.id!,
         email,
         username,
       });
@@ -41,9 +42,9 @@ export async function POST(request: NextRequest) {
     }
 
     // First validate user has enough credits
-    const hasCredits = await CreditService.hasEnoughCredits(currentUser.id, BOOSTER_COST_CREDITS);
+    const hasCredits = await CreditService.hasEnoughCredits(currentUser.id!, BOOSTER_COST_CREDITS);
     if (!hasCredits) {
-      const balance = await CreditService.getBalance(currentUser.id);
+      const balance = await CreditService.getBalance(currentUser.id!);
       const msg = balance ? 'Not enough credits' : 'Account not found';
       return NextResponse.json({ error: msg }, { status: 403 });
     }
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
       const row = result?.rows?.[0];
       if (!row) {
         // Check specific failure reason
-        const balance = await CreditService.getBalance(currentUser.id);
+        const balance = await CreditService.getBalance(currentUser.id!);
         if (!balance) {
           return NextResponse.json({ error: 'Account not found' }, { status: 403 });
         }
@@ -123,12 +124,12 @@ export async function POST(request: NextRequest) {
       // Determine priority (1-10, lower number = higher priority)
       let priority = 5; // Default priority
       // You could implement premium user logic here
-      // if (await isPremiumUser(currentUser.id)) priority = 3;
+      // if (await isPremiumUser(currentUser.id!)) priority = 3;
       
       // Submit to memory queue
       const success = await addJobToQueue({
         id: job.id,
-        userId: currentUser.id,
+        userId: currentUser.id!,
         baseUrl,
         priority,
         type: 'full_job'
@@ -151,7 +152,7 @@ export async function POST(request: NextRequest) {
         // Fallback to direct processing if queue fails
         const { generateCard } = await import('../../../src/features/booster-queue/processing');
         console.log(`[booster-open] 🔧 Starting inline processing for job ${job.id}`);
-        await generateCard(job.id, currentUser.id, baseUrl);
+        await generateCard(job.id, currentUser.id!, baseUrl);
         console.log(`[booster-open] ✅ Inline processing complete for job ${job.id}`);
         return NextResponse.json({ jobId: job.id, inline: true });
       } catch (inlineErr) {
@@ -160,7 +161,7 @@ export async function POST(request: NextRequest) {
         // Refund credits since processing failed
         try {
           const refundResult = await CreditService.addCredits({
-            userId: currentUser.id,
+            userId: currentUser.id!,
             amount: BOOSTER_COST_CREDITS,
             reason: 'booster_processing_failed',
             jobId: job.id

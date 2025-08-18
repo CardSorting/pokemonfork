@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../../../../stack';
+import { auth } from '../../../../../auth';
 import { db } from '../../../../../src/db';
 import { withdrawalRequests, sellerBalances, sellerTransactions } from '../../../../../src/db/schema';
 import { eq, sql } from 'drizzle-orm';
@@ -69,13 +69,14 @@ async function createPayPalPayout(recipientEmail: string, amount: string, withdr
 
 export async function POST(request: NextRequest) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Check if user is admin
-    const isAdmin = currentUser.primaryEmail === process.env.ADMIN_EMAIL || currentUser.id === process.env.ADMIN_USER_ID;
+    const isAdmin = currentUser.email === process.env.ADMIN_EMAIL || currentUser.id === process.env.ADMIN_USER_ID;
     if (!isAdmin) {
       return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
     }

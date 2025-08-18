@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stackServerApp } from '../../../../stack';
+import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
 import { sellerBalances, sellerTransactions } from '../../../../src/db/schema';
 import { eq, desc } from 'drizzle-orm';
 
 export async function GET(request: NextRequest) {
   try {
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -15,14 +16,14 @@ export async function GET(request: NextRequest) {
     const [balance] = await db
       .select()
       .from(sellerBalances)
-      .where(eq(sellerBalances.userId, currentUser.id))
+      .where(eq(sellerBalances.userId, currentUser.id!))
       .limit(1);
 
     // Get recent transactions
     const transactions = await db
       .select()
       .from(sellerTransactions)
-      .where(eq(sellerTransactions.userId, currentUser.id))
+      .where(eq(sellerTransactions.userId, currentUser.id!))
       .orderBy(desc(sellerTransactions.createdAt))
       .limit(10);
 

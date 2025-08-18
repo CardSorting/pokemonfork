@@ -37,7 +37,7 @@ const BaseSetSelector: FC = () => {
               alt=""
             />
           </SelectorListItemIcon>
-          <ListItemText primary={bs.displayName} />
+          <ListItemText primary={bs.name} />
         </SelectorMenuItem>
       ))}
     </ControlledSelector>

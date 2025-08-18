@@ -22,7 +22,7 @@ import { useRouter } from 'next/navigation';
 import { CardOptionsProvider, useCardOptions, useCardRelations } from '@cardEditor/cardOptions';
 import { CardOptionsContext } from '@cardEditor/cardOptions/Context';
 import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 
 
@@ -65,7 +65,8 @@ interface GalleryCardProps {
 const GalleryCard: FC<GalleryCardProps> = ({ card, onShare, socialMode = false, onCardClick, detailsHrefOverride }) => {
   const theme = useTheme();
   const router = useRouter();
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [cardState, setCardState] = useState<any>(null);
   const [likesCount, setLikesCount] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);

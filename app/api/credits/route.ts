@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { stackServerApp } from '../../../stack';
+import { auth } from '../../../auth';
 import { db } from '../../../src/db';
 import { users } from '../../../src/db/schema/users';
 import { eq } from 'drizzle-orm';
@@ -16,7 +16,8 @@ export const runtime = 'edge';
 export async function GET() {
   try {
     await dbUtils.ensurePerformanceIndexes();
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     if (!currentUser) {
       return NextResponse.json(
         { credits: null },
@@ -27,11 +28,11 @@ export async function GET() {
     // Ensure user exists in local database with welcome credits if new
     let welcomeData: any = {};
     try {
-      const email = (currentUser as any)?.email ?? (currentUser as any)?.primaryEmail ?? undefined;
-      const username = (currentUser as any)?.username ?? (currentUser as any)?.displayName ?? undefined;
+      const email = (currentUser as any)?.email ?? (currentUser as any)?.email ?? undefined;
+      const username = (currentUser as any)?.username ?? (currentUser as any)?.name ?? undefined;
       
       const result = await userService.ensureUserExists({
-        userId: currentUser.id,
+        userId: currentUser.id!,
         email,
         username,
       });
@@ -52,7 +53,7 @@ export async function GET() {
     }
 
     // Use the enhanced credit service for balance retrieval
-    const balance = await CreditService.getBalance(currentUser.id);
+    const balance = await CreditService.getBalance(currentUser.id!);
     const credits = balance?.balance ?? 0;
     
     let response = NextResponse.json(

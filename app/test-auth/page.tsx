@@ -1,11 +1,12 @@
 'use client';
 
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { Box, Typography, Button, Paper, Divider } from '@mui/material';
 
 export default function TestAuthPage() {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const [authState, setAuthState] = useState<string>('Loading...');
   const [userData, setUserData] = useState<any>(null);
 
@@ -16,8 +17,8 @@ export default function TestAuthPage() {
       setAuthState('Authenticated');
       setUserData({
         id: user.id,
-        email: user.primaryEmail,
-        displayName: user.displayName,
+        email: user.email,
+        displayName: user.name,
         username: (user as any).username || 'N/A',
         profileImageUrl: user.profileImageUrl,
       });

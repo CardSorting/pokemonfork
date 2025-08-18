@@ -14,7 +14,7 @@ import Head from 'next/head';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import Routes from '@routes';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import PayPalProvider from '../../../src/components/PayPalProvider';
@@ -29,7 +29,8 @@ import {
 export default function ListingDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const authUser = useUser();
+  const { data: session } = useSession();
+  const authUser = session?.user;
   const id = params?.id as string;
   const [listing, setListing] = useState<any | null>(null);
   const [buyDialog, setBuyDialog] = useState<{ open: boolean; busy: boolean }>({ open: false, busy: false });

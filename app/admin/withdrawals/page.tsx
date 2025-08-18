@@ -27,7 +27,7 @@ import {
   TextField,
   Paper
 } from '@mui/material';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { formatUsd } from '../../../src/utils/currency';
 
@@ -45,7 +45,8 @@ interface WithdrawalRequest {
 }
 
 export default function AdminWithdrawalsPage() {
-  const user = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [withdrawals, setWithdrawals] = useState<WithdrawalRequest[]>([]);
@@ -65,7 +66,7 @@ export default function AdminWithdrawalsPage() {
   });
 
   // Check if user is admin (you can implement your own admin check logic)
-  const isAdmin = user?.primaryEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  const isAdmin = user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
   useEffect(() => {
     if (!user) return;

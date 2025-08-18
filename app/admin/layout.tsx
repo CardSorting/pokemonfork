@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useUser } from '@stackframe/stack';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { 
   Box, 
@@ -14,14 +14,15 @@ import {
 } from '@mui/material';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = useUser();
+  const { data: session, status } = useSession();
+  const user = session?.user;
   const router = useRouter();
 
   // Check if user is admin (implement your own admin check logic)
-  const isAdmin = user?.primaryEmail === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  const isAdmin = user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
   useEffect(() => {
-    if (user === null) return; // Still loading
+    if (status === 'loading') return; // Still loading
     if (!user) {
       router.push('/');
       return;
@@ -30,9 +31,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       router.push('/');
       return;
     }
-  }, [user, isAdmin, router]);
+  }, [user, isAdmin, router, status]);
 
-  if (user === null) {
+  if (status === 'loading') {
     return (
       <Container maxWidth="lg" sx={{ py: 4, textAlign: 'center' }}>
         <CircularProgress />
@@ -64,7 +65,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             PlayMore TCG - Admin Dashboard
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Welcome, {user.displayName || user.primaryEmail}
+            Welcome, {user.name || user.email}
           </Typography>
         </Toolbar>
       </AppBar>

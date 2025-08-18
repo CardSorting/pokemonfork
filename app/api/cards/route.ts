@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cardQueries } from '../../../src/db/queries';
 import { dbUtils } from '../../../src/db/utils';
-import { stackServerApp } from '../../../stack';
+import { auth } from '../../../auth';
 import type { CreateCardRequest, CardFilters } from '../../../src/db/types';
 
 function stringifyUnknownError(error: unknown): string {
@@ -46,7 +46,8 @@ export async function GET(request: NextRequest) {
     const view = (searchParams.get('view') || 'summary').toLowerCase();
 
     // Get current user for authentication checks
-    const currentUser = await stackServerApp.getUser();
+    const session = await auth();
+    const currentUser = session?.user;
     const isOwnerRequest = currentUser && userId === currentUser.id;
 
     let cards;

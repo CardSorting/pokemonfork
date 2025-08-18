@@ -34,7 +34,7 @@ const RarityIconSelector: FC = () => {
               alt=""
             />
           </SelectorListItemIcon>
-          <ListItemText primary={ri.displayName} />
+          <ListItemText primary={ri.name} />
         </SelectorMenuItem>
       ))}
     </ControlledSelector>
