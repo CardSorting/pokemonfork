@@ -10,7 +10,6 @@ const CREDIT_COST = 6; // credits per booster open
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
-export const runtime = 'edge';
 
 export async function GET(request: NextRequest) {
   try {
