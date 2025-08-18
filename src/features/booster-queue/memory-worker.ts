@@ -7,7 +7,6 @@ import { eq } from 'drizzle-orm';
 export class MemoryWorker {
   private isRunning = false;
   private workerId: string;
-  private queue = getMemoryQueue();
   private processingJob = false;
   private currentJobId: number | null = null;
 
@@ -22,7 +21,8 @@ export class MemoryWorker {
     }
 
     this.isRunning = true;
-    this.queue.registerConsumer();
+    const queue = getMemoryQueue();
+    queue.registerConsumer();
     
     console.log(`[MemoryWorker-${this.workerId}] Starting worker`);
     
@@ -41,7 +41,8 @@ export class MemoryWorker {
     
     console.log(`[MemoryWorker-${this.workerId}] Stopping worker`);
     this.isRunning = false;
-    this.queue.unregisterConsumer();
+    const queue = getMemoryQueue();
+    queue.unregisterConsumer();
     
     // Wait for current job to finish if processing
     let waitCount = 0;
@@ -59,7 +60,8 @@ export class MemoryWorker {
       try {
         loopCount++;
         // Poll for jobs instead of waiting for events
-        const queueSize = this.queue.getQueueSize();
+        const queue = getMemoryQueue();
+        const queueSize = queue.getQueueSize();
         
         // Log status every 10 loops (every 10 seconds)
         if (loopCount % 10 === 0) {
@@ -67,7 +69,7 @@ export class MemoryWorker {
         }
         
         if (queueSize > 0) {
-          const job = await this.queue.getNextJob();
+          const job = await queue.getNextJob();
           if (job) {
             console.log(`[MemoryWorker-${this.workerId}] Got job ${job.id}, processing...`);
             await this.processJob(job);
@@ -137,7 +139,8 @@ export class MemoryWorker {
       
       if (retries <= maxRetries) {
         console.log(`[MemoryWorker-${this.workerId}] Requeuing job ${job.id} (retry ${retries}/${maxRetries})`);
-        await this.queue.requeueJob(job);
+        const queue = getMemoryQueue();
+        await queue.requeueJob(job);
       } else {
         console.error(`[MemoryWorker-${this.workerId}] Job ${job.id} exceeded max retries, marking as failed`);
         

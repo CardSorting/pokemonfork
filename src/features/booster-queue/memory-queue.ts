@@ -181,13 +181,15 @@ class MemoryQueue extends EventEmitter {
 
 // Singleton instance
 let queueInstance: MemoryQueue | null = null;
+let instanceId: string | null = null;
 
 export function getMemoryQueue(): MemoryQueue {
   if (!queueInstance) {
     queueInstance = new MemoryQueue();
-    console.log(`[MemoryQueue] Initialized new memory queue instance (ID: ${Date.now()})`);
+    instanceId = `queue-${Date.now()}`;
+    console.log(`[MemoryQueue] Initialized new memory queue instance (ID: ${instanceId})`);
   }
-  console.log(`[MemoryQueue] Returning queue instance (ID: ${queueInstance ? 'exists' : 'null'}), queue size: ${queueInstance?.getQueueSize() || 0}`);
+  console.log(`[MemoryQueue] Returning queue instance (ID: ${instanceId}), queue size: ${queueInstance?.getQueueSize() || 0}`);
   return queueInstance;
 }
 
