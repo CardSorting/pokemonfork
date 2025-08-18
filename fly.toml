@@ -13,7 +13,7 @@ primary_region = 'ord'
   NEXT_PUBLIC_ADMIN_EMAIL = "willcruzdesigner@gmail.com"
   NEXT_PUBLIC_ADMIN_USER_ID = "eba02976-5458-4ca9-843d-8a5d4a9ad8d0"
   NEXT_PUBLIC_ENVIRONMENT = "production"
-  NEXTAUTH_URL = "https://pokecardmaker-net.fly.dev"
+  AUTH_URL = "https://pokecardmaker-net.fly.dev"
 
 [http_service]
   internal_port = 3000
