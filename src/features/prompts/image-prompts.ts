@@ -16,13 +16,19 @@ const weatherConditions: string[] = [
   'during twilight hours', 'in morning dew', 'under storm clouds', 'in a sandstorm',
 ];
 
-// Color palettes that create visual coherence
+// Expanded color palettes for greater variety
 const colorPalettes: Record<string, string[]> = {
-  warm: ['golden amber tones', 'rich crimson highlights', 'warm sunset hues', 'bronze and copper accents'],
-  cool: ['deep sapphire blues', 'silver moonlight tones', 'icy crystalline colors', 'ethereal purple shades'],
-  earth: ['rich forest greens', 'warm earth browns', 'stone gray textures', 'autumn leaf colors'],
-  mystical: ['iridescent rainbow effects', 'otherworldly glowing colors', 'prismatic light refractions', 'cosmic nebula hues'],
-  monochrome: ['dramatic black and white contrast', 'sepia vintage tones', 'charcoal sketch effects', 'ink wash gradients'],
+  warm: ['golden amber tones', 'rich crimson highlights', 'warm sunset hues', 'bronze and copper accents', 'fiery orange gradients', 'molten lava reds'],
+  cool: ['deep sapphire blues', 'silver moonlight tones', 'icy crystalline colors', 'ethereal purple shades', 'arctic frost whites', 'midnight navy depths'],
+  earth: ['rich forest greens', 'warm earth browns', 'stone gray textures', 'autumn leaf colors', 'desert sand tones', 'moss and lichen greens'],
+  mystical: ['iridescent rainbow effects', 'otherworldly glowing colors', 'prismatic light refractions', 'cosmic nebula hues', 'spectral aurora lights', 'dimensional portal colors'],
+  monochrome: ['dramatic black and white contrast', 'sepia vintage tones', 'charcoal sketch effects', 'ink wash gradients', 'silver metallic sheen', 'obsidian darkness'],
+  electric: ['brilliant yellow energy', 'crackling blue lightning', 'neon electric cyan', 'plasma discharge whites', 'storm-charged purples'],
+  nature: ['vibrant leaf greens', 'blooming flower pinks', 'bark brown textures', 'morning dew sparkles', 'pollen golden mists'],
+  aquatic: ['ocean blue depths', 'coral reef colors', 'seafoam greens', 'pearl white luminescence', 'tropical teal shimmers'],
+  volcanic: ['magma red flows', 'ash gray clouds', 'pumice stone textures', 'sulfur yellow accents', 'ember orange glows'],
+  celestial: ['starlight silver', 'cosmic purple voids', 'solar gold radiance', 'meteor trail blues', 'galaxy spiral colors'],
+  toxic: ['venomous purple hues', 'acidic green tints', 'warning yellow highlights', 'corroded metal grays', 'biohazard orange'],
 };
 
 // Composition rules for better visual structure
@@ -47,17 +53,17 @@ const backgroundComplexity: Record<Rarity, string[]> = {
 };
 
 const typeEnvironments: Record<number, string[]> = {
-  1: ['in a lush, ancient forest', 'amidst giant, glowing mushrooms', 'in a sun-dappled jungle'],
-  2: ['in a volcanic landscape', 'inside a roaring inferno', 'on a scorched battlefield'],
-  3: ['in a deep ocean environment', 'near a vibrant coral reef', 'on a storm-tossed sea'],
-  4: ['in a stormy field crackling with electricity', 'atop a skyscraper during a thunderstorm', 'inside a high-tech power plant'],
-  5: ['in a mystical, otherworldly dimension', 'in a swirling psychic vortex', 'in a silent, meditative shrine'],
-  6: ['in a rugged, mountainous dojo', 'in a brutalist, concrete training ground', 'shattering a boulder with one punch'],
-  7: ['in a shadowy, mysterious alley', 'under a full moon in a haunted graveyard', 'in a neon-lit, cyberpunk city'],
-  8: ['in a futuristic, metallic factory', 'in a polished chrome tunnel', 'on a floating island of scrap metal'],
-  9: ['in a sky-high, celestial temple', 'soaring through a dragon-filled canyon', 'guarding a mythical, ancient ruin'],
-  10: ['in an enchanted, sparkling meadow', 'dancing under a shimmering aurora', 'in a whimsical, fairy-tale castle'],
-  11: ['in a vibrant, natural habitat', 'on a serene, grassy plain', 'in a bustling, modern city square'],
+  1: ['in a lush, ancient forest', 'amidst giant, glowing mushrooms', 'in a sun-dappled jungle', 'in a blooming flower meadow', 'within a bamboo grove', 'in a moss-covered cave'],
+  2: ['in a volcanic landscape', 'inside a roaring inferno', 'on a scorched battlefield', 'in a desert of glass and flame', 'within a molten forge', 'on a fire-swept savanna'],
+  3: ['in a deep ocean environment', 'near a vibrant coral reef', 'on a storm-tossed sea', 'in an underwater cavern', 'by a frozen glacier lake', 'in a tropical lagoon'],
+  4: ['in a stormy field crackling with electricity', 'atop a skyscraper during a thunderstorm', 'inside a high-tech power plant', 'in a tesla coil laboratory', 'within an aurora storm', 'on an electric crystal formation'],
+  5: ['in a mystical, otherworldly dimension', 'in a swirling psychic vortex', 'in a silent, meditative shrine', 'within a mind palace', 'in a floating meditation chamber', 'among levitating crystal formations'],
+  6: ['in a rugged, mountainous dojo', 'in a brutalist, concrete training ground', 'shattering a boulder with one punch', 'in an ancient colosseum', 'on a warrior\'s training peak', 'in a stone circle arena'],
+  7: ['in a shadowy, mysterious alley', 'under a full moon in a haunted graveyard', 'in a neon-lit, cyberpunk city', 'in a toxic waste facility', 'within a poisonous swamp', 'in a laboratory filled with green vapors'],
+  8: ['in a futuristic, metallic factory', 'in a polished chrome tunnel', 'on a floating island of scrap metal', 'in a steampunk workshop', 'within a gear-filled clocktower', 'in an abandoned robot graveyard'],
+  9: ['in a sky-high, celestial temple', 'soaring through a dragon-filled canyon', 'guarding a mythical, ancient ruin', 'on a floating sky island', 'within cloud formations', 'atop a wind-carved spire'],
+  10: ['in an enchanted, sparkling meadow', 'dancing under a shimmering aurora', 'in a whimsical, fairy-tale castle', 'in a crystal garden', 'within a rainbow bridge', 'in a magical flower sanctuary'],
+  11: ['in a vibrant, natural habitat', 'on a serene, grassy plain', 'in a bustling, modern city square', 'in a cozy cottage garden', 'on a peaceful farmland', 'in a suburban neighborhood park'],
 };
 
 const dynamicActions: string[] = [
@@ -127,19 +133,41 @@ function seededPick<T>(items: T[], seedKey: string, fallback?: T): T {
   return items[idx];
 }
 
-// Enhanced coherence system that creates thematic consistency
+// Enhanced coherence system with expanded variety
 function selectCoherentElements(seedBase: string, useSeeded: boolean, typeId: number, rarity: Rarity) {
-  // Choose a color palette that matches the Pokemon type
-  const typePaletteMap: Record<number, keyof typeof colorPalettes> = {
-    1: 'earth', 2: 'warm', 3: 'cool', 4: 'cool', 5: 'mystical', 
-    6: 'earth', 7: 'monochrome', 8: 'cool', 9: 'mystical', 10: 'mystical', 11: 'warm'
+  // Enhanced type-to-palette mapping with multiple options per type
+  const typePaletteOptions: Record<number, (keyof typeof colorPalettes)[]> = {
+    1: ['nature', 'earth', 'warm'], // Grass
+    2: ['volcanic', 'warm', 'toxic'], // Fire  
+    3: ['aquatic', 'cool', 'celestial'], // Water
+    4: ['electric', 'cool', 'celestial'], // Electric
+    5: ['mystical', 'celestial', 'toxic'], // Psychic
+    6: ['earth', 'warm', 'monochrome'], // Fighting
+    7: ['toxic', 'monochrome', 'mystical'], // Poison
+    8: ['earth', 'monochrome', 'cool'], // Ground
+    9: ['celestial', 'mystical', 'cool'], // Flying
+    10: ['mystical', 'nature', 'celestial'], // Fairy
+    11: ['warm', 'earth', 'nature'] // Normal
   };
-  const paletteKey = typePaletteMap[typeId] || 'warm';
+  
+  const availablePalettes = typePaletteOptions[typeId] || ['warm', 'cool', 'earth'];
+  const paletteKey = useSeeded ? seededPick(availablePalettes, `pal:${seedBase}`) : chooseRandom(availablePalettes);
   const palette = colorPalettes[paletteKey];
   
-  // Select coherent elements based on the chosen palette and type
+  // Select coherent elements with cross-pollination for variety
   const environments = typeEnvironments[typeId] || typeEnvironments[11];
-  const environment = useSeeded ? seededPick(environments, `env:${seedBase}`) : chooseRandom(environments);
+  
+  // Introduce cross-type environment pollution for variety (10% chance)
+  const crossPollinate = useSeeded ? (hashStringToInt(`cross:${seedBase}`) % 100) < 10 : Math.random() < 0.1;
+  let finalEnvironments = environments;
+  if (crossPollinate) {
+    const otherTypeId = useSeeded ? (hashStringToInt(`other:${seedBase}`) % 11) + 1 : Math.floor(Math.random() * 11) + 1;
+    if (otherTypeId !== typeId && typeEnvironments[otherTypeId]) {
+      finalEnvironments = [...environments, ...typeEnvironments[otherTypeId]];
+    }
+  }
+  
+  const environment = useSeeded ? seededPick(finalEnvironments, `env:${seedBase}`) : chooseRandom(finalEnvironments);
   const action = useSeeded ? seededPick(dynamicActions, `act:${seedBase}`) : chooseRandom(dynamicActions);
   const atmosphere = useSeeded ? seededPick(atmosphericModifiers, `atm:${seedBase}`) : chooseRandom(atmosphericModifiers);
   const camera = useSeeded ? seededPick(cameraEffects, `cam:${seedBase}`) : chooseRandom(cameraEffects);
@@ -167,10 +195,10 @@ export const generateImagePrompt = (pokemonName: string, typeId: number, rarity:
   // Get coherent elements that work together thematically
   const elements = selectCoherentElements(seedBase, useSeeded, typeId, rarity);
 
-  // Dynamic artist selection with enhanced blending logic
+  // Dynamic artist selection with enhanced blending logic - increased variety
   let artistStatement: string;
   const blendThreshold = useSeeded ? (hashStringToInt(`blend:${seedBase}`) % 100) / 100 : Math.random();
-  if (blendThreshold < 0.35 && artistStyles.length >= 2) {
+  if (blendThreshold < 0.65 && artistStyles.length >= 2) {
     const artist1 = useSeeded ? seededPick(artistStyles, `a1:${seedBase}`) : chooseRandom(artistStyles);
     let artist2 = useSeeded ? seededPick(artistStyles, `a2:${seedBase}`) : chooseRandom(artistStyles);
     while (artist1 === artist2) {
