@@ -1,5 +1,5 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 
 export const DEFAULT_SPECIES_CACHE_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
 

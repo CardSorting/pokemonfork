@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 
 /**
  * Service for generating unique Pokemon names inspired by existing ones using Gemini API
