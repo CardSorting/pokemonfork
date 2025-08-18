@@ -65,14 +65,12 @@ function selectCoherentElements(
   ];
 
   const actions = [
-    'channeling elemental energy into a powerful strike',
-    'summoning a radiant aura that warps the air',
-    'leaping forward with explosive speed',
-    'defending with a barrier of raw power',
-    'emitting waves of energy that reshape the surroundings',
-    'in a calm stance, radiating immense presence',
-    'unleashing a signature attack that lights up the scene'
-  ];
+    'standing ready in a battle pose',
+    'charging forward with energy',
+    'unleashing a powerful attack',
+    'preparing to strike',
+    'radiating power in a calm stance'
+  ];  
 
   const atmospheres = [
     'mystical and awe-inspiring', 'tense and dramatic',
