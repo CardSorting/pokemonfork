@@ -15,8 +15,5 @@
       "path": "/api/cron/process-jobs",
       "schedule": "0 12 * * *"
     }
-  ],
-  "env": {
-    "CRON_SECRET": "@cron_secret"
-  }
+  ]
 }

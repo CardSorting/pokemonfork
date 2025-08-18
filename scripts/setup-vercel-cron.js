@@ -18,9 +18,15 @@ function main() {
   
   console.log('📋 Steps to configure Vercel Cron:\n');
   
-  console.log('1. Add environment variable in Vercel Dashboard:');
-  console.log('   CRON_SECRET=' + cronSecret);
-  console.log('   (Save this secret - you won\'t see it again!)\n');
+  console.log('1. Add environment variable via Vercel CLI:');
+  console.log('   vercel env add CRON_SECRET');
+  console.log('   When prompted, paste: ' + cronSecret);
+  console.log('   Select: Production, Preview, Development\n');
+  
+  console.log('   OR via Vercel Dashboard:');
+  console.log('   - Go to Project Settings → Environment Variables');
+  console.log('   - Add: CRON_SECRET = ' + cronSecret);
+  console.log('   - Apply to: Production, Preview, Development\n');
   
   console.log('2. Verify vercel.json configuration:');
   console.log('   ✅ Cron job: /api/cron/process-jobs (every 2 minutes)');
