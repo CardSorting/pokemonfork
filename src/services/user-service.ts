@@ -39,6 +39,19 @@ export const userService = {
     const email = userData.email ?? null;
     const username = userData.username ?? null;
     
+    // First check if email exists with different user_id to avoid conflict
+    if (email) {
+      const existingUserByEmail = await userQueries.getByEmail(email);
+      if (existingUserByEmail && existingUserByEmail.userId !== userData.userId) {
+        // Email exists with different user_id, just return existing user
+        console.log(`[userService.atomicUpsert] Email ${email} exists with different user_id. Using existing user.`);
+        return {
+          user: existingUserByEmail,
+          isNewUser: false,
+        };
+      }
+    }
+
     const result = await db.execute(sql`
       WITH user_upsert AS (
         INSERT INTO users (user_id, email, username, credits, created_at, updated_at, is_active)
@@ -98,7 +111,7 @@ export const userService = {
    * Safe fallback method - checks first, then creates if needed
    */
   safeUserCreation: async (userData: NewUser): Promise<UserCreationResult> => {
-    // Check if user already exists
+    // Check if user already exists by user_id
     const existingUser = await userQueries.getByUserId(userData.userId);
     
     if (existingUser) {
@@ -112,6 +125,34 @@ export const userService = {
         user: updatedUser || existingUser,
         isNewUser: false,
       };
+    }
+
+    // Also check if user exists by email (in case of user_id mismatch)
+    if (userData.email) {
+      const existingUserByEmail = await userQueries.getByEmail(userData.email);
+      if (existingUserByEmail) {
+        // User exists with same email but different user_id
+        // Don't update user_id due to foreign key constraints - just return existing user
+        console.log(`[userService] User exists with email ${userData.email} but different user_id. Using existing user_id ${existingUserByEmail.userId} instead of ${userData.userId}`);
+        
+        // Just update the username if provided
+        if (userData.username && userData.username !== existingUserByEmail.username) {
+          const updatedUser = await userQueries.update(existingUserByEmail.userId, {
+            username: userData.username,
+          });
+          if (updatedUser) {
+            return {
+              user: updatedUser,
+              isNewUser: false,
+            };
+          }
+        }
+
+        return {
+          user: existingUserByEmail,
+          isNewUser: false,
+        };
+      }
     }
 
     // User doesn't exist, create with welcome credits
