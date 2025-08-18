@@ -4,6 +4,7 @@
     "lib": [
       "dom",
       "dom.iterable",
+      "es2020",
       "esnext"
     ],
     "paths": {
@@ -51,8 +52,8 @@
     "noEmit": true,
     "jsx": "preserve",
     "strict": true,
-    "target": "es5",
-    "moduleResolution": "bundler",
+    "target": "es2020",
+    "moduleResolution": "node",
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "experimentalDecorators": true,
