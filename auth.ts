@@ -6,6 +6,7 @@ import Google from "next-auth/providers/google"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.NEXTAUTH_SECRET,
+  trustHost: true,
   adapter: DrizzleAdapter(db, {
     usersTable: authUsers,
     accountsTable: accounts,
@@ -32,4 +33,5 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
     signIn: '/signin',
   },
+  debug: process.env.NODE_ENV === 'development',
 })
