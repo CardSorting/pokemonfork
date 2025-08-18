@@ -23,7 +23,8 @@ const Routes = {
   Notifications: '/notifications',
   // NextAuth routes
   Login: '/signin',
-  PrivacyPolicy: '/privacy-policy',
+  PrivacyPolicy: '/privacy',
+  TermsOfService: '/terms',
   CookiePolicy: '/cookie-policy',
   GitHub: {
     Home: '',

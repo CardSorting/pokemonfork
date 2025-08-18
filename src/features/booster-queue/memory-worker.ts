@@ -63,8 +63,8 @@ export class MemoryWorker {
         const queue = getMemoryQueue();
         const queueSize = queue.getQueueSize();
         
-        // Log status every 10 loops (every 10 seconds)
-        if (loopCount % 10 === 0) {
+        // Log status every 60 loops (every 60 seconds)
+        if (loopCount % 60 === 0) {
           console.log(`[MemoryWorker-${this.workerId}] Status check - queue size: ${queueSize}, isRunning: ${this.isRunning}`);
         }
         

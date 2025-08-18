@@ -35,6 +35,18 @@ const Footer: FC = () => (
       align="center"
       alignSelf="center"
       component={NextLink}
+      href={Routes.TermsOfService}
+    >
+      Terms of Service
+    </Typography>
+    <Box mx={2.5} py={1}>
+      <FooterDivider />
+    </Box>
+    <Typography
+      variant="h6"
+      align="center"
+      alignSelf="center"
+      component={NextLink}
       href={Routes.CookiePolicy}
     >
       Cookie Policy
