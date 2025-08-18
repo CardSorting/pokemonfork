@@ -210,10 +210,22 @@ const BoosterClientPage: FC = () => {
         createdCardId: lastCard.createdCardId
       });
       appliedCountRef.current += 1;
-      if (lastCard.card) {
-        applyCardToEditor(lastCard.card, lastCard.image);
+      // Since the API doesn't return a 'card' field, we need to construct the card data
+      // from the available fields and apply it to the editor
+      if (lastCard.pokemonName) {
+        console.log('Applying card data to editor:', {
+          name: lastCard.pokemonName,
+          image: lastCard.image
+        });
+        
+        // Update the card options directly
+        const { setName, setBackgroundImg } = cardOptions;
+        setName(lastCard.pokemonName);
+        if (lastCard.image) {
+          setBackgroundImg({ src: lastCard.image });
+        }
       } else {
-        console.log('Warning: lastCard.card is undefined, skipping applyCardToEditor');
+        console.log('Warning: lastCard.pokemonName is undefined, skipping card application');
       }
       setHistory((prev) => [
         {
