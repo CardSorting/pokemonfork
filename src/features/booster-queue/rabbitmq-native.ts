@@ -95,7 +95,7 @@ export class RabbitMQNativeManager {
       }
 
       // Publish with confirm - guaranteed delivery with RabbitMQ's publisher confirms
-      const published = await new Promise<boolean>((resolve, reject) => {
+      const published = await new Promise<boolean>(async (resolve, reject) => {
         const messageOptions: any = {
           persistent: true,
           priority: Math.min(job.priority, isCloudAMQP ? 5 : 10), // CloudAMQP supports max 5 priority levels
