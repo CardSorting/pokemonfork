@@ -56,7 +56,6 @@ class MemoryQueue extends EventEmitter {
         this.queue.splice(insertIndex, 0, queueJob);
       }
 
-      console.log(`[MemoryQueue] Job ${job.id} added to queue (priority: ${queueJob.priority}). Queue size: ${this.queue.length}`);
       
       // Emit event to wake up any waiting consumers
       this.emit('job-added', queueJob);
@@ -80,26 +79,20 @@ class MemoryQueue extends EventEmitter {
   async waitForJob(timeoutMs: number = 30000): Promise<Job | null> {
     const job = await this.getNextJob();
     if (job) {
-      console.log(`[MemoryQueue] Found job immediately: ${job.id}`);
       return job;
     }
-
-    console.log(`[MemoryQueue] No job available, waiting for job-added event (timeout: ${timeoutMs}ms)`);
     
     // Wait for a job to be added
     return new Promise((resolve) => {
       const timeout = setTimeout(() => {
-        console.log(`[MemoryQueue] Timeout waiting for job, removing listener`);
         this.removeListener('job-added', onJobAdded);
         resolve(null);
       }, timeoutMs);
 
       const onJobAdded = async () => {
-        console.log(`[MemoryQueue] job-added event received, getting next job`);
         clearTimeout(timeout);
         this.removeListener('job-added', onJobAdded);
         const nextJob = await this.getNextJob();
-        console.log(`[MemoryQueue] Next job from event: ${nextJob?.id || 'null'}`);
         resolve(nextJob);
       };
 
@@ -142,7 +135,6 @@ class MemoryQueue extends EventEmitter {
   async purge(): Promise<number> {
     const count = this.queue.length;
     this.queue = [];
-    console.log(`[MemoryQueue] Purged ${count} jobs from queue`);
     return count;
   }
 
@@ -152,12 +144,10 @@ class MemoryQueue extends EventEmitter {
 
   registerConsumer(): void {
     this.consumerCount++;
-    console.log(`[MemoryQueue] Consumer registered. Total consumers: ${this.consumerCount}`);
   }
 
   unregisterConsumer(): void {
     this.consumerCount = Math.max(0, this.consumerCount - 1);
-    console.log(`[MemoryQueue] Consumer unregistered. Total consumers: ${this.consumerCount}`);
   }
 
   clearError(): void {
@@ -191,7 +181,6 @@ export function getMemoryQueue(): MemoryQueue {
     global.__memoryQueueInstanceId = `queue-${Date.now()}`;
     console.log(`[MemoryQueue] Initialized new memory queue instance (ID: ${global.__memoryQueueInstanceId})`);
   }
-  console.log(`[MemoryQueue] Returning queue instance (ID: ${global.__memoryQueueInstanceId}), queue size: ${global.__memoryQueueInstance?.getQueueSize() || 0}`);
   return global.__memoryQueueInstance;
 }
 
