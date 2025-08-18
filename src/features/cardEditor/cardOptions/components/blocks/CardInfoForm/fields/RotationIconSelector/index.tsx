@@ -41,7 +41,7 @@ const RotationIconSelector: FC = () => {
               alt=""
             />
           </SelectorListItemIcon>
-          <ListItemText primary={ri.name} />
+          <ListItemText primary={ri.displayName} />
         </SelectorMenuItem>
       ))}
     </ControlledSelector>

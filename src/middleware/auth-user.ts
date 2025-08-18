@@ -55,7 +55,7 @@ export async function withAuthenticatedUser<T = any>(
           const username = currentUser.name ?? undefined;
           
           const result = await userService.ensureUserExists({
-            userId: currentUser.id,
+            userId: currentUser.id!,
             email,
             username,
           });
@@ -75,7 +75,7 @@ export async function withAuthenticatedUser<T = any>(
       }
 
       const userContext: UserContext = {
-        user: currentUser,
+        user: currentUser as AuthenticatedUser,
         localUser,
         isNewUser,
         creditsAwarded,

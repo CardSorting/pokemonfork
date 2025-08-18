@@ -58,7 +58,7 @@ const TypeImgSelector: FC = () => {
                 alt=""
               />
             </SelectorListItemIcon>
-            <ListItemText primary={pt.name} />
+            <ListItemText primary={pt.displayName} />
           </SelectorMenuItem>
         ))}
       </ControlledSelector>
