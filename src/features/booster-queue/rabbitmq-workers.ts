@@ -270,56 +270,30 @@ export class RabbitMQWorkerPool {
   async initialize() {
     console.log('[RabbitMQ-WorkerPool] 🚀 Initializing RabbitMQ native worker pool');
 
-    // Create workers with advanced RabbitMQ features
+    // Create a minimal, efficient set of workers to prevent channel duplication
     const workerConfigs: WorkerConfig[] = [
       {
-        workerId: 'general_worker_1',
-        queues: ['booster.jobs'], // Full jobs on quorum queue
-        concurrency: 3, // Increased for quorum queue efficiency
-        usePooledChannel: false // Dedicated channel for reliability
+        workerId: 'main_worker',
+        queues: ['booster.jobs'], // Full jobs
+        concurrency: 2,
+        usePooledChannel: true // Use shared pool to reduce channels
       },
       {
-        workerId: 'general_worker_2', 
-        queues: ['booster.jobs'],
+        workerId: 'subtask_worker', 
+        queues: ['booster.subtask.names', 'booster.subtask.cards'], // Combined subtasks
         concurrency: 3,
-        usePooledChannel: false
+        usePooledChannel: true // Use shared pool
       },
       {
-        workerId: 'subtask_worker_high_priority',
-        queues: ['booster.subtask.names'], // Fast name generation
-        concurrency: 5, // High throughput for names
-        usePooledChannel: true // Use pooled channel for speed
-      },
-      {
-        workerId: 'subtask_worker_cards',
-        queues: ['booster.subtask.cards'], // Card generation (lazy queue)
-        concurrency: 2, // Moderate throughput
-        usePooledChannel: true
-      },
-      {
-        workerId: 'subtask_worker_images', 
-        queues: ['booster.subtask.images'], // Image generation (lazy queue)
-        concurrency: 1, // Low concurrency for resource-intensive work
-        usePooledChannel: false // Dedicated channel for large payloads
+        workerId: 'image_worker',
+        queues: ['booster.subtask.images'], // Image generation only
+        concurrency: 1,
+        usePooledChannel: true // Use shared pool instead of dedicated
       }
     ];
 
-    // Add CPU-optimized workers with advanced features
-    const cpuCount = require('os').cpus().length;
-    const additionalWorkers = Math.max(0, Math.floor(cpuCount * 0.75) - 5); // More conservative scaling
-    
-    for (let i = 0; i < additionalWorkers; i++) {
-      workerConfigs.push({
-        workerId: `auto_worker_${i + 1}`,
-        queues: [
-          'booster.jobs',
-          'booster.subtask.names',
-          'booster.subtask.cards'
-        ],
-        concurrency: 2,
-        usePooledChannel: i % 2 === 0 // Alternate between pooled and dedicated
-      });
-    }
+    // Skip additional CPU-based workers to prevent channel multiplication
+    console.log('[RabbitMQ-WorkerPool] Using minimal worker configuration to prevent connection duplication')
 
     // Create worker instances
     for (const config of workerConfigs) {

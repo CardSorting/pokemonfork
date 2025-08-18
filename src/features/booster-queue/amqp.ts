@@ -168,6 +168,9 @@ async function cleanupConnection(): Promise<void> {
   channelPool.channels = [];
   channelPool.currentIndex = 0;
   
+  // Reset initialization flag to allow re-initialization
+  isInitializingPool = false;
+  
   // Close main channel
   if (connectionState.channel && !connectionState.channel.closed) {
     try {
@@ -770,32 +773,55 @@ async function setupMetricsQueue(channel: any, isCloudAMQP: boolean, supportsStr
   }
 }
 
+// Track channel pool initialization to prevent race conditions
+let isInitializingPool = false;
+
 // Get a channel from the pool (round-robin)
 export async function getPooledChannel(): Promise<any> {
-  if (channelPool.channels.length === 0) {
-    // Initialize pool
-    const conn = await getConnection();
-    const isCloudAMQP = (process.env.AMQP_URL || '').includes('cloudamqp.com');
+  // Prevent multiple simultaneous pool initializations
+  if (channelPool.channels.length === 0 && !isInitializingPool) {
+    isInitializingPool = true;
     
-    for (let i = 0; i < channelPool.maxChannels; i++) {
-      const pooledChannel = await conn.createChannel();
-      
-      // Enable publisher confirms for delivery guarantees
-      try {
-        if (pooledChannel && typeof pooledChannel.confirmSelect === 'function') {
-          await pooledChannel.confirmSelect();
+    try {
+      // Double-check after acquiring lock
+      if (channelPool.channels.length === 0) {
+        // Initialize pool
+        const conn = await getConnection();
+        const isCloudAMQP = (process.env.AMQP_URL || '').includes('cloudamqp.com');
+        
+        for (let i = 0; i < channelPool.maxChannels; i++) {
+          const pooledChannel = await conn.createChannel();
+          
+          // Enable publisher confirms for delivery guarantees
+          try {
+            if (pooledChannel && typeof pooledChannel.confirmSelect === 'function') {
+              await pooledChannel.confirmSelect();
+            }
+          } catch (error) {
+            console.warn(`[AMQP] ⚠️  Failed to enable publisher confirms on pooled channel ${i}:`, error);
+          }
+          
+          // CloudAMQP-optimized prefetch settings
+          const prefetchCount = isCloudAMQP ? 1 : 2; // Lower prefetch for CloudAMQP
+          await pooledChannel.prefetch(prefetchCount, false);
+          
+          channelPool.channels.push(pooledChannel);
         }
-      } catch (error) {
-        console.warn(`[AMQP] ⚠️  Failed to enable publisher confirms on pooled channel ${i}:`, error);
+        console.log(`[AMQP] ✅ Channel pool initialized with ${channelPool.maxChannels} channels${isCloudAMQP ? ' (CloudAMQP optimized)' : ''}`);
       }
-      
-      // CloudAMQP-optimized prefetch settings
-      const prefetchCount = isCloudAMQP ? 1 : 2; // Lower prefetch for CloudAMQP
-      await pooledChannel.prefetch(prefetchCount, false);
-      
-      channelPool.channels.push(pooledChannel);
+    } finally {
+      isInitializingPool = false;
     }
-    console.log(`[AMQP] ✅ Channel pool initialized with ${channelPool.maxChannels} channels${isCloudAMQP ? ' (CloudAMQP optimized)' : ''}`);
+  } else if (isInitializingPool) {
+    // Wait for initialization to complete
+    while (isInitializingPool && channelPool.channels.length === 0) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+  }
+
+  // Ensure we have channels before proceeding
+  if (channelPool.channels.length === 0) {
+    throw new Error('Channel pool is empty and initialization failed');
   }
 
   // Round-robin channel selection
