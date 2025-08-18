@@ -8,8 +8,8 @@ import { useUser } from '@stackframe/stack';
 import { SEO } from '@layout';
 import Routes from '@routes';
 import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
-import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
-import { cardId, cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
+import { CardDisplayWrapper } from '@components/CardDisplayWrapper';
+import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { useBoosterOpening } from './hooks/useBoosterOpening';
 import BoosterOpening from './components/BoosterOpening';
 import { getPackBySlug } from '../../src/features/booster/packs';
@@ -47,6 +47,33 @@ type GeneratedCard = {
   move1?: GeneratedMove | null;
   hasMove2?: boolean;
   move2?: GeneratedMove | null;
+};
+
+// Add type for complete card data
+type CompleteCardData = {
+  id: number;
+  name: string;
+  type: string;
+  subtype?: string;
+  supertype: string;
+  rarity?: string;
+  hitpoints?: number;
+  isPublic?: boolean;
+  cardEditorState?: any;
+  imageData?: {
+    dataUrl?: string;
+    width?: number;
+    height?: number;
+    generated?: string[];
+    thumbs?: string[];
+  };
+  illustrator?: string;
+  description?: string;
+  dexStats?: string;
+  dexEntry?: string;
+  ability?: any;
+  moves?: any;
+  createdAt?: string;
 };
 
 const rarityLabelMap: Record<BoosterSlot, string> = {
@@ -140,6 +167,7 @@ const BoosterClientPage: FC = () => {
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackText, setSnackText] = useState<string>('');
   const [releaseCountdown, setReleaseCountdown] = useState<string | null>(null);
+  const [completeCardData, setCompleteCardData] = useState<CompleteCardData | null>(null);
   const applyCardToEditor = useApplyCardToEditor();
   const cardOptions = useCardOptions();
   const cardOptionsRef = useRef(cardOptions);
@@ -251,6 +279,30 @@ const BoosterClientPage: FC = () => {
       }
     }
   }, [lastCard, applyCardToEditor]);
+
+  // Fetch complete card data when lastCard changes
+  useEffect(() => {
+    if (lastCard?.createdCardId) {
+      const fetchCompleteCardData = async () => {
+        try {
+          const response = await fetch(`/api/cards/${lastCard.createdCardId}`);
+          if (response.ok) {
+            const result = await response.json();
+            if (result.success && result.data) {
+              setCompleteCardData(result.data);
+            }
+          }
+        } catch (error) {
+          console.error('Failed to fetch complete card data:', error);
+        }
+      };
+      
+      fetchCompleteCardData();
+    } else if (!lastCard) {
+      // Clear complete card data when lastCard is null (starting new booster opening)
+      setCompleteCardData(null);
+    }
+  }, [lastCard?.createdCardId, lastCard]);
 
   const showCanvas = useMemo(() => history.length > 0, [history]);
   const lastRarity = useMemo(() => (history.length > 0 ? history[0].rarity : null), [history]);
@@ -427,7 +479,29 @@ const BoosterClientPage: FC = () => {
                         maxWidth: 400,
                         aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
                       }}>
-                        <CardDisplay showFrame={true} />
+                        {completeCardData ? (
+                          <CardDisplayWrapper 
+                            card={completeCardData}
+                            showFrame={true}
+                            disableParallax={true}
+                          />
+                        ) : (
+                          <Box
+                            sx={{
+                              width: '100%',
+                              height: '100%',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              backgroundColor: '#f0f0f0',
+                              borderRadius: 2,
+                              color: '#666',
+                              fontSize: '0.875rem'
+                            }}
+                          >
+                            Loading card...
+                          </Box>
+                        )}
                       </Box>
                       {lastRarity === 'rare' && (
                         <Zoom in={lastRarity === 'rare'} timeout={800}>
