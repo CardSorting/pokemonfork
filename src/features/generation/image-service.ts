@@ -32,7 +32,14 @@ export async function generateAndStoreImages(prompt: string, numberOfImages = 1,
       const output = await replicate.run(modelName, {
         input: {
           prompt: prompt.trim(),
-          num_inference_steps: 50
+          num_inference_steps: 30,
+          aspect_ratio: "1:1", // Square for Pokemon cards
+          guidance: 3.5,
+          output_format: "webp",
+          output_quality: 90,
+          enhance_prompt: true,
+          go_fast: true,
+          image_size: "optimize_for_quality"
         }
       }) as Array<{ url: () => string }>;
 
