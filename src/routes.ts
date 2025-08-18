@@ -21,8 +21,8 @@ const Routes = {
   Profile: (username: string) => `/u/${urlFriendlyUsername(username)}`,
   Admin: '/admin',
   Notifications: '/notifications',
-  // Stack Auth handler routes
-  Login: '/handler/sign-in',
+  // NextAuth routes
+  Login: '/api/auth/signin',
   PrivacyPolicy: '/privacy-policy',
   CookiePolicy: '/cookie-policy',
   GitHub: {

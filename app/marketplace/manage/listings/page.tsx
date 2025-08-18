@@ -113,7 +113,7 @@ export default function ManageMarketplaceListingsPage() {
           <CardContent>
             <Stack direction="row" alignItems="center" justifyContent="space-between">
               <Typography>Please sign in to manage your listings.</Typography>
-              <Button component={Link} href="/handler/sign-in" variant="contained">Sign In</Button>
+              <Button component={Link} href="/api/auth/signin" variant="contained">Sign In</Button>
             </Stack>
           </CardContent>
         </Card>
