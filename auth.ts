@@ -5,6 +5,7 @@ import { authUsers, accounts, sessions, verificationTokens } from "./src/db/sche
 import Google from "next-auth/providers/google"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  secret: process.env.NEXTAUTH_SECRET,
   adapter: DrizzleAdapter(db, {
     usersTable: authUsers,
     accountsTable: accounts,
