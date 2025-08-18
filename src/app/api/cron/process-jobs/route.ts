@@ -1,6 +1,6 @@
 /**
  * Cron Job Endpoint for Serverless Job Processing
- * Optimized for Vercel Cron with proper authentication
+ * Optimized for Cron with proper authentication
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 export const maxDuration = 30;
 
 function isValidCronRequest(request: NextRequest): boolean {
-  // Vercel Cron authentication
+  // Cron authentication
   const authHeader = request.headers.get('authorization');
   const cronSecret = process.env.CRON_SECRET;
   
@@ -54,9 +54,7 @@ export async function GET(request: NextRequest) {
     console.log('[Cron] Starting automated job processing cycle...');
     
     // Build the base URL for internal API calls
-    const baseUrl = process.env.VERCEL_URL 
-      ? `https://${process.env.VERCEL_URL}` 
-      : process.env.NEXTAUTH_URL
+    const baseUrl = process.env.NEXTAUTH_URL
       ? process.env.NEXTAUTH_URL
       : 'http://localhost:3000';
       
@@ -66,7 +64,7 @@ export async function GET(request: NextRequest) {
     const healthResponse = await fetch(`${baseUrl}/api/workers/trigger`, {
       method: 'GET',
       headers: {
-        'User-Agent': 'Vercel-Cron-Job/1.0',
+        'User-Agent': 'Cron-Job/1.0',
       },
     });
     

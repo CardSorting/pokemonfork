@@ -21,9 +21,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<TriggerRe
   
   try {
     // Get the base URL for internal API calls
-    const baseUrl = process.env.VERCEL_URL 
-      ? `https://${process.env.VERCEL_URL}` 
-      : process.env.NEXTAUTH_URL
+        const baseUrl = process.env.NEXTAUTH_URL
       ? process.env.NEXTAUTH_URL
       : 'http://localhost:3000';
 

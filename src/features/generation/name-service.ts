@@ -25,7 +25,7 @@ export class PokemonNameGeneratorService {
 
   constructor(options: NameGenerationOptions = {}) {
     // Use /tmp for serverless environments, fallback to process.cwd()/.cache for local
-    const defaultCacheDir = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+    const defaultCacheDir = process.env.AWS_LAMBDA_FUNCTION_NAME
       ? '/tmp/.cache'
       : path.join(process.cwd(), '.cache');
     
