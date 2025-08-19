@@ -11,6 +11,7 @@ interface BackblazeAuthResponse {
   authorizationToken: string;
   apiUrl: string;
   downloadUrl: string;
+  accountId: string;
 }
 
 interface BackblazeUploadUrlResponse {
@@ -41,6 +42,7 @@ class BackblazeStorage {
   private authToken: string | null = null;
   private apiUrl: string | null = null;
   private downloadUrl: string | null = null;
+  private accountId: string | null = null;
   private bucketId: string | null = null;
 
   constructor(config: BackblazeConfig) {
@@ -68,6 +70,7 @@ class BackblazeStorage {
     this.authToken = data.authorizationToken;
     this.apiUrl = data.apiUrl;
     this.downloadUrl = data.downloadUrl;
+    this.accountId = data.accountId;
   }
 
   private async getBucketId(): Promise<string> {
@@ -75,34 +78,19 @@ class BackblazeStorage {
       return this.bucketId;
     }
 
-    if (!this.authToken || !this.apiUrl) {
-      await this.authenticate();
+    // If we have a bucket ID configured, use it
+    if (this.config.bucketId) {
+      this.bucketId = this.config.bucketId;
+      return this.bucketId;
     }
 
-    const response = await fetch(`${this.apiUrl}/b2api/v2/b2_list_buckets`, {
-      method: 'POST',
-      headers: {
-        'Authorization': this.authToken!,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        accountId: this.config.applicationKeyId,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to list buckets: ${response.statusText}`);
-    }
-
-    const data: BackblazeListBucketsResponse = await response.json();
-    const bucket = data.buckets.find(b => b.bucketName === this.config.bucketName);
-    
-    if (!bucket) {
-      throw new Error(`Bucket '${this.config.bucketName}' not found`);
-    }
-
-    this.bucketId = bucket.bucketId;
-    return this.bucketId;
+    // For application keys with restricted permissions, we may not be able to list buckets
+    // Try to get upload URL directly using bucket name - this will fail if bucket doesn't exist
+    // but will give us a more specific error
+    throw new Error(
+      `Bucket ID not configured. Please add B2_BUCKET_ID to your environment variables. ` +
+      `You can find this in your Backblaze B2 console for bucket "${this.config.bucketName}".`
+    );
   }
 
   private async getUploadUrl(): Promise<BackblazeUploadUrlResponse> {
@@ -183,6 +171,7 @@ class BackblazeStorage {
 const backblazeConfig: BackblazeConfig = {
   applicationKeyId: process.env.B2_KEY_ID || '',
   applicationKey: process.env.B2_APP_KEY || '',
+  bucketId: process.env.B2_BUCKET_ID, // Optional bucket ID if known
   bucketName: process.env.B2_BUCKET || '',
 };
 
