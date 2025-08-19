@@ -65,7 +65,7 @@ const MenuHeader = styled(Box)(({ theme }) => ({
   },
 }));
 
-const EnhancedListItemButton = styled(ListItemButton)(({ theme }) => ({
+const EnhancedListItemButton = styled(ListItemButton)<{ component?: any; href?: string }>(({ theme }) => ({
   margin: theme.spacing(0.5, 1),
   borderRadius: 16,
   minHeight: 56,
@@ -81,7 +81,7 @@ const EnhancedListItemButton = styled(ListItemButton)(({ theme }) => ({
   },
 }));
 
-const PrimaryActionButton = styled(ListItemButton)(({ theme }) => ({
+const PrimaryActionButton = styled(ListItemButton)<{ component?: any; href?: string }>(({ theme }) => ({
   margin: theme.spacing(1),
   borderRadius: 16,
   minHeight: 56,
