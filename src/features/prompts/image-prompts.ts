@@ -21,208 +21,59 @@ function seededPick<T>(items: T[], seedKey: string, fallback?: T): T {
   return items[idx];
 }
 
-// --- Core pools (expanded & cinematic) ---
-const artistStyles: string[] = [
-  'Mitsuhiro Arita', 'Ken Sugimori', 'Kagemaru Himeno', 'Atsuko Nishida',
-  'Tomokazu Komiya', 'Yuka Morii', 'Shinji Kanda', 'sowsow',
-  'Akira Egawa', 'Naoki Saito', 'Hitoshi Ariga', '5ban Graphics',
-  'GOSSAN', 'nagimiso', 'Tika Matsuno', 'Pani Kobayashi',
-  '0313', 'OKACHEKE', 'hatachu', 'Teeziro',
-  'Souichirou Gunjima', 'kurumitsu', 'Shibuzoh.', 'Narumi Sato'
+// --- Style add-on (injectable) ---
+const styleAddon = `in a vibrant fantasy creature illustration style, with dynamic posing, clean sharp linework, bold saturated colors, and expressive personality. The rendering combines smooth digital painting with soft painterly shading for a polished yet lively look. The background should be subtle but atmospheric, with gradients, natural elements, mist, sparkles, or glowing effects that enhance the subject while keeping the focus clear. The overall aesthetic is colorful, energetic, and cinematic, balancing playful charm with dramatic flair.`;
+
+// --- Element pools (lightweight) ---
+const environments = [
+  'in a tranquil forest clearing',
+  'at the edge of a roaring waterfall',
+  'on jagged volcanic cliffs',
+  'soaring above desert ruins',
+  'beneath glowing auroras in the night sky',
+  'inside a crystalline cavern',
+  'on a battlefield with ancient relics',
+  'emerging from temple gates',
+  'rising above stormy seas',
+  'in a meadow under falling stars'
 ];
 
-const artStyleDirectives = [
-  'vivid storytelling composition',
-  'sharp character clarity with painterly backgrounds',
-  'immersive cinematic perspective',
-  'careful balance of fantasy and realism'
+const actions = [
+  'standing ready in a battle stance',
+  'charging forward with energy',
+  'unleashing a powerful attack',
+  'radiating calm but unstoppable focus',
+  'poised in a majestic pose'
 ];
 
-const negativePrompts =
-  'no text, no words, no watermarks, not blurry, no humans, no borders, ugly, deformed, disfigured';
-
-// --- Element pools (more dramatic) ---
-function selectCoherentElements(
-  seedBase: string,
-  useSeeded: boolean,
-  typeId: number,
-  rarity: Rarity
-) {
-  const pick = <T>(arr: T[], key: string, fallback: T) =>
-    useSeeded ? seededPick(arr, key, fallback) : chooseRandom(arr);
-
-  const environments = [
-    'in a tranquil forest clearing with glowing flora',
-    'at the edge of a thundering waterfall',
-    'on jagged volcanic cliffs with molten rivers',
-    'soaring above an endless desert with ruins below',
-    'within a storm of auroras across the night sky',
-    'inside a crystalline cavern glowing with inner light',
-    'on a battlefield littered with ancient relics',
-    'emerging from sacred temple gates',
-    'rising above an ocean whirlpool',
-    'in a meadow under meteor showers'
-  ];
-
-  const actions = [
-    'standing ready in a battle pose',
-    'charging forward with energy',
-    'unleashing a powerful attack',
-    'preparing to strike',
-    'radiating power in a calm stance'
-  ];  
-
-  const atmospheres = [
-    'mystical and awe-inspiring',
-    'tense and dramatic',
-    'grand and legendary',
-    'dreamlike and surreal',
-    'bright and energetic'
-  ];
-
-  const cameras = [
-    'straight-on centered view',
-    'slight low angle for emphasis',
-    'dynamic side profile',
-    'close-up focused on intensity'
-  ];
-
-  const lightings = [
-    'soft glowing light',
-    'dramatic shadows',
-    'radiant energy glow',
-    'sunlight shining through clouds',
-    'subtle aura lighting'
-  ];
-
-  const emotions = [
-    'fierce determination', 'calm but unstoppable focus',
-    'playful confidence', 'mythic majesty',
-    'unshakable resolve'
-  ];
-
-  const weathers = [
-    'amid torrential rain and lightning',
-    'surrounded by swirling firestorms',
-    'bathed in falling stardust',
-    'within a spiraling blizzard',
-    'shrouded in heavy mist and fog'
-  ];
-
-  const colors = [
-    'shimmering gold highlights',
-    'deep sapphire tones',
-    'luminous emerald energy',
-    'crimson streaks of power',
-    'iridescent prismatic light'
-  ];
-
-  const compositions = [
-    'iconic centered composition',
-    'balanced rule-of-thirds layout',
-    'slight diagonal tilt for motion',
-    'clean wide shot to show presence'
-  ];
-
-  const textures = [
-    'with radiant energy sparks',
-    'surrounded by crackling elemental arcs',
-    'with flowing, painterly brushstrokes',
-    'detailed textures showing mythical power'
-  ];
-
-  const backgrounds = [
-    'epic landscape painted with grandeur',
-    'minimalist glowing aura backdrop',
-    'starry cosmic field',
-    'swirling elemental vortex',
-    'shattered battlefield horizon'
-  ];
-
-  return {
-    environment: pick(environments, `env:${seedBase}`, environments[0]),
-    action: pick(actions, `act:${seedBase}`, actions[0]),
-    atmosphere: pick(atmospheres, `atm:${seedBase}`, atmospheres[0]),
-    camera: pick(cameras, `cam:${seedBase}`, cameras[0]),
-    lighting: pick(lightings, `lit:${seedBase}`, lightings[0]),
-    emotion: pick(emotions, `emo:${seedBase}`, emotions[0]),
-    weather: pick(weathers, `wth:${seedBase}`, weathers[0]),
-    colorTone: pick(colors, `col:${seedBase}`, colors[0]),
-    composition: pick(compositions, `cmp:${seedBase}`, compositions[0]),
-    texture: pick(textures, `tex:${seedBase}`, textures[0]),
-    background: pick(backgrounds, `bg:${seedBase}`, backgrounds[0])
-  };
-}
-
-// --- Type mapping ---
-function typeDescription(typeId: number): string {
-  const map: Record<number, string> = {
-    1: 'a Grass-type',
-    2: 'a Fire-type',
-    3: 'a Water-type',
-    4: 'an Electric-type',
-    5: 'a Psychic-type',
-    6: 'a Fighting-type',
-    7: 'a Dark-type',
-    8: 'a Metal-type',
-    9: 'a Dragon-type',
-    10: 'a Fairy-type',
-    11: 'a Colorless-type'
-  };
-  return map[typeId] || 'of mysterious typing';
-}
+const atmospheres = [
+  'mystical and awe-inspiring',
+  'tense and dramatic',
+  'bright and energetic',
+  'dreamlike and surreal',
+  'grand and legendary'
+];
 
 // --- Generator ---
 export const generateImagePrompt = (
-  pokemonName: string,
-  typeId: number,
+  subject: string, // user input instead of pokemonName
+  typeId: number, // can still keep if useful, or drop
   rarity: Rarity,
   options?: PromptOptions
 ): string => {
-  const rarityFinish =
-    rarity === 'rare'
-      ? 'legendary holographic foil with radiant cosmic shimmer, refracting light in all directions'
-      : rarity === 'uncommon'
-      ? 'sleek semi-gloss finish with magical accents'
-      : 'classic matte card finish with timeless Pokémon style';
-
-  const seedBase = `${options?.packSlug || ''}|${pokemonName}|${typeId}|${rarity}`;
+  const seedBase = `${options?.packSlug || ''}|${subject}|${typeId}|${rarity}`;
   const useSeeded = Boolean(options?.packSlug);
-  const el = selectCoherentElements(seedBase, useSeeded, typeId, rarity);
 
-  // Artist blending
-  let artistStatement: string;
-  const blendThreshold = useSeeded
-    ? (hashStringToInt(`blend:${seedBase}`) % 100) / 100
-    : Math.random();
-  if (blendThreshold < 0.5 && artistStyles.length >= 2) {
-    const a1 = useSeeded
-      ? seededPick(artistStyles, `a1:${seedBase}`)
-      : chooseRandom(artistStyles);
-    let a2 = useSeeded
-      ? seededPick(artistStyles, `a2:${seedBase}`)
-      : chooseRandom(artistStyles);
-    while (a1 === a2) {
-      a2 = useSeeded
-        ? seededPick(artistStyles, `a2b:${seedBase}${a2}`)
-        : chooseRandom(artistStyles);
-    }
-    artistStatement = `fusion of ${a1} and ${a2}`;
-  } else {
-    const solo = useSeeded
-      ? seededPick(artistStyles, `a0:${seedBase}`)
-      : chooseRandom(artistStyles);
-    artistStatement = `in the style of ${solo}`;
-  }
+  const pick = <T>(arr: T[], key: string, fallback: T) =>
+    useSeeded ? seededPick(arr, key, fallback) : chooseRandom(arr);
 
-  // Final prompt
+  const env = pick(environments, `env:${seedBase}`, environments[0]);
+  const act = pick(actions, `act:${seedBase}`, actions[0]);
+  const atm = pick(atmospheres, `atm:${seedBase}`, atmospheres[0]);
+
   return [
-    `classic anime style drawn illustration of the ${pokemonName}, ${typeDescription(typeId)}.`,
-    `${pokemonName} is ${el.emotion}, ${el.action} ${el.environment}, ${el.weather}.`,
-    `The scene has ${el.atmosphere}, ${el.lighting}, ${el.colorTone}, ${el.composition}, captured as ${el.camera}.`,
-    `Depicted ${el.texture}, with ${el.background}.`,
-    `Artwork ${artistStatement}, with ${artStyleDirectives.join(', ')}.`,
-    `Card presentation: ${rarityFinish}.`,
-    `Negative prompt: ${negativePrompts}.`
+    `${subject} ${act} ${env}, with an atmosphere that is ${atm}.`,
+    styleAddon,
+    `Negative prompt: no text, no words, no watermarks, not blurry, no humans, no borders, ugly, deformed, disfigured.`
   ].join(' ');
 };
