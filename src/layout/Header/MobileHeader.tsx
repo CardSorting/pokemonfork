@@ -17,11 +17,12 @@ import {
   Typography,
   Avatar,
   Divider,
+  IconButton,
+  Stack,
 } from '@mui/material';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import Routes from '@routes';
-import { HamburgerFab } from './styles';
 import { MobileNotificationBell } from '@components/NotificationBell/MobileNotificationBell';
 
 const AuthenticatedMobileHeader: FC = () => {
@@ -55,10 +56,19 @@ const AuthenticatedMobileHeader: FC = () => {
 
   return (
     <>
-      <MobileNotificationBell />
-      <HamburgerFab color="primary" onClick={() => setMenuOpen(true)}>
-        <HamburgerIcon />
-      </HamburgerFab>
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ marginLeft: 'auto' }}>
+        <MobileNotificationBell />
+        <IconButton 
+          color="inherit" 
+          onClick={() => setMenuOpen(true)}
+          sx={{ 
+            color: 'white',
+            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' }
+          }}
+        >
+          <HamburgerIcon />
+        </IconButton>
+      </Stack>
       <SwipeableDrawer
         anchor="top"
         open={menuOpen}
@@ -157,9 +167,17 @@ const SimpleMobileHeader: FC = () => {
 
   return (
     <>
-      <HamburgerFab color="primary" onClick={() => setMenuOpen(true)}>
+      <IconButton 
+        color="inherit" 
+        onClick={() => setMenuOpen(true)}
+        sx={{ 
+          marginLeft: 'auto',
+          color: 'white',
+          '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' }
+        }}
+      >
         <HamburgerIcon />
-      </HamburgerFab>
+      </IconButton>
       <SwipeableDrawer
         anchor="top"
         open={menuOpen}

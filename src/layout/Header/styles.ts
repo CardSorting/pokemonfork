@@ -1,4 +1,4 @@
-import { AppBar, Button, Fab, ListItemButton, styled } from '@mui/material';
+import { AppBar, Button, ListItemButton, styled } from '@mui/material';
 import type { ButtonProps } from '@mui/material/Button';
 
 export const InvisibleHeading = styled('h1')`
@@ -28,15 +28,6 @@ export const Spacer = styled('div')`
 `;
 
 // Mobile header //
-
-export const HamburgerFab = styled(Fab)`
-  z-index: 100;
-  position: fixed;
-  top: ${({ theme }) => theme.spacing(1)};
-  right: ${({ theme }) => theme.spacing(2)};
-  border-radius: 0;
-  background: ${({ theme }) => theme.palette.primary.main};
-`;
 
 export const PrimaryListItem = styled(ListItemButton)`
   background: ${({ theme }) => theme.palette.primary.main};

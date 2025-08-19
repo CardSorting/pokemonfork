@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Fab, 
+  IconButton, 
   Badge, 
   styled 
 } from '@mui/material';
@@ -12,17 +12,10 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Routes from '@routes';
 
-const NotificationFab = styled(Fab)(({ theme }) => ({
-  zIndex: 100,
-  position: 'fixed',
-  top: theme.spacing(1),
-  right: theme.spacing(9), // Position to the left of hamburger menu
-  borderRadius: 0,
-  background: theme.palette.secondary.main,
-  width: 48,
-  height: 48,
+const NotificationButton = styled(IconButton)(({ theme }) => ({
+  color: theme.palette.secondary.main,
   '&:hover': {
-    background: theme.palette.secondary.dark,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
 }));
 
@@ -105,8 +98,7 @@ export const MobileNotificationBell: React.FC = () => {
   }
 
   return (
-    <NotificationFab
-      color="secondary"
+    <NotificationButton
       onClick={handleClick}
       disabled={loading}
       aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
@@ -122,7 +114,7 @@ export const MobileNotificationBell: React.FC = () => {
           <NotificationsNoneIcon />
         )}
       </NotificationBadge>
-    </NotificationFab>
+    </NotificationButton>
   );
 };
 
