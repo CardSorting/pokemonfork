@@ -77,7 +77,7 @@ async function investigatePgBoss() {
     
   } catch (error) {
     console.error('❌ Investigation failed:', error);
-    console.error(error.stack);
+    console.error((error as any).stack);
   }
 }
 

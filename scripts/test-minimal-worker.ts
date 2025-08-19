@@ -39,7 +39,7 @@ async function testMinimalWorker() {
     
   } catch (error) {
     console.error('❌ Test failed:', error);
-    console.error(error.stack);
+    console.error((error as any).stack);
   }
 }
 

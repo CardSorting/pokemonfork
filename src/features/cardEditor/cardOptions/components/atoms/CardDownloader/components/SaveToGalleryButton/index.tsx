@@ -64,7 +64,7 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
     }
     
     if (cardOptions.supertypeId === 1) { // Pokemon cards need HP
-      if (!cardOptions.hitpoints || cardOptions.hitpoints === '' || cardOptions.hitpoints === 0) {
+      if (!cardOptions.hitpoints || String(cardOptions.hitpoints).trim() === '' || Number(cardOptions.hitpoints) === 0) {
         errors.push('Hit points are required for Pokemon cards');
       }
     }

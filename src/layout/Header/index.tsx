@@ -73,14 +73,13 @@ const Header: FC = () => {
 
   return (
     <HeaderContainer>
-      <LogoLink
-        component={NextLink}
-        href={Routes.Home}
-      >
-        <LogoText variant="h1" component="h1" color="inherit" noWrap>
-          PlayMore TCG
-        </LogoText>
-      </LogoLink>
+      <NextLink href={Routes.Home} passHref legacyBehavior>
+        <LogoLink>
+          <LogoText variant="h1" color="inherit" noWrap>
+            PlayMore TCG
+          </LogoText>
+        </LogoLink>
+      </NextLink>
       <DesktopOnly>
         <DesktopHeader />
       </DesktopOnly>
