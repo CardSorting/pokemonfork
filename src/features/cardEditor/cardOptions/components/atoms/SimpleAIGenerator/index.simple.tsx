@@ -5,7 +5,7 @@ import AccordionForm from '@components/AccordionForm';
 import TextInput from '@components/inputs/TextInput';
 import { useCardOptions } from '@cardEditor/cardOptions/hooks';
 import { populateCardFromAI } from './utils';
-import { getOriginalPokemonPool, chooseRandom } from '../../../../../utils/pokemon-pool';
+import { getRandomPokemonName } from '../../../../../../utils/pokemon-pool-client';
 
 const SimpleAIGenerator: FC = () => {
   const [pokemonName, setPokemonName] = useState('');
@@ -19,15 +19,10 @@ const SimpleAIGenerator: FC = () => {
   const handleRandomName = useCallback(async () => {
     setIsLoadingRandomName(true);
     try {
-      const pokemonNames = await getOriginalPokemonPool('');
-      const randomName = chooseRandom(pokemonNames);
+      const randomName = await getRandomPokemonName();
       setPokemonName(randomName);
     } catch (error) {
       console.error('Failed to get random Pokemon name:', error);
-      // Fallback to a hardcoded list if the API fails
-      const fallbackNames = ['Pikachu', 'Charmander', 'Bulbasaur', 'Squirtle', 'Eevee', 'Gengar', 'Mewtwo'];
-      const randomName = chooseRandom(fallbackNames);
-      setPokemonName(randomName);
     } finally {
       setIsLoadingRandomName(false);
     }
