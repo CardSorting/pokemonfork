@@ -121,7 +121,9 @@ export async function validateCreditRequest(
         'refund_booster',
         'refund_processing_failed',
         'marketplace_purchase',
-        'marketplace_refund'
+        'marketplace_refund',
+        'ai_generation',
+        'ai_generation_refund'
       ];
 
       if (!validReasons.includes(validation.reason)) {

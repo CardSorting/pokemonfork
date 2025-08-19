@@ -1,8 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateSimpleCardData } from '../../../src/features/generation/card-service';
+import { auth } from '../../../auth';
+import { CreditService } from '../../../src/services/credit-service';
+import { AI_GENERATION_COST_CREDITS } from '../../../src/constants';
 
 export async function POST(request: NextRequest) {
   try {
+    // Check authentication
+    const session = await auth();
+    const currentUser = session?.user;
+    
+    if (!currentUser) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      );
+    }
+
     const { pokemonName } = await request.json();
 
     if (!pokemonName?.trim()) {
@@ -12,8 +26,42 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const cardData = await generateSimpleCardData(pokemonName.trim());
-    return NextResponse.json(cardData);
+    // Check if user has enough credits
+    const hasEnoughCredits = await CreditService.hasEnoughCredits(currentUser.id!, AI_GENERATION_COST_CREDITS);
+    if (!hasEnoughCredits) {
+      const balance = await CreditService.getBalance(currentUser.id!);
+      return NextResponse.json(
+        { error: `Insufficient credits. Required: ${AI_GENERATION_COST_CREDITS}, Available: ${balance?.balance || 0}` },
+        { status: 403 }
+      );
+    }
+
+    // Deduct credits before generation
+    const deductionResult = await CreditService.deductCredits({
+      userId: currentUser.id!,
+      amount: AI_GENERATION_COST_CREDITS,
+      reason: 'ai_generation'
+    });
+
+    if (!deductionResult.success) {
+      return NextResponse.json(
+        { error: `Failed to process credits: ${deductionResult.error}` },
+        { status: 500 }
+      );
+    }
+
+    try {
+      const cardData = await generateSimpleCardData(pokemonName.trim());
+      return NextResponse.json(cardData);
+    } catch (generationError) {
+      // If generation fails, refund the credits
+      await CreditService.addCredits({
+        userId: currentUser.id!,
+        amount: AI_GENERATION_COST_CREDITS,
+        reason: 'ai_generation_refund'
+      });
+      throw generationError;
+    }
   } catch (error) {
     console.error('AI generation error:', error);
 

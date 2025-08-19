@@ -15,3 +15,4 @@ export const siteDescription =
 // User and Credits Configuration
 export const WELCOME_CREDITS = parseInt(process.env.WELCOME_CREDITS || '24', 10);
 export const BOOSTER_COST_CREDITS = 6;
+export const AI_GENERATION_COST_CREDITS = 2;

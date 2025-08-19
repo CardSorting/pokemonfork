@@ -1,17 +1,37 @@
 import { FC, useCallback, useState } from 'react';
-import { Button } from '@mui/material';
+import { Button, Box, IconButton, Tooltip } from '@mui/material';
+import { Casino } from '@mui/icons-material';
 import AccordionForm from '@components/AccordionForm';
 import TextInput from '@components/inputs/TextInput';
 import { useCardOptions } from '@cardEditor/cardOptions/hooks';
 import { populateCardFromAI } from './utils';
+import { getOriginalPokemonPool, chooseRandom } from '../../../../../utils/pokemon-pool';
 
 const SimpleAIGenerator: FC = () => {
   const [pokemonName, setPokemonName] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isLoadingRandomName, setIsLoadingRandomName] = useState(false);
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState(false);
 
   const cardOptions = useCardOptions();
+
+  const handleRandomName = useCallback(async () => {
+    setIsLoadingRandomName(true);
+    try {
+      const pokemonNames = await getOriginalPokemonPool('');
+      const randomName = chooseRandom(pokemonNames);
+      setPokemonName(randomName);
+    } catch (error) {
+      console.error('Failed to get random Pokemon name:', error);
+      // Fallback to a hardcoded list if the API fails
+      const fallbackNames = ['Pikachu', 'Charmander', 'Bulbasaur', 'Squirtle', 'Eevee', 'Gengar', 'Mewtwo'];
+      const randomName = chooseRandom(fallbackNames);
+      setPokemonName(randomName);
+    } finally {
+      setIsLoadingRandomName(false);
+    }
+  }, []);
 
   const handleGenerate = useCallback(async () => {
     if (!pokemonName.trim()) return;
@@ -50,12 +70,25 @@ const SimpleAIGenerator: FC = () => {
 
   return (
     <AccordionForm slug="simpleAI" header="🤖 AI Card Generator">
-      <TextInput
-        label="Pokemon Name"
-        slug="pokemon-name"
-        value={pokemonName}
-        onChange={setPokemonName}
-      />
+      <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1 }}>
+        <Box sx={{ flexGrow: 1 }}>
+          <TextInput
+            label="Pokemon Name"
+            slug="pokemon-name"
+            value={pokemonName}
+            onChange={setPokemonName}
+          />
+        </Box>
+        <Tooltip title="Random Pokemon Name">
+          <IconButton
+            onClick={handleRandomName}
+            disabled={isLoadingRandomName}
+            sx={{ mb: 0.5 }}
+          >
+            <Casino />
+          </IconButton>
+        </Tooltip>
+      </Box>
 
       <Button
         variant="contained"
@@ -66,7 +99,7 @@ const SimpleAIGenerator: FC = () => {
       >
         {isGenerating
           ? 'Generating Complete Card...'
-          : 'Generate Complete Card'}
+          : 'Generate Complete Card (2 Credits)'}
       </Button>
 
       {success && (
