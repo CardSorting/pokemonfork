@@ -3,7 +3,7 @@ import crypto from 'crypto';
 interface BackblazeConfig {
   applicationKeyId: string;
   applicationKey: string;
-  bucketId: string;
+  bucketId?: string; // Optional, will be fetched if not provided
   bucketName: string;
 }
 
@@ -26,14 +26,26 @@ interface BackblazeUploadResponse {
   fileInfo: Record<string, string>;
 }
 
+interface BackblazeBucket {
+  bucketId: string;
+  bucketName: string;
+  bucketType: string;
+}
+
+interface BackblazeListBucketsResponse {
+  buckets: BackblazeBucket[];
+}
+
 class BackblazeStorage {
   private config: BackblazeConfig;
   private authToken: string | null = null;
   private apiUrl: string | null = null;
   private downloadUrl: string | null = null;
+  private bucketId: string | null = null;
 
   constructor(config: BackblazeConfig) {
     this.config = config;
+    this.bucketId = config.bucketId || null;
   }
 
   private async authenticate(): Promise<void> {
@@ -58,10 +70,47 @@ class BackblazeStorage {
     this.downloadUrl = data.downloadUrl;
   }
 
+  private async getBucketId(): Promise<string> {
+    if (this.bucketId) {
+      return this.bucketId;
+    }
+
+    if (!this.authToken || !this.apiUrl) {
+      await this.authenticate();
+    }
+
+    const response = await fetch(`${this.apiUrl}/b2api/v2/b2_list_buckets`, {
+      method: 'POST',
+      headers: {
+        'Authorization': this.authToken!,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        accountId: this.config.applicationKeyId,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to list buckets: ${response.statusText}`);
+    }
+
+    const data: BackblazeListBucketsResponse = await response.json();
+    const bucket = data.buckets.find(b => b.bucketName === this.config.bucketName);
+    
+    if (!bucket) {
+      throw new Error(`Bucket '${this.config.bucketName}' not found`);
+    }
+
+    this.bucketId = bucket.bucketId;
+    return this.bucketId;
+  }
+
   private async getUploadUrl(): Promise<BackblazeUploadUrlResponse> {
     if (!this.authToken || !this.apiUrl) {
       await this.authenticate();
     }
+
+    const bucketId = await this.getBucketId();
 
     const response = await fetch(`${this.apiUrl}/b2api/v2/b2_get_upload_url`, {
       method: 'POST',
@@ -70,7 +119,7 @@ class BackblazeStorage {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        bucketId: this.config.bucketId,
+        bucketId,
       }),
     });
 
@@ -107,8 +156,9 @@ class BackblazeStorage {
 
     const uploadResponse: BackblazeUploadResponse = await response.json();
     
-    // Return the public download URL
-    return `${this.downloadUrl}/file/${this.config.bucketName}/${fileName}`;
+    // Return the public download URL using configured public URL or fallback to API URL
+    const publicUrl = process.env.B2_PUBLIC_URL || `${this.downloadUrl}/file/${this.config.bucketName}`;
+    return `${publicUrl}/${fileName}`;
   }
 
   public async uploadBase64Image(
@@ -131,20 +181,18 @@ class BackblazeStorage {
 
 // Create and export a singleton instance
 const backblazeConfig: BackblazeConfig = {
-  applicationKeyId: process.env.BACKBLAZE_APPLICATION_KEY_ID || '',
-  applicationKey: process.env.BACKBLAZE_APPLICATION_KEY || '',
-  bucketId: process.env.BACKBLAZE_BUCKET_ID || '',
-  bucketName: process.env.BACKBLAZE_BUCKET_NAME || '',
+  applicationKeyId: process.env.B2_KEY_ID || '',
+  applicationKey: process.env.B2_APP_KEY || '',
+  bucketName: process.env.B2_BUCKET || '',
 };
 
 export const backblazeStorage = new BackblazeStorage(backblazeConfig);
 
 export function validateBackblazeConfig(): void {
   const requiredVars = [
-    'BACKBLAZE_APPLICATION_KEY_ID',
-    'BACKBLAZE_APPLICATION_KEY',
-    'BACKBLAZE_BUCKET_ID',
-    'BACKBLAZE_BUCKET_NAME',
+    'B2_KEY_ID',
+    'B2_APP_KEY', 
+    'B2_BUCKET',
   ];
 
   const missing = requiredVars.filter(varName => !process.env[varName]);
