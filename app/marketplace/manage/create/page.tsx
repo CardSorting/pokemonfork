@@ -25,7 +25,11 @@ import {
   Alert,
   Paper,
   IconButton,
-  Tooltip
+  Tooltip,
+  useMediaQuery,
+  Breadcrumbs,
+  Link as MUILink,
+  Divider
 } from '@mui/material';
 import { 
   Add as AddIcon,
@@ -82,6 +86,9 @@ interface BulkListingItem {
 export default function CreateListingPage() {
   const { data: session } = useSession();
   const user = session?.user;
+  const isMobile = useMediaQuery('(max-width:960px)');
+  const isTablet = useMediaQuery('(max-width:1200px)');
+  const isSmallMobile = useMediaQuery('(max-width:480px)');
   const [cards, setCards] = useState<UserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -298,7 +305,7 @@ export default function CreateListingPage() {
 
   if (!user?.id) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}>
         <Alert severity="warning">
           Please sign in to create listings.
         </Alert>
@@ -307,83 +314,151 @@ export default function CreateListingPage() {
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 2 }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}>
+      {/* Breadcrumbs */}
+      <Breadcrumbs aria-label="breadcrumb" sx={{ mb: 2 }}>
+        <MUILink component={Link} href="/">Home</MUILink>
+        <MUILink component={Link} href="/marketplace">Marketplace</MUILink>
+        <MUILink component={Link} href="/marketplace/manage">Manage</MUILink>
+        <Typography color="text.primary">Create Listing</Typography>
+      </Breadcrumbs>
+
       {/* Header */}
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
+      <Stack 
+        direction={{ xs: 'column', sm: 'row' }} 
+        alignItems={{ xs: 'flex-start', sm: 'center' }} 
+        justifyContent="space-between" 
+        spacing={{ xs: 2, sm: 0 }}
+        sx={{ mb: { xs: 2, md: 3 } }}
+      >
         <Box>
-          <Typography variant="h4" fontWeight={800} gutterBottom>
+          <Typography 
+            variant={isSmallMobile ? 'h5' : 'h4'} 
+            fontWeight={800} 
+            gutterBottom
+            sx={{ fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' } }}
+          >
             Create New Listings
           </Typography>
-          <Typography variant="body1" color="text.secondary">
+          <Typography 
+            variant="body1" 
+            color="text.secondary"
+            sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}
+          >
             Select cards from your collection to list on the marketplace
           </Typography>
         </Box>
-        <Stack direction="row" spacing={2}>
+        <Stack direction={{ xs: 'row', sm: 'row' }} spacing={1} sx={{ width: { xs: '100%', sm: 'auto' } }}>
           <Button
             component={Link}
             href="/marketplace/manage/listings"
             variant="outlined"
-            startIcon={<ListIcon />}
+            startIcon={!isSmallMobile && <ListIcon />}
+            size={isSmallMobile ? 'small' : 'medium'}
+            sx={{ flex: { xs: 1, sm: 'none' } }}
           >
-            View Listings
+            {isSmallMobile ? 'Listings' : 'View Listings'}
           </Button>
         </Stack>
       </Stack>
 
       {/* Search and Bulk Actions */}
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Stack direction="row" alignItems="center" spacing={2} sx={{ flexWrap: 'wrap' }}>
-            <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
-              Cards Available to List
-            </Typography>
+      <Card sx={{ mb: { xs: 2, md: 3 } }}>
+        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+          <Stack spacing={{ xs: 2, md: 3 }}>
+            {/* Header Row */}
+            <Stack 
+              direction={{ xs: 'column', sm: 'row' }} 
+              alignItems={{ xs: 'flex-start', sm: 'center' }} 
+              justifyContent="space-between"
+              spacing={{ xs: 1, sm: 2 }}
+            >
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'} 
+                color="primary" 
+                sx={{ fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}
+              >
+                Cards Available to List
+              </Typography>
+              
+              {/* Search Field */}
+              <TextField
+                size={isSmallMobile ? 'medium' : 'small'}
+                placeholder="Search cards..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                sx={{ 
+                  width: { xs: '100%', sm: 280 },
+                  maxWidth: '100%'
+                }}
+                InputProps={{
+                  startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />
+                }}
+              />
+            </Stack>
             
-            <Box sx={{ flexGrow: 1 }} />
-            
-            <TextField
-              size="small"
-              placeholder="Search cards..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              InputProps={{
-                startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />
-              }}
-            />
-            
+            {/* Bulk Actions Row */}
             {filteredCards.length > 0 && (
-              <Stack direction="row" spacing={1}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={filteredCards.every(c => selectedCards.includes(c.id))}
-                      indeterminate={selectedCards.length > 0 && selectedCards.length < filteredCards.length}
-                      onChange={handleSelectAll}
-                    />
-                  }
-                  label="Select All"
-                />
-                
-                {selectedCards.length > 0 && (
-                  <>
-                    <TextField
-                      size="small"
-                      label="Bulk Price ($)"
-                      type="number"
-                      value={bulkPrice}
-                      onChange={(e) => setBulkPrice(e.target.value)}
-                      sx={{ width: 120 }}
-                    />
-                    <Button
-                      variant="contained"
-                      startIcon={<AddIcon />}
-                      onClick={openBulkDialog}
-                      disabled={!bulkPrice || parseFloat(bulkPrice) <= 0}
+              <>
+                {!isSmallMobile && <Divider />}
+                <Stack 
+                  direction={{ xs: 'column', sm: 'row' }} 
+                  spacing={{ xs: 2, sm: 1 }}
+                  alignItems={{ xs: 'stretch', sm: 'center' }}
+                  sx={{ flexWrap: 'wrap' }}
+                >
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={filteredCards.every(c => selectedCards.includes(c.id))}
+                        indeterminate={selectedCards.length > 0 && selectedCards.length < filteredCards.length}
+                        onChange={handleSelectAll}
+                        size={isSmallMobile ? 'medium' : 'small'}
+                      />
+                    }
+                    label="Select All"
+                    sx={{ 
+                      mr: { xs: 0, sm: 2 },
+                      '& .MuiFormControlLabel-label': {
+                        fontSize: { xs: '0.9rem', sm: '0.875rem' }
+                      }
+                    }}
+                  />
+                  
+                  {selectedCards.length > 0 && (
+                    <Stack 
+                      direction={{ xs: 'column', sm: 'row' }} 
+                      spacing={1}
+                      sx={{ flex: 1, alignItems: { xs: 'stretch', sm: 'center' } }}
                     >
-                      Bulk List ({selectedCards.length})
-                    </Button>
-                  </>
-                )}
-              </Stack>
+                      <TextField
+                        size={isSmallMobile ? 'medium' : 'small'}
+                        label="Bulk Price ($)"
+                        type="number"
+                        value={bulkPrice}
+                        onChange={(e) => setBulkPrice(e.target.value)}
+                        sx={{ 
+                          width: { xs: '100%', sm: 140 },
+                          minWidth: { sm: 120 }
+                        }}
+                      />
+                      <Button
+                        variant="contained"
+                        startIcon={!isSmallMobile && <AddIcon />}
+                        onClick={openBulkDialog}
+                        disabled={!bulkPrice || parseFloat(bulkPrice) <= 0}
+                        size={isSmallMobile ? 'medium' : 'small'}
+                        sx={{ 
+                          minWidth: { xs: '100%', sm: 160 },
+                          py: { xs: 1, sm: 0.75 }
+                        }}
+                      >
+                        {isSmallMobile ? `Bulk List (${selectedCards.length})` : `Bulk List (${selectedCards.length})`}
+                      </Button>
+                    </Stack>
+                  )}
+                </Stack>
+              </>
             )}
           </Stack>
         </CardContent>
@@ -391,44 +466,45 @@ export default function CreateListingPage() {
 
       {/* Error Display */}
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
+        <Alert severity="error" sx={{ mb: { xs: 2, md: 3 } }} onClose={() => setError(null)}>
           {error}
         </Alert>
       )}
 
       {/* Cards Grid */}
-      <Grid container spacing={3}>
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }}>
           {loading && cards.length === 0 ? (
             Array.from({ length: 8 }).map((_, idx) => (
-              <Grid item xs={12} sm={6} md={4} lg={3} key={`skeleton-${idx}`}>
+              <Grid item xs={6} sm={6} md={4} lg={3} key={`skeleton-${idx}`}>
                 <Card>
                   <Box
                     sx={{
-                      p: 1,
+                      p: { xs: 0.5, sm: 1 },
                       display: 'flex',
                       justifyContent: 'center',
                       alignItems: 'center',
-                      minHeight: 300,
+                      minHeight: { xs: 200, sm: 250, md: 300 },
                       backgroundColor: '#f8f9fa'
                     }}
                   >
                     <Skeleton 
                       variant="rectangular" 
-                      width={200} 
-                      height={278}
-                      sx={{ borderRadius: 2 }}
+                      sx={{
+                        borderRadius: 2,
+                        width: { xs: 120, sm: 160, md: 200 },
+                        height: { xs: 160, sm: 220, md: 278 }
+                      }}
                     />
                   </Box>
-                  <CardContent>
-                    <Skeleton width="80%" height={24} sx={{ mb: 1 }} />
+                  <CardContent sx={{ p: { xs: 1, sm: 2 } }}>
+                    <Skeleton width="80%" sx={{ height: { xs: 20, sm: 24 }, mb: 1 }} />
                     <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-                      <Skeleton width={60} height={24} />
-                      <Skeleton width={60} height={24} />
-                      <Skeleton width={60} height={24} />
+                      <Skeleton width={60} sx={{ height: { xs: 20, sm: 24 } }} />
+                      <Skeleton width={60} sx={{ height: { xs: 20, sm: 24 } }} />
                     </Stack>
                     <Stack direction="row" spacing={1}>
-                      <Skeleton width="45%" height={36} />
-                      <Skeleton width="45%" height={36} />
+                      <Skeleton width="45%" sx={{ height: { xs: 32, sm: 36 } }} />
+                      <Skeleton width="45%" sx={{ height: { xs: 32, sm: 36 } }} />
                     </Stack>
                   </CardContent>
                 </Card>
@@ -436,64 +512,115 @@ export default function CreateListingPage() {
             ))
           ) : (
           filteredCards.map((card) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+            <Grid item xs={6} sm={6} md={4} lg={3} key={card.id}>
               <LazyCardRenderer
                 card={card}
                 isLoaded={isCardLoaded(card.id)}
                 onLoad={() => handleCardLoad(card.id)}
               >
-                <Card sx={{ position: 'relative' }}>
+                <Card sx={{ position: 'relative', height: '100%' }}>
                   <FormControlLabel
                     control={
                       <Checkbox
                         checked={selectedCards.includes(card.id)}
                         onChange={(e) => handleCardSelect(card.id, e.target.checked)}
+                        size={isSmallMobile ? 'medium' : 'small'}
                       />
                     }
                     label=""
-                    sx={{ position: 'absolute', top: 8, left: 8, zIndex: 1 }}
+                    sx={{ 
+                      position: 'absolute', 
+                      top: { xs: 4, sm: 8 }, 
+                      left: { xs: 4, sm: 8 }, 
+                      zIndex: 1,
+                      '& .MuiCheckbox-root': {
+                        p: { xs: 0.5, sm: 1 }
+                      }
+                    }}
                   />
                   
                   <Box
                     sx={{
-                      p: 1,
+                      p: { xs: 0.5, sm: 1 },
                       display: 'flex',
                       justifyContent: 'center',
                       alignItems: 'center',
-                      minHeight: 300,
+                      minHeight: { xs: 200, sm: 250, md: 300 },
                       backgroundColor: '#f8f9fa'
                     }}
                   >
-                    <CardDisplayWrapper card={card} />
+                    <CardDisplayWrapper 
+                      card={card} 
+                      width={isSmallMobile ? 'constrained' : 'responsive'}
+                    />
                   </Box>
                   
-                  <CardContent>
-                    <Stack spacing={1}>
-                      <Typography variant="h6" noWrap title={card.name}>
+                  <CardContent sx={{ 
+                    p: { xs: 1, sm: 2 },
+                    '&:last-child': { pb: { xs: 1, sm: 2 } }
+                  }}>
+                    <Stack spacing={{ xs: 0.5, sm: 1 }}>
+                      <Typography 
+                        variant={isSmallMobile ? 'subtitle2' : 'h6'} 
+                        noWrap 
+                        title={card.name}
+                        sx={{ fontSize: { xs: '0.9rem', sm: '1.25rem' } }}
+                      >
                         {card.name}
                       </Typography>
                       
-                      <Stack direction="row" spacing={1} alignItems="center">
-                        <Chip size="small" label={card.type} />
-                        <Chip size="small" color="default" label="Available" />
+                      <Stack 
+                        direction={{ xs: 'column', sm: 'row' }} 
+                        spacing={{ xs: 0.5, sm: 1 }} 
+                        alignItems={{ xs: 'flex-start', sm: 'center' }}
+                      >
+                        <Chip 
+                          size="small" 
+                          label={card.type} 
+                          sx={{ 
+                            fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                            height: { xs: 24, sm: 32 }
+                          }}
+                        />
+                        <Chip 
+                          size="small" 
+                          color="default" 
+                          label="Available" 
+                          sx={{ 
+                            fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                            height: { xs: 24, sm: 32 }
+                          }}
+                        />
                       </Stack>
                       
-                      <Stack direction="row" spacing={1}>
+                      <Stack 
+                        direction={{ xs: 'column', sm: 'row' }} 
+                        spacing={{ xs: 0.5, sm: 1 }}
+                        sx={{ mt: { xs: 0.5, sm: 1 } }}
+                      >
                         <Button
                           component={Link}
                           href={`/gallery/${card.id}`}
                           variant="outlined"
-                          size="small"
+                          size={isSmallMobile ? 'small' : 'medium'}
                           fullWidth
+                          sx={{ 
+                            fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                            py: { xs: 0.5, sm: 0.75 }
+                          }}
                         >
                           View
                         </Button>
                         
                         <Button
                           variant="contained"
-                          size="small"
+                          size={isSmallMobile ? 'small' : 'medium'}
                           fullWidth
                           onClick={() => setIndividualCard(card)}
+                          sx={{ 
+                            fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                            py: { xs: 0.5, sm: 0.75 }
+                          }}
                         >
                           List
                         </Button>
@@ -509,17 +636,27 @@ export default function CreateListingPage() {
 
       {/* Pagination */}
       {total > itemsPerPage && (
-        <Stack alignItems="center" sx={{ mt: 4 }}>
+        <Stack alignItems="center" sx={{ mt: { xs: 3, md: 4 } }}>
           <Pagination
             count={Math.ceil(total / itemsPerPage)}
             page={page}
             onChange={(_, newPage) => setPage(newPage)}
             color="primary"
-            size="large"
-            showFirstButton
-            showLastButton
+            size={isSmallMobile ? 'medium' : 'large'}
+            showFirstButton={!isSmallMobile}
+            showLastButton={!isSmallMobile}
+            siblingCount={isSmallMobile ? 0 : 1}
+            boundaryCount={1}
           />
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          <Typography 
+            variant="body2" 
+            color="text.secondary" 
+            sx={{ 
+              mt: 1,
+              fontSize: { xs: '0.8rem', sm: '0.875rem' },
+              textAlign: 'center'
+            }}
+          >
             Showing {((page - 1) * itemsPerPage) + 1} - {Math.min(page * itemsPerPage, total)} of {total} cards
           </Typography>
         </Stack>
@@ -527,17 +664,38 @@ export default function CreateListingPage() {
 
       {/* Empty State */}
       {!loading && filteredCards.length === 0 && (
-        <Paper sx={{ p: 4, textAlign: 'center' }}>
-          <Typography variant="h6" color="text.secondary" gutterBottom>
+        <Paper sx={{ 
+          p: { xs: 3, sm: 4 }, 
+          textAlign: 'center',
+          mx: { xs: 0, sm: 2 }
+        }}>
+          <Typography 
+            variant={isSmallMobile ? 'subtitle1' : 'h6'} 
+            color="text.secondary" 
+            gutterBottom
+            sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+          >
             No cards available to list
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          <Typography 
+            variant="body2" 
+            color="text.secondary" 
+            sx={{ 
+              mb: { xs: 2, sm: 3 },
+              fontSize: { xs: '0.9rem', sm: '0.875rem' }
+            }}
+          >
             {searchTerm ? 'No cards match your search. Try adjusting your search terms.' : 'All your cards are already listed or you need to create some new cards first.'}
           </Typography>
           <Button
             component={Link}
             href="/creator"
             variant="contained"
+            size={isSmallMobile ? 'medium' : 'large'}
+            sx={{ 
+              fontSize: { xs: '0.9rem', sm: '1rem' },
+              px: { xs: 3, sm: 4 }
+            }}
           >
             Create New Card
           </Button>
@@ -545,21 +703,68 @@ export default function CreateListingPage() {
       )}
 
       {/* Bulk Listing Dialog */}
-      <Dialog open={showBulkDialog} onClose={() => !bulkBusy && setShowBulkDialog(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Create Bulk Listings</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" sx={{ mb: 2 }}>
+      <Dialog 
+        open={showBulkDialog} 
+        onClose={() => !bulkBusy && setShowBulkDialog(false)} 
+        maxWidth="md" 
+        fullWidth
+        fullScreen={isMobile}
+        PaperProps={{
+          sx: {
+            margin: { xs: 0, sm: 2 },
+            maxHeight: { xs: '100vh', sm: 'calc(100vh - 64px)' }
+          }
+        }}
+      >
+        <DialogTitle sx={{ 
+          pb: { xs: 1, sm: 2 },
+          fontSize: { xs: '1.1rem', sm: '1.25rem' }
+        }}>
+          Create Bulk Listings
+        </DialogTitle>
+        <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
+          <Typography 
+            variant="body2" 
+            sx={{ 
+              mb: 2,
+              fontSize: { xs: '0.9rem', sm: '0.875rem' }
+            }}
+          >
             Review and adjust prices for {bulkListings.length} cards:
           </Typography>
           
-          <Stack spacing={2} sx={{ maxHeight: 400, overflow: 'auto' }}>
+          <Stack 
+            spacing={{ xs: 1.5, sm: 2 }} 
+            sx={{ 
+              maxHeight: { xs: 'calc(100vh - 200px)', sm: 400 }, 
+              overflow: 'auto' 
+            }}
+          >
             {bulkListings.map((item, index) => (
-              <Stack key={item.cardId} direction="row" alignItems="center" spacing={2}>
-                <Typography variant="body2" sx={{ flexGrow: 1 }}>
+              <Stack 
+                key={item.cardId} 
+                direction={{ xs: 'column', sm: 'row' }} 
+                alignItems={{ xs: 'stretch', sm: 'center' }} 
+                spacing={{ xs: 1, sm: 2 }}
+                sx={{ 
+                  p: { xs: 1, sm: 0 },
+                  border: { xs: 1, sm: 0 },
+                  borderColor: { xs: 'divider', sm: 'transparent' },
+                  borderRadius: { xs: 1, sm: 0 }
+                }}
+              >
+                <Typography 
+                  variant="body2" 
+                  sx={{ 
+                    flexGrow: 1,
+                    fontSize: { xs: '0.9rem', sm: '0.875rem' },
+                    fontWeight: { xs: 500, sm: 400 }
+                  }}
+                >
                   {item.cardName}
                 </Typography>
                 <TextField
-                  size="small"
+                  size={isSmallMobile ? 'medium' : 'small'}
                   label="Price ($)"
                   type="number"
                   value={item.priceUsd}
@@ -568,20 +773,33 @@ export default function CreateListingPage() {
                       i === index ? { ...listing, priceUsd: e.target.value } : listing
                     ));
                   }}
-                  sx={{ width: 100 }}
+                  sx={{ width: { xs: '100%', sm: 120 } }}
                 />
               </Stack>
             ))}
           </Stack>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowBulkDialog(false)} disabled={bulkBusy}>
+        <DialogActions sx={{ 
+          px: { xs: 2, sm: 3 },
+          py: { xs: 2, sm: 1 },
+          flexDirection: { xs: 'column', sm: 'row' },
+          gap: { xs: 1, sm: 0 }
+        }}>
+          <Button 
+            onClick={() => setShowBulkDialog(false)} 
+            disabled={bulkBusy}
+            fullWidth={isMobile}
+            size={isSmallMobile ? 'medium' : 'small'}
+          >
             Cancel
           </Button>
           <Button
             onClick={handleBulkCreate}
             variant="contained"
             disabled={bulkBusy || bulkListings.some(item => !item.priceUsd || parseFloat(item.priceUsd) <= 0)}
+            fullWidth={isMobile}
+            size={isSmallMobile ? 'medium' : 'small'}
+            sx={{ ml: { xs: 0, sm: 1 } }}
           >
             {bulkBusy ? 'Creating...' : `Create ${bulkListings.length} Listings`}
           </Button>
@@ -589,16 +807,39 @@ export default function CreateListingPage() {
       </Dialog>
 
       {/* Individual Listing Dialog */}
-      <Dialog open={!!individualCard} onClose={() => !individualBusy && setIndividualCard(null)}>
-        <DialogTitle>Create Listing</DialogTitle>
-        <DialogContent>
+      <Dialog 
+        open={!!individualCard} 
+        onClose={() => !individualBusy && setIndividualCard(null)}
+        maxWidth="sm"
+        fullWidth
+        fullScreen={isMobile}
+        PaperProps={{
+          sx: {
+            margin: { xs: 0, sm: 2 },
+            maxHeight: { xs: '100vh', sm: 'calc(100vh - 64px)' }
+          }
+        }}
+      >
+        <DialogTitle sx={{ 
+          pb: { xs: 1, sm: 2 },
+          fontSize: { xs: '1.1rem', sm: '1.25rem' }
+        }}>
+          Create Listing
+        </DialogTitle>
+        <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
           {individualCard && (
             <>
-              <Typography variant="body2" sx={{ mb: 2 }}>
+              <Typography 
+                variant="body2" 
+                sx={{ 
+                  mb: { xs: 2, sm: 3 },
+                  fontSize: { xs: '0.9rem', sm: '0.875rem' }
+                }}
+              >
                 Create a listing for <strong>{individualCard.name}</strong>
               </Typography>
               <TextField
-                autoFocus
+                autoFocus={!isMobile}
                 fullWidth
                 label="Price (USD)"
                 type="number"
@@ -606,18 +847,33 @@ export default function CreateListingPage() {
                 onChange={(e) => setIndividualPrice(e.target.value)}
                 placeholder="e.g. 5.99"
                 helperText="Set a competitive price for your card"
+                size={isSmallMobile ? 'medium' : 'small'}
+                sx={{ mt: { xs: 1, sm: 0 } }}
               />
             </>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setIndividualCard(null)} disabled={individualBusy}>
+        <DialogActions sx={{ 
+          px: { xs: 2, sm: 3 },
+          py: { xs: 2, sm: 1 },
+          flexDirection: { xs: 'column', sm: 'row' },
+          gap: { xs: 1, sm: 0 }
+        }}>
+          <Button 
+            onClick={() => setIndividualCard(null)} 
+            disabled={individualBusy}
+            fullWidth={isMobile}
+            size={isSmallMobile ? 'medium' : 'small'}
+          >
             Cancel
           </Button>
           <Button
             onClick={handleIndividualCreate}
             variant="contained"
             disabled={individualBusy || !individualPrice || parseFloat(individualPrice) <= 0}
+            fullWidth={isMobile}
+            size={isSmallMobile ? 'medium' : 'small'}
+            sx={{ ml: { xs: 0, sm: 1 } }}
           >
             {individualBusy ? 'Creating...' : 'Create Listing'}
           </Button>

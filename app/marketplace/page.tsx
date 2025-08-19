@@ -33,13 +33,158 @@ interface Listing extends CardData {
   createdAt: string;
 }
 
+function FilterContent({ 
+  activeFiltersCount, 
+  clearAllFilters, 
+  search, 
+  setSearch, 
+  selectedTypes, 
+  setSelectedTypes, 
+  debouncedMin, 
+  debouncedMax, 
+  minPrice, 
+  setMinPrice, 
+  maxPrice, 
+  setMaxPrice,
+  cardTypes,
+  isSmallMobile 
+}: any) {
+  return (
+    <Stack spacing={3}>
+      {/* Filter Header */}
+      <Stack direction="row" alignItems="center" justifyContent="space-between">
+        <Typography variant="h6" fontWeight={600}>
+          Filters
+        </Typography>
+        {activeFiltersCount > 0 && (
+          <Button size="small" onClick={clearAllFilters} startIcon={<ClearIcon />}>
+            Clear All
+          </Button>
+        )}
+      </Stack>
 
+      {/* Active Filters */}
+      {activeFiltersCount > 0 && (
+        <Box>
+          <Typography variant="subtitle2" sx={{ mb: 1 }}>Active Filters</Typography>
+          <Stack direction="row" flexWrap="wrap" gap={0.5}>
+            {search.trim() && (
+              <Chip 
+                size="small" 
+                label={`"${search.trim()}"`} 
+                onDelete={() => setSearch('')}
+                color="primary"
+                variant="outlined"
+              />
+            )}
+            {selectedTypes.map((type: string) => (
+              <Chip
+                key={type}
+                size="small"
+                label={type}
+                onDelete={() => setSelectedTypes((prev: string[]) => prev.filter(t => t !== type))}
+                color="primary"
+                variant="outlined"
+              />
+            ))}
+            {debouncedMin && (
+              <Chip
+                size="small"
+                label={`Min: $${debouncedMin}`}
+                onDelete={() => setMinPrice('')}
+                color="primary"
+                variant="outlined"
+              />
+            )}
+            {debouncedMax && (
+              <Chip
+                size="small"
+                label={`Max: $${debouncedMax}`}
+                onDelete={() => setMaxPrice('')}
+                color="primary"
+                variant="outlined"
+              />
+            )}
+          </Stack>
+        </Box>
+      )}
+
+      <Divider />
+
+      {/* Card Type Filter */}
+      <Box>
+        <Typography variant="subtitle2" sx={{ mb: 2 }}>Card Type</Typography>
+        <Grid container spacing={0.5}>
+          {cardTypes.map((type: string) => (
+            <Grid item xs={6} key={type}>
+              <Button
+                fullWidth
+                size={isSmallMobile ? 'medium' : 'small'}
+                variant={selectedTypes.includes(type) ? 'contained' : 'outlined'}
+                onClick={() => {
+                  if (selectedTypes.includes(type)) {
+                    setSelectedTypes((prev: string[]) => prev.filter(t => t !== type));
+                  } else {
+                    setSelectedTypes((prev: string[]) => [...prev, type]);
+                  }
+                }}
+                sx={{ 
+                  textTransform: 'none',
+                  fontSize: { xs: '0.8rem', sm: '0.75rem' },
+                  py: { xs: 0.75, sm: 0.5 },
+                  minHeight: { xs: 40, sm: 32 }
+                }}
+              >
+                {type}
+              </Button>
+            </Grid>
+          ))}
+        </Grid>
+      </Box>
+
+      <Divider />
+
+      {/* Price Range Filter */}
+      <Box>
+        <Typography variant="subtitle2" sx={{ mb: 2 }}>Price Range</Typography>
+        <Stack spacing={2}>
+          <TextField
+            fullWidth
+            size={isSmallMobile ? 'medium' : 'small'}
+            label="Minimum Price"
+            type="number"
+            inputProps={{ min: 0, step: 0.01 }}
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            InputProps={{
+              startAdornment: <Typography variant="body2" sx={{ mr: 1 }}>$</Typography>
+            }}
+          />
+          <TextField
+            fullWidth
+            size={isSmallMobile ? 'medium' : 'small'}
+            label="Maximum Price"
+            type="number"
+            inputProps={{ min: 0, step: 0.01 }}
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            InputProps={{
+              startAdornment: <Typography variant="body2" sx={{ mr: 1 }}>$</Typography>
+            }}
+          />
+        </Stack>
+      </Box>
+    </Stack>
+  );
+}
 
 export default function MarketplacePage() {
   const { data: session } = useSession();
   const user = session?.user;
   const router = useRouter();
   const isMobile = useMediaQuery('(max-width:960px)');
+  const isTablet = useMediaQuery('(max-width:1200px)');
+  const isSmallMobile = useMediaQuery('(max-width:480px)');
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   
@@ -166,20 +311,20 @@ export default function MarketplacePage() {
   const isMdUp = useMediaQuery('(min-width:900px)');
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
+    <Container maxWidth="xl" sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}>
       {/* Header Section */}
-      <Stack spacing={2} sx={{ mb: 4 }}>
+      <Stack spacing={{ xs: 1.5, sm: 2 }} sx={{ mb: { xs: 3, md: 4 } }}>
         <Breadcrumbs aria-label="breadcrumb">
           <MUILink component={Link} href="/">Home</MUILink>
           <Typography color="text.primary">Marketplace</Typography>
         </Breadcrumbs>
         
-        <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={2}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" gap={2}>
           <Box>
-            <Typography variant="h3" fontWeight={700} sx={{ mb: 1 }}>
+            <Typography variant={isSmallMobile ? 'h4' : 'h3'} fontWeight={700} sx={{ mb: 1 }}>
               Card Marketplace
             </Typography>
-            <Typography variant="body1" color="text.secondary">
+            <Typography variant="body1" color="text.secondary" sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
               Discover and collect unique trading cards from the community
             </Typography>
           </Box>
@@ -203,20 +348,20 @@ export default function MarketplacePage() {
         </Stack>
 
         {/* Search and Quick Actions Bar */}
-        <Paper elevation={1} sx={{ p: 2 }}>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ xs: 'stretch', md: 'center' }}>
+        <Paper elevation={1} sx={{ p: { xs: 1.5, sm: 2 } }}>
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={{ xs: 1.5, md: 2 }} alignItems={{ xs: 'stretch', md: 'center' }}>
             {/* Search */}
             <Box sx={{ position: 'relative', flex: 1, maxWidth: { xs: '100%', md: 400 } }}>
               <TextField
                 fullWidth
-                size="small"
+                size={isSmallMobile ? 'medium' : 'small'}
                 placeholder="Search cards..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 InputProps={{
                   startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
                   endAdornment: search && (
-                    <IconButton size="small" onClick={() => setSearch('')}>
+                    <IconButton size={isSmallMobile ? 'medium' : 'small'} onClick={() => setSearch('')}>
                       <ClearIcon fontSize="small" />
                     </IconButton>
                   )
@@ -224,39 +369,58 @@ export default function MarketplacePage() {
               />
             </Box>
 
-            {/* Sort Dropdown */}
-            <TextField
-              select
-              size="small"
-              value={sort}
-              onChange={(e) => setSort(e.target.value as any)}
-              sx={{ minWidth: 180 }}
-              InputProps={{
-                startAdornment: <SortIcon sx={{ mr: 1, color: 'text.secondary' }} />
-              }}
-            >
-              {sortOptions.map((option) => (
-                <MenuItem key={option.value} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            {/* Mobile Filter Toggle */}
-            {isMobile && (
-              <Button
-                variant="outlined"
-                startIcon={<FilterListIcon />}
-                endIcon={activeFiltersCount > 0 && <Badge badgeContent={activeFiltersCount} color="primary" />}
-                onClick={() => setFiltersOpen(!filtersOpen)}
+            {/* Sort and Filter Row for Mobile */}
+            <Stack direction="row" spacing={1} sx={{ width: { xs: '100%', md: 'auto' } }}>
+              {/* Sort Dropdown */}
+              <TextField
+                select
+                size={isSmallMobile ? 'medium' : 'small'}
+                value={sort}
+                onChange={(e) => setSort(e.target.value as any)}
+                sx={{ 
+                  minWidth: { xs: 140, sm: 180 },
+                  flex: { xs: 1, md: 'none' }
+                }}
+                InputProps={{
+                  startAdornment: <SortIcon sx={{ mr: 1, color: 'text.secondary' }} />
+                }}
               >
-                Filters
-              </Button>
-            )}
+                {sortOptions.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              {/* Mobile Filter Toggle */}
+              {isMobile && (
+                <Button
+                  variant="outlined"
+                  size={isSmallMobile ? 'medium' : 'small'}
+                  startIcon={<FilterListIcon />}
+                  endIcon={activeFiltersCount > 0 && <Badge badgeContent={activeFiltersCount} color="primary" />}
+                  onClick={() => setFiltersOpen(!filtersOpen)}
+                  sx={{ 
+                    minWidth: { xs: 100, sm: 120 },
+                    px: { xs: 1, sm: 2 }
+                  }}
+                >
+                  {isSmallMobile ? '' : 'Filters'}
+                </Button>
+              )}
+            </Stack>
 
             {/* Results Count */}
             {!loading && (
-              <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+              <Typography 
+                variant="body2" 
+                color="text.secondary" 
+                sx={{ 
+                  whiteSpace: 'nowrap',
+                  fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                  textAlign: { xs: 'center', md: 'left' }
+                }}
+              >
                 {total} {total === 1 ? 'card' : 'cards'} found
               </Typography>
             )}
@@ -264,146 +428,80 @@ export default function MarketplacePage() {
         </Paper>
       </Stack>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={{ xs: 1, sm: 2, md: 3 }}>
         {/* Sidebar Filters */}
         {(filtersOpen || !isMobile) && (
           <Grid item xs={12} md={3}>
-            <Paper 
-              elevation={isMobile ? 0 : 1} 
-              sx={{ 
-                position: !isMobile ? 'sticky' : 'static', 
-                top: !isMobile ? 100 : 0, 
-                maxHeight: !isMobile ? 'calc(100vh - 120px)' : 'auto',
-                overflowY: 'auto'
-              }}
-            >
-              <Box sx={{ p: 3 }}>
-                <Stack spacing={3}>
-                  {/* Filter Header */}
-                  <Stack direction="row" alignItems="center" justifyContent="space-between">
+            {isMobile ? (
+              <Drawer
+                anchor="bottom"
+                open={filtersOpen}
+                onClose={() => setFiltersOpen(false)}
+                PaperProps={{
+                  sx: {
+                    maxHeight: '80vh',
+                    borderTopLeftRadius: 16,
+                    borderTopRightRadius: 16,
+                  }
+                }}
+              >
+                <Box sx={{ p: { xs: 2, sm: 3 } }}>
+                  <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
                     <Typography variant="h6" fontWeight={600}>
                       Filters
                     </Typography>
-                    {activeFiltersCount > 0 && (
-                      <Button size="small" onClick={clearAllFilters} startIcon={<ClearIcon />}>
-                        Clear All
-                      </Button>
-                    )}
+                    <IconButton onClick={() => setFiltersOpen(false)}>
+                      <ClearIcon />
+                    </IconButton>
                   </Stack>
-
-                  {/* Active Filters */}
-                  {activeFiltersCount > 0 && (
-                    <Box>
-                      <Typography variant="subtitle2" sx={{ mb: 1 }}>Active Filters</Typography>
-                      <Stack direction="row" flexWrap="wrap" gap={0.5}>
-                        {search.trim() && (
-                          <Chip 
-                            size="small" 
-                            label={`"${search.trim()}"`} 
-                            onDelete={() => setSearch('')}
-                            color="primary"
-                            variant="outlined"
-                          />
-                        )}
-                        {selectedTypes.map((type) => (
-                          <Chip
-                            key={type}
-                            size="small"
-                            label={type}
-                            onDelete={() => setSelectedTypes(prev => prev.filter(t => t !== type))}
-                            color="primary"
-                            variant="outlined"
-                          />
-                        ))}
-                        {debouncedMin && (
-                          <Chip
-                            size="small"
-                            label={`Min: $${debouncedMin}`}
-                            onDelete={() => setMinPrice('')}
-                            color="primary"
-                            variant="outlined"
-                          />
-                        )}
-                        {debouncedMax && (
-                          <Chip
-                            size="small"
-                            label={`Max: $${debouncedMax}`}
-                            onDelete={() => setMaxPrice('')}
-                            color="primary"
-                            variant="outlined"
-                          />
-                        )}
-                      </Stack>
-                    </Box>
-                  )}
-
-                  <Divider />
-
-                  {/* Card Type Filter */}
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ mb: 2 }}>Card Type</Typography>
-                    <Grid container spacing={0.5}>
-                      {cardTypes.map((type) => (
-                        <Grid item xs={6} key={type}>
-                          <Button
-                            fullWidth
-                            size="small"
-                            variant={selectedTypes.includes(type) ? 'contained' : 'outlined'}
-                            onClick={() => {
-                              if (selectedTypes.includes(type)) {
-                                setSelectedTypes(prev => prev.filter(t => t !== type));
-                              } else {
-                                setSelectedTypes(prev => [...prev, type]);
-                              }
-                            }}
-                            sx={{ 
-                              textTransform: 'none',
-                              fontSize: '0.75rem',
-                              py: 0.5
-                            }}
-                          >
-                            {type}
-                          </Button>
-                        </Grid>
-                      ))}
-                    </Grid>
-                  </Box>
-
-                  <Divider />
-
-                  {/* Price Range Filter */}
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ mb: 2 }}>Price Range</Typography>
-                    <Stack spacing={2}>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        label="Minimum Price"
-                        type="number"
-                        inputProps={{ min: 0, step: 0.01 }}
-                        value={minPrice}
-                        onChange={(e) => setMinPrice(e.target.value)}
-                        InputProps={{
-                          startAdornment: <Typography variant="body2" sx={{ mr: 1 }}>$</Typography>
-                        }}
-                      />
-                      <TextField
-                        fullWidth
-                        size="small"
-                        label="Maximum Price"
-                        type="number"
-                        inputProps={{ min: 0, step: 0.01 }}
-                        value={maxPrice}
-                        onChange={(e) => setMaxPrice(e.target.value)}
-                        InputProps={{
-                          startAdornment: <Typography variant="body2" sx={{ mr: 1 }}>$</Typography>
-                        }}
-                      />
-                    </Stack>
-                  </Box>
-                </Stack>
-              </Box>
-            </Paper>
+                  <FilterContent 
+                    activeFiltersCount={activeFiltersCount}
+                    clearAllFilters={clearAllFilters}
+                    search={search}
+                    setSearch={setSearch}
+                    selectedTypes={selectedTypes}
+                    setSelectedTypes={setSelectedTypes}
+                    debouncedMin={debouncedMin}
+                    debouncedMax={debouncedMax}
+                    minPrice={minPrice}
+                    setMinPrice={setMinPrice}
+                    maxPrice={maxPrice}
+                    setMaxPrice={setMaxPrice}
+                    cardTypes={cardTypes}
+                    isSmallMobile={isSmallMobile}
+                  />
+                </Box>
+              </Drawer>
+            ) : (
+              <Paper 
+                elevation={1} 
+                sx={{ 
+                  position: 'sticky', 
+                  top: 100, 
+                  maxHeight: 'calc(100vh - 120px)',
+                  overflowY: 'auto'
+                }}
+              >
+                <Box sx={{ p: 3 }}>
+                  <FilterContent 
+                    activeFiltersCount={activeFiltersCount}
+                    clearAllFilters={clearAllFilters}
+                    search={search}
+                    setSearch={setSearch}
+                    selectedTypes={selectedTypes}
+                    setSelectedTypes={setSelectedTypes}
+                    debouncedMin={debouncedMin}
+                    debouncedMax={debouncedMax}
+                    minPrice={minPrice}
+                    setMinPrice={setMinPrice}
+                    maxPrice={maxPrice}
+                    setMaxPrice={setMaxPrice}
+                    cardTypes={cardTypes}
+                    isSmallMobile={isSmallMobile}
+                  />
+                </Box>
+              </Paper>
+            )}
           </Grid>
         )}
 
@@ -411,8 +509,21 @@ export default function MarketplacePage() {
         <Grid item xs={12} md={filtersOpen && !isMobile ? 9 : 12}>
           {/* Top Pagination */}
           {total > 0 && (
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-              <Typography variant="body2" color="text.secondary">
+            <Stack 
+              direction={{ xs: 'column', sm: 'row' }} 
+              justifyContent="space-between" 
+              alignItems={{ xs: 'center', sm: 'center' }} 
+              spacing={{ xs: 1, sm: 0 }}
+              sx={{ mb: { xs: 2, md: 3 } }}
+            >
+              <Typography 
+                variant="body2" 
+                color="text.secondary"
+                sx={{ 
+                  fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                  textAlign: 'center'
+                }}
+              >
                 Showing {Math.min((page - 1) * 30 + 1, total)} - {Math.min(page * 30, total)} of {total} results
               </Typography>
               <Pagination 
@@ -420,28 +531,49 @@ export default function MarketplacePage() {
                 page={page} 
                 onChange={(_, p) => setPage(p)} 
                 color="primary" 
-                size="small"
-                showFirstButton
-                showLastButton
+                size={isSmallMobile ? 'small' : 'medium'}
+                showFirstButton={!isSmallMobile}
+                showLastButton={!isSmallMobile}
+                siblingCount={isSmallMobile ? 0 : 1}
+                boundaryCount={1}
               />
             </Stack>
           )}
 
           {/* Product Grid */}
-          <Grid container spacing={viewMode === 'list' ? 2 : 3}>
+          <Grid container spacing={{ xs: 1.5, sm: 2, md: viewMode === 'list' ? 2 : 3 }}>
             {loading ? (
               // Loading Skeletons
               Array.from({ length: 8 }).map((_, idx) => (
-                <Grid item xs={12} sm={6} md={viewMode === 'list' ? 12 : 4} lg={viewMode === 'list' ? 12 : 3} key={`skeleton-${idx}`}>
+                <Grid 
+                  item 
+                  xs={6} 
+                  sm={6} 
+                  md={viewMode === 'list' ? 12 : 4} 
+                  lg={viewMode === 'list' ? 12 : 3} 
+                  key={`skeleton-${idx}`}
+                >
                   <Card elevation={2}>
-                    <Box sx={{ p: 2, bgcolor: '#f8f9fa', display: 'flex', justifyContent: 'center' }}>
-                      <Skeleton variant="rectangular" width={240} height={320} sx={{ borderRadius: 2 }} />
+                    <Box sx={{ 
+                      p: { xs: 1, sm: 2 }, 
+                      bgcolor: '#f8f9fa', 
+                      display: 'flex', 
+                      justifyContent: 'center' 
+                    }}>
+                      <Skeleton 
+                        variant="rectangular" 
+                        sx={{ 
+                          borderRadius: 2,
+                          width: { xs: 120, sm: 180, md: 240 },
+                          height: { xs: 160, sm: 240, md: 320 }
+                        }} 
+                      />
                     </Box>
-                    <CardContent>
+                    <CardContent sx={{ p: { xs: 1, sm: 2 } }}>
                       <Stack spacing={1}>
-                        <Skeleton width="80%" height={28} />
-                        <Skeleton width="60%" height={24} />
-                        <Skeleton width="40%" height={20} />
+                        <Skeleton width="80%" sx={{ height: { xs: 20, sm: 28 } }} />
+                        <Skeleton width="60%" sx={{ height: { xs: 18, sm: 24 } }} />
+                        <Skeleton width="40%" sx={{ height: { xs: 16, sm: 20 } }} />
                       </Stack>
                     </CardContent>
                   </Card>
@@ -467,21 +599,28 @@ export default function MarketplacePage() {
             ) : (
               // Product Cards
               filteredListings(listings).map((listing) => (
-                <Grid item xs={12} sm={6} md={viewMode === 'list' ? 12 : 4} lg={viewMode === 'list' ? 12 : 3} key={listing.id}>
+                <Grid 
+                  item 
+                  xs={6} 
+                  sm={6} 
+                  md={viewMode === 'list' ? 12 : 4} 
+                  lg={viewMode === 'list' ? 12 : 3} 
+                  key={listing.id}
+                >
                   <Fade in timeout={300}>
                     <Card
                       elevation={2}
                       sx={{
                         height: '100%',
                         display: 'flex',
-                        flexDirection: viewMode === 'list' ? 'row' : 'column',
+                        flexDirection: viewMode === 'list' && !isMobile ? 'row' : 'column',
                         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                         cursor: 'pointer',
                         '&:hover': {
-                          transform: viewMode === 'grid' ? 'translateY(-8px)' : 'none',
+                          transform: viewMode === 'grid' && !isMobile ? 'translateY(-8px)' : isMobile ? 'translateY(-4px)' : 'none',
                           boxShadow: (theme) => theme.shadows[12],
                           '& .cardImage': {
-                            transform: 'scale(1.05)'
+                            transform: isMobile ? 'scale(1.02)' : 'scale(1.05)'
                           },
                           '& .priceTag': {
                             transform: 'scale(1.1)'
@@ -498,12 +637,19 @@ export default function MarketplacePage() {
                         sx={{
                           position: 'relative',
                           bgcolor: '#f8f9fa',
-                          p: viewMode === 'list' ? 1 : 2,
+                          p: { 
+                            xs: 1, 
+                            sm: viewMode === 'list' && !isMobile ? 1 : 2 
+                          },
                           display: 'flex',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          minHeight: viewMode === 'list' ? 120 : 280,
-                          width: viewMode === 'list' ? 160 : '100%',
+                          minHeight: { 
+                            xs: 160, 
+                            sm: viewMode === 'list' && !isMobile ? 120 : 200,
+                            md: viewMode === 'list' ? 120 : 280 
+                          },
+                          width: viewMode === 'list' && !isMobile ? 160 : '100%',
                           overflow: 'hidden'
                         }}
                       >
@@ -516,7 +662,11 @@ export default function MarketplacePage() {
                             className="cardImage"
                             sx={{
                               transition: 'transform 0.3s ease',
-                              width: viewMode === 'list' ? 100 : 240,
+                              width: { 
+                                xs: 80, 
+                                sm: viewMode === 'list' && !isMobile ? 100 : 140,
+                                md: viewMode === 'list' ? 100 : 240 
+                              },
                               display: 'flex',
                               justifyContent: 'center'
                             }}
@@ -534,14 +684,14 @@ export default function MarketplacePage() {
                             className="priceTag"
                             sx={{
                               position: 'absolute',
-                              top: 12,
-                              left: 12,
+                              top: { xs: 8, sm: 12 },
+                              left: { xs: 8, sm: 12 },
                               bgcolor: 'success.main',
                               color: 'white',
-                              px: 1.5,
-                              py: 0.5,
+                              px: { xs: 1, sm: 1.5 },
+                              py: { xs: 0.25, sm: 0.5 },
                               borderRadius: 2,
-                              fontSize: '0.875rem',
+                              fontSize: { xs: '0.75rem', sm: '0.875rem' },
                               fontWeight: 700,
                               boxShadow: 2,
                               transition: 'transform 0.2s ease'
@@ -554,18 +704,20 @@ export default function MarketplacePage() {
                         {/* Favorite Button */}
                         <IconButton
                           className="favoriteBtn"
-                          size="small"
+                          size={isSmallMobile ? 'medium' : 'small'}
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleFavorite(listing.id);
                           }}
                           sx={{
                             position: 'absolute',
-                            top: 12,
-                            right: 12,
+                            top: { xs: 8, sm: 12 },
+                            right: { xs: 8, sm: 12 },
                             bgcolor: 'rgba(255, 255, 255, 0.9)',
-                            opacity: 0,
+                            opacity: { xs: 1, sm: 0 },
                             transition: 'opacity 0.2s ease',
+                            minWidth: { xs: 36, sm: 'auto' },
+                            minHeight: { xs: 36, sm: 'auto' },
                             '&:hover': {
                               bgcolor: 'rgba(255, 255, 255, 1)',
                               transform: 'scale(1.1)'
@@ -573,64 +725,81 @@ export default function MarketplacePage() {
                           }}
                         >
                           {favoriteListings.has(listing.id) ? (
-                            <FavoriteIcon color="error" fontSize="small" />
+                            <FavoriteIcon color="error" fontSize={isSmallMobile ? 'medium' : 'small'} />
                           ) : (
-                            <FavoriteBorderIcon fontSize="small" />
+                            <FavoriteBorderIcon fontSize={isSmallMobile ? 'medium' : 'small'} />
                           )}
                         </IconButton>
                       </Box>
 
                       {/* Card Details */}
-                      <CardContent sx={{ flex: 1, p: 2 }}>
-                        <Stack spacing={1.5} sx={{ height: '100%' }}>
+                      <CardContent sx={{ 
+                        flex: 1, 
+                        p: { xs: 1, sm: 1.5, md: 2 },
+                        '&:last-child': { pb: { xs: 1, sm: 1.5, md: 2 } }
+                      }}>
+                        <Stack spacing={{ xs: 1, sm: 1.5 }} sx={{ height: '100%' }}>
                           {/* Card Name */}
                           <Typography 
-                            variant={viewMode === 'list' ? 'h6' : 'h6'} 
+                            variant={isSmallMobile ? 'subtitle2' : 'h6'} 
                             fontWeight={600}
                             sx={{ 
                               lineHeight: 1.2,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               display: '-webkit-box',
-                              WebkitLineClamp: 2,
-                              WebkitBoxOrient: 'vertical'
+                              WebkitLineClamp: { xs: 1, sm: 2 },
+                              WebkitBoxOrient: 'vertical',
+                              fontSize: { xs: '0.9rem', sm: '1rem', md: '1.25rem' }
                             }}
                           >
                             {listing.name}
                           </Typography>
 
                           {/* Card Type and Price */}
-                          <Stack direction="row" justifyContent="space-between" alignItems="center">
+                          <Stack 
+                            direction={{ xs: 'column', sm: 'row' }} 
+                            justifyContent="space-between" 
+                            alignItems={{ xs: 'flex-start', sm: 'center' }}
+                            spacing={{ xs: 0.5, sm: 0 }}
+                          >
                             <Chip 
                               size="small" 
                               label={listing.type} 
                               variant="outlined"
-                              sx={{ fontSize: '0.75rem' }}
+                              sx={{ 
+                                fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                                height: { xs: 24, sm: 32 }
+                              }}
                             />
                             <Typography 
-                              variant="h6" 
+                              variant={isSmallMobile ? 'subtitle1' : 'h6'} 
                               fontWeight={700} 
                               color="success.main"
-                              sx={{ fontSize: '1.1rem' }}
+                              sx={{ fontSize: { xs: '0.9rem', sm: '1rem', md: '1.1rem' } }}
                             >
                               ${parseFloat(listing.priceUsd || String(listing.priceCredits / 100) || '0').toFixed(2)}
                             </Typography>
                           </Stack>
 
                           {/* Action Area */}
-                          <Box sx={{ mt: 'auto', pt: 1 }}>
+                          <Box sx={{ mt: 'auto', pt: { xs: 0.5, sm: 1 } }}>
                             <Stack direction="row" spacing={1} alignItems="center">
                               <Button
                                 variant="contained"
-                                size="small"
-                                startIcon={<ShoppingCartIcon />}
-                                sx={{ flex: 1 }}
+                                size={isSmallMobile ? 'small' : 'medium'}
+                                startIcon={!isSmallMobile && <ShoppingCartIcon />}
+                                sx={{ 
+                                  flex: 1,
+                                  fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                                  py: { xs: 0.5, sm: 0.75 }
+                                }}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   router.push(`/marketplace/${listing.id}`);
                                 }}
                               >
-                                View Details
+                                {isSmallMobile ? 'View' : 'View Details'}
                               </Button>
                             </Stack>
                           </Box>
@@ -644,16 +813,16 @@ export default function MarketplacePage() {
           </Grid>
           {/* Bottom Pagination */}
           {total > 0 && (
-            <Stack alignItems="center" sx={{ mt: 4 }}>
+            <Stack alignItems="center" sx={{ mt: { xs: 3, md: 4 } }}>
               <Pagination 
                 count={Math.ceil(total / 30)} 
                 page={page} 
                 onChange={(_, p) => setPage(p)} 
                 color="primary" 
-                size="large"
-                showFirstButton
-                showLastButton
-                siblingCount={2}
+                size={isSmallMobile ? 'medium' : 'large'}
+                showFirstButton={!isSmallMobile}
+                showLastButton={!isSmallMobile}
+                siblingCount={isSmallMobile ? 0 : 2}
                 boundaryCount={1}
               />
             </Stack>

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Container, Grid, Card, CardContent, Typography, Stack, Skeleton, TextField, MenuItem, Button, Box, Divider, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert, Chip } from '@mui/material';
+import Link from 'next/link';
+import { Container, Grid, Card, CardContent, Typography, Stack, Skeleton, TextField, MenuItem, Button, Box, Divider, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert, Chip, useMediaQuery, Breadcrumbs, Link as MUILink, Paper } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { formatUsd } from '../../../../src/utils/currency';
 
@@ -17,6 +18,9 @@ type Listing = {
 export default function SellerAnalyticsPage() {
   const { data: session } = useSession();
   const user = session?.user;
+  const isMobile = useMediaQuery('(max-width:960px)');
+  const isTablet = useMediaQuery('(max-width:1200px)');
+  const isSmallMobile = useMediaQuery('(max-width:480px)');
   const [loading, setLoading] = useState(true);
   const [soldRows, setSoldRows] = useState<Listing[]>([]);
   const [credits, setCredits] = useState<number | null>(null);
@@ -211,51 +215,142 @@ export default function SellerAnalyticsPage() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: 2 }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
-        <Typography variant="h5" fontWeight={800}>Dashboard Analytics</Typography>
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ flexWrap: 'wrap' }}>
-          <TextField size="small" select label="Window" value={windowPreset} onChange={(e) => setWindowPreset(e.target.value as any)} sx={{ minWidth: 160 }}>
-            <MenuItem value={'7'}>Last 7 days</MenuItem>
-            <MenuItem value={'30'}>Last 30 days</MenuItem>
-            <MenuItem value={'90'}>Last 90 days</MenuItem>
-            <MenuItem value={'custom'}>Custom</MenuItem>
-          </TextField>
-          {windowPreset === 'custom' && (
-            <Stack direction="row" spacing={1}>
-              <TextField size="small" type="date" label="Start" InputLabelProps={{ shrink: true }} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-              <TextField size="small" type="date" label="End" InputLabelProps={{ shrink: true }} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}>
+      {/* Breadcrumbs */}
+      <Breadcrumbs aria-label="breadcrumb" sx={{ mb: 2 }}>
+        <MUILink component={Link} href="/">Home</MUILink>
+        <MUILink component={Link} href="/marketplace">Marketplace</MUILink>
+        <MUILink component={Link} href="/marketplace/manage">Manage</MUILink>
+        <Typography color="text.primary">Analytics</Typography>
+      </Breadcrumbs>
+
+      {/* Header */}
+      <Stack 
+        direction={{ xs: 'column', sm: 'row' }} 
+        alignItems={{ xs: 'flex-start', sm: 'center' }} 
+        justifyContent="space-between" 
+        spacing={{ xs: 2, sm: 0 }}
+        sx={{ mb: { xs: 2, md: 3 } }}
+      >
+        <Typography 
+          variant={isSmallMobile ? 'h5' : 'h4'} 
+          fontWeight={800}
+          sx={{ fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' } }}
+        >
+          Dashboard Analytics
+        </Typography>
+        
+        {/* Filters Card */}
+        <Card sx={{ width: { xs: '100%', sm: 'auto' } }}>
+          <CardContent sx={{ p: { xs: 2, sm: 3 }, '&:last-child': { pb: { xs: 2, sm: 3 } } }}>
+            <Stack 
+              direction={{ xs: 'column', sm: 'row' }} 
+              alignItems={{ xs: 'stretch', sm: 'center' }} 
+              spacing={{ xs: 1.5, sm: 1 }}
+            >
+              <TextField 
+                size={isSmallMobile ? 'medium' : 'small'} 
+                select 
+                label="Window" 
+                value={windowPreset} 
+                onChange={(e) => setWindowPreset(e.target.value as any)} 
+                sx={{ minWidth: { xs: '100%', sm: 160 } }}
+              >
+                <MenuItem value={'7'}>Last 7 days</MenuItem>
+                <MenuItem value={'30'}>Last 30 days</MenuItem>
+                <MenuItem value={'90'}>Last 90 days</MenuItem>
+                <MenuItem value={'custom'}>Custom</MenuItem>
+              </TextField>
+              {windowPreset === 'custom' && (
+                <Stack 
+                  direction={{ xs: 'column', sm: 'row' }} 
+                  spacing={{ xs: 1, sm: 1 }}
+                  sx={{ width: { xs: '100%', sm: 'auto' } }}
+                >
+                  <TextField 
+                    size={isSmallMobile ? 'medium' : 'small'} 
+                    type="date" 
+                    label="Start" 
+                    InputLabelProps={{ shrink: true }} 
+                    value={startDate} 
+                    onChange={(e) => setStartDate(e.target.value)}
+                    sx={{ flex: { xs: 1, sm: 'none' } }}
+                  />
+                  <TextField 
+                    size={isSmallMobile ? 'medium' : 'small'} 
+                    type="date" 
+                    label="End" 
+                    InputLabelProps={{ shrink: true }} 
+                    value={endDate} 
+                    onChange={(e) => setEndDate(e.target.value)}
+                    sx={{ flex: { xs: 1, sm: 'none' } }}
+                  />
+                </Stack>
+              )}
+              <Button 
+                variant="outlined" 
+                onClick={exportCsv}
+                size={isSmallMobile ? 'medium' : 'small'}
+                sx={{ width: { xs: '100%', sm: 'auto' } }}
+              >
+                {isSmallMobile ? 'Export' : 'Export CSV'}
+              </Button>
             </Stack>
-          )}
-          <Button variant="outlined" onClick={exportCsv}>Export CSV</Button>
-        </Stack>
+          </CardContent>
+        </Card>
       </Stack>
 
       {!user?.id && (
-        <Card>
-          <CardContent>
-            <Typography>Please sign in to view analytics.</Typography>
+        <Card sx={{ mb: { xs: 2, md: 3 } }}>
+          <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+            <Typography sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
+              Please sign in to view analytics.
+            </Typography>
           </CardContent>
         </Card>
       )}
 
       {/* Seller Balance Section */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }} sx={{ mb: { xs: 2, md: 3 } }}>
         <Grid item xs={12}>
-          <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>Seller Balance</Typography>
+          <Typography 
+            variant={isSmallMobile ? 'subtitle1' : 'h6'} 
+            fontWeight={700} 
+            sx={{ 
+              mb: { xs: 1, sm: 2 },
+              fontSize: { xs: '1.1rem', sm: '1.25rem' }
+            }}
+          >
+            Seller Balance
+          </Typography>
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <Card sx={{ bgcolor: 'success.main', color: 'success.contrastText' }}>
-            <CardContent>
-              <Typography variant="overline" color="inherit">Available Balance</Typography>
-              <Typography variant="h5" fontWeight={700}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="inherit"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Available Balance
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'h6' : 'h5'} 
+                fontWeight={700}
+                sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}
+              >
                 {sellerBalance ? formatUsd(parseFloat(sellerBalance.availableBalance)) : '—'}
               </Typography>
               <Button 
                 variant="contained" 
                 color="inherit" 
-                size="small" 
-                sx={{ mt: 1, bgcolor: 'rgba(255,255,255,0.2)', '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }}
+                size={isSmallMobile ? 'medium' : 'small'}
+                sx={{ 
+                  mt: { xs: 1, sm: 1 }, 
+                  bgcolor: 'rgba(255,255,255,0.2)', 
+                  '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' },
+                  fontSize: { xs: '0.8rem', sm: '0.875rem' }
+                }}
                 onClick={() => setWithdrawDialog({ ...withdrawDialog, open: true })}
                 disabled={!sellerBalance || parseFloat(sellerBalance.availableBalance) < 1.00}
               >
@@ -266,9 +361,18 @@ export default function SellerAnalyticsPage() {
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Pending Balance</Typography>
-              <Typography variant="h6">
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Pending Balance
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
                 {sellerBalance ? formatUsd(parseFloat(sellerBalance.pendingBalance)) : '—'}
               </Typography>
             </CardContent>
@@ -276,9 +380,18 @@ export default function SellerAnalyticsPage() {
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Total Earnings</Typography>
-              <Typography variant="h6">
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Total Earnings
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
                 {sellerBalance ? formatUsd(parseFloat(sellerBalance.totalEarnings)) : '—'}
               </Typography>
             </CardContent>
@@ -286,9 +399,18 @@ export default function SellerAnalyticsPage() {
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Pending Withdrawals</Typography>
-              <Typography variant="h6">
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Pending Withdrawals
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
                 {withdrawals.filter(w => w.status === 'pending' || w.status === 'processing').length}
               </Typography>
             </CardContent>
@@ -297,82 +419,196 @@ export default function SellerAnalyticsPage() {
       </Grid>
 
       {/* Analytics Section */}
-      <Grid container spacing={2} sx={{ mb: 2 }}>
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }} sx={{ mb: { xs: 2, md: 3 } }}>
         <Grid item xs={12}>
-          <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>Sales Analytics</Typography>
+          <Typography 
+            variant={isSmallMobile ? 'subtitle1' : 'h6'} 
+            fontWeight={700} 
+            sx={{ 
+              mb: { xs: 1, sm: 2 },
+              fontSize: { xs: '1.1rem', sm: '1.25rem' }
+            }}
+          >
+            Sales Analytics
+          </Typography>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={6} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Available Credits</Typography>
-              <Typography variant="h6">{credits ?? (loading ? <Skeleton width={80} /> : '—')}</Typography>
+            <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Available Credits
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
+                {credits ?? (loading ? <Skeleton width={80} /> : '—')}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={6} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Units Sold</Typography>
-              <Typography variant="h6">{loading ? <Skeleton width={40} /> : soldCount}</Typography>
+            <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Units Sold
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
+                {loading ? <Skeleton width={40} /> : soldCount}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={6} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Gross Sales</Typography>
-              <Typography variant="h6">{loading ? <Skeleton width={80} /> : `${gross} credits`}</Typography>
+            <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Gross Sales
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
+                {loading ? <Skeleton width={80} /> : `${gross} credits`}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={6} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Estimated Net</Typography>
-              <Typography variant="h6">{loading ? <Skeleton width={80} /> : `${net} credits`}</Typography>
+            <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Estimated Net
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
+                {loading ? <Skeleton width={80} /> : `${net} credits`}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={6} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Average Sale</Typography>
-              <Typography variant="h6">{loading ? <Skeleton width={60} /> : `${avg} credits`}</Typography>
+            <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Average Sale
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
+                {loading ? <Skeleton width={60} /> : `${avg} credits`}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={6} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Avg Days to Sell</Typography>
-              <Typography variant="h6">{loading ? <Skeleton width={60} /> : `${avgDaysToSell} days`}</Typography>
+            <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Avg Days to Sell
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
+                {loading ? <Skeleton width={60} /> : `${avgDaysToSell} days`}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid item xs={6} sm={6} md={3}>
           <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">Active Listings</Typography>
-              <Typography variant="h6">{activeCount ?? (loading ? <Skeleton width={50} /> : '—')}</Typography>
+            <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
+              <Typography 
+                variant="overline" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
+                Active Listings
+              </Typography>
+              <Typography 
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
+              >
+                {activeCount ?? (loading ? <Skeleton width={50} /> : '—')}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
       </Grid>
 
-      <Grid container spacing={2}>
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }}>
         <Grid item xs={12} md={8}>
           <Card>
-            <CardContent>
-              <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>Revenue by Day</Typography>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+              <Typography 
+                variant="subtitle2" 
+                color="text.secondary" 
+                sx={{ 
+                  mb: { xs: 1, sm: 2 },
+                  fontSize: { xs: '0.8rem', sm: '0.875rem' }
+                }}
+              >
+                Revenue by Day
+              </Typography>
               {loading ? (
-                <Skeleton height={180} />
+                <Skeleton height={{ xs: 120, sm: 180 }} />
               ) : dailySeries.length === 0 ? (
-                <Typography variant="body2" color="text.secondary">No sales in the selected window.</Typography>
+                <Typography 
+                  variant="body2" 
+                  color="text.secondary"
+                  sx={{ fontSize: { xs: '0.9rem', sm: '0.875rem' } }}
+                >
+                  No sales in the selected window.
+                </Typography>
               ) : (
-                <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.75, height: 180, px: 1 }}>
+                <Box sx={{ 
+                  display: 'flex', 
+                  alignItems: 'flex-end', 
+                  gap: { xs: 0.5, sm: 0.75 }, 
+                  height: { xs: 120, sm: 180 }, 
+                  px: { xs: 0.5, sm: 1 },
+                  overflowX: 'auto'
+                }}>
                   {dailySeries.map(s => (
                     <Tooltip key={s.date} title={`${s.date}: ${s.total} credits`}>
-                      <Box sx={{ width: 10, bgcolor: 'primary.main', borderRadius: 0.5, height: `${Math.max(4, Math.round((s.total / maxDailyGross) * 100))}%` }} />
+                      <Box sx={{ 
+                        width: { xs: 8, sm: 10 }, 
+                        bgcolor: 'primary.main', 
+                        borderRadius: 0.5, 
+                        height: `${Math.max(4, Math.round((s.total / maxDailyGross) * 100))}%`,
+                        minWidth: { xs: 6, sm: 8 }
+                      }} />
                     </Tooltip>
                   ))}
                 </Box>
@@ -382,18 +618,52 @@ export default function SellerAnalyticsPage() {
         </Grid>
         <Grid item xs={12} md={4}>
           <Card>
-            <CardContent>
-              <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>Top Types</Typography>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+              <Typography 
+                variant="subtitle2" 
+                color="text.secondary" 
+                sx={{ 
+                  mb: { xs: 1, sm: 2 },
+                  fontSize: { xs: '0.8rem', sm: '0.875rem' }
+                }}
+              >
+                Top Types
+              </Typography>
               {loading ? (
-                <Skeleton height={160} />
+                <Skeleton height={{ xs: 120, sm: 160 }} />
               ) : topTypes.length === 0 ? (
-                <Typography variant="body2" color="text.secondary">No data.</Typography>
+                <Typography 
+                  variant="body2" 
+                  color="text.secondary"
+                  sx={{ fontSize: { xs: '0.9rem', sm: '0.875rem' } }}
+                >
+                  No data.
+                </Typography>
               ) : (
-                <Stack divider={<Divider flexItem />} spacing={1}>
+                <Stack divider={<Divider flexItem />} spacing={{ xs: 0.5, sm: 1 }}>
                   {topTypes.map(t => (
-                    <Stack key={t.type} direction="row" justifyContent="space-between" alignItems="center">
-                      <Typography variant="body2">{t.type}</Typography>
-                      <Typography variant="body2">{t.count} sold · {t.revenue} credits</Typography>
+                    <Stack 
+                      key={t.type} 
+                      direction={{ xs: 'column', sm: 'row' }} 
+                      justifyContent="space-between" 
+                      alignItems={{ xs: 'flex-start', sm: 'center' }}
+                      spacing={{ xs: 0.25, sm: 0 }}
+                    >
+                      <Typography 
+                        variant="body2"
+                        sx={{ fontSize: { xs: '0.85rem', sm: '0.875rem' } }}
+                      >
+                        {t.type}
+                      </Typography>
+                      <Typography 
+                        variant="body2"
+                        sx={{ 
+                          fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                          color: { xs: 'text.secondary', sm: 'text.primary' }
+                        }}
+                      >
+                        {t.count} sold · {t.revenue} credits
+                      </Typography>
                     </Stack>
                   ))}
                 </Stack>
@@ -404,11 +674,28 @@ export default function SellerAnalyticsPage() {
       </Grid>
 
       {/* Withdrawal Dialog */}
-      <Dialog open={withdrawDialog.open} onClose={() => !withdrawDialog.busy && setWithdrawDialog({ open: false, amount: '', paypalEmail: '', busy: false })} maxWidth="sm" fullWidth>
-        <DialogTitle>Request Withdrawal</DialogTitle>
-        <DialogContent>
-          <Stack spacing={3} sx={{ mt: 1 }}>
-            <Alert severity="info">
+      <Dialog 
+        open={withdrawDialog.open} 
+        onClose={() => !withdrawDialog.busy && setWithdrawDialog({ open: false, amount: '', paypalEmail: '', busy: false })} 
+        maxWidth="sm" 
+        fullWidth
+        fullScreen={isMobile}
+        PaperProps={{
+          sx: {
+            margin: { xs: 0, sm: 2 },
+            maxHeight: { xs: '100vh', sm: 'calc(100vh - 64px)' }
+          }
+        }}
+      >
+        <DialogTitle sx={{ 
+          pb: { xs: 1, sm: 2 },
+          fontSize: { xs: '1.1rem', sm: '1.25rem' }
+        }}>
+          Request Withdrawal
+        </DialogTitle>
+        <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
+          <Stack spacing={{ xs: 2, sm: 3 }} sx={{ mt: 1 }}>
+            <Alert severity="info" sx={{ fontSize: { xs: '0.85rem', sm: '0.875rem' } }}>
               Minimum withdrawal amount is $1.00. Processing takes 1-3 business days.
             </Alert>
             
@@ -416,6 +703,7 @@ export default function SellerAnalyticsPage() {
               label="Withdrawal Amount (USD)"
               type="number"
               fullWidth
+              size={isSmallMobile ? 'medium' : 'small'}
               value={withdrawDialog.amount}
               onChange={(e) => setWithdrawDialog({ ...withdrawDialog, amount: e.target.value })}
               inputProps={{ min: 1, max: sellerBalance ? parseFloat(sellerBalance.availableBalance) : 0, step: 0.01 }}
@@ -426,28 +714,52 @@ export default function SellerAnalyticsPage() {
               label="PayPal Email"
               type="email"
               fullWidth
+              size={isSmallMobile ? 'medium' : 'small'}
               value={withdrawDialog.paypalEmail}
               onChange={(e) => setWithdrawDialog({ ...withdrawDialog, paypalEmail: e.target.value })}
               helperText="Enter the email address associated with your PayPal account"
             />
             
-            <Box sx={{ bgcolor: 'background.default', p: 2, borderRadius: 1 }}>
-              <Typography variant="body2" color="text.secondary">
+            <Box sx={{ 
+              bgcolor: 'background.default', 
+              p: { xs: 1.5, sm: 2 }, 
+              borderRadius: 1 
+            }}>
+              <Typography 
+                variant="body2" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
+              >
                 • Withdrawals are processed via PayPal
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography 
+                variant="body2" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
+              >
                 • 10% platform fee has already been deducted
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography 
+                variant="body2" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
+              >
                 • You'll receive an email confirmation when processed
               </Typography>
             </Box>
           </Stack>
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ 
+          px: { xs: 2, sm: 3 },
+          py: { xs: 2, sm: 1 },
+          flexDirection: { xs: 'column', sm: 'row' },
+          gap: { xs: 1, sm: 0 }
+        }}>
           <Button 
             onClick={() => setWithdrawDialog({ open: false, amount: '', paypalEmail: '', busy: false })} 
             disabled={withdrawDialog.busy}
+            fullWidth={isMobile}
+            size={isSmallMobile ? 'medium' : 'small'}
           >
             Cancel
           </Button>
@@ -455,6 +767,9 @@ export default function SellerAnalyticsPage() {
             variant="contained" 
             onClick={handleWithdrawRequest}
             disabled={withdrawDialog.busy || !withdrawDialog.amount || !withdrawDialog.paypalEmail || parseFloat(withdrawDialog.amount) < 1}
+            fullWidth={isMobile}
+            size={isSmallMobile ? 'medium' : 'small'}
+            sx={{ ml: { xs: 0, sm: 1 } }}
           >
             {withdrawDialog.busy ? 'Processing...' : 'Request Withdrawal'}
           </Button>
@@ -463,18 +778,45 @@ export default function SellerAnalyticsPage() {
 
       {/* Recent Withdrawals */}
       {withdrawals.length > 0 && (
-        <Box sx={{ mt: 3 }}>
-          <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>Recent Withdrawal Requests</Typography>
+        <Box sx={{ mt: { xs: 3, md: 4 } }}>
+          <Typography 
+            variant={isSmallMobile ? 'subtitle1' : 'h6'} 
+            fontWeight={700} 
+            sx={{ 
+              mb: { xs: 1, sm: 2 },
+              fontSize: { xs: '1.1rem', sm: '1.25rem' }
+            }}
+          >
+            Recent Withdrawal Requests
+          </Typography>
           <Card>
-            <CardContent>
-              <Stack spacing={2}>
+            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+              <Stack spacing={{ xs: 1.5, sm: 2 }}>
                 {withdrawals.slice(0, 5).map((withdrawal: any) => (
-                  <Box key={withdrawal.id} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1 }}>
+                  <Box 
+                    key={withdrawal.id} 
+                    sx={{ 
+                      display: 'flex', 
+                      flexDirection: { xs: 'column', sm: 'row' },
+                      justifyContent: 'space-between', 
+                      alignItems: { xs: 'flex-start', sm: 'center' }, 
+                      py: { xs: 1, sm: 1 },
+                      gap: { xs: 1, sm: 0 }
+                    }}
+                  >
                     <Box>
-                      <Typography variant="body2" fontWeight={600}>
+                      <Typography 
+                        variant="body2" 
+                        fontWeight={600}
+                        sx={{ fontSize: { xs: '0.9rem', sm: '0.875rem' } }}
+                      >
                         {formatUsd(parseFloat(withdrawal.amount))} → {withdrawal.paypalEmail}
                       </Typography>
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography 
+                        variant="caption" 
+                        color="text.secondary"
+                        sx={{ fontSize: { xs: '0.75rem', sm: '0.75rem' } }}
+                      >
                         {new Date(withdrawal.requestedAt).toLocaleDateString()}
                       </Typography>
                     </Box>
@@ -486,6 +828,10 @@ export default function SellerAnalyticsPage() {
                         withdrawal.status === 'processing' ? 'warning' :
                         withdrawal.status === 'failed' ? 'error' : 'default'
                       }
+                      sx={{ 
+                        fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                        height: { xs: 24, sm: 32 }
+                      }}
                     />
                   </Box>
                 ))}
