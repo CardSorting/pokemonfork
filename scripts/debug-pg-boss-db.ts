@@ -19,7 +19,7 @@ async function debugPgBossDatabase() {
       console.error('[PgBoss] Error event:', error);
     });
 
-    boss.on('failed', (data) => {
+    boss.on('failed' as any, (data) => {
       console.error('[PgBoss] Failed event:', data);
     });
 
@@ -53,22 +53,22 @@ async function debugPgBossDatabase() {
       
     } catch (error) {
       console.error('❌ Send operation threw error:', error);
-      console.error('Error name:', error.name);
-      console.error('Error message:', error.message);
-      console.error('Error stack:', error.stack);
+      console.error('Error name:', (error as any).name);
+      console.error('Error message:', (error as any).message);
+      console.error('Error stack:', (error as any).stack);
     }
 
     // Try the publishAsync method if available
     console.log('\nTrying alternative methods...');
     
     // Check what methods are available on the boss instance
-    console.log('Available methods:', Object.getOwnPropertyNames(Object.getPrototypeOf(boss)).filter(name => typeof boss[name] === 'function'));
+    console.log('Available methods:', Object.getOwnPropertyNames(Object.getPrototypeOf(boss)).filter(name => typeof (boss as any)[name] === 'function'));
     
     await boss.stop();
     
   } catch (error) {
     console.error('❌ Database debug failed:', error);
-    console.error('Full error:', JSON.stringify(error, null, 2));
+    console.error('Full error:', JSON.stringify(error as any, null, 2));
   }
 }
 

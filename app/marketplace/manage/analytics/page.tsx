@@ -582,7 +582,7 @@ export default function SellerAnalyticsPage() {
                 Revenue by Day
               </Typography>
               {loading ? (
-                <Skeleton height={{ xs: 120, sm: 180 }} />
+                <Skeleton height={120} />
               ) : dailySeries.length === 0 ? (
                 <Typography 
                   variant="body2" 
@@ -630,7 +630,7 @@ export default function SellerAnalyticsPage() {
                 Top Types
               </Typography>
               {loading ? (
-                <Skeleton height={{ xs: 120, sm: 160 }} />
+                <Skeleton height={120} />
               ) : topTypes.length === 0 ? (
                 <Typography 
                   variant="body2" 

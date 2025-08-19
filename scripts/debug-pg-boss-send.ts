@@ -69,7 +69,7 @@ async function debugPgBossSend() {
     
   } catch (error) {
     console.error('❌ Debug failed:', error);
-    console.error('Stack trace:', error.stack);
+    console.error('Stack trace:', (error as any).stack);
   }
 }
 

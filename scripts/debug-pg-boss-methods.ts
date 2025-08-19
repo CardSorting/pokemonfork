@@ -10,9 +10,9 @@ async function debugPgBossMethods() {
     const boss = new PgBoss({ connectionString, schema: 'pgboss' });
     
     console.log('2. Methods before start:');
-    console.log(Object.getOwnPropertyNames(boss).filter(name => typeof boss[name] === 'function'));
+    console.log(Object.getOwnPropertyNames(boss).filter(name => typeof (boss as any)[name] === 'function'));
     console.log('Prototype methods:');
-    console.log(Object.getOwnPropertyNames(Object.getPrototypeOf(boss)).filter(name => typeof boss[name] === 'function'));
+    console.log(Object.getOwnPropertyNames(Object.getPrototypeOf(boss)).filter(name => typeof (boss as any)[name] === 'function'));
     
     // Check if send method exists
     console.log('Has send method:', 'send' in boss);
@@ -23,9 +23,9 @@ async function debugPgBossMethods() {
     console.log('✅ Started');
     
     console.log('4. Methods after start:');
-    console.log(Object.getOwnPropertyNames(boss).filter(name => typeof boss[name] === 'function'));
+    console.log(Object.getOwnPropertyNames(boss).filter(name => typeof (boss as any)[name] === 'function'));
     console.log('Prototype methods:');
-    console.log(Object.getOwnPropertyNames(Object.getPrototypeOf(boss)).filter(name => typeof boss[name] === 'function'));
+    console.log(Object.getOwnPropertyNames(Object.getPrototypeOf(boss)).filter(name => typeof (boss as any)[name] === 'function'));
     
     console.log('Has send method after start:', 'send' in boss);
     console.log('Send method type after start:', typeof boss.send);

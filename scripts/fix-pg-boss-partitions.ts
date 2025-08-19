@@ -52,7 +52,7 @@ async function fixPgBossPartitions() {
     console.log('\n4. Creating worker...');
     let processedJobs = 0;
     const workId = await boss.work('booster-jobs', async (job) => {
-      console.log('🎯 Processing job:', job.data);
+      console.log('🎯 Processing job:', (job as any).data);
       processedJobs++;
       return Promise.resolve();
     });

@@ -22,15 +22,15 @@ async function debugJobStructure() {
       console.log('\n🎯 WORKER RECEIVED JOB:');
       console.log('Full job object:', JSON.stringify(receivedJob, null, 2));
       console.log('Job properties:');
-      console.log('- receivedJob.id:', receivedJob.id);
-      console.log('- receivedJob.name:', receivedJob.name);
-      console.log('- receivedJob.data:', JSON.stringify(receivedJob.data, null, 2));
-      console.log('- receivedJob.data type:', typeof receivedJob.data);
+      console.log('- receivedJob.id:', (receivedJob as any).id);
+      console.log('- receivedJob.name:', (receivedJob as any).name);
+      console.log('- receivedJob.data:', JSON.stringify((receivedJob as any).data, null, 2));
+      console.log('- receivedJob.data type:', typeof (receivedJob as any).data);
       
-      if (receivedJob.data) {
+      if ((receivedJob as any).data) {
         console.log('Data properties:');
-        Object.keys(receivedJob.data).forEach(key => {
-          console.log(`  - data.${key}:`, receivedJob.data[key]);
+        Object.keys((receivedJob as any).data).forEach(key => {
+          console.log(`  - data.${key}:`, (receivedJob as any).data[key]);
         });
       }
       
@@ -58,7 +58,7 @@ async function debugJobStructure() {
     
   } catch (error) {
     console.error('❌ Debug failed:', error);
-    console.error('Stack:', error.stack);
+    console.error('Stack:', (error as any).stack);
   }
 }
 

@@ -57,7 +57,7 @@ async function debugPgBossDeep() {
     let jobsProcessed = 0;
     
     const workId = await boss.work('test-queue', async (job) => {
-      console.log('🎯 Processing test job:', job.data);
+      console.log('🎯 Processing test job:', (job as any).data);
       jobsProcessed++;
       return Promise.resolve();
     });
@@ -66,7 +66,7 @@ async function debugPgBossDeep() {
     // Test 4: Setup worker for booster-jobs
     console.log('\n6. Setting up booster worker...');
     const boosterWorkId = await boss.work('booster-jobs', async (job) => {
-      console.log('🎯 Processing booster job:', job.data);
+      console.log('🎯 Processing booster job:', (job as any).data);
       jobsProcessed++;
       return Promise.resolve();
     });
@@ -107,7 +107,7 @@ async function debugPgBossDeep() {
 
   } catch (error) {
     console.error('❌ Deep debug failed:', error);
-    console.error(error.stack);
+    console.error((error as any).stack);
   }
 }
 

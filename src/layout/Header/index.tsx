@@ -1,4 +1,4 @@
-import { Link, Typography, styled } from '@mui/material';
+import { Link, Typography, styled, useTheme } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
 import { FC } from 'react';
@@ -7,15 +7,45 @@ import MobileHeader from './MobileHeader';
 
 const HeaderContainer = styled('header')(({ theme }) => ({
   position: 'relative',
-  backgroundColor: theme.palette.primary.main,
+  background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
   color: theme.palette.primary.contrastText,
   display: 'flex',
   alignItems: 'center',
   minHeight: '64px',
-  paddingLeft: theme.spacing(3),
-  paddingRight: theme.spacing(10),
+  paddingLeft: theme.spacing(2),
+  paddingRight: theme.spacing(2),
+  boxShadow: theme.custom?.apple?.shadows?.medium || '0 4px 16px rgba(0, 0, 0, 0.08)',
+  backdropFilter: 'blur(10px)',
+  borderBottom: `1px solid ${theme.palette.primary.dark}20`,
+  [theme.breakpoints.up('sm')]: {
+    paddingLeft: theme.spacing(3),
+    paddingRight: theme.spacing(3),
+  },
   [theme.breakpoints.up('md')]: {
     paddingRight: theme.spacing(3),
+  },
+}));
+
+const LogoLink = styled(Link)(({ theme }) => ({
+  color: 'white',
+  textDecoration: 'none',
+  transition: `all 0.2s ${theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'}`,
+  '&:hover': {
+    textDecoration: 'none',
+    transform: 'scale(1.02)',
+  },
+  '&:active': {
+    transform: 'scale(0.98)',
+  },
+}));
+
+const LogoText = styled(Typography)(({ theme }) => ({
+  fontSize: 'clamp(1.25rem, 4vw, 1.5rem)',
+  fontWeight: 700,
+  lineHeight: 1.2,
+  textShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+  [theme.breakpoints.up('sm')]: {
+    fontSize: 'clamp(1.5rem, 3vw, 1.75rem)',
   },
 }));
 
@@ -30,31 +60,35 @@ const DesktopOnly = styled('div')(({ theme }) => ({
 }));
 
 const MobileOnly = styled('div')(({ theme }) => ({
-  display: 'block',
+  display: 'flex',
+  alignItems: 'center',
+  marginLeft: 'auto',
   [theme.breakpoints.up('md')]: {
     display: 'none',
   },
 }));
 
-const Header: FC = () => (
-  <HeaderContainer>
-    <Link
-      component={NextLink}
-      href={Routes.Home}
-      color="white"
-      underline="none"
-    >
-      <Typography variant="h1" component="h1" color="inherit" noWrap sx={{ flexShrink: 0 }}>
-        PlayMore TCG
-      </Typography>
-    </Link>
-    <DesktopOnly>
-      <DesktopHeader />
-    </DesktopOnly>
-    <MobileOnly>
-      <MobileHeader />
-    </MobileOnly>
-  </HeaderContainer>
-);
+const Header: FC = () => {
+  const theme = useTheme();
+
+  return (
+    <HeaderContainer>
+      <LogoLink
+        component={NextLink}
+        href={Routes.Home}
+      >
+        <LogoText variant="h1" component="h1" color="inherit" noWrap>
+          PlayMore TCG
+        </LogoText>
+      </LogoLink>
+      <DesktopOnly>
+        <DesktopHeader />
+      </DesktopOnly>
+      <MobileOnly>
+        <MobileHeader />
+      </MobileOnly>
+    </HeaderContainer>
+  );
+};
 
 export default Header;

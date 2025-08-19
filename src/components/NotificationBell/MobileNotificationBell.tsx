@@ -2,7 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { 
   IconButton, 
   Badge, 
-  styled 
+  styled,
+  alpha,
+  useTheme,
+  Slide,
+  Fade,
 } from '@mui/material';
 import {
   Notifications as NotificationsIcon,
@@ -13,9 +17,21 @@ import { useSession } from 'next-auth/react';
 import Routes from '@routes';
 
 const NotificationButton = styled(IconButton)(({ theme }) => ({
-  color: theme.palette.secondary.main,
+  color: 'white',
+  padding: theme.spacing(1),
+  borderRadius: 12,
+  transition: `all 0.2s ${theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'}`,
   '&:hover': {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: alpha(theme.palette.common.white, 0.15),
+    transform: 'scale(1.05)',
+  },
+  '&:active': {
+    transform: 'scale(0.95)',
+    transition: `all 0.1s ${theme.custom?.apple?.motion?.quick || 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'}`,
+  },
+  '&:disabled': {
+    opacity: 0.6,
+    transform: 'none',
   },
 }));
 
@@ -25,16 +41,45 @@ const NotificationBadge = styled(Badge)(({ theme }) => ({
     color: theme.palette.error.contrastText,
     fontWeight: 600,
     fontSize: '0.75rem',
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    border: `2px solid ${theme.palette.primary.main}`,
+    boxShadow: `0 2px 4px ${alpha(theme.palette.error.main, 0.3)}`,
+    animation: 'pulse 2s infinite',
+    '@keyframes pulse': {
+      '0%': {
+        boxShadow: `0 2px 4px ${alpha(theme.palette.error.main, 0.3)}`,
+      },
+      '50%': {
+        boxShadow: `0 2px 8px ${alpha(theme.palette.error.main, 0.5)}`,
+      },
+      '100%': {
+        boxShadow: `0 2px 4px ${alpha(theme.palette.error.main, 0.3)}`,
+      },
+    },
   },
+}));
+
+const StyledNotificationIcon = styled(NotificationsIcon)(({ theme }) => ({
+  fontSize: '1.5rem',
+  transition: `all 0.2s ${theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'}`,
+}));
+
+const StyledNotificationNoneIcon = styled(NotificationsNoneIcon)(({ theme }) => ({
+  fontSize: '1.5rem',
+  transition: `all 0.2s ${theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'}`,
 }));
 
 export const MobileNotificationBell: React.FC = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
+  const theme = useTheme();
 
   // Fetch unread count
   const fetchUnreadCount = async (retryCount = 0) => {
@@ -77,7 +122,12 @@ export const MobileNotificationBell: React.FC = () => {
 
   // Fetch count on mount and when user changes
   useEffect(() => {
-    fetchUnreadCount();
+    if (user) {
+      setIsVisible(true);
+      fetchUnreadCount();
+    } else {
+      setIsVisible(false);
+    }
   }, [user?.id]);
 
   // Refresh count periodically (every 30 seconds)
@@ -98,23 +148,28 @@ export const MobileNotificationBell: React.FC = () => {
   }
 
   return (
-    <NotificationButton
-      onClick={handleClick}
-      disabled={loading}
-      aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
-    >
-      <NotificationBadge
-        badgeContent={unreadCount > 99 ? '99+' : unreadCount}
-        invisible={unreadCount === 0}
-        max={99}
-      >
-        {unreadCount > 0 ? (
-          <NotificationsIcon />
-        ) : (
-          <NotificationsNoneIcon />
-        )}
-      </NotificationBadge>
-    </NotificationButton>
+    <Slide direction="left" in={isVisible} timeout={300}>
+      <Fade in={isVisible} timeout={400}>
+        <NotificationButton
+          onClick={handleClick}
+          disabled={loading}
+          aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+        >
+          <NotificationBadge
+            badgeContent={unreadCount > 99 ? '99+' : unreadCount}
+            invisible={unreadCount === 0}
+            max={99}
+            showZero={false}
+          >
+            {unreadCount > 0 ? (
+              <StyledNotificationIcon />
+            ) : (
+              <StyledNotificationNoneIcon />
+            )}
+          </NotificationBadge>
+        </NotificationButton>
+      </Fade>
+    </Slide>
   );
 };
 

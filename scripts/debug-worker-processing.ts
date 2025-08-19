@@ -27,10 +27,10 @@ async function debugWorkerProcessing() {
     const workId = await boss.work('booster-jobs', async (job) => {
       jobsReceived++;
       console.log('🎯 Received job:', {
-        id: job.id,
-        name: job.name,
-        data: job.data,
-        dataType: typeof job.data
+        id: (job as any).id,
+        name: (job as any).name,
+        data: (job as any).data,
+        dataType: typeof (job as any).data
       });
       
       try {
