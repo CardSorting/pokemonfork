@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { generateSimpleCardData } from '../../../src/features/generation/card-service';
 import { auth } from '../../../auth';
 import { CreditService } from '../../../src/services/credit-service';
+import { GeneratedCardsService } from '../../../src/services/generated-cards-service';
 import { AI_GENERATION_COST_CREDITS } from '../../../src/constants';
 
 export async function POST(request: NextRequest) {
@@ -51,7 +52,25 @@ export async function POST(request: NextRequest) {
     }
 
     try {
+      const generationStartTime = Date.now();
       const cardData = await generateSimpleCardData(pokemonName.trim());
+      const generationEndTime = Date.now();
+      const generationTimeMs = generationEndTime - generationStartTime;
+
+      // Save the generated card data to the database
+      const saveResult = await GeneratedCardsService.saveGeneratedCard({
+        userId: currentUser.id!,
+        pokemonName: pokemonName.trim(),
+        generatedData: cardData,
+        generationTimeMs,
+        rawAiResponse: cardData // Store the full response for analysis
+      });
+
+      if (!saveResult.success) {
+        console.warn('[generate-simple-card] Failed to save generated card:', saveResult.error);
+        // Don't fail the request if saving fails, just log it
+      }
+
       return NextResponse.json(cardData);
     } catch (generationError) {
       // If generation fails, refund the credits

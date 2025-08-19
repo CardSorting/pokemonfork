@@ -10,3 +10,4 @@ export * from './marketplace';
 export * from './notifications';
 export * from './paypal-transactions';
 export * from './seller-balances';
+export * from './generated-cards';
