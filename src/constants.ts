@@ -6,8 +6,8 @@ export const cardId = 'card';
 // Form width minus all paddings
 export const cropperWidth = 354;
 export const cropperHeight = (cropperWidth / cardImgWidth) * cardImgHeight;
-// 5 megabytes
-export const maxFileSize = 5_242_880;
+// 20 megabytes - increased for background images
+export const maxFileSize = 20_971_520;
 
 export const siteDescription =
   'PlayMoreTCG.com lets you create your own custom Pokémon cards in the modern Sword and Shield format, including Pokémon-V, V-Max and Full Art Trainers!';

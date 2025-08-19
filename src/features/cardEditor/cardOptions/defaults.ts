@@ -47,7 +47,7 @@ export const defaultCardOptions: RequiredIsh<CardInterface> = {
   supertypeId: 1,
   typeId: 1,
   subtypeId: 1,
-  rarityId: undefined,
+  rarityId: 8,
   variationId: undefined,
   weaknessTypeId: 3,
   resistanceTypeId: undefined,
@@ -61,8 +61,6 @@ export const defaultSupertypeTypes: {
   [supertypeId: number]: number;
 } = {
   1: 1,
-  2: 13,
-  3: 15,
 };
 
 const defaultPokemonTypeSubtype = 1;
@@ -81,10 +79,6 @@ export const defaultTypeSubtypes: {
   9: defaultPokemonTypeSubtype,
   10: defaultPokemonTypeSubtype,
   11: defaultPokemonTypeSubtype,
-  12: undefined,
-  13: undefined,
-  15: undefined,
-  16: undefined,
 };
 
 export const defaultSubtypeVariations: {

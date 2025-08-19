@@ -1,6 +1,6 @@
 import { useType } from '@cardEditor/cardOptions/type';
 import Label from '@components/inputs/Label';
-import { FormControl } from '@mui/material';
+import { FormControl, Typography } from '@mui/material';
 import { FC } from 'react';
 import { AttackMoveFieldProps } from '../../types';
 import EnergyCostTypeField from './components/EnergyCostTypeField';
@@ -16,6 +16,13 @@ const AttackMoveEnergyCostInput: FC<AttackMoveFieldProps> = ({
   return (
     <FormControl>
       <Label slug={`${slug}EnergyCost`}>Energy Cost</Label>
+      <Typography 
+        variant="caption" 
+        color="text.secondary" 
+        sx={{ mb: 1, display: 'block' }}
+      >
+        Click cards to add energy, use +/- buttons to adjust amounts
+      </Typography>
       <FieldWrapper id={`${slug}EnergyCost`}>
         {attackCostTypes.map(type => (
           <EnergyCostTypeField

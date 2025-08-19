@@ -2,11 +2,6 @@ import { Subtype } from '@cardEditor/cardOptions/subtype';
 import { CardStyles } from '@cardEditor/cardStyles';
 import {
   characterRare,
-  fullArt,
-  gilded,
-  goldStar,
-  goldenFullArt,
-  promo,
 } from '../rarity';
 
 const defaultPokemonTypes: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 11];
@@ -26,7 +21,7 @@ export const basic: Subtype = {
   relations: [
     ...defaultPokemonTypes.map(t => ({
       type: t,
-      rarities: [promo.id, goldStar.id, characterRare.id],
+      rarities: [characterRare.id],
     })),
     {
       type: 9,
@@ -34,7 +29,7 @@ export const basic: Subtype = {
     },
     {
       type: 10,
-      rarities: [gilded.id, characterRare.id],
+      rarities: [characterRare.id],
     },
   ],
 };
@@ -61,7 +56,7 @@ export const stage1: Subtype = {
     },
     {
       type: 10,
-      rarities: [gilded.id, characterRare.id],
+      rarities: [characterRare.id],
     },
   ],
 };
@@ -88,113 +83,11 @@ export const stage2: Subtype = {
     },
     {
       type: 10,
-      rarities: [gilded.id, characterRare.id],
+      rarities: [characterRare.id],
     },
   ],
 };
 
-const vStyles: Partial<CardStyles> = {
-  hpTextColor: 'white',
-  movesOutline: 'white',
-  movesTextColor: 'black',
-  typeBarTextColor: 'white',
-  rarityIconColor: 'white',
-  abilitySymbol: 'v',
-  hpSize: 'lg',
-  alignMovesBottom: true,
-};
-
-export const v: Subtype = {
-  id: 4,
-  slug: 'v',
-  displayName: 'V',
-  styles: {
-    ...vStyles,
-    nameSymbol: 'v',
-  },
-  relations: [
-    ...defaultPokemonTypes.map(t => ({
-      type: t,
-      rarities: [fullArt.id, goldenFullArt.id],
-    })),
-    {
-      type: 9,
-      rarities: [],
-    },
-    {
-      type: 10,
-      rarities: [],
-    },
-  ],
-};
-
-export const vmax: Subtype = {
-  id: 5,
-  slug: 'vmax',
-  displayName: 'VMax',
-  logic: {
-    hasVariations: true,
-    hasPrevolve: true,
-    hasDexStats: false,
-    hasCardInfo: true,
-    hasDexEntry: false,
-  },
-  styles: {
-    ...vStyles,
-    nameOutline: 'white',
-    nameTextColor: 'black',
-    cardInfoOutline: 'white',
-    cardInfoTextColor: 'black',
-    hpOutline: 'black',
-    nameSymbol: 'vmax',
-  },
-  relations: allPokemonTypes.map(t => ({
-    type: t,
-    rarities: [],
-  })),
-};
-
-export const vstar: Subtype = {
-  id: 6,
-  slug: 'vstar',
-  displayName: 'VStar',
-  styles: {
-    movesTextColor: 'black',
-    movesOutline: 'white',
-    hpTextColor: 'black',
-    rarityIconColor: 'white',
-    abilitySymbol: 'vstar',
-    nameSymbol: 'vstar',
-    hpSize: 'lg',
-    positions: {
-      prevolveImg: {
-        top: '7.7%',
-        left: '4.4%',
-      },
-      movesWrapper: {
-        top: 'unset',
-        bottom: '14.5%',
-        height: 'unset',
-        gap: '3em',
-      },
-      move2: {
-        height: '10.8em',
-      },
-      ability: {
-        height: '10.8em',
-        order: '10',
-      },
-    },
-  },
-  logic: {
-    hasPrevolve: true,
-    bonusMoveRequired: true,
-  },
-  relations: allPokemonTypes.map(t => ({
-    type: t,
-    rarities: [],
-  })),
-};
 
 export const tool: Subtype = {
   id: 7,
@@ -220,8 +113,5 @@ export const subtypes: Subtype[] = [
   basic,
   stage1,
   stage2,
-  v,
-  vmax,
   tool,
-  vstar,
 ];

@@ -66,4 +66,4 @@ export const energy: Supertype = {
   },
 };
 
-export const supertypes: Supertype[] = [pokemon, trainer, energy];
+export const supertypes: Supertype[] = [pokemon];

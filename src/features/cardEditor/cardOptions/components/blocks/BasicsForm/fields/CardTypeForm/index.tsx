@@ -5,7 +5,6 @@ import RaritySelector from './fields/RaritySelector';
 import SubtypeSelector from './fields/SubtypeSelector';
 import SupertypeSelector from './fields/SupertypeSelector';
 import TypeSelector from './fields/TypeSelector';
-import VariationSelector from './fields/VariationSelector';
 
 const CardTypeForm: FC = () => (
   <AccordionForm slug="cardImageForm" header="Card Type">
@@ -13,7 +12,6 @@ const CardTypeForm: FC = () => (
     <SupertypeSelector />
     <TypeSelector />
     <SubtypeSelector />
-    <VariationSelector />
     <RaritySelector />
   </AccordionForm>
 );

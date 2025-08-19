@@ -5,6 +5,7 @@ import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import CollectionsIcon from '@mui/icons-material/Collections';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import PaymentIcon from '@mui/icons-material/Payment';
+import EditIcon from '@mui/icons-material/Edit';
 import {
   AppBar,
   Box,
@@ -99,6 +100,12 @@ const AuthenticatedMobileHeader: FC = () => {
                 <Divider />
                 <ListItemButton component={Link} href={Routes.BoosterPacks} onClick={() => setMenuOpen(false)} sx={{ my: 1, borderRadius: 1, backgroundColor: 'primary.main' }}>
                   <ListItemText primary={<Typography fontWeight={700}>Browse Packs</Typography>} />
+                </ListItemButton>
+                <ListItemButton component={Link} href={Routes.Creator} onClick={() => setMenuOpen(false)}>
+                  <ListItemIcon>
+                    <EditIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Card Editor" />
                 </ListItemButton>
                 <ListItemButton component={Link} href={Routes.Gallery} onClick={() => setMenuOpen(false)}>
                   <ListItemIcon>

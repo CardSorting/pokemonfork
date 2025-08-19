@@ -8,7 +8,7 @@ const ImgLayer2Cropper: FC = () => {
 
   return (
     <CardImgCropper
-      label="Layer 2"
+      label="Layer"
       slug="imgLayer2"
       img={imgLayer2}
       setImg={setImgLayer2}

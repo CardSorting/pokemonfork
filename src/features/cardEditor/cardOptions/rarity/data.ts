@@ -102,12 +102,5 @@ export const characterRare: Rarity = {
 };
 
 export const rarities: Rarity[] = [
-  promo,
-  fullArt,
-  goldenFullArt,
-  rainbow,
-  supporterFullArt,
-  goldStar,
-  gilded,
   characterRare,
 ];

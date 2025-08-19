@@ -1,22 +1,6 @@
 import { Variation } from '@cardEditor/cardOptions/variation';
-import { rainbow } from '../rarity';
-import { basic, stage1, stage2, vmax } from '../subtype';
+import { basic, stage1, stage2 } from '../subtype';
 
-export const dynamax: Variation = {
-  id: 1,
-  slug: 'dynamax',
-  displayName: 'Dynamax',
-  subtypes: [vmax.id],
-  rarities: [rainbow.id],
-};
-
-export const gigantamax: Variation = {
-  id: 2,
-  slug: 'gigantamax',
-  displayName: 'Gigantamax',
-  subtypes: [vmax.id],
-  rarities: [rainbow.id],
-};
 
 export const light: Variation = {
   id: 3,
@@ -59,4 +43,4 @@ export const ex: Variation = {
   },
 };
 
-export const variations: Variation[] = [dynamax, gigantamax, light, dark, ex];
+export const variations: Variation[] = [light, dark, ex];

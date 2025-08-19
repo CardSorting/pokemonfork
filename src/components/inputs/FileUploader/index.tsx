@@ -42,7 +42,7 @@ const FileUploader: FC<FileUploaderProps> = ({
     const upload = e.currentTarget.files?.[0];
     if (!upload) return;
     if (upload.size > maxFileSize) {
-      setErrorMessage('Please upload a file smaller than 5 MB');
+      setErrorMessage('Please upload a file smaller than 20 MB');
       return;
     }
     setLoading(true);
@@ -103,7 +103,7 @@ const FileUploader: FC<FileUploaderProps> = ({
         endIcon={
           !fileName ? (
             <InputAdornment position="end">
-              <Typography variant="subtitle2">&lt; 5 MB</Typography>
+              <Typography variant="subtitle2">&lt; 20 MB</Typography>
             </InputAdornment>
           ) : undefined
         }

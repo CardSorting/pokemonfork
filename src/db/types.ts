@@ -62,6 +62,8 @@ export interface CreateCardRequest {
   retreatCost?: number;
   imageData?: CardImageData; // Keep for backward compatibility
   cardEditorState?: any; // New field for storing complete card editor state
+  backgroundImageUrl?: string; // Backblaze URL for background image
+  layerImageUrl?: string; // Backblaze URL for layer image
   isPublic?: boolean;
   userId?: string;
 }

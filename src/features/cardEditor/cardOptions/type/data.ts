@@ -1,8 +1,7 @@
 import { CardLogic } from '@cardEditor/cardLogic';
 import { CardStyles } from '@cardEditor/cardStyles';
 import { Type } from '@cardEditor/cardOptions/type';
-import { supporterFullArt } from '../rarity';
-import { energy, pokemon, trainer } from '../supertype';
+import { pokemon } from '../supertype';
 
 const pokemonTypeLogic: Partial<CardLogic> = {
   hasSubtypes: true,
@@ -134,67 +133,6 @@ export const colorless: Type = {
   rarities: [],
 };
 
-export const item: Type = {
-  id: 12,
-  slug: 'item',
-  displayName: 'Item',
-  logic: {
-    hasSubtypes: true,
-    hasDescription: true,
-  },
-  supertypes: [trainer.id],
-  rarities: [],
-};
-
-export const supporter: Type = {
-  id: 13,
-  slug: 'supporter',
-  displayName: 'Supporter',
-  logic: {
-    hasSubname: true,
-    hasDescription: true,
-  },
-  supertypes: [trainer.id],
-  rarities: [supporterFullArt.id],
-};
-
-export const stadium: Type = {
-  id: 14,
-  slug: 'stadium',
-  displayName: 'Stadium',
-  logic: {
-    hasDescription: true,
-  },
-  supertypes: [trainer.id],
-  rarities: [],
-};
-
-export const base: Type = {
-  id: 15,
-  slug: 'base',
-  displayName: 'Base',
-  logic: {
-    hasTypeImage: true,
-    hasName: false,
-    hasCardInfo: false,
-  },
-  supertypes: [energy.id],
-  rarities: [],
-};
-
-export const special: Type = {
-  id: 16,
-  slug: 'special',
-  displayName: 'Special',
-  logic: {
-    hasTypeImage: true,
-    hasMultipleTypeImages: true,
-    hasIllustratorName: false,
-    hasDescription: true,
-  },
-  supertypes: [energy.id],
-  rarities: [],
-};
 
 export const types: Type[] = [
   grass,
@@ -208,9 +146,4 @@ export const types: Type[] = [
   dragon,
   fairy,
   colorless,
-  item,
-  supporter,
-  stadium,
-  base,
-  special,
 ];

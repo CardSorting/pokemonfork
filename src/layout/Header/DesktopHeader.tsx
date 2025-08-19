@@ -75,6 +75,17 @@ const AuthenticatedDesktopHeader: FC = () => {
         </Button>
         <Button
           component={NextLink}
+          href={Routes.Creator}
+          color="inherit"
+          sx={{
+            textTransform: 'none',
+            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+          }}
+        >
+          Card Editor
+        </Button>
+        <Button
+          component={NextLink}
           href={Routes.Gallery}
           color="inherit"
           sx={{

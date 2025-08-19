@@ -35,6 +35,10 @@ function generateCompleteCardPrompt(pokemonName: string) {
   return `
 Generate a complete Pokemon TCG card for "${pokemonName}". Use your knowledge of this Pokemon to create authentic data.
 
+IMPORTANT RESTRICTIONS:
+- NO ABILITIES: hasAbility must be false and ability must be null
+- Generate ONLY basic Pokemon with moves, no special abilities
+
 FORBIDDEN VALUES - DO NOT USE THESE:
 - dexEntry: "When several of these Pokémon gather, their electricity can build and cause lightning storms."
 - dexStats: "Height: 1'04\\" Weight: 13.2 lbs"  
@@ -42,6 +46,8 @@ FORBIDDEN VALUES - DO NOT USE THESE:
 - totalInSet: "150"
 - hitpoints: 120
 - typeId: 4 (unless ${pokemonName} is actually Electric-type)
+- hasAbility: true (NEVER set this to true)
+- ability: any non-null value (MUST be null)
 
 Return ONLY this JSON with values specific to ${pokemonName}:
 
@@ -148,9 +154,18 @@ export async function generateSimpleCardData(pokemonName: string): Promise<Gener
     throw new Error(`AI returned template data instead of generating unique content for ${pokemonName}`);
   }
 
+  // Check if AI tried to generate abilities despite restrictions
+  if (cardData.hasAbility === true || cardData.ability !== null) {
+    console.warn(`AI attempted to generate abilities for ${pokemonName}, removing them`);
+  }
+
   // Enforce booster requirements
   cardData.supertypeId = 1;
   cardData.rarityId = 8; // Character Rare
+  
+  // Enforce no abilities - always disable abilities
+  cardData.hasAbility = false;
+  cardData.ability = null;
 
   return cardData;
 }
