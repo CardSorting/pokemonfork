@@ -1,7 +1,8 @@
 import { useCardOptions } from '@cardEditor/cardOptions/hooks';
 import { AnalyticsEvent, useAnalytics } from '@features/analytics';
-import { Save as SaveIcon } from '@mui/icons-material';
+import { Save as SaveIcon, CheckCircle as CheckCircleIcon } from '@mui/icons-material';
 import { FC, useCallback, useState } from 'react';
+import { Snackbar, Alert } from '@mui/material';
 import useIsMobile from '@hooks/useIsMobile';
 import { useSession } from 'next-auth/react';
 import { useType } from '@cardEditor/cardOptions/type/hooks';
@@ -21,6 +22,9 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
   const cardOptions = useCardOptions();
   const { getTypeById } = useType();
   const [isLoading, setLoading] = useState<boolean>(false);
+  const [snackOpen, setSnackOpen] = useState(false);
+  const [snackMessage, setSnackMessage] = useState('');
+  const [snackSeverity, setSnackSeverity] = useState<'success' | 'error'>('success');
 
   const uploadImageToBackblaze = useCallback(
     async (imageData: string, imageType: 'background' | 'layer'): Promise<string | null> => {
@@ -119,7 +123,7 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
         // Store image URLs separately for easier access
         backgroundImageUrl,
         layerImageUrl,
-        isPublic: false, // Default to private
+        isPublic: true, // Default to public
         userId: user.id,
       };
 
@@ -143,7 +147,9 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
 
   const handleSaveToGallery = useCallback(async () => {
     if (!user) {
-      alert('Please log in to save cards to your gallery');
+      setSnackMessage('Please log in to save cards to your gallery');
+      setSnackSeverity('error');
+      setSnackOpen(true);
       return;
     }
 
@@ -152,33 +158,64 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
       await saveToGallery();
       trackCardCreatorEvent(AnalyticsEvent.CardSaveToGallery);
       
-      alert('Card saved to your gallery!');
+      setSnackMessage(`${cardOptions.name || 'Card'} saved to your gallery!`);
+      setSnackSeverity('success');
+      setSnackOpen(true);
     } catch (error) {
       console.error('Save to gallery error:', error);
-      alert(error instanceof Error ? error.message : 'Failed to save card to gallery');
+      setSnackMessage(error instanceof Error ? error.message : 'Failed to save card to gallery');
+      setSnackSeverity('error');
+      setSnackOpen(true);
     } finally {
       setLoading(false);
     }
-  }, [saveToGallery, trackCardCreatorEvent, user]);
+  }, [saveToGallery, trackCardCreatorEvent, user, cardOptions.name]);
+
+  const handleSnackClose = useCallback((event?: React.SyntheticEvent | Event, reason?: string) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    setSnackOpen(false);
+  }, []);
 
   return (
-    <LoadingButton
-      {...props}
-      sx={
-        isMobile
-          ? { paddingLeft: [null, 15], paddingRight: [null, 8], minWidth: 150 }
-          : null
-      }
-      variant={isMobile ? 'outlined' : 'contained'}
-      color={isMobile ? 'primary' : 'secondary'}
-      fullWidth={!isMobile}
-      onClick={handleSaveToGallery}
-      isLoading={isLoading}
-      startIcon={<SaveIcon />}
-      disabled={!user}
-    >
-      {!user ? 'Login to Save' : 'Save to Gallery'}
-    </LoadingButton>
+    <>
+      <LoadingButton
+        {...props}
+        sx={
+          isMobile
+            ? { paddingLeft: [null, 15], paddingRight: [null, 8], minWidth: 150 }
+            : null
+        }
+        variant={isMobile ? 'outlined' : 'contained'}
+        color={isMobile ? 'primary' : 'secondary'}
+        fullWidth={!isMobile}
+        onClick={handleSaveToGallery}
+        isLoading={isLoading}
+        startIcon={<SaveIcon />}
+        disabled={!user}
+      >
+        {!user ? 'Login to Save' : 'Save to Gallery'}
+      </LoadingButton>
+
+      <Snackbar
+        open={snackOpen}
+        autoHideDuration={4000}
+        onClose={handleSnackClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert 
+          onClose={handleSnackClose}
+          severity={snackSeverity}
+          sx={{ width: '100%' }}
+          iconMapping={{
+            success: <CheckCircleIcon fontSize="inherit" />
+          }}
+        >
+          {snackMessage}
+        </Alert>
+      </Snackbar>
+    </>
   );
 };
 

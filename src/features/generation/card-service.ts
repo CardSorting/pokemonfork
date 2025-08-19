@@ -115,7 +115,7 @@ export async function generateSimpleCardData(pokemonName: string): Promise<Gener
 
   const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY });
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-pro',
+    model: 'gemini-2.5-flash',
     contents: generateCompleteCardPrompt(pokemonName.trim()),
   } as any);
 
