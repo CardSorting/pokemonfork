@@ -74,84 +74,278 @@ const AuthenticatedMobileHeader: FC = () => {
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onOpen={() => setMenuOpen(true)}
+        PaperProps={{
+          sx: {
+            maxHeight: '90vh',
+            borderBottomLeftRadius: 16,
+            borderBottomRightRadius: 16,
+            overflow: 'hidden',
+          }
+        }}
       >
         <Box
           component="nav"
-          sx={{ width: 'auto' }}
+          sx={{ 
+            width: 'auto',
+            minHeight: 'fit-content',
+            paddingBottom: 'env(safe-area-inset-bottom, 16px)'
+          }}
           role="presentation"
         >
           <Box component={Link} textTransform="uppercase" href="/" onClick={() => setMenuOpen(false)}>
             <AppBar position="relative" color="primary" enableColorOnDark>
-              <Box px={2}>
-                <Typography variant="h4" fontWeight="bold">
+              <Box px={{ xs: 2, sm: 3 }} py={{ xs: 2, sm: 2.5 }}>
+                <Typography 
+                  variant="h4" 
+                  fontWeight="bold"
+                  sx={{
+                    fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2rem' },
+                    lineHeight: 1.2
+                  }}
+                >
                   PlayMoreTCG
                 </Typography>
               </Box>
             </AppBar>
           </Box>
-          <List sx={{ py: 0 }}>
+          <List sx={{ py: { xs: 1, sm: 2 }, px: { xs: 1, sm: 2 } }}>
             {user ? (
               <>
-                <ListItemButton>
-                  <ListItemIcon>
+                <ListItemButton
+                  sx={{
+                    py: { xs: 2, sm: 2.5 },
+                    px: { xs: 2, sm: 3 },
+                    borderRadius: 2,
+                    mb: 1
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: { xs: 48, sm: 56 } }}>
                     <Avatar
                       src={user.image || undefined}
                       alt={user.name || 'User'}
-                      sx={{ width: 32, height: 32 }}
+                      sx={{ width: { xs: 36, sm: 40 }, height: { xs: 36, sm: 40 } }}
                     >
                       {user.name?.charAt(0) || user.email?.charAt(0) || 'U'}
                     </Avatar>
                   </ListItemIcon>
                   <ListItemText 
-                    primary={user.name || user.email} 
-                    secondary="Signed in"
+                    primary={
+                      <Typography 
+                        variant="body1" 
+                        fontWeight={500}
+                        sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}
+                      >
+                        {user.name || user.email}
+                      </Typography>
+                    }
+                    secondary={
+                      <Typography 
+                        variant="body2" 
+                        color="text.secondary"
+                        sx={{ fontSize: { xs: '0.875rem', sm: '0.9375rem' } }}
+                      >
+                        Signed in
+                      </Typography>
+                    }
                   />
                 </ListItemButton>
-                <Divider />
-                <ListItemButton component={Link} href={Routes.BoosterPacks} onClick={() => setMenuOpen(false)} sx={{ my: 1, borderRadius: 1, backgroundColor: 'primary.main' }}>
-                  <ListItemText primary={<Typography fontWeight={700}>Browse Packs</Typography>} />
+                <Divider sx={{ my: { xs: 1, sm: 1.5 } }} />
+                <ListItemButton 
+                  component={Link} 
+                  href={Routes.BoosterPacks} 
+                  onClick={() => setMenuOpen(false)} 
+                  sx={{ 
+                    my: { xs: 1, sm: 1.5 }, 
+                    py: { xs: 2, sm: 2.5 },
+                    px: { xs: 2, sm: 3 },
+                    borderRadius: 2, 
+                    backgroundColor: 'primary.main',
+                    '&:hover': { backgroundColor: 'primary.dark' }
+                  }}
+                >
+                  <ListItemText 
+                    primary={
+                      <Typography 
+                        fontWeight={700} 
+                        color="white"
+                        sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}
+                      >
+                        Browse Packs
+                      </Typography>
+                    } 
+                  />
                 </ListItemButton>
-                <ListItemButton component={Link} href={Routes.Creator} onClick={() => setMenuOpen(false)}>
-                  <ListItemIcon>
-                    <EditIcon />
+                <ListItemButton 
+                  component={Link} 
+                  href={Routes.Creator} 
+                  onClick={() => setMenuOpen(false)}
+                  sx={{
+                    py: { xs: 1.5, sm: 2 },
+                    px: { xs: 2, sm: 3 },
+                    borderRadius: 2,
+                    mb: 0.5,
+                    '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' }
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: { xs: 48, sm: 56 } }}>
+                    <EditIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                   </ListItemIcon>
-                  <ListItemText primary="Card Editor" />
+                  <ListItemText 
+                    primary={
+                      <Typography sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}>
+                        Card Editor
+                      </Typography>
+                    } 
+                  />
                 </ListItemButton>
-                <ListItemButton component={Link} href={Routes.Gallery} onClick={() => setMenuOpen(false)}>
-                  <ListItemIcon>
-                    <CollectionsIcon />
+                <ListItemButton 
+                  component={Link} 
+                  href={Routes.Gallery} 
+                  onClick={() => setMenuOpen(false)}
+                  sx={{
+                    py: { xs: 1.5, sm: 2 },
+                    px: { xs: 2, sm: 3 },
+                    borderRadius: 2,
+                    mb: 0.5,
+                    '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' }
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: { xs: 48, sm: 56 } }}>
+                    <CollectionsIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                   </ListItemIcon>
-                    <ListItemText primary="My Collection" />
+                  <ListItemText 
+                    primary={
+                      <Typography sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}>
+                        My Collection
+                      </Typography>
+                    } 
+                  />
                 </ListItemButton>
-                <ListItemButton component={Link} href={'/marketplace'} onClick={() => setMenuOpen(false)}>
-                  <ListItemIcon>
-                    <StorefrontIcon />
+                <ListItemButton 
+                  component={Link} 
+                  href={'/marketplace'} 
+                  onClick={() => setMenuOpen(false)}
+                  sx={{
+                    py: { xs: 1.5, sm: 2 },
+                    px: { xs: 2, sm: 3 },
+                    borderRadius: 2,
+                    mb: 0.5,
+                    '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' }
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: { xs: 48, sm: 56 } }}>
+                    <StorefrontIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                   </ListItemIcon>
-                  <ListItemText primary="Marketplace" />
+                  <ListItemText 
+                    primary={
+                      <Typography sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}>
+                        Marketplace
+                      </Typography>
+                    } 
+                  />
                 </ListItemButton>
-                <ListItemButton component={Link} href={'/credits'} onClick={() => setMenuOpen(false)}>
-                  <ListItemIcon>
-                    <PaymentIcon />
+                <ListItemButton 
+                  component={Link} 
+                  href={'/credits'} 
+                  onClick={() => setMenuOpen(false)}
+                  sx={{
+                    py: { xs: 1.5, sm: 2 },
+                    px: { xs: 2, sm: 3 },
+                    borderRadius: 2,
+                    mb: 0.5,
+                    '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' }
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: { xs: 48, sm: 56 } }}>
+                    <PaymentIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                   </ListItemIcon>
-                  <ListItemText primary="Buy Credits" />
+                  <ListItemText 
+                    primary={
+                      <Typography sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}>
+                        Buy Credits
+                      </Typography>
+                    } 
+                  />
                 </ListItemButton>
-                <ListItemButton onClick={handleSignOut}>
-                  <ListItemIcon>
-                    <ExitToAppIcon />
+                <ListItemButton 
+                  onClick={handleSignOut}
+                  sx={{
+                    py: { xs: 1.5, sm: 2 },
+                    px: { xs: 2, sm: 3 },
+                    borderRadius: 2,
+                    '&:hover': { backgroundColor: 'rgba(244, 67, 54, 0.08)' }
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: { xs: 48, sm: 56 } }}>
+                    <ExitToAppIcon 
+                      sx={{ 
+                        fontSize: { xs: '1.25rem', sm: '1.5rem' },
+                        color: 'error.main'
+                      }} 
+                    />
                   </ListItemIcon>
-                  <ListItemText primary="Sign Out" />
+                  <ListItemText 
+                    primary={
+                      <Typography 
+                        sx={{ 
+                          fontSize: { xs: '1rem', sm: '1.1rem' },
+                          color: 'error.main'
+                        }}
+                      >
+                        Sign Out
+                      </Typography>
+                    } 
+                  />
                 </ListItemButton>
               </>
             ) : (
               <>
-                <ListItemButton component={Link} href={Routes.BoosterPacks} onClick={() => setMenuOpen(false)} sx={{ my: 1, borderRadius: 1, backgroundColor: 'primary.main' }}>
-                  <ListItemText primary={<Typography fontWeight={700}>Browse Packs</Typography>} />
+                <ListItemButton 
+                  component={Link} 
+                  href={Routes.BoosterPacks} 
+                  onClick={() => setMenuOpen(false)} 
+                  sx={{ 
+                    my: { xs: 1, sm: 1.5 }, 
+                    py: { xs: 2, sm: 2.5 },
+                    px: { xs: 2, sm: 3 },
+                    borderRadius: 2, 
+                    backgroundColor: 'primary.main',
+                    '&:hover': { backgroundColor: 'primary.dark' }
+                  }}
+                >
+                  <ListItemText 
+                    primary={
+                      <Typography 
+                        fontWeight={700} 
+                        color="white"
+                        sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}
+                      >
+                        Browse Packs
+                      </Typography>
+                    } 
+                  />
                 </ListItemButton>
-                <ListItemButton component={Link} href={Routes.Login} onClick={() => setMenuOpen(false)}>
-                  <ListItemIcon>
-                    <AccountCircleIcon />
+                <ListItemButton 
+                  component={Link} 
+                  href={Routes.Login} 
+                  onClick={() => setMenuOpen(false)}
+                  sx={{
+                    py: { xs: 1.5, sm: 2 },
+                    px: { xs: 2, sm: 3 },
+                    borderRadius: 2,
+                    '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' }
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: { xs: 48, sm: 56 } }}>
+                    <AccountCircleIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                   </ListItemIcon>
-                  <ListItemText primary="Sign in" />
+                  <ListItemText 
+                    primary={
+                      <Typography sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}>
+                        Sign in
+                      </Typography>
+                    } 
+                  />
                 </ListItemButton>
               </>
             )}
@@ -183,38 +377,111 @@ const SimpleMobileHeader: FC = () => {
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onOpen={() => setMenuOpen(true)}
+        PaperProps={{
+          sx: {
+            maxHeight: '90vh',
+            borderBottomLeftRadius: 16,
+            borderBottomRightRadius: 16,
+            overflow: 'hidden',
+          }
+        }}
       >
         <Box
           component="nav"
-          sx={{ width: 'auto' }}
+          sx={{ 
+            width: 'auto',
+            minHeight: 'fit-content',
+            paddingBottom: 'env(safe-area-inset-bottom, 16px)'
+          }}
           role="presentation"
           onClick={() => setMenuOpen(false)}
           onKeyDown={() => setMenuOpen(false)}
         >
           <Box component={Link} textTransform="uppercase" href="/">
             <AppBar position="relative" color="primary" enableColorOnDark>
-              <Box px={2}>
-                <Typography variant="h4" fontWeight="bold">
+              <Box px={{ xs: 2, sm: 3 }} py={{ xs: 2, sm: 2.5 }}>
+                <Typography 
+                  variant="h4" 
+                  fontWeight="bold"
+                  sx={{
+                    fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2rem' },
+                    lineHeight: 1.2
+                  }}
+                >
                   PlayMoreTCG
                 </Typography>
               </Box>
             </AppBar>
           </Box>
-          <List sx={{ py: 0 }}>
-            <ListItemButton component={Link} href={Routes.BoosterPacks} onClick={() => setMenuOpen(false)} sx={{ my: 1, borderRadius: 1, backgroundColor: 'primary.main' }}>
-              <ListItemText primary={<Typography fontWeight={700}>Browse Packs</Typography>} />
+          <List sx={{ py: { xs: 1, sm: 2 }, px: { xs: 1, sm: 2 } }}>
+            <ListItemButton 
+              component={Link} 
+              href={Routes.BoosterPacks} 
+              onClick={() => setMenuOpen(false)} 
+              sx={{ 
+                my: { xs: 1, sm: 1.5 }, 
+                py: { xs: 2, sm: 2.5 },
+                px: { xs: 2, sm: 3 },
+                borderRadius: 2, 
+                backgroundColor: 'primary.main',
+                '&:hover': { backgroundColor: 'primary.dark' }
+              }}
+            >
+              <ListItemText 
+                primary={
+                  <Typography 
+                    fontWeight={700} 
+                    color="white"
+                    sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}
+                  >
+                    Browse Packs
+                  </Typography>
+                } 
+              />
             </ListItemButton>
-            <ListItemButton component={Link} href={'/credits'} onClick={() => setMenuOpen(false)}>
-              <ListItemIcon>
-                <PaymentIcon />
+            <ListItemButton 
+              component={Link} 
+              href={'/credits'} 
+              onClick={() => setMenuOpen(false)}
+              sx={{
+                py: { xs: 1.5, sm: 2 },
+                px: { xs: 2, sm: 3 },
+                borderRadius: 2,
+                mb: 0.5,
+                '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' }
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: { xs: 48, sm: 56 } }}>
+                <PaymentIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
               </ListItemIcon>
-              <ListItemText primary="Buy Credits" />
+              <ListItemText 
+                primary={
+                  <Typography sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}>
+                    Buy Credits
+                  </Typography>
+                } 
+              />
             </ListItemButton>
-            <ListItemButton component={Link} href={Routes.Login}>
-              <ListItemIcon>
-                <AccountCircleIcon />
+            <ListItemButton 
+              component={Link} 
+              href={Routes.Login}
+              sx={{
+                py: { xs: 1.5, sm: 2 },
+                px: { xs: 2, sm: 3 },
+                borderRadius: 2,
+                '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' }
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: { xs: 48, sm: 56 } }}>
+                <AccountCircleIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
               </ListItemIcon>
-              <ListItemText primary="Sign in" />
+              <ListItemText 
+                primary={
+                  <Typography sx={{ fontSize: { xs: '1rem', sm: '1.1rem' } }}>
+                    Sign in
+                  </Typography>
+                } 
+              />
             </ListItemButton>
           </List>
         </Box>
