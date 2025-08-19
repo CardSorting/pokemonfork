@@ -115,10 +115,10 @@ export async function POST(request: NextRequest) {
     console.log(`[booster-open] Created job with id: ${job.id}`);
 
     const baseUrl = new URL('/', request.url).origin;
-    console.log(`[booster-open] 🚀 Adding job ${job.id} to memory queue system`);
+    console.log(`[booster-open] 🚀 Adding job ${job.id} to pg-boss queue system`);
     
     try {
-      // Use memory queue system
+      // Use pg-boss queue system
       const { addJobToQueue } = await import('../../../src/features/booster-queue/manager');
       
       // Determine priority (1-10, lower number = higher priority)
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
       // You could implement premium user logic here
       // if (await isPremiumUser(currentUser.id!)) priority = 3;
       
-      // Submit to memory queue
+      // Submit to pg-boss queue
       const success = await addJobToQueue({
         id: job.id,
         userId: currentUser.id!,
@@ -136,18 +136,18 @@ export async function POST(request: NextRequest) {
       });
       
       if (success) {
-        console.log(`[booster-open] ✅ Job ${job.id} submitted to memory queue (priority: ${priority})`);
+        console.log(`[booster-open] ✅ Job ${job.id} submitted to pg-boss queue (priority: ${priority})`);
         return NextResponse.json({ 
           jobId: job.id,
           priority,
-          system: 'memory-queue'
+          system: 'pg-boss'
         });
       } else {
-        console.warn(`[booster-open] ⚠️  Memory queue submission failed for job ${job.id}, trying fallback`);
-        throw new Error('Memory queue submission failed');
+        console.warn(`[booster-open] ⚠️  Pg-boss queue submission failed for job ${job.id}, trying fallback`);
+        throw new Error('Pg-boss queue submission failed');
       }
     } catch (queueErr) {
-      console.error('[booster-open] ❌ Memory queue submission failed, attempting inline processing:', queueErr);
+      console.error('[booster-open] ❌ Pg-boss queue submission failed, attempting inline processing:', queueErr);
       try {
         // Fallback to direct processing if queue fails
         const { generateCard } = await import('../../../src/features/booster-queue/processing');

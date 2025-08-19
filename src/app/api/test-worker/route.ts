@@ -1,16 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getMemoryQueue } from '../../../features/booster-queue/memory-queue';
-import { getMemoryWorkerPool } from '../../../features/booster-queue/memory-worker';
-import { addJobToQueue } from '../../../features/booster-queue/manager';
+import { addJobToQueue, getQueueStats } from '../../../features/booster-queue/manager';
+import { getWorkerStatus } from '../../../features/booster-queue/worker-manager';
+import { getPgBossQueue } from '../../../features/booster-queue/pg-boss-queue';
 
 export async function GET() {
   try {
-    const queue = getMemoryQueue();
-    const workerPool = getMemoryWorkerPool();
-    
     // Create a test job
     const testJob = {
-      id: 999,
+      id: Date.now(), // Use timestamp to avoid ID conflicts
       userId: 'test-user',
       baseUrl: 'http://localhost:3000',
       priority: 5,
@@ -18,15 +15,17 @@ export async function GET() {
       metadata: { test: true }
     };
     
-    console.log('[TestWorker] Adding test job to queue...');
+    console.log('[TestWorker] Adding test job to pg-boss queue...');
     const success = await addJobToQueue(testJob);
     
-    const queueSize = queue.getQueueSize();
-    const workerStatus = workerPool.getStatus();
+    const queue = getPgBossQueue();
+    const queueSize = await queue.getQueueSize();
+    const workerStatus = await getWorkerStatus();
     
     return NextResponse.json({
       success,
-      message: 'Test job added to queue',
+      message: 'Test job added to pg-boss queue',
+      jobId: testJob.id,
       queueSize,
       workerStatus,
       timestamp: new Date().toISOString()

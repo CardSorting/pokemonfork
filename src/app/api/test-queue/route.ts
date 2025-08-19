@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
-import { getMemoryQueue } from '../../../features/booster-queue/memory-queue';
-import { getMemoryWorkerPool } from '../../../features/booster-queue/memory-worker';
+import { getQueueStats } from '../../../features/booster-queue/manager';
+import { getWorkerStatus } from '../../../features/booster-queue/worker-manager';
+import { getPgBossQueue } from '../../../features/booster-queue/pg-boss-queue';
 
 export async function GET() {
   try {
-    const queue = getMemoryQueue();
-    const workerPool = getMemoryWorkerPool();
-    
-    const queueSize = queue.getQueueSize();
-    const queueStats = queue.getStats();
-    const workerStatus = workerPool.getStatus();
+    const queueStats = await getQueueStats();
+    const workerStatus = await getWorkerStatus();
+    const queue = getPgBossQueue();
+    const queueSize = await queue.getQueueSize();
     
     console.log(`[TestQueue] Queue size: ${queueSize}`);
     console.log(`[TestQueue] Worker status:`, workerStatus);
@@ -18,7 +17,7 @@ export async function GET() {
       queue: {
         size: queueSize,
         stats: queueStats,
-        isHealthy: queue.isHealthy()
+        isHealthy: queueStats.isHealthy
       },
       workers: workerStatus,
       timestamp: new Date().toISOString()

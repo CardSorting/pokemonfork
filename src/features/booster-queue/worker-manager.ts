@@ -1,29 +1,29 @@
 /**
  * Simplified Worker Manager
- * Uses in-memory workers for job processing
+ * Uses pg-boss workers for job processing
  */
 
-import { getMemoryWorkerPool } from './memory-worker';
+import { getPgBossWorkerPool } from './pg-boss-worker';
 
 let workerPoolStarted = false;
 
 async function startWorkerPool() {
   if (workerPoolStarted) {
-    console.log('[WorkerManager] Memory worker pool already started');
+    console.log('[WorkerManager] Pg-boss worker pool already started');
     return;
   }
 
-  console.log('[WorkerManager] 🚀 Starting memory worker pool...');
+  console.log('[WorkerManager] 🚀 Starting pg-boss worker pool...');
   
   try {
-    const workerPool = getMemoryWorkerPool();
+    const workerPool = getPgBossWorkerPool();
     console.log('[WorkerManager] Got worker pool instance');
     
     await workerPool.startAll();
     console.log('[WorkerManager] Worker pool startAll completed');
     
     workerPoolStarted = true;
-    console.log('[WorkerManager] ✅ Memory worker pool started successfully');
+    console.log('[WorkerManager] ✅ Pg-boss worker pool started successfully');
     
     // Log worker status after starting
     const status = workerPool.getStatus();
@@ -42,14 +42,14 @@ async function startWorkerPool() {
 }
 
 async function stopWorkerPool() {
-  console.log('[WorkerManager] 🛑 Stopping memory worker pool...');
+  console.log('[WorkerManager] 🛑 Stopping pg-boss worker pool...');
   
   try {
-    const workerPool = getMemoryWorkerPool();
+    const workerPool = getPgBossWorkerPool();
     await workerPool.stopAll();
     
     workerPoolStarted = false;
-    console.log('[WorkerManager] ✅ Memory worker pool stopped');
+    console.log('[WorkerManager] ✅ Pg-boss worker pool stopped');
     
   } catch (error) {
     console.error('[WorkerManager] Error stopping worker pool:', error);
@@ -89,13 +89,13 @@ export function isWorkerRunning() {
 
 export async function getWorkerStatus() {
   try {
-    const workerPool = getMemoryWorkerPool();
+    const workerPool = getPgBossWorkerPool();
     return workerPool.getStatus();
   } catch (error) {
     return { 
       isRunning: false, 
       error: error instanceof Error ? error.message : 'Unknown error',
-      note: 'Memory queue processing'
+      note: 'Pg-boss queue processing'
     };
   }
 }

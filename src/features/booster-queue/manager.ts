@@ -1,29 +1,29 @@
-import { getMemoryQueue, type Job, type QueueStats } from './memory-queue';
+import { getPgBossQueue, type Job, type QueueStats } from './pg-boss-queue';
 
 export async function addJobToQueue(job: Job): Promise<boolean> {
-  console.log(`[Manager] Adding new job ${job.id} to memory queue system.`);
+  console.log(`[Manager] Adding new job ${job.id} to pg-boss queue system.`);
   
   try {
-    const queue = getMemoryQueue();
+    const queue = getPgBossQueue();
     const success = await queue.addJob(job);
     
     if (success) {
-      console.log(`[Manager] ✅ Job ${job.id} added to memory queue.`);
+      console.log(`[Manager] ✅ Job ${job.id} added to pg-boss queue.`);
       return true;
     } else {
       console.warn(`[Manager] ⚠️  Job ${job.id} submission failed.`);
       return false;
     }
   } catch (error) {
-    console.error(`[Manager] ❌ Failed to add job ${job.id} to memory queue:`, error);
+    console.error(`[Manager] ❌ Failed to add job ${job.id} to pg-boss queue:`, error);
     return false;
   }
 }
 
 export async function getQueueStats(): Promise<QueueStats> {
   try {
-    const queue = getMemoryQueue();
-    return queue.getStats();
+    const queue = getPgBossQueue();
+    return await queue.getStats();
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error('[Manager] Failed to get queue stats:', errorMessage);
@@ -33,9 +33,9 @@ export async function getQueueStats(): Promise<QueueStats> {
       lastError: errorMessage,
       advanced_features: {
         quorum_queues: false,
-        dead_letter_exchange: false,
-        publisher_confirms: false,
-        connection_pooling: false
+        dead_letter_exchange: true,
+        publisher_confirms: true,
+        connection_pooling: true,
       }
     };
   }
@@ -43,9 +43,9 @@ export async function getQueueStats(): Promise<QueueStats> {
 
 export async function purgeQueue(): Promise<number> {
   try {
-    const queue = getMemoryQueue();
+    const queue = getPgBossQueue();
     const count = await queue.purge();
-    console.log(`[Manager] Purged ${count} messages from queue.`);
+    console.log(`[Manager] Purged messages from queue.`);
     return count;
   } catch (error) {
     console.error('[Manager] Failed to purge queue:', error);
@@ -55,7 +55,7 @@ export async function purgeQueue(): Promise<number> {
 
 export async function isQueueHealthy(): Promise<boolean> {
   try {
-    const queue = getMemoryQueue();
+    const queue = getPgBossQueue();
     return queue.isHealthy();
   } catch {
     return false;
@@ -88,4 +88,4 @@ export async function ensureQueueHealth(maxRetries = 3): Promise<boolean> {
   return false;
 }
 
-console.log('[Manager] Memory Queue Job Manager initialized.');
+console.log('[Manager] Pg-Boss Queue Job Manager initialized.');

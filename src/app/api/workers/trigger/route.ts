@@ -1,22 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMemoryQueue } from '../../../../features/booster-queue/memory-queue';
-import { getMemoryWorkerPool } from '../../../../features/booster-queue/memory-worker';
-import { addJobToQueue } from '../../../../features/booster-queue/manager';
+import { getQueueStats } from '../../../../features/booster-queue/manager';
+import { getWorkerStatus } from '../../../../features/booster-queue/worker-manager';
+import { getPgBossQueue } from '../../../../features/booster-queue/pg-boss-queue';
 
 export async function GET(request: NextRequest) {
   try {
-    const queue = getMemoryQueue();
-    const workerPool = getMemoryWorkerPool();
-    
-    const queueStats = queue.getStats();
-    const workerStatus = workerPool.getStatus();
+    const queueStats = await getQueueStats();
+    const workerStatus = await getWorkerStatus();
+    const queue = getPgBossQueue();
+    const queueSize = await queue.getQueueSize();
     
     return NextResponse.json({
       success: true,
       queue: {
-        size: queue.getQueueSize(),
+        size: queueSize,
         stats: queueStats,
-        isHealthy: queue.isHealthy()
+        isHealthy: queueStats.isHealthy
       },
       workers: workerStatus,
       timestamp: new Date().toISOString()
@@ -32,42 +31,28 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('[Workers/Trigger] Manual job processing triggered');
+    console.log('[Workers/Trigger] Manual job processing status check');
     
-    const queue = getMemoryQueue();
-    const workerPool = getMemoryWorkerPool();
-    
-    // Get current queue status
-    const queueSize = queue.getQueueSize();
-    const workerStatus = workerPool.getStatus();
+    const queueStats = await getQueueStats();
+    const workerStatus = await getWorkerStatus();
+    const queue = getPgBossQueue();
+    const queueSize = await queue.getQueueSize();
     
     console.log(`[Workers/Trigger] Queue size: ${queueSize}, Workers running: ${workerStatus.isRunning}`);
     
-    if (queueSize === 0) {
-      return NextResponse.json({
-        success: true,
-        message: 'No jobs in queue to process',
-        queueSize: 0,
-        processed: 0
-      });
-    }
-    
-    // Manually trigger processing by emitting an event
-    // This should wake up any waiting workers
-    queue.emit('job-added');
-    
     return NextResponse.json({
       success: true,
-      message: 'Job processing triggered',
+      message: 'Queue status checked - pg-boss handles processing automatically',
       queueSize,
       workersRunning: workerStatus.isRunning,
-      workerCount: workerStatus.workerCount
+      workerCount: 'workerCount' in workerStatus ? workerStatus.workerCount : 0,
+      note: 'pg-boss processes jobs automatically when workers are running'
     });
     
   } catch (error) {
     console.error('[Workers/Trigger] POST error:', error);
     return NextResponse.json({ 
-      error: 'Failed to trigger job processing',
+      error: 'Failed to check queue status',
       details: error instanceof Error ? error.message : 'Unknown error'
     }, { status: 500 });
   }
