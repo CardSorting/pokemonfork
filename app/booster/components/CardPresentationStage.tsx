@@ -71,7 +71,6 @@ type CardPresentationStageProps = {
   pack: BoosterPack;
   rarity: 'common' | 'uncommon' | 'rare';
   isNewCard?: boolean;
-  width?: number;
   aspectRatio?: string;
 };
 
@@ -80,7 +79,6 @@ const CardPresentationStage: FC<CardPresentationStageProps> = ({
   pack,
   rarity,
   isNewCard = false,
-  width = 400,
   aspectRatio = '3/4',
 }) => {
   const [showCelebration, setShowCelebration] = useState(false);
@@ -231,7 +229,7 @@ const CardPresentationStage: FC<CardPresentationStageProps> = ({
       <Box
         sx={{
           position: 'relative',
-          width: { xs: 280, sm: 350, md: width },
+          width: { xs: 280, sm: 350, md: 500, lg: 600, xl: 700 },
           maxWidth: '100%',
           aspectRatio,
           zIndex: 10,
@@ -258,7 +256,7 @@ const CardPresentationStage: FC<CardPresentationStageProps> = ({
         <CardDisplayWrapper
           card={card}
           showFrame={true}
-          width={{ xs: 280, sm: 320, md: width }}
+          width={{ xs: 280, sm: 350, md: 500, lg: 600, xl: 700 }}
           aspectRatio={aspectRatio}
         />
 

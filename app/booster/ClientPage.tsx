@@ -404,7 +404,6 @@ const BoosterClientPage: FC = () => {
                         pack={pack}
                         rarity={lastRarity || 'common'}
                         isNewCard={true}
-                        width={400}
                         aspectRatio={`${cardImgWidth}/${cardImgHeight}`}
                         key={`${lastCard?.createdCardId || 'no-card'}-${lastCard?.pokemonName || 'no-name'}`}
                       />
