@@ -523,7 +523,7 @@ export default function MarketplacePage() {
                           >
                             <CardDisplayWrapper 
                               card={listing} 
-                              width={viewMode === 'list' ? 100 : 240}
+                              width="responsive"
                             />
                           </Box>
                         </LazyCardRenderer>

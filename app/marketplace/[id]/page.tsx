@@ -190,13 +190,13 @@ export default function ListingDetailPage() {
                 {listing ? (
                   <CardDisplayWrapper 
                     card={listing} 
-                    width={320}
+                    width="constrained"
                     fallbackContent={
-                      <Skeleton variant="rectangular" width={320} height={420} sx={{ borderRadius: 1 }} />
+                      <Skeleton variant="rectangular" width="100%" height={420} sx={{ borderRadius: 1 }} />
                     }
                   />
                 ) : (
-                  <Skeleton variant="rectangular" width={320} height={420} sx={{ borderRadius: 1 }} />
+                  <Skeleton variant="rectangular" width="100%" height={420} sx={{ borderRadius: 1 }} />
                 )}
               </Box>
               {(Array.isArray(listing?.imageData?.thumbs) && listing!.imageData!.thumbs!.length > 0) && (
@@ -309,7 +309,7 @@ export default function ListingDetailPage() {
           <Grid item xs={12} md={6}>
             <Card>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#f8f9fa' }}>
-                <Skeleton variant="rectangular" width={320} height={420} sx={{ borderRadius: 1 }} />
+                <Skeleton variant="rectangular" width="100%" height={420} sx={{ borderRadius: 1 }} />
               </div>
             </Card>
           </Grid>

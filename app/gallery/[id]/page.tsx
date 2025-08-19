@@ -562,7 +562,7 @@ const CardDetailPage: FC = () => {
                           card={card} 
                           showFrame={true} 
                           disableParallax={false}
-                          width={500}
+                          width="responsive"
                         />
                       </div>
                     )}
@@ -835,6 +835,7 @@ const CardDetailPage: FC = () => {
                   card={card} 
                   showFrame={true} 
                   disableParallax={true}
+                  width="responsive"
                 />
               </div>
             )}

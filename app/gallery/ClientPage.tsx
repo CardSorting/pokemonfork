@@ -111,7 +111,7 @@ const GalleryCardComponent = ({ card, onShare }: { card: UserCard; onShare: (car
       >
         <CardDisplayWrapper 
           card={card} 
-          width={200}
+          width="responsive"
           showFrame={true}
           disableParallax={true}
         />

@@ -364,9 +364,9 @@ export default function UserProfilePage() {
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
                           <CardDisplayWrapper 
                             card={l} 
-                            width={200}
+                            width="responsive"
                             fallbackContent={
-                              <Skeleton variant="rectangular" width={200} height={280} sx={{ borderRadius: 1 }} />
+                              <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
                             }
                           />
                         </Box>
@@ -413,9 +413,9 @@ export default function UserProfilePage() {
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
                           <CardDisplayWrapper 
                             card={c} 
-                            width={200}
+                            width="responsive"
                             fallbackContent={
-                              <Skeleton variant="rectangular" width={200} height={280} sx={{ borderRadius: 1 }} />
+                              <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
                             }
                           />
                         </Box>
