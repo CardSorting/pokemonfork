@@ -1,5 +1,8 @@
 import PgBoss from 'pg-boss';
 
+// Import shared instance from worker
+import { getSharedBossInstance } from './pg-boss-worker';
+
 export type Job = {
   id: number;
   userId: string;
@@ -32,45 +35,28 @@ class PgBossQueue {
   private readonly queueName = 'booster-jobs';
 
   constructor() {
-    this.initializeBoss();
+    // Don't initialize in constructor, do it lazily
   }
 
-  private async initializeBoss(): Promise<void> {
+  private async ensureConnected(): Promise<void> {
+    if (this.boss && this.isConnected) {
+      return;
+    }
+
     try {
-      const connectionString = process.env.DATABASE_URL;
-      if (!connectionString) {
-        throw new Error('DATABASE_URL environment variable is required');
-      }
-
-      this.boss = new PgBoss({
-        connectionString,
-        schema: 'pgboss',
-        retryLimit: 3,
-        retryDelay: 60,
-        monitorStateIntervalSeconds: 60,
-      });
-
-      this.boss.on('error', (error) => {
-        console.error('[PgBossQueue] Error:', error);
-        this.lastError = error.message;
-      });
-
-      await this.boss.start();
+      this.boss = await getSharedBossInstance();
       this.isConnected = true;
       this.lastError = null;
-      console.log('[PgBossQueue] Connected successfully');
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : 'Unknown error';
-      console.error('[PgBossQueue] Failed to initialize:', error);
+      console.error('[PgBossQueue] Failed to get shared instance:', error);
       throw error;
     }
   }
 
   async addJob(job: Job): Promise<boolean> {
     try {
-      if (!this.boss || !this.isConnected) {
-        await this.initializeBoss();
-      }
+      await this.ensureConnected();
 
       const jobData = {
         ...job,
@@ -95,9 +81,7 @@ class PgBossQueue {
 
   async getNextJob(): Promise<Job | null> {
     try {
-      if (!this.boss || !this.isConnected) {
-        await this.initializeBoss();
-      }
+      await this.ensureConnected();
 
       const jobs = await this.boss!.fetch(this.queueName);
       if (!jobs || jobs.length === 0) {
@@ -114,9 +98,7 @@ class PgBossQueue {
 
   async waitForJob(timeoutMs: number = 30000): Promise<Job | null> {
     try {
-      if (!this.boss || !this.isConnected) {
-        await this.initializeBoss();
-      }
+      await this.ensureConnected();
 
       // pg-boss doesn't have a built-in wait mechanism, so we'll poll
       const startTime = Date.now();
@@ -139,9 +121,7 @@ class PgBossQueue {
 
   async completeJob(jobId: string): Promise<boolean> {
     try {
-      if (!this.boss || !this.isConnected) {
-        await this.initializeBoss();
-      }
+      await this.ensureConnected();
 
       await this.boss!.complete(this.queueName, jobId);
       return true;
@@ -154,9 +134,7 @@ class PgBossQueue {
 
   async failJob(jobId: string, errorMessage: string): Promise<boolean> {
     try {
-      if (!this.boss || !this.isConnected) {
-        await this.initializeBoss();
-      }
+      await this.ensureConnected();
 
       await this.boss!.fail(this.queueName, jobId);
       return true;
@@ -176,21 +154,10 @@ class PgBossQueue {
 
   async getStats(): Promise<QueueStats> {
     try {
-      if (!this.boss || !this.isConnected) {
-        return {
-          isHealthy: false,
-          lastError: 'Not connected',
-          advanced_features: {
-            quorum_queues: false,
-            dead_letter_exchange: true, // pg-boss has dead letter handling
-            publisher_confirms: true, // pg-boss provides delivery guarantees
-            connection_pooling: true, // pg-boss uses connection pooling
-          }
-        };
-      }
+      await this.ensureConnected();
 
       // Get queue state from pg-boss
-      const queueSize = await this.boss.getQueueSize(this.queueName);
+      const queueSize = await this.boss!.getQueueSize(this.queueName);
       
       return {
         isHealthy: this.lastError === null,
@@ -223,9 +190,7 @@ class PgBossQueue {
 
   async purge(): Promise<number> {
     try {
-      if (!this.boss || !this.isConnected) {
-        await this.initializeBoss();
-      }
+      await this.ensureConnected();
 
       // pg-boss doesn't have a direct purge method, but we can clear the queue
       await this.boss!.clearStorage();
@@ -258,10 +223,8 @@ class PgBossQueue {
 
   async getQueueSize(): Promise<number> {
     try {
-      if (!this.boss || !this.isConnected) {
-        return 0;
-      }
-      return await this.boss.getQueueSize(this.queueName);
+      await this.ensureConnected();
+      return await this.boss!.getQueueSize(this.queueName);
     } catch (error) {
       console.error('[PgBossQueue] Failed to get queue size:', error);
       return 0;

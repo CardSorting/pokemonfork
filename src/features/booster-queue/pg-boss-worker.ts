@@ -5,11 +5,62 @@ import { boosterJobs } from '../../db/schema/booster-jobs';
 import { eq } from 'drizzle-orm';
 import type { Job } from './pg-boss-queue';
 
+// Shared PgBoss instance
+let sharedBossInstance: PgBoss | null = null;
+let sharedBossPromise: Promise<PgBoss> | null = null;
+
+export async function getSharedBossInstance(): Promise<PgBoss> {
+  if (sharedBossInstance) {
+    return sharedBossInstance;
+  }
+
+  if (sharedBossPromise) {
+    return sharedBossPromise;
+  }
+
+  sharedBossPromise = initializePgBoss();
+  return sharedBossPromise;
+}
+
+async function initializePgBoss(): Promise<PgBoss> {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error('DATABASE_URL environment variable is required');
+  }
+
+  console.log('[PgBossShared] Initializing shared PgBoss instance...');
+  
+  const boss = new PgBoss({
+    connectionString,
+    schema: 'pgboss',
+    retryLimit: 3,
+    retryDelay: 60,
+    monitorStateIntervalSeconds: 60,
+  });
+
+  boss.on('error', (error) => {
+    console.error('[PgBossShared] Error:', error);
+  });
+
+  await boss.start();
+  
+  // Ensure the booster-jobs queue exists
+  console.log('[PgBossShared] Creating booster-jobs queue...');
+  await boss.createQueue('booster-jobs');
+  console.log('[PgBossShared] ✅ booster-jobs queue ready');
+  
+  sharedBossInstance = boss;
+  
+  console.log('[PgBossShared] ✅ Shared PgBoss instance initialized');
+  return boss;
+}
+
 export class PgBossWorker {
   private boss: PgBoss | null = null;
   private isRunning = false;
   private workerId: string;
   private readonly queueName = 'booster-jobs';
+  private workJobId: string | null = null;
 
   constructor(workerId: string) {
     this.workerId = workerId;
@@ -22,30 +73,16 @@ export class PgBossWorker {
     }
 
     try {
-      const connectionString = process.env.DATABASE_URL;
-      if (!connectionString) {
-        throw new Error('DATABASE_URL environment variable is required');
-      }
-
-      this.boss = new PgBoss({
-        connectionString,
-        schema: 'pgboss',
-        max: 2, // Connection pool size
-      });
-
-      this.boss.on('error', (error) => {
-        console.error(`[PgBossWorker-${this.workerId}] Error:`, error);
-      });
-
-      await this.boss.start();
+      console.log(`[PgBossWorker-${this.workerId}] Starting worker`);
+      
+      // Get shared PgBoss instance
+      this.boss = await getSharedBossInstance();
       this.isRunning = true;
 
-      console.log(`[PgBossWorker-${this.workerId}] Starting worker`);
+      // Start consuming jobs with the shared instance
+      this.workJobId = await this.boss.work(this.queueName, this.processJob.bind(this));
 
-      // Start consuming jobs
-      await this.boss.work(this.queueName, this.processJob.bind(this));
-
-      console.log(`[PgBossWorker-${this.workerId}] Worker started successfully`);
+      console.log(`[PgBossWorker-${this.workerId}] ✅ Worker started successfully with work job ID: ${this.workJobId}`);
 
     } catch (error) {
       console.error(`[PgBossWorker-${this.workerId}] Failed to start:`, error);
@@ -55,22 +92,41 @@ export class PgBossWorker {
   }
 
   async stop(): Promise<void> {
-    if (!this.isRunning || !this.boss) return;
+    if (!this.isRunning) return;
 
     console.log(`[PgBossWorker-${this.workerId}] Stopping worker`);
     this.isRunning = false;
 
     try {
-      await this.boss.stop();
-      console.log(`[PgBossWorker-${this.workerId}] Worker stopped`);
+      if (this.boss && this.workJobId) {
+        await this.boss.offWork(this.queueName);
+        console.log(`[PgBossWorker-${this.workerId}] Worker stopped`);
+      }
     } catch (error) {
       console.error(`[PgBossWorker-${this.workerId}] Error stopping worker:`, error);
     }
   }
 
-  private async processJob(pgBossJob: any): Promise<void> {
+  private async processJob(pgBossJobs: any): Promise<void> {
+    // pg-boss passes an array of jobs, we need the first one
+    const pgBossJob = Array.isArray(pgBossJobs) ? pgBossJobs[0] : pgBossJobs;
+    
+    if (!pgBossJob) {
+      console.error(`[PgBossWorker-${this.workerId}] No job received`);
+      throw new Error('No job received');
+    }
+    
+    // pgBossJob has structure: { id, name, data }
+    // Our job data is in pgBossJob.data
     const job = pgBossJob.data as Job;
-    console.log(`[PgBossWorker-${this.workerId}] Processing job ${job.id} for user ${job.userId}`);
+    
+    console.log(`[PgBossWorker-${this.workerId}] Processing pg-boss job ${pgBossJob.id}`);
+    console.log(`[PgBossWorker-${this.workerId}] Job data:`, job);
+
+    if (!job || !job.id) {
+      console.error(`[PgBossWorker-${this.workerId}] Invalid job data:`, job);
+      throw new Error('Invalid job data received');
+    }
 
     try {
       // For test jobs, just log and complete
@@ -152,18 +208,28 @@ export class PgBossWorkerPool {
 
     console.log(`[PgBossWorkerPool] Starting ${this.workerCount} workers`);
 
-    for (let i = 0; i < this.workerCount; i++) {
-      const worker = new PgBossWorker(`pg-boss-worker-${i + 1}`);
-      this.workers.push(worker);
-      await worker.start();
-    }
+    try {
+      // Initialize shared PgBoss instance first
+      await getSharedBossInstance();
+      
+      for (let i = 0; i < this.workerCount; i++) {
+        const worker = new PgBossWorker(`pg-boss-worker-${i + 1}`);
+        this.workers.push(worker);
+        await worker.start();
+      }
 
-    this.isStarted = true;
-    console.log(`[PgBossWorkerPool] ✅ All ${this.workerCount} workers started`);
+      this.isStarted = true;
+      console.log(`[PgBossWorkerPool] ✅ All ${this.workerCount} workers started`);
+    } catch (error) {
+      console.error('[PgBossWorkerPool] Failed to start workers:', error);
+      // Clean up any started workers
+      await this.stopAll();
+      throw error;
+    }
   }
 
   async stopAll(): Promise<void> {
-    if (!this.isStarted) return;
+    if (!this.isStarted && this.workers.length === 0) return;
 
     console.log(`[PgBossWorkerPool] Stopping ${this.workers.length} workers`);
 
@@ -172,6 +238,19 @@ export class PgBossWorkerPool {
 
     this.workers = [];
     this.isStarted = false;
+
+    // Stop shared PgBoss instance if no more workers
+    if (sharedBossInstance) {
+      try {
+        await sharedBossInstance.stop();
+        sharedBossInstance = null;
+        sharedBossPromise = null;
+        console.log('[PgBossWorkerPool] ✅ Shared PgBoss instance stopped');
+      } catch (error) {
+        console.error('[PgBossWorkerPool] Error stopping shared PgBoss instance:', error);
+      }
+    }
+    
     console.log('[PgBossWorkerPool] ✅ All workers stopped');
   }
 
@@ -179,7 +258,8 @@ export class PgBossWorkerPool {
     return {
       isRunning: this.isStarted,
       workerCount: this.workers.length,
-      workers: this.workers.map(worker => worker.getStatus())
+      workers: this.workers.map(worker => worker.getStatus()),
+      sharedInstanceActive: sharedBossInstance !== null
     };
   }
 
