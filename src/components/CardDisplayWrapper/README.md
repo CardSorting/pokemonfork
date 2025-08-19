@@ -13,12 +13,35 @@ The CardDisplayWrapper provides a unified way to render card previews with lazy 
 The main wrapper component that renders a card preview with proper styling and providers.
 
 ```tsx
-import { CardDisplayWrapper } from '@components/CardDisplayWrapper';
+import { CardDisplayWrapper, getResponsiveCardWidths } from '@components/CardDisplayWrapper';
 
+// Recommended: Fully responsive (default) - fits container
 <CardDisplayWrapper 
   card={cardData}
-  showFrame={true}
-  disableParallax={true}
+  width="responsive"
+/>
+
+// Responsive with max-width constraints for readability
+<CardDisplayWrapper 
+  card={cardData}
+  width="constrained"
+/>
+
+// Using preset configurations
+<CardDisplayWrapper 
+  card={cardData}
+  width={getResponsiveCardWidths.gallery} // 'constrained'
+/>
+
+// Custom responsive breakpoints
+<CardDisplayWrapper 
+  card={cardData}
+  width={{ xs: 120, sm: 150, md: 180, lg: 200 }}
+/>
+
+// Fixed width (legacy support)
+<CardDisplayWrapper 
+  card={cardData}
   width={200}
 />
 ```
@@ -27,7 +50,12 @@ import { CardDisplayWrapper } from '@components/CardDisplayWrapper';
 - `card` (CardData): The card data to render
 - `showFrame` (boolean): Whether to show the card frame (default: true)
 - `disableParallax` (boolean): Whether to disable parallax effects (default: true)
-- `width` (number): Card width in pixels (default: 200)
+- `width` (WidthOption): Card width behavior:
+  - `'responsive'` (default): Takes full width of container 
+  - `'constrained'`: Responsive with sensible max-widths
+  - `'fluid'`: Alias for responsive
+  - `number`: Fixed width in pixels
+  - `ResponsiveWidth`: Custom breakpoint object
 - `height` (number): Card height in pixels (optional, uses aspectRatio if not provided)
 - `aspectRatio` (string): Card aspect ratio (default: '747/1038')
 - `fallbackContent` (ReactNode): Custom fallback content when card state is unavailable
@@ -117,6 +145,36 @@ Normalizes card data from different API responses to a consistent format.
 import { normalizeCardData } from '@components/CardDisplayWrapper';
 
 const normalizedCard = normalizeCardData(apiResponse);
+```
+
+### getResponsiveCardWidths
+
+Provides pre-configured responsive width configurations for common use cases.
+
+```tsx
+import { getResponsiveCardWidths } from '@components/CardDisplayWrapper';
+
+// Modern responsive presets (recommended):
+// - gallery: 'constrained' (responsive with max-widths)
+// - featured: 'responsive' (full container width)
+// - list: { xs: 80, sm: 90, md: 100, lg: 110 }
+// - compact: { xs: 100, sm: 120, md: 140, lg: 160 }
+
+<CardDisplayWrapper width={getResponsiveCardWidths.gallery} />
+
+// Legacy fixed-width presets available at:
+<CardDisplayWrapper width={getResponsiveCardWidths.legacy.gallery} />
+```
+
+### createResponsiveWidth
+
+Creates responsive width objects based on a base width with consistent scaling.
+
+```tsx
+import { createResponsiveWidth } from '@components/CardDisplayWrapper';
+
+// Creates: { xs: 140, sm: 170, md: 200, lg: 220, xl: 240 }
+const responsiveWidth = createResponsiveWidth(200);
 ```
 
 ## Data Types

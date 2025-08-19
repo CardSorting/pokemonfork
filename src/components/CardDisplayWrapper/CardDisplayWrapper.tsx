@@ -15,7 +15,7 @@ export const CardDisplayWrapper = ({
   card,
   showFrame = true,
   disableParallax = true,
-  width = 200,
+  width = 'responsive',
   height,
   aspectRatio = '747/1038',
   fallbackContent,
@@ -25,16 +25,69 @@ export const CardDisplayWrapper = ({
 }: CardDisplayWrapperProps) => {
   const cardState = generateCardState(card);
 
+  const getSxStyles = () => {
+    const baseStyles = {
+      aspectRatio: height ? 'auto' : aspectRatio,
+      height,
+      position: 'relative',
+      // Ensure card doesn't overflow container on any screen size
+      minWidth: 0,
+      flexShrink: 1,
+      // Prevent horizontal overflow
+      overflow: 'hidden',
+    } as const;
+
+    // Handle different width configurations
+    if (width === 'responsive' || width === 'fluid') {
+      // Fully responsive - takes up available container space
+      return {
+        ...baseStyles,
+        width: '100%',
+        maxWidth: '100%',
+      };
+    }
+    
+    if (width === 'constrained') {
+      // Responsive but with max widths to maintain readability
+      return {
+        ...baseStyles,
+        width: '100%',
+        maxWidth: {
+          xs: 180,
+          sm: 220,
+          md: 260,
+          lg: 300,
+        },
+      };
+    }
+
+    if (typeof width === 'object') {
+      // Custom responsive object
+      return {
+        ...baseStyles,
+        width: {
+          xs: width.xs || 150,
+          sm: width.sm || 180,
+          md: width.md || 200,
+          lg: width.lg || 220,
+          xl: width.xl || 240,
+        },
+        maxWidth: '100%',
+      };
+    }
+    
+    // Fixed width (legacy support)
+    return {
+      ...baseStyles,
+      width: width,
+      maxWidth: '100%',
+    };
+  };
+
   const cardBox = (
     <Box
       className={className}
-      sx={{
-        width: typeof width === 'object' ? width : width,
-        maxWidth: typeof width === 'object' ? '100%' : width,
-        aspectRatio: height ? 'auto' : aspectRatio,
-        height,
-        position: 'relative',
-      }}
+      sx={getSxStyles()}
     >
       {cardState ? (
         <CardOptionsProvider 

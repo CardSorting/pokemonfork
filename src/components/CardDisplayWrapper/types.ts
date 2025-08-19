@@ -39,11 +39,26 @@ export interface CardData {
   soldAt?: string | null;
 }
 
+export interface ResponsiveWidth {
+  xs?: number;
+  sm?: number;
+  md?: number;
+  lg?: number;
+  xl?: number;
+}
+
+export type WidthOption = 
+  | 'responsive'    // Takes full width of container
+  | 'fluid'         // Alias for responsive
+  | 'constrained'   // Responsive with max-width constraints
+  | number          // Fixed width in pixels
+  | ResponsiveWidth; // Custom responsive breakpoints
+
 export interface CardDisplayWrapperProps {
   card: CardData;
   showFrame?: boolean;
   disableParallax?: boolean;
-  width?: number | { xs?: number; sm?: number; md?: number; lg?: number; xl?: number };
+  width?: WidthOption;
   height?: number;
   aspectRatio?: string;
   enableLazyLoading?: boolean;

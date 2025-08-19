@@ -1,4 +1,37 @@
-import { CardData } from './types';
+import { CardData, ResponsiveWidth } from './types';
+
+/**
+ * Gets responsive widths for common card display scenarios
+ * Note: For most use cases, consider using 'responsive' or 'constrained' width instead
+ */
+export const getResponsiveCardWidths = {
+  // For grid/gallery views - container-aware
+  gallery: 'constrained' as const,
+  // For list views - smaller max widths
+  list: { xs: 80, sm: 90, md: 100, lg: 110 },
+  // For featured displays - responsive with generous max widths
+  featured: 'responsive' as const,
+  // For compact displays
+  compact: { xs: 100, sm: 120, md: 140, lg: 160 },
+  // Legacy fixed width options
+  legacy: {
+    gallery: { xs: 140, sm: 160, md: 180, lg: 200 },
+    list: { xs: 80, sm: 90, md: 100, lg: 110 },
+    featured: { xs: 200, sm: 240, md: 280, lg: 320 },
+    compact: { xs: 100, sm: 120, md: 140, lg: 160 },
+  }
+} as const;
+
+/**
+ * Helper function to create responsive widths with consistent aspect ratio preservation
+ */
+export const createResponsiveWidth = (baseWidth: number): ResponsiveWidth => ({
+  xs: Math.floor(baseWidth * 0.7),
+  sm: Math.floor(baseWidth * 0.85),
+  md: baseWidth,
+  lg: Math.floor(baseWidth * 1.1),
+  xl: Math.floor(baseWidth * 1.2),
+});
 
 /**
  * Generates card state for rendering, handling both new and legacy card data formats
