@@ -50,10 +50,47 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
     [cardOptions.name]
   );
 
+  const validateCardData = useCallback(() => {
+    const errors: string[] = [];
+    
+    // Validate required fields
+    if (!cardOptions.name?.trim()) {
+      errors.push('Card name is required');
+    }
+    
+    // Validate background image is present
+    if (!cardOptions.backgroundImg?.src) {
+      errors.push('Background image is required');
+    }
+    
+    if (cardOptions.supertypeId === 1) { // Pokemon cards need HP
+      if (!cardOptions.hitpoints || cardOptions.hitpoints === '' || cardOptions.hitpoints === 0) {
+        errors.push('Hit points are required for Pokemon cards');
+      }
+    }
+    
+    // Check if at least one move is properly filled
+    const hasValidMove1 = cardOptions.move1?.name?.trim() && cardOptions.move1?.description?.trim();
+    const hasValidMove2 = cardOptions.hasMove2 && cardOptions.move2?.name?.trim() && cardOptions.move2?.description?.trim();
+    const hasValidAbility = cardOptions.hasAbility && cardOptions.ability?.name?.trim() && cardOptions.ability?.description?.trim();
+    
+    if (!hasValidMove1 && !hasValidMove2 && !hasValidAbility) {
+      errors.push('At least one move or ability must be completed (name and description required)');
+    }
+    
+    return errors;
+  }, [cardOptions]);
+
   const saveToGallery = useCallback(
     async () => {
       if (!user) {
         throw new Error('You must be logged in to save cards to your gallery');
+      }
+
+      // Validate card data before saving
+      const validationErrors = validateCardData();
+      if (validationErrors.length > 0) {
+        throw new Error(validationErrors.join('. '));
       }
 
       // Upload images to Backblaze if they exist
@@ -142,7 +179,7 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
 
       return await response.json();
     },
-    [cardOptions, user, getTypeById, uploadImageToBackblaze]
+    [cardOptions, user, getTypeById, uploadImageToBackblaze, validateCardData]
   );
 
   const handleSaveToGallery = useCallback(async () => {
@@ -178,6 +215,10 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
     setSnackOpen(false);
   }, []);
 
+  // Check if card has validation errors
+  const validationErrors = validateCardData();
+  const hasValidationErrors = validationErrors.length > 0;
+
   return (
     <>
       <LoadingButton
@@ -193,9 +234,10 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
         onClick={handleSaveToGallery}
         isLoading={isLoading}
         startIcon={<SaveIcon />}
-        disabled={!user}
+        disabled={!user || hasValidationErrors}
+        title={hasValidationErrors ? validationErrors.join('; ') : ''}
       >
-        {!user ? 'Login to Save' : 'Save to Gallery'}
+        {!user ? 'Login to Save' : hasValidationErrors ? 'Complete Required Fields' : 'Save to Gallery'}
       </LoadingButton>
 
       <Snackbar
