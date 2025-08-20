@@ -39,6 +39,14 @@ export default function AdminDashboard() {
       statusColor: 'success' as const
     },
     {
+      title: 'Listings Management',
+      description: 'Manage all marketplace listings',
+      icon: <InventoryIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
+      path: '/admin/listings',
+      status: 'Active',
+      statusColor: 'success' as const
+    },
+    {
       title: 'Analytics Dashboard',
       description: 'View platform performance metrics and insights',
       icon: <TrendingUpIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
