@@ -146,3 +146,11 @@ Booster pack opening uses pg-boss for reliable job processing:
 - Bundle analyzer available with `ANALYZE=true npm run build`
 - Card image paths pre-generated for faster rendering
 - Connection pooling enabled for database operations
+
+### URL Consistency for Cards
+Cards maintain stable URLs across ownership transfers:
+- **Canonical route**: `/gallery/[id]` (owner-independent)
+- **Legacy route**: `/u/[username]/card/[id]` (redirects to canonical)
+- Middleware automatically redirects username-based URLs with 301 status
+- All share functionality uses canonical URLs
+- Marketplace transfers preserve card accessibility

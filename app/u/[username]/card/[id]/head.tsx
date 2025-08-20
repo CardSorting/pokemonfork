@@ -28,20 +28,21 @@ export default async function Head(context: { params: Promise<{ id: string; user
     }
   } catch {}
 
-  const url = `${SITE_URL}/u/${encodeURIComponent(params.username)}/card/${params.id}`;
+  const canonicalUrl = `${SITE_URL}/gallery/${params.id}`;
+  const currentUrl = `${SITE_URL}/u/${encodeURIComponent(params.username)}/card/${params.id}`;
   const ogImage = image || thumb || `${SITE_URL}/assets/images/metaImage.png`;
   const twitterCard = 'summary_large_image';
-  const oembedUrl = `${SITE_URL}/api/oembed?url=${encodeURIComponent(url)}`;
+  const oembedUrl = `${SITE_URL}/api/oembed?url=${encodeURIComponent(canonicalUrl)}`;
 
   return (
     <>
       <title>{title}</title>
       <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
+      <link rel="canonical" href={canonicalUrl} />
       <meta property="og:type" content="article" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
+      <meta property="og:url" content={canonicalUrl} />
       <meta property="og:site_name" content="PlayMore TCG" />
       <meta property="og:image" content={ogImage} />
       {width ? <meta property="og:image:width" content={String(width)} /> : null}

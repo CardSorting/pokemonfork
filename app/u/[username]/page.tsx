@@ -409,7 +409,7 @@ export default function UserProfilePage() {
                     onLoad={() => handleCardLoad(c.id)}
                   >
                     <Card>
-                      <CardActionArea component={Link} href={`/u/${profile?.username || profile?.userId}/card/${c.id}`}>
+                      <CardActionArea component={Link} href={`/gallery/${c.id}`}>
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
                           <CardDisplayWrapper 
                             card={c} 
