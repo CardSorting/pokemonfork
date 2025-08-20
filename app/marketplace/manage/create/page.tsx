@@ -778,7 +778,7 @@ export default function CreateListingPage() {
         </Paper>
       )}
 
-      {/* Mobile Listing Flow - Bottom Sheet */}
+      {/* Enhanced Listing Flow - Full Screen */}
       <Dialog
         open={showMobileListingFlow}
         onClose={closeMobileListingFlow}
@@ -789,188 +789,492 @@ export default function CreateListingPage() {
             borderRadius: 0,
             maxHeight: '100vh',
             display: 'flex',
-            flexDirection: 'column'
+            flexDirection: 'column',
+            background: theme.palette.background.default
           }
         }}
       >
-        {/* Header */}
+        {/* Enhanced Header with Better Visual Hierarchy */}
         <Box
           sx={{
-            p: 2,
-            borderBottom: `1px solid ${theme.palette.divider}`,
-            background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
+            p: { xs: 2, sm: 3 },
+            borderBottom: `1px solid ${alpha(theme.palette.divider, 0.12)}`,
+            background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
             color: 'white',
-            position: 'relative'
+            position: 'relative',
+            boxShadow: `0 4px 20px ${alpha(theme.palette.primary.main, 0.3)}`
           }}
         >
           <Stack direction="row" alignItems="center" spacing={2}>
             <IconButton
               onClick={closeMobileListingFlow}
               disabled={mobileListingBusy}
-              sx={{ color: 'white' }}
+              sx={{ 
+                color: 'white',
+                backgroundColor: alpha(theme.palette.common.white, 0.1),
+                '&:hover': {
+                  backgroundColor: alpha(theme.palette.common.white, 0.2)
+                },
+                transition: 'all 0.2s ease-in-out'
+              }}
             >
               <CloseIcon />
             </IconButton>
             <Box sx={{ flex: 1 }}>
-              <Typography variant="h6" fontWeight={600}>
-                Set Prices for {listingSteps.length} Cards
+              <Typography 
+                variant="h5" 
+                fontWeight={700}
+                sx={{ 
+                  fontSize: { xs: '1.25rem', sm: '1.5rem' },
+                  lineHeight: 1.2,
+                  mb: 0.5
+                }}
+              >
+                Price Your Cards
               </Typography>
-              <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                Step {currentStepIndex + 1} of {listingSteps.length}
+              <Typography 
+                variant="body2" 
+                sx={{ 
+                  opacity: 0.9,
+                  fontSize: { xs: '0.875rem', sm: '1rem' },
+                  fontWeight: 500
+                }}
+              >
+                {listingSteps.length} card{listingSteps.length !== 1 ? 's' : ''} • Step {currentStepIndex + 1} of {listingSteps.length}
               </Typography>
             </Box>
           </Stack>
         </Box>
 
-        {/* Progress Bar */}
-        <Box sx={{ p: 2, pb: 1 }}>
-          <MobileStepper
-            variant="progress"
-            steps={listingSteps.length}
-            position="static"
-            activeStep={currentStepIndex}
-            sx={{ 
-              background: 'transparent',
-              '& .MuiLinearProgress-root': {
-                height: 8,
-                borderRadius: 4
-              }
-            }}
-            nextButton={null}
-            backButton={null}
-          />
+        {/* Enhanced Progress Bar */}
+        <Box sx={{ 
+          p: { xs: 2, sm: 3 }, 
+          pb: { xs: 1, sm: 2 },
+          background: theme.palette.background.paper,
+          borderBottom: `1px solid ${alpha(theme.palette.divider, 0.08)}`
+        }}>
+          <Stack spacing={1}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+              <Typography 
+                variant="body2" 
+                color="text.secondary"
+                sx={{ fontWeight: 500 }}
+              >
+                Progress
+              </Typography>
+              <Typography 
+                variant="body2" 
+                color="primary"
+                sx={{ fontWeight: 600 }}
+              >
+                {Math.round(((currentStepIndex + 1) / listingSteps.length) * 100)}%
+              </Typography>
+            </Stack>
+            <MobileStepper
+              variant="progress"
+              steps={listingSteps.length}
+              position="static"
+              activeStep={currentStepIndex}
+              sx={{ 
+                background: 'transparent',
+                '& .MuiLinearProgress-root': {
+                  height: 6,
+                  borderRadius: 3,
+                  backgroundColor: alpha(theme.palette.primary.main, 0.12)
+                },
+                '& .MuiLinearProgress-bar': {
+                  borderRadius: 3,
+                  background: `linear-gradient(90deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.light} 100%)`
+                }
+              }}
+              nextButton={null}
+              backButton={null}
+            />
+          </Stack>
         </Box>
 
-        {/* Content */}
-        <Box sx={{ flex: 1, overflow: 'auto', p: 2 }}>
+        {/* Enhanced Content with Better Visual Hierarchy */}
+        <Box sx={{ 
+          flex: 1, 
+          overflow: 'auto', 
+          p: { xs: 2, sm: 3 },
+          background: `linear-gradient(180deg, ${theme.palette.background.default} 0%, ${theme.palette.background.paper} 100%)`
+        }}>
           {listingSteps[currentStepIndex] && (
-            <Stack spacing={3}>
-              {/* Card Display */}
+            <Stack spacing={4}>
+              {/* Enhanced Card Display Section */}
               <Box
                 sx={{
                   display: 'flex',
-                  justifyContent: 'center',
+                  flexDirection: 'column',
                   alignItems: 'center',
-                  minHeight: 300,
-                  backgroundColor: alpha(theme.palette.primary.main, 0.05),
-                  borderRadius: 2,
-                  p: 2
+                  p: { xs: 2, sm: 3 },
+                  backgroundColor: theme.palette.background.paper,
+                  borderRadius: 3,
+                  boxShadow: `0 2px 12px ${alpha(theme.palette.common.black, 0.08)}`,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`
                 }}
               >
-                <CardDisplayWrapper 
-                  card={listingSteps[currentStepIndex].card} 
-                  width="constrained"
-                />
+                <Typography 
+                  variant="overline" 
+                  color="text.secondary"
+                  sx={{ 
+                    mb: 2,
+                    fontWeight: 600,
+                    letterSpacing: 1,
+                    textTransform: 'uppercase'
+                  }}
+                >
+                  Card Preview
+                </Typography>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    minHeight: { xs: 280, sm: 320 },
+                    width: '100%',
+                    backgroundColor: alpha(theme.palette.primary.main, 0.03),
+                    borderRadius: 2,
+                    p: 2,
+                    border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`
+                  }}
+                >
+                  <CardDisplayWrapper 
+                    card={listingSteps[currentStepIndex].card} 
+                    width="constrained"
+                  />
+                </Box>
               </Box>
 
-              {/* Card Info */}
-              <Stack spacing={1}>
-                <Typography variant="h6" fontWeight={600}>
-                  {listingSteps[currentStepIndex].card.name}
-                </Typography>
-                <Stack direction="row" spacing={1}>
-                  <Chip 
-                    size="small" 
-                    label={listingSteps[currentStepIndex].card.type}
-                    color="primary"
-                    variant="outlined"
-                  />
-                  <Chip 
-                    size="small" 
-                    label={listingSteps[currentStepIndex].card.rarity || 'Common'}
-                    variant="outlined"
-                  />
-                </Stack>
-              </Stack>
-
-              {/* Price Input */}
-              <Stack spacing={2}>
-                <Typography variant="subtitle1" fontWeight={500}>
-                  Set your price
-                </Typography>
-                <TextField
-                  fullWidth
-                  label="Price (USD)"
-                  type="number"
-                  value={listingSteps[currentStepIndex].price}
-                  onChange={(e) => updateStepPrice(currentStepIndex, e.target.value)}
-                  placeholder="e.g. 5.99"
-                  helperText="Set a competitive price for your card"
-                  size="medium"
-                  InputProps={{
-                    startAdornment: <AttachMoneyIcon sx={{ mr: 1, color: 'text.secondary' }} />
+              {/* Enhanced Card Info Section */}
+              <Box
+                sx={{
+                  p: { xs: 2, sm: 3 },
+                  backgroundColor: theme.palette.background.paper,
+                  borderRadius: 3,
+                  boxShadow: `0 2px 12px ${alpha(theme.palette.common.black, 0.08)}`,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`
+                }}
+              >
+                <Typography 
+                  variant="overline" 
+                  color="text.secondary"
+                  sx={{ 
+                    mb: 2,
+                    fontWeight: 600,
+                    letterSpacing: 1,
+                    textTransform: 'uppercase'
                   }}
-                  sx={{
-                    '& .MuiInputBase-root': {
-                      fontSize: '1.1rem',
-                      py: 1
-                    }
-                  }}
-                />
-              </Stack>
-
-              {/* Quick Price Suggestions */}
-              <Stack spacing={1}>
-                <Typography variant="body2" color="text.secondary">
-                  Quick price options:
+                >
+                  Card Details
                 </Typography>
-                <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-                  {['1.99', '4.99', '9.99', '19.99'].map((price) => (
-                    <Chip
-                      key={price}
-                      label={`$${price}`}
-                      onClick={() => updateStepPrice(currentStepIndex, price)}
-                      variant={listingSteps[currentStepIndex].price === price ? 'filled' : 'outlined'}
-                      color={listingSteps[currentStepIndex].price === price ? 'primary' : 'default'}
-                      sx={{ mb: 1 }}
+                <Stack spacing={2}>
+                  <Typography 
+                    variant="h5" 
+                    fontWeight={700}
+                    sx={{ 
+                      fontSize: { xs: '1.25rem', sm: '1.5rem' },
+                      lineHeight: 1.2,
+                      color: theme.palette.text.primary
+                    }}
+                  >
+                    {listingSteps[currentStepIndex].card.name}
+                  </Typography>
+                  <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
+                    <Chip 
+                      size="medium" 
+                      label={listingSteps[currentStepIndex].card.type}
+                      color="primary"
+                      variant="filled"
+                      sx={{ fontWeight: 600 }}
                     />
-                  ))}
+                    <Chip 
+                      size="medium" 
+                      label={listingSteps[currentStepIndex].card.rarity || 'Common'}
+                      variant="outlined"
+                      sx={{ fontWeight: 500 }}
+                    />
+                  </Stack>
                 </Stack>
-              </Stack>
+              </Box>
+
+              {/* Enhanced Pricing Section */}
+              <Box
+                sx={{
+                  p: { xs: 2, sm: 3 },
+                  backgroundColor: theme.palette.background.paper,
+                  borderRadius: 3,
+                  boxShadow: `0 2px 12px ${alpha(theme.palette.common.black, 0.08)}`,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`
+                }}
+              >
+                <Typography 
+                  variant="overline" 
+                  color="text.secondary"
+                  sx={{ 
+                    mb: 2,
+                    fontWeight: 600,
+                    letterSpacing: 1,
+                    textTransform: 'uppercase'
+                  }}
+                >
+                  Pricing
+                </Typography>
+                <Stack spacing={3}>
+                  <Stack spacing={2}>
+                    <Typography 
+                      variant="h6" 
+                      fontWeight={600}
+                      sx={{ color: theme.palette.text.primary }}
+                    >
+                      Set your price
+                    </Typography>
+                    <Typography 
+                      variant="body2" 
+                      color="text.secondary"
+                      sx={{ lineHeight: 1.5 }}
+                    >
+                      Choose a competitive price that reflects your card's value and rarity
+                    </Typography>
+                  </Stack>
+                  
+                  <TextField
+                    fullWidth
+                    label="Price (USD)"
+                    type="number"
+                    value={listingSteps[currentStepIndex].price}
+                    onChange={(e) => updateStepPrice(currentStepIndex, e.target.value)}
+                    placeholder="e.g. 5.99"
+                    helperText="Enter the price you want to sell this card for"
+                                         size="medium"
+                    InputProps={{
+                      startAdornment: (
+                        <Box sx={{ 
+                          display: 'flex', 
+                          alignItems: 'center', 
+                          mr: 1,
+                          color: 'text.secondary'
+                        }}>
+                          <AttachMoneyIcon />
+                        </Box>
+                      )
+                    }}
+                    sx={{
+                      '& .MuiInputBase-root': {
+                        fontSize: '1.125rem',
+                        py: 1.5,
+                        px: 2,
+                        borderRadius: 2,
+                        backgroundColor: alpha(theme.palette.primary.main, 0.02),
+                        border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
+                        '&:hover': {
+                          backgroundColor: alpha(theme.palette.primary.main, 0.04),
+                          borderColor: alpha(theme.palette.primary.main, 0.2)
+                        },
+                        '&.Mui-focused': {
+                          backgroundColor: alpha(theme.palette.primary.main, 0.06),
+                          borderColor: theme.palette.primary.main,
+                          boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.1)}`
+                        }
+                      },
+                      '& .MuiInputLabel-root': {
+                        fontWeight: 500
+                      }
+                    }}
+                  />
+                </Stack>
+              </Box>
+
+              {/* Enhanced Quick Price Suggestions */}
+              <Box
+                sx={{
+                  p: { xs: 2, sm: 3 },
+                  backgroundColor: theme.palette.background.paper,
+                  borderRadius: 3,
+                  boxShadow: `0 2px 12px ${alpha(theme.palette.common.black, 0.08)}`,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`
+                }}
+              >
+                <Typography 
+                  variant="overline" 
+                  color="text.secondary"
+                  sx={{ 
+                    mb: 2,
+                    fontWeight: 600,
+                    letterSpacing: 1,
+                    textTransform: 'uppercase'
+                  }}
+                >
+                  Quick Options
+                </Typography>
+                <Stack spacing={2}>
+                  <Typography 
+                    variant="body2" 
+                    color="text.secondary"
+                    sx={{ fontWeight: 500 }}
+                  >
+                    Popular price points:
+                  </Typography>
+                  <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
+                    {['1.99', '4.99', '9.99', '19.99'].map((price) => (
+                      <Chip
+                        key={price}
+                        label={`$${price}`}
+                        onClick={() => updateStepPrice(currentStepIndex, price)}
+                        variant={listingSteps[currentStepIndex].price === price ? 'filled' : 'outlined'}
+                        color={listingSteps[currentStepIndex].price === price ? 'primary' : 'default'}
+                        sx={{ 
+                          mb: 1,
+                          fontWeight: 600,
+                          fontSize: '0.9rem',
+                          py: 1,
+                          px: 2,
+                          cursor: 'pointer',
+                          transition: 'all 0.2s ease-in-out',
+                          '&:hover': {
+                            transform: 'translateY(-1px)',
+                            boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.2)}`
+                          }
+                        }}
+                      />
+                    ))}
+                  </Stack>
+                </Stack>
+              </Box>
             </Stack>
           )}
         </Box>
 
-        {/* Navigation */}
+        {/* Enhanced Navigation */}
         <Box
           sx={{
-            p: 2,
-            borderTop: `1px solid ${theme.palette.divider}`,
-            background: theme.palette.background.paper
+            p: { xs: 2, sm: 3 },
+            borderTop: `1px solid ${alpha(theme.palette.divider, 0.12)}`,
+            background: theme.palette.background.paper,
+            boxShadow: `0 -4px 20px ${alpha(theme.palette.common.black, 0.08)}`
           }}
         >
-          <Stack direction="row" spacing={2}>
-            <Button
-              variant="outlined"
-              onClick={goToPreviousStep}
-              disabled={currentStepIndex === 0 || mobileListingBusy}
-              startIcon={<ArrowBackIcon />}
-              sx={{ flex: 1 }}
-            >
-              Previous
-            </Button>
+          <Stack spacing={2}>
+            {/* Step Indicator */}
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+              <Typography 
+                variant="body2" 
+                color="text.secondary"
+                sx={{ fontWeight: 500 }}
+              >
+                {currentStepIndex + 1} of {listingSteps.length} cards
+              </Typography>
+              {currentStepIndex < listingSteps.length - 1 && (
+                <Typography 
+                  variant="body2" 
+                  color="primary"
+                  sx={{ fontWeight: 600 }}
+                >
+                  {listingSteps.length - currentStepIndex - 1} remaining
+                </Typography>
+              )}
+            </Stack>
             
-            {currentStepIndex < listingSteps.length - 1 ? (
+            {/* Navigation Buttons */}
+            <Stack direction="row" spacing={2}>
               <Button
-                variant="contained"
-                onClick={goToNextStep}
-                disabled={!listingSteps[currentStepIndex]?.isValid || mobileListingBusy}
-                endIcon={<ArrowForwardIcon />}
-                sx={{ flex: 1 }}
+                variant="outlined"
+                onClick={goToPreviousStep}
+                disabled={currentStepIndex === 0 || mobileListingBusy}
+                startIcon={<ArrowBackIcon />}
+                sx={{ 
+                  flex: 1,
+                  py: 1.5,
+                  borderRadius: 2,
+                  fontWeight: 600,
+                  borderWidth: 2,
+                  '&:hover': {
+                    borderWidth: 2
+                  }
+                }}
               >
-                Next
+                Previous
               </Button>
-            ) : (
-              <Button
-                variant="contained"
-                onClick={handleMobileListingCreate}
-                disabled={!listingSteps.every(step => step.isValid) || mobileListingBusy}
-                startIcon={<ShoppingCartIcon />}
-                sx={{ flex: 1 }}
-              >
-                {mobileListingBusy ? 'Creating...' : `Create ${listingSteps.length} Listings`}
-              </Button>
-            )}
+              
+              {currentStepIndex < listingSteps.length - 1 ? (
+                <Button
+                  variant="contained"
+                  onClick={goToNextStep}
+                  disabled={!listingSteps[currentStepIndex]?.isValid || mobileListingBusy}
+                  endIcon={<ArrowForwardIcon />}
+                  sx={{ 
+                    flex: 1,
+                    py: 1.5,
+                    borderRadius: 2,
+                    fontWeight: 600,
+                    background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+                    boxShadow: `0 4px 16px ${alpha(theme.palette.primary.main, 0.3)}`,
+                    '&:hover': {
+                      background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
+                      boxShadow: `0 6px 20px ${alpha(theme.palette.primary.main, 0.4)}`,
+                      transform: 'translateY(-1px)'
+                    },
+                    '&:disabled': {
+                      background: theme.palette.action.disabledBackground,
+                      boxShadow: 'none',
+                      transform: 'none'
+                    },
+                    transition: 'all 0.2s ease-in-out'
+                  }}
+                >
+                  Next
+                </Button>
+              ) : (
+                <Button
+                  variant="contained"
+                  onClick={handleMobileListingCreate}
+                  disabled={!listingSteps.every(step => step.isValid) || mobileListingBusy}
+                  startIcon={<ShoppingCartIcon />}
+                  sx={{ 
+                    flex: 1,
+                    py: 1.5,
+                    borderRadius: 2,
+                    fontWeight: 600,
+                    background: `linear-gradient(135deg, ${theme.palette.success.main} 0%, ${theme.palette.success.dark} 100%)`,
+                    boxShadow: `0 4px 16px ${alpha(theme.palette.success.main, 0.3)}`,
+                    '&:hover': {
+                      background: `linear-gradient(135deg, ${theme.palette.success.dark} 0%, ${theme.palette.success.main} 100%)`,
+                      boxShadow: `0 6px 20px ${alpha(theme.palette.success.main, 0.4)}`,
+                      transform: 'translateY(-1px)'
+                    },
+                    '&:disabled': {
+                      background: theme.palette.action.disabledBackground,
+                      boxShadow: 'none',
+                      transform: 'none'
+                    },
+                    transition: 'all 0.2s ease-in-out'
+                  }}
+                >
+                  {mobileListingBusy ? (
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <Box
+                        sx={{
+                          width: 16,
+                          height: 16,
+                          border: `2px solid ${alpha(theme.palette.common.white, 0.3)}`,
+                          borderTop: `2px solid ${theme.palette.common.white}`,
+                          borderRadius: '50%',
+                          animation: 'spin 1s linear infinite',
+                          '@keyframes spin': {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' }
+                          }
+                        }}
+                      />
+                      <span>Creating...</span>
+                    </Stack>
+                  ) : (
+                    `Create ${listingSteps.length} Listings`
+                  )}
+                </Button>
+              )}
+            </Stack>
           </Stack>
         </Box>
       </Dialog>
