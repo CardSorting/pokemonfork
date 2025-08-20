@@ -1230,7 +1230,6 @@ export default function CreateListingPage() {
                   variant="contained"
                   onClick={handleMobileListingCreate}
                   disabled={!listingSteps.every(step => step.isValid) || mobileListingBusy}
-                  startIcon={<ShoppingCartIcon />}
                   sx={{ 
                     flex: 1,
                     py: 1.5,
