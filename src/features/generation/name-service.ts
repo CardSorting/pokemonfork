@@ -205,12 +205,13 @@ Generate one unique name inspired by "${originalName}":`;
   private isValidPokemonName(name: string): boolean {
     // Basic validation for Pokemon names
     return (
+      // Starts with capital
+      (// No spaces
       typeof name === 'string' &&
       name.length >= 3 &&
       name.length <= 15 &&
       /^[a-zA-Z]+$/.test(name) && // Only letters
-      !name.includes(' ') && // No spaces
-      name.charAt(0) === name.charAt(0).toUpperCase() // Starts with capital
+      !name.includes(' ') && name.charAt(0) === name.charAt(0).toUpperCase())
     );
   }
 

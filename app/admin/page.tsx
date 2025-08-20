@@ -16,11 +16,20 @@ import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import PeopleIcon from '@mui/icons-material/People';
 import InventoryIcon from '@mui/icons-material/Inventory';
+import PrintIcon from '@mui/icons-material/Print';
 
 export default function AdminDashboard() {
   const router = useRouter();
 
   const adminSections = [
+    {
+      title: 'Print Orders',
+      description: 'Manage physical card print orders and fulfillment',
+      icon: <PrintIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
+      path: '/admin/print-orders',
+      status: 'Active',
+      statusColor: 'success' as const
+    },
     {
       title: 'Withdrawal Management',
       description: 'Review and process seller withdrawal requests',

@@ -339,6 +339,7 @@ export default function UserProfilePage() {
           >
             <Tab label="Listings" />
             <Tab label="Collection" />
+            {isOwnProfile && <Tab label="Print Orders" />}
           </Tabs>
         </Container>
       </Box>
@@ -448,9 +449,23 @@ export default function UserProfilePage() {
             )}
           </>
         )}
+
+        {/* Print Orders Tab */}
+        {activeTab === 2 && (
+          <Box>
+            <iframe
+              src={`/u/${username}/print-orders`}
+              style={{
+                width: '100%',
+                height: '80vh',
+                border: 'none',
+                borderRadius: '8px',
+              }}
+              title="Print Orders"
+            />
+          </Box>
+        )}
       </Container>
     </>
   );
 }
-
-

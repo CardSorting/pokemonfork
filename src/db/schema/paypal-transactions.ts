@@ -13,7 +13,7 @@ export const paypalTransactions = pgTable(
     amountUsd: decimal('amount_usd', { precision: 10, scale: 2 }).notNull(),
     status: varchar('status', { length: 32 }).notNull().default('pending'), // pending | completed | failed | cancelled
     paypalStatus: varchar('paypal_status', { length: 32 }), // PayPal's status
-    reason: varchar('reason', { length: 64 }).notNull(), // marketplace_purchase | booster_purchase
+    reason: varchar('reason', { length: 64 }).notNull(), // marketplace_purchase | booster_purchase | print_order
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },

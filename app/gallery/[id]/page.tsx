@@ -52,7 +52,8 @@ import {
   Info as InfoIcon,
   PhotoLibrary as PhotoLibraryIcon,
   Public as PublicIcon,
-  Lock as LockIcon
+  Lock as LockIcon,
+  Print as PrintIcon
 } from '@mui/icons-material';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -64,6 +65,7 @@ import {
   CardData 
 } from '@components/CardDisplayWrapper';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
+import PrintOrderForm from '@components/PrintOrderForm';
 
 const Transition = React.forwardRef(function Transition(
   props: any,
@@ -95,6 +97,7 @@ const CardDetailPage: FC = () => {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [showDetails, setShowDetails] = useState(true);
+  const [printOrderOpen, setPrintOrderOpen] = useState(false);
 
 
   useEffect(() => {
@@ -252,6 +255,21 @@ const CardDetailPage: FC = () => {
   }, [getCardTypeColor]);
 
   const isOwner = user?.id === card?.userId;
+
+  // Print order handlers
+  const handlePrintOrderOpen = useCallback(() => {
+    setPrintOrderOpen(true);
+  }, []);
+
+  const handlePrintOrderClose = useCallback(() => {
+    setPrintOrderOpen(false);
+  }, []);
+
+  const handlePrintOrderSuccess = useCallback((orderId: string) => {
+    setPrintOrderOpen(false);
+    // Could show success message or redirect
+    console.log('Print order created:', orderId);
+  }, []);
 
 
 
@@ -653,6 +671,16 @@ const CardDetailPage: FC = () => {
                     Share Card
                   </Button>
                   
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    size="large"
+                    startIcon={<PrintIcon />}
+                    onClick={handlePrintOrderOpen}
+                    disabled={!user}
+                  >
+                    Order Physical Print
+                  </Button>
 
                   {isOwner && (
                     <Button
@@ -862,6 +890,17 @@ const CardDetailPage: FC = () => {
           </Box>
         </DialogContent>
       </Dialog>
+
+      {/* Print Order Form */}
+      {card && (
+        <PrintOrderForm
+          open={printOrderOpen}
+          onClose={handlePrintOrderClose}
+          cardId={parseInt(cardId)}
+          cardName={card.name}
+          onSuccess={handlePrintOrderSuccess}
+        />
+      )}
     </>
   );
 };

@@ -427,7 +427,6 @@ export default function MarketplacePage() {
           </Stack>
         </Paper>
       </Stack>
-
       <Grid container spacing={{ xs: 1, sm: 2, md: 3 }}>
         {/* Sidebar Filters */}
         {(filtersOpen || !isMobile) && (
@@ -544,7 +543,7 @@ export default function MarketplacePage() {
           <Grid container spacing={{ xs: 1.5, sm: 2, md: viewMode === 'list' ? 2 : 3 }}>
             {loading ? (
               // Loading Skeletons
-              Array.from({ length: 8 }).map((_, idx) => (
+              (Array.from({ length: 8 }).map((_, idx) => (
                 <Grid 
                   item 
                   xs={6} 
@@ -578,10 +577,10 @@ export default function MarketplacePage() {
                     </CardContent>
                   </Card>
                 </Grid>
-              ))
+              )))
             ) : filteredListings(listings).length === 0 ? (
               // No Results
-              <Grid item xs={12}>
+              (<Grid item xs={12}>
                 <Paper elevation={0} sx={{ p: 6, textAlign: 'center', bgcolor: 'grey.50' }}>
                   <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
                     No cards found
@@ -595,10 +594,10 @@ export default function MarketplacePage() {
                     </Button>
                   )}
                 </Paper>
-              </Grid>
+              </Grid>)
             ) : (
               // Product Cards
-              filteredListings(listings).map((listing) => (
+              (filteredListings(listings).map((listing) => (
                 <Grid 
                   item 
                   xs={6} 
@@ -808,7 +807,7 @@ export default function MarketplacePage() {
                     </Card>
                   </Fade>
                 </Grid>
-              ))
+              )))
             )}
           </Grid>
           {/* Bottom Pagination */}

@@ -9,5 +9,6 @@ export * from './card-social';
 export * from './marketplace';
 export * from './notifications';
 export * from './paypal-transactions';
+export * from './print-orders';
 export * from './seller-balances';
 export * from './generated-cards';
