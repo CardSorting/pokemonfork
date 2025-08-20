@@ -29,13 +29,34 @@ import {
   useMediaQuery,
   Breadcrumbs,
   Link as MUILink,
-  Divider
+  Divider,
+  Stepper,
+  Step,
+  StepLabel,
+  StepContent,
+  MobileStepper,
+  Fab,
+  SpeedDial,
+  SpeedDialAction,
+  SpeedDialIcon,
+  Slide,
+  Fade,
+  useTheme,
+  alpha
 } from '@mui/material';
 import { 
   Add as AddIcon,
   List as ListIcon,
   Search as SearchIcon,
-  FilterList as FilterIcon
+  FilterList as FilterIcon,
+  Close as CloseIcon,
+  Check as CheckIcon,
+  ArrowBack as ArrowBackIcon,
+  ArrowForward as ArrowForwardIcon,
+  KeyboardArrowUp as KeyboardArrowUpIcon,
+  KeyboardArrowDown as KeyboardArrowDownIcon,
+  AttachMoney as AttachMoneyIcon,
+  ShoppingCart as ShoppingCartIcon
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { 
@@ -81,7 +102,11 @@ interface BulkListingItem {
   priceUsd: string;
 }
 
-
+interface ListingStep {
+  card: UserCard;
+  price: string;
+  isValid: boolean;
+}
 
 export default function CreateListingPage() {
   const { data: session } = useSession();
@@ -89,6 +114,7 @@ export default function CreateListingPage() {
   const isMobile = useMediaQuery('(max-width:960px)');
   const isTablet = useMediaQuery('(max-width:1200px)');
   const isSmallMobile = useMediaQuery('(max-width:480px)');
+  const theme = useTheme();
   const [cards, setCards] = useState<UserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -115,7 +141,12 @@ export default function CreateListingPage() {
   const [individualPrice, setIndividualPrice] = useState('');
   const [individualBusy, setIndividualBusy] = useState(false);
 
-
+  // Mobile listing flow states
+  const [showMobileListingFlow, setShowMobileListingFlow] = useState(false);
+  const [listingSteps, setListingSteps] = useState<ListingStep[]>([]);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [mobileListingBusy, setMobileListingBusy] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(true);
 
   const fetchCards = useCallback(async () => {
     if (!user?.id) return;
@@ -204,8 +235,6 @@ export default function CreateListingPage() {
 
   // Only show unlisted cards (available to list)
   const filteredCards = cards.filter(card => card.listingStatus === 'unlisted');
-
-
 
   const handleCardSelect = (cardId: number, selected: boolean) => {
     setSelectedCards(prev => 
@@ -300,6 +329,85 @@ export default function CreateListingPage() {
       setError(err instanceof Error ? err.message : 'Failed to create listing');
     } finally {
       setIndividualBusy(false);
+    }
+  };
+
+  // Mobile listing flow functions
+  const startMobileListingFlow = () => {
+    const selectedCardData = filteredCards.filter(card => selectedCards.includes(card.id));
+    const steps: ListingStep[] = selectedCardData.map(card => ({
+      card,
+      price: bulkPrice || '1.00',
+      isValid: !!(bulkPrice && parseFloat(bulkPrice) > 0)
+    }));
+    
+    setListingSteps(steps);
+    setCurrentStepIndex(0);
+    setShowMobileListingFlow(true);
+  };
+
+  const updateStepPrice = (stepIndex: number, price: string) => {
+    setListingSteps(prev => prev.map((step, index) => 
+      index === stepIndex 
+        ? { ...step, price, isValid: !!(price && parseFloat(price) > 0) }
+        : step
+    ));
+  };
+
+  const goToNextStep = () => {
+    if (currentStepIndex < listingSteps.length - 1) {
+      setCurrentStepIndex(prev => prev + 1);
+    }
+  };
+
+  const goToPreviousStep = () => {
+    if (currentStepIndex > 0) {
+      setCurrentStepIndex(prev => prev - 1);
+    }
+  };
+
+  const handleMobileListingCreate = async () => {
+    setMobileListingBusy(true);
+    try {
+      const promises = listingSteps.map(step => 
+        fetch('/api/marketplace', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cardId: step.card.id,
+            priceUsd: parseFloat(step.price)
+          })
+        })
+      );
+      
+      const results = await Promise.allSettled(promises);
+      const successful = results.filter(r => r.status === 'fulfilled').length;
+      
+      if (successful > 0) {
+        // Refresh cards to update listing status
+        await fetchCards();
+        setSelectedCards([]);
+        setShowMobileListingFlow(false);
+        setListingSteps([]);
+        setCurrentStepIndex(0);
+      }
+      
+      if (successful < listingSteps.length) {
+        setError(`Created ${successful} of ${listingSteps.length} listings. Some may have failed.`);
+      }
+      
+    } catch (err) {
+      setError('Failed to create listings');
+    } finally {
+      setMobileListingBusy(false);
+    }
+  };
+
+  const closeMobileListingFlow = () => {
+    if (!mobileListingBusy) {
+      setShowMobileListingFlow(false);
+      setListingSteps([]);
+      setCurrentStepIndex(0);
     }
   };
 
@@ -429,8 +537,28 @@ export default function CreateListingPage() {
                     <Stack 
                       direction={{ xs: 'column', sm: 'row' }} 
                       spacing={1}
-                      sx={{ flex: 1, alignItems: { xs: 'stretch', sm: 'center' } }}
+                      sx={{ 
+                        flex: 1, 
+                        alignItems: { xs: 'stretch', sm: 'center' },
+                        p: { xs: 2, sm: 0 },
+                        backgroundColor: { xs: alpha(theme.palette.primary.main, 0.05), sm: 'transparent' },
+                        borderRadius: { xs: 2, sm: 0 },
+                        border: { xs: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`, sm: 'none' }
+                      }}
                     >
+                      {isMobile && (
+                        <Typography 
+                          variant="body2" 
+                          color="primary" 
+                          sx={{ 
+                            textAlign: 'center',
+                            fontWeight: 600,
+                            mb: { xs: 1, sm: 0 }
+                          }}
+                        >
+                          {selectedCards.length} card{selectedCards.length !== 1 ? 's' : ''} selected
+                        </Typography>
+                      )}
                       <TextField
                         size={isSmallMobile ? 'medium' : 'small'}
                         label="Bulk Price ($)"
@@ -442,19 +570,35 @@ export default function CreateListingPage() {
                           minWidth: { sm: 120 }
                         }}
                       />
-                      <Button
-                        variant="contained"
-                        startIcon={!isSmallMobile && <AddIcon />}
-                        onClick={openBulkDialog}
-                        disabled={!bulkPrice || parseFloat(bulkPrice) <= 0}
-                        size={isSmallMobile ? 'medium' : 'small'}
-                        sx={{ 
-                          minWidth: { xs: '100%', sm: 160 },
-                          py: { xs: 1, sm: 0.75 }
-                        }}
-                      >
-                        {isSmallMobile ? `Bulk List (${selectedCards.length})` : `Bulk List (${selectedCards.length})`}
-                      </Button>
+                      {isMobile ? (
+                        <Button
+                          variant="contained"
+                          startIcon={<AddIcon />}
+                          onClick={startMobileListingFlow}
+                          disabled={!bulkPrice || parseFloat(bulkPrice) <= 0}
+                          size="medium"
+                          sx={{ 
+                            minWidth: '100%',
+                            py: 1
+                          }}
+                        >
+                          List {selectedCards.length} Cards
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="contained"
+                          startIcon={<AddIcon />}
+                          onClick={openBulkDialog}
+                          disabled={!bulkPrice || parseFloat(bulkPrice) <= 0}
+                          size="small"
+                          sx={{ 
+                            minWidth: { sm: 160 },
+                            py: { sm: 0.75 }
+                          }}
+                        >
+                          Bulk List ({selectedCards.length})
+                        </Button>
+                      )}
                     </Stack>
                   )}
                 </Stack>
@@ -463,6 +607,37 @@ export default function CreateListingPage() {
           </Stack>
         </CardContent>
       </Card>
+
+      {/* Instructions Banner - Mobile Only */}
+      {isMobile && showInstructions && (
+        <Alert 
+          severity="info" 
+          sx={{ mb: { xs: 2, md: 3 } }} 
+          onClose={() => setShowInstructions(false)}
+          action={
+            <Button 
+              color="inherit" 
+              size="small" 
+              onClick={() => setShowInstructions(false)}
+            >
+              Got it
+            </Button>
+          }
+        >
+          <Typography variant="body2" sx={{ mb: 1 }}>
+            <strong>How to create listings:</strong>
+          </Typography>
+          <Typography variant="body2" component="div">
+            1. Select cards using the checkboxes
+            <br />
+            2. Set a bulk price or individual prices
+            <br />
+            3. Tap "List Cards" to start the pricing flow
+            <br />
+            4. Review each card and set final prices
+          </Typography>
+        </Alert>
+      )}
 
       {/* Error Display */}
       {error && (
@@ -702,109 +877,307 @@ export default function CreateListingPage() {
         </Paper>
       )}
 
-      {/* Bulk Listing Dialog */}
-      <Dialog 
-        open={showBulkDialog} 
-        onClose={() => !bulkBusy && setShowBulkDialog(false)} 
-        maxWidth="md" 
-        fullWidth
-        fullScreen={isMobile}
+      {/* Mobile Listing Flow - Bottom Sheet */}
+      <Dialog
+        open={showMobileListingFlow}
+        onClose={closeMobileListingFlow}
+        fullScreen={true}
         PaperProps={{
           sx: {
-            margin: { xs: 0, sm: 2 },
-            maxHeight: { xs: '100vh', sm: 'calc(100vh - 64px)' }
+            margin: 0,
+            borderRadius: 0,
+            maxHeight: '100vh',
+            display: 'flex',
+            flexDirection: 'column'
           }
         }}
       >
-        <DialogTitle sx={{ 
-          pb: { xs: 1, sm: 2 },
-          fontSize: { xs: '1.1rem', sm: '1.25rem' }
-        }}>
-          Create Bulk Listings
-        </DialogTitle>
-        <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
-          <Typography 
-            variant="body2" 
+        {/* Header */}
+        <Box
+          sx={{
+            p: 2,
+            borderBottom: `1px solid ${theme.palette.divider}`,
+            background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
+            color: 'white',
+            position: 'relative'
+          }}
+        >
+          <Stack direction="row" alignItems="center" spacing={2}>
+            <IconButton
+              onClick={closeMobileListingFlow}
+              disabled={mobileListingBusy}
+              sx={{ color: 'white' }}
+            >
+              <CloseIcon />
+            </IconButton>
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="h6" fontWeight={600}>
+                Set Prices for {listingSteps.length} Cards
+              </Typography>
+              <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                Step {currentStepIndex + 1} of {listingSteps.length}
+              </Typography>
+            </Box>
+          </Stack>
+        </Box>
+
+        {/* Progress Bar */}
+        <Box sx={{ p: 2, pb: 1 }}>
+          <MobileStepper
+            variant="progress"
+            steps={listingSteps.length}
+            position="static"
+            activeStep={currentStepIndex}
             sx={{ 
-              mb: 2,
-              fontSize: { xs: '0.9rem', sm: '0.875rem' }
+              background: 'transparent',
+              '& .MuiLinearProgress-root': {
+                height: 8,
+                borderRadius: 4
+              }
             }}
-          >
-            Review and adjust prices for {bulkListings.length} cards:
-          </Typography>
-          
-          <Stack 
-            spacing={{ xs: 1.5, sm: 2 }} 
-            sx={{ 
-              maxHeight: { xs: 'calc(100vh - 200px)', sm: 400 }, 
-              overflow: 'auto' 
-            }}
-          >
-            {bulkListings.map((item, index) => (
-              <Stack 
-                key={item.cardId} 
-                direction={{ xs: 'column', sm: 'row' }} 
-                alignItems={{ xs: 'stretch', sm: 'center' }} 
-                spacing={{ xs: 1, sm: 2 }}
-                sx={{ 
-                  p: { xs: 1, sm: 0 },
-                  border: { xs: 1, sm: 0 },
-                  borderColor: { xs: 'divider', sm: 'transparent' },
-                  borderRadius: { xs: 1, sm: 0 }
+            nextButton={null}
+            backButton={null}
+          />
+        </Box>
+
+        {/* Content */}
+        <Box sx={{ flex: 1, overflow: 'auto', p: 2 }}>
+          {listingSteps[currentStepIndex] && (
+            <Stack spacing={3}>
+              {/* Card Display */}
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  minHeight: 300,
+                  backgroundColor: alpha(theme.palette.primary.main, 0.05),
+                  borderRadius: 2,
+                  p: 2
                 }}
               >
-                <Typography 
-                  variant="body2" 
-                  sx={{ 
-                    flexGrow: 1,
-                    fontSize: { xs: '0.9rem', sm: '0.875rem' },
-                    fontWeight: { xs: 500, sm: 400 }
-                  }}
-                >
-                  {item.cardName}
+                <CardDisplayWrapper 
+                  card={listingSteps[currentStepIndex].card} 
+                  width="constrained"
+                />
+              </Box>
+
+              {/* Card Info */}
+              <Stack spacing={1}>
+                <Typography variant="h6" fontWeight={600}>
+                  {listingSteps[currentStepIndex].card.name}
+                </Typography>
+                <Stack direction="row" spacing={1}>
+                  <Chip 
+                    size="small" 
+                    label={listingSteps[currentStepIndex].card.type}
+                    color="primary"
+                    variant="outlined"
+                  />
+                  <Chip 
+                    size="small" 
+                    label={listingSteps[currentStepIndex].card.rarity || 'Common'}
+                    variant="outlined"
+                  />
+                </Stack>
+              </Stack>
+
+              {/* Price Input */}
+              <Stack spacing={2}>
+                <Typography variant="subtitle1" fontWeight={500}>
+                  Set your price
                 </Typography>
                 <TextField
-                  size={isSmallMobile ? 'medium' : 'small'}
-                  label="Price ($)"
+                  fullWidth
+                  label="Price (USD)"
                   type="number"
-                  value={item.priceUsd}
-                  onChange={(e) => {
-                    setBulkListings(prev => prev.map((listing, i) => 
-                      i === index ? { ...listing, priceUsd: e.target.value } : listing
-                    ));
+                  value={listingSteps[currentStepIndex].price}
+                  onChange={(e) => updateStepPrice(currentStepIndex, e.target.value)}
+                  placeholder="e.g. 5.99"
+                  helperText="Set a competitive price for your card"
+                  size="medium"
+                  InputProps={{
+                    startAdornment: <AttachMoneyIcon sx={{ mr: 1, color: 'text.secondary' }} />
                   }}
-                  sx={{ width: { xs: '100%', sm: 120 } }}
+                  sx={{
+                    '& .MuiInputBase-root': {
+                      fontSize: '1.1rem',
+                      py: 1
+                    }
+                  }}
                 />
               </Stack>
-            ))}
+
+              {/* Quick Price Suggestions */}
+              <Stack spacing={1}>
+                <Typography variant="body2" color="text.secondary">
+                  Quick price options:
+                </Typography>
+                <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
+                  {['1.99', '4.99', '9.99', '19.99'].map((price) => (
+                    <Chip
+                      key={price}
+                      label={`$${price}`}
+                      onClick={() => updateStepPrice(currentStepIndex, price)}
+                      variant={listingSteps[currentStepIndex].price === price ? 'filled' : 'outlined'}
+                      color={listingSteps[currentStepIndex].price === price ? 'primary' : 'default'}
+                      sx={{ mb: 1 }}
+                    />
+                  ))}
+                </Stack>
+              </Stack>
+            </Stack>
+          )}
+        </Box>
+
+        {/* Navigation */}
+        <Box
+          sx={{
+            p: 2,
+            borderTop: `1px solid ${theme.palette.divider}`,
+            background: theme.palette.background.paper
+          }}
+        >
+          <Stack direction="row" spacing={2}>
+            <Button
+              variant="outlined"
+              onClick={goToPreviousStep}
+              disabled={currentStepIndex === 0 || mobileListingBusy}
+              startIcon={<ArrowBackIcon />}
+              sx={{ flex: 1 }}
+            >
+              Previous
+            </Button>
+            
+            {currentStepIndex < listingSteps.length - 1 ? (
+              <Button
+                variant="contained"
+                onClick={goToNextStep}
+                disabled={!listingSteps[currentStepIndex]?.isValid || mobileListingBusy}
+                endIcon={<ArrowForwardIcon />}
+                sx={{ flex: 1 }}
+              >
+                Next
+              </Button>
+            ) : (
+              <Button
+                variant="contained"
+                onClick={handleMobileListingCreate}
+                disabled={!listingSteps.every(step => step.isValid) || mobileListingBusy}
+                startIcon={<ShoppingCartIcon />}
+                sx={{ flex: 1 }}
+              >
+                {mobileListingBusy ? 'Creating...' : `Create ${listingSteps.length} Listings`}
+              </Button>
+            )}
           </Stack>
-        </DialogContent>
-        <DialogActions sx={{ 
-          px: { xs: 2, sm: 3 },
-          py: { xs: 2, sm: 1 },
-          flexDirection: { xs: 'column', sm: 'row' },
-          gap: { xs: 1, sm: 0 }
-        }}>
-          <Button 
-            onClick={() => setShowBulkDialog(false)} 
-            disabled={bulkBusy}
-            fullWidth={isMobile}
-            size={isSmallMobile ? 'medium' : 'small'}
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleBulkCreate}
-            variant="contained"
-            disabled={bulkBusy || bulkListings.some(item => !item.priceUsd || parseFloat(item.priceUsd) <= 0)}
-            fullWidth={isMobile}
-            size={isSmallMobile ? 'medium' : 'small'}
-            sx={{ ml: { xs: 0, sm: 1 } }}
-          >
-            {bulkBusy ? 'Creating...' : `Create ${bulkListings.length} Listings`}
-          </Button>
-        </DialogActions>
+        </Box>
       </Dialog>
+
+      {/* Bulk Listing Dialog - Desktop Only */}
+      {!isMobile && (
+        <Dialog 
+          open={showBulkDialog} 
+          onClose={() => !bulkBusy && setShowBulkDialog(false)} 
+          maxWidth="md" 
+          fullWidth
+          PaperProps={{
+            sx: {
+              margin: { xs: 0, sm: 2 },
+              maxHeight: { xs: '100vh', sm: 'calc(100vh - 64px)' }
+            }
+          }}
+        >
+          <DialogTitle sx={{ 
+            pb: { xs: 1, sm: 2 },
+            fontSize: { xs: '1.1rem', sm: '1.25rem' }
+          }}>
+            Create Bulk Listings
+          </DialogTitle>
+          <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 2,
+                fontSize: { xs: '0.9rem', sm: '0.875rem' }
+              }}
+            >
+              Review and adjust prices for {bulkListings.length} cards:
+            </Typography>
+            
+            <Stack 
+              spacing={{ xs: 1.5, sm: 2 }} 
+              sx={{ 
+                maxHeight: { xs: 'calc(100vh - 200px)', sm: 400 }, 
+                overflow: 'auto' 
+              }}
+            >
+              {bulkListings.map((item, index) => (
+                <Stack 
+                  key={item.cardId} 
+                  direction={{ xs: 'column', sm: 'row' }} 
+                  alignItems={{ xs: 'stretch', sm: 'center' }} 
+                  spacing={{ xs: 1, sm: 2 }}
+                  sx={{ 
+                    p: { xs: 1, sm: 0 },
+                    border: { xs: 1, sm: 0 },
+                    borderColor: { xs: 'divider', sm: 'transparent' },
+                    borderRadius: { xs: 1, sm: 0 }
+                  }}
+                >
+                  <Typography 
+                    variant="body2" 
+                    sx={{ 
+                      flexGrow: 1,
+                      fontSize: { xs: '0.9rem', sm: '0.875rem' },
+                      fontWeight: { xs: 500, sm: 400 }
+                    }}
+                  >
+                    {item.cardName}
+                  </Typography>
+                  <TextField
+                    size={isSmallMobile ? 'medium' : 'small'}
+                    label="Price ($)"
+                    type="number"
+                    value={item.priceUsd}
+                    onChange={(e) => {
+                      setBulkListings(prev => prev.map((listing, i) => 
+                        i === index ? { ...listing, priceUsd: e.target.value } : listing
+                      ));
+                    }}
+                    sx={{ width: { xs: '100%', sm: 120 } }}
+                  />
+                </Stack>
+              ))}
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ 
+            px: { xs: 2, sm: 3 },
+            py: { xs: 2, sm: 1 },
+            flexDirection: { xs: 'column', sm: 'row' },
+            gap: { xs: 1, sm: 0 }
+          }}>
+            <Button 
+              onClick={() => setShowBulkDialog(false)} 
+              disabled={bulkBusy}
+              fullWidth={isMobile}
+              size={isSmallMobile ? 'medium' : 'small'}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleBulkCreate}
+              variant="contained"
+              disabled={bulkBusy || bulkListings.some(item => !item.priceUsd || parseFloat(item.priceUsd) <= 0)}
+              fullWidth={isMobile}
+              size={isSmallMobile ? 'medium' : 'small'}
+              sx={{ ml: { xs: 0, sm: 1 } }}
+            >
+              {bulkBusy ? 'Creating...' : `Create ${bulkListings.length} Listings`}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
 
       {/* Individual Listing Dialog */}
       <Dialog 
