@@ -4,6 +4,7 @@ import { db } from '../../../src/db';
 import { animationJobs } from '../../../src/db/schema/animation-jobs';
 import { auth } from '../../../auth';
 import { eq } from 'drizzle-orm';
+import { CreditService } from '../../../src/services/credit-service';
 
 interface CardData {
   name: string;
@@ -34,6 +35,32 @@ export async function POST(request: NextRequest) {
     }
 
     console.log(`[AnimateAPI] Creating animation job for card ${cardId} by user ${session.user.id}`);
+
+    // Check if user has enough credits (4 credits required for animation)
+    const hasEnoughCredits = await CreditService.hasEnoughCredits(session.user.id, 4);
+    if (!hasEnoughCredits) {
+      return NextResponse.json(
+        { error: 'Insufficient credits. 4 credits are required for animation generation.' },
+        { status: 402 }
+      );
+    }
+
+    // Deduct 4 credits for animation generation
+    const creditResult = await CreditService.deductCredits({
+      userId: session.user.id,
+      amount: 4,
+      reason: 'card_animation',
+      metadata: { cardId: parseInt(cardId) }
+    });
+
+    if (!creditResult.success) {
+      return NextResponse.json(
+        { error: creditResult.error || 'Failed to deduct credits' },
+        { status: 402 }
+      );
+    }
+
+    console.log(`[AnimateAPI] Deducted 4 credits from user ${session.user.id}, new balance: ${creditResult.newBalance}`);
 
     // Create animation job record in database
     const [animationJobRecord] = await db.insert(animationJobs).values({
@@ -67,6 +94,16 @@ export async function POST(request: NextRequest) {
           updatedAt: new Date()
         })
         .where(eq(animationJobs.id, animationJobRecord.id));
+
+      // Refund the credits since the job failed to queue
+      if (creditResult.transactionId) {
+        await CreditService.refundTransaction(
+          session.user.id, 
+          creditResult.transactionId, 
+          'animation_job_queue_failed'
+        );
+        console.log(`[AnimateAPI] Refunded 4 credits to user ${session.user.id} due to queue failure`);
+      }
 
       return NextResponse.json(
         { error: 'Failed to queue animation job' },
