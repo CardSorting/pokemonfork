@@ -82,6 +82,10 @@ interface UserCard extends CardData {
   createdAt: string;
   updatedAt?: string;
   userId?: string;
+  animationUrl?: string;
+  animationKey?: string;
+  animationPrompt?: string;
+  animatedAt?: string;
 }
 
 const CardDetailPage: FC = () => {
@@ -131,7 +135,11 @@ const CardDetailPage: FC = () => {
           totalInSet: data.data.totalInSet,
           createdAt: data.data.createdAt,
           updatedAt: data.data.updatedAt,
-          userId: data.data.userId
+          userId: data.data.userId,
+          animationUrl: data.data.animationUrl,
+          animationKey: data.data.animationKey,
+          animationPrompt: data.data.animationPrompt,
+          animatedAt: data.data.animatedAt
         };
         
         setCard(normalizedCard);
@@ -730,8 +738,8 @@ const CardDetailPage: FC = () => {
                     variant="outlined"
                     size="large"
                     startIcon={animating ? <CircularProgress size={20} /> : <PlayArrowIcon />}
-                    onClick={handleAnimate}
-                    disabled={animating || !getPrimaryImageUrl()}
+                    onClick={card.animationUrl ? () => window.open(card.animationUrl, '_blank') : handleAnimate}
+                    disabled={animating || (!card.animationUrl && !getPrimaryImageUrl())}
                     sx={{
                       borderColor: getCardTypeColor(card.type),
                       color: getCardTypeColor(card.type),
@@ -741,7 +749,7 @@ const CardDetailPage: FC = () => {
                       }
                     }}
                   >
-                    {animating ? 'Animating...' : 'Animate'}
+                    {animating ? 'Animating...' : card.animationUrl ? 'View Animation' : 'Animate'}
                   </Button>
 
                   {isOwner && (

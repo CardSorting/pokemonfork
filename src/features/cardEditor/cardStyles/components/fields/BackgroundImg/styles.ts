@@ -1,4 +1,5 @@
 import CroppedImg from '@components/CroppedImg';
+import CroppedVideo from '@components/CroppedVideo';
 import { styled } from '@css';
 
 export const Wrapper = styled('div')`
@@ -18,5 +19,9 @@ export const Wrapper = styled('div')`
 `;
 
 export const StyledCroppedImg = styled(CroppedImg)`
+  border-radius: 30px;
+`;
+
+export const StyledCroppedVideo = styled(CroppedVideo)`
   border-radius: 30px;
 `;

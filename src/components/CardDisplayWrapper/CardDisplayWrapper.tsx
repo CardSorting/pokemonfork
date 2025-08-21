@@ -3,6 +3,7 @@
 import { Box } from '@mui/material';
 import { CardOptionsProvider } from '@cardEditor/cardOptions';
 import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
+import { AnimationProvider } from '@cardEditor/cardStyles/contexts/AnimationContext';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { CardDisplayWrapperProps } from './types';
 import { generateCardState } from './utils';
@@ -24,6 +25,13 @@ export const CardDisplayWrapper = ({
   children
 }: CardDisplayWrapperProps) => {
   const cardState = generateCardState(card);
+  
+  const animationData = {
+    animationUrl: card.animationUrl,
+    animationKey: card.animationKey,
+    animationPrompt: card.animationPrompt,
+    animatedAt: card.animatedAt,
+  };
 
   const getSxStyles = () => {
     const baseStyles = {
@@ -95,10 +103,12 @@ export const CardDisplayWrapper = ({
           initialState={cardState}
         >
           <CardStylesProvider>
-            <CardDisplay 
-              showFrame={showFrame} 
-              disableParallax={disableParallax} 
-            />
+            <AnimationProvider animationData={animationData}>
+              <CardDisplay 
+                showFrame={showFrame} 
+                disableParallax={disableParallax} 
+              />
+            </AnimationProvider>
           </CardStylesProvider>
         </CardOptionsProvider>
       ) : (

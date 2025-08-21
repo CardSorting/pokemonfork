@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import Replicate from 'replicate';
 import { backblazeStorage } from '@utils/storage/backblaze';
+import { cardQueries } from '../../../src/db/queries';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 const replicate = new Replicate({
@@ -95,6 +96,21 @@ export async function POST(request: NextRequest) {
         }
       );
       console.log('Video uploaded to Backblaze:', uploadResult);
+
+      // Save video data to database
+      console.log('Updating card with animation data...');
+      try {
+        await cardQueries.update(parseInt(cardId), {
+          animationUrl: uploadResult.url,
+          animationKey: uploadResult.key,
+          animationPrompt: animationPrompt,
+          animatedAt: new Date(),
+        });
+        console.log('Card updated with animation data');
+      } catch (dbError) {
+        console.error('Failed to update card in database:', dbError);
+        // Continue anyway - we still have the video uploaded
+      }
     } catch (uploadError) {
       console.error('Failed to upload to Backblaze:', uploadError);
       // Return the Replicate URL as fallback

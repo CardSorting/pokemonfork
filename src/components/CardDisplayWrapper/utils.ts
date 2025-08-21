@@ -55,7 +55,12 @@ export const generateCardState = (card: CardData) => {
     dexStats: card.dexStats,
     dexEntry: card.dexEntry,
     ability: card.ability,
-    moves: card.moves
+    moves: card.moves,
+    // Animation fields
+    animationUrl: card.animationUrl,
+    animationKey: card.animationKey,
+    animationPrompt: card.animationPrompt,
+    animatedAt: card.animatedAt
   };
 
   if (normalizedCard.cardEditorState) {
@@ -188,6 +193,11 @@ export const normalizeCardData = (rawCard: any): CardData => {
     ability: rawCard.ability,
     moves: rawCard.moves,
     createdAt: rawCard.createdAt,
+    // Animation fields
+    animationUrl: rawCard.animationUrl,
+    animationKey: rawCard.animationKey,
+    animationPrompt: rawCard.animationPrompt,
+    animatedAt: rawCard.animatedAt,
     // Keep original field names for compatibility
     cardName: rawCard.cardName,
     cardType: rawCard.cardType,

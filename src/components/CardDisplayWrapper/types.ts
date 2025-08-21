@@ -22,6 +22,11 @@ export interface CardData {
   ability?: any;
   moves?: any;
   createdAt?: string;
+  // Animation fields
+  animationUrl?: string;
+  animationKey?: string;
+  animationPrompt?: string;
+  animatedAt?: string;
   // Additional fields that might come from different APIs
   cardName?: string;
   cardType?: string;
