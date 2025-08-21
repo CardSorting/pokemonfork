@@ -4,6 +4,7 @@ import { db } from '../../db';
 import { boosterJobs } from '../../db/schema/booster-jobs';
 import { eq } from 'drizzle-orm';
 import type { Job } from './pg-boss-queue';
+import { CustomBoosterService } from '@services/CustomBoosterService';
 
 // Shared PgBoss instance
 let sharedBossInstance: PgBoss | null = null;
@@ -137,7 +138,17 @@ export class PgBossWorker {
         return;
       }
 
-      // Update job status to processing
+      // Handle custom booster pack jobs differently
+      if (job.type === 'custom_booster_pack') {
+        console.log(`[PgBossWorker-${this.workerId}] Processing custom booster pack job ${job.id}`);
+        
+        const result = await CustomBoosterService.processCustomPackOpening(job);
+        
+        console.log(`[PgBossWorker-${this.workerId}] ✅ Custom booster pack job ${job.id} completed with ${result.length} pack(s) opened`);
+        return;
+      }
+
+      // Update job status to processing for standard booster jobs
       await db.update(boosterJobs)
         .set({
           status: 'processing',
@@ -146,7 +157,7 @@ export class PgBossWorker {
         })
         .where(eq(boosterJobs.id, job.id));
 
-      // Process the job
+      // Process the standard booster job
       const result = await generateCard(job.id, job.userId, job.baseUrl);
 
       // Update job status to completed

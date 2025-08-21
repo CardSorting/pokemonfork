@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Container, Grid, Card, CardContent, Typography, Button, Stack, Chip, TextField, MenuItem, Skeleton, Divider, ToggleButtonGroup, ToggleButton, Dialog, DialogTitle, DialogContent, DialogActions, Box, Avatar, Tooltip, Pagination, Drawer, useMediaQuery, CardActionArea, Breadcrumbs, Link as MUILink, Paper, IconButton, Badge, Fade, Zoom } from '@mui/material';
+import { Container, Grid, Card, CardContent, Typography, Button, Stack, Chip, TextField, MenuItem, Skeleton, Divider, ToggleButtonGroup, ToggleButton, Dialog, DialogTitle, DialogContent, DialogActions, Box, Avatar, Tooltip, Pagination, Drawer, useMediaQuery, CardActionArea, Breadcrumbs, Link as MUILink, Paper, IconButton, Badge, Fade, Zoom, Tabs, Tab } from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -14,6 +14,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
 import { useSession } from 'next-auth/react';
 import { 
   CardDisplayWrapper, 
@@ -31,6 +32,21 @@ interface Listing extends CardData {
   sellerUserId: string;
   sellerUsername?: string;
   createdAt: string;
+}
+
+interface BoosterPackListing {
+  id: number;
+  packId: number;
+  name: string;
+  description?: string;
+  packSize: number;
+  packsAvailable: number;
+  priceCredits: number;
+  priceUsd: string;
+  sellerUserId: string;
+  sellerUsername?: string;
+  createdAt: string;
+  previewCards?: CardData[];
 }
 
 function FilterContent({ 
@@ -185,8 +201,17 @@ export default function MarketplacePage() {
   const isMobile = useMediaQuery('(max-width:960px)');
   const isTablet = useMediaQuery('(max-width:1200px)');
   const isSmallMobile = useMediaQuery('(max-width:480px)');
+  
+  // Tab state
+  const [currentTab, setCurrentTab] = useState<'cards' | 'packs'>('cards');
+  
+  // Card listings state
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  // Booster pack listings state
+  const [boosterPacks, setBoosterPacks] = useState<BoosterPackListing[]>([]);
+  const [packsLoading, setPacksLoading] = useState(false);
   
   // Use the new card loading hook
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
@@ -285,10 +310,43 @@ export default function MarketplacePage() {
     return () => { active = false; };
   }, [search, sort, page, debouncedMin, debouncedMax]);
 
+  // Fetch booster packs
+  useEffect(() => {
+    if (currentTab !== 'packs') return;
+    
+    let active = true;
+    async function loadPacks() {
+      setPacksLoading(true);
+      try {
+        const params = new URLSearchParams({ limit: '30', offset: String((page - 1) * 30) });
+        if (search.trim()) params.set('search', search.trim());
+        if (sort) params.set('sort', sort);
+        
+        const res = await fetch(`/api/marketplace/booster-packs?${params.toString()}`);
+        if (!res.ok) {
+          console.error('Booster packs API error:', res.status, res.statusText);
+          return;
+        }
+        const data = await res.json();
+        if (!active) return;
+        
+        setBoosterPacks(Array.isArray(data?.data) ? data.data : []);
+        setTotal(Number(data?.total || 0));
+      } catch (error) {
+        console.error('Error fetching booster packs:', error);
+        if (active) setBoosterPacks([]);
+      } finally {
+        if (active) setPacksLoading(false);
+      }
+    }
+    loadPacks();
+    return () => { active = false; };
+  }, [currentTab, search, sort, page]);
+
   // Reset pagination when filters change (except page)
   useEffect(() => {
     setPage(1);
-  }, [search, sort, debouncedMin, debouncedMax]);
+  }, [search, sort, debouncedMin, debouncedMax, currentTab]);
 
   // Debounce min/max price inputs to avoid frequent fetches
   useEffect(() => {
@@ -322,10 +380,10 @@ export default function MarketplacePage() {
         <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" gap={2}>
           <Box>
             <Typography variant={isSmallMobile ? 'h4' : 'h3'} fontWeight={700} sx={{ mb: 1 }}>
-              Card Marketplace
+              Marketplace
             </Typography>
             <Typography variant="body1" color="text.secondary" sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
-              Discover and collect unique trading cards from the community
+              Discover and collect unique trading cards and custom booster packs from the community
             </Typography>
           </Box>
           
@@ -346,6 +404,31 @@ export default function MarketplacePage() {
             </ToggleButtonGroup>
           )}
         </Stack>
+
+        {/* Marketplace Tabs */}
+        <Paper elevation={1} sx={{ mt: 2 }}>
+          <Tabs
+            value={currentTab}
+            onChange={(_, newTab) => setCurrentTab(newTab)}
+            variant="fullWidth"
+            sx={{ borderBottom: 1, borderColor: 'divider' }}
+          >
+            <Tab
+              icon={<ShoppingCartIcon />}
+              iconPosition="start"
+              label="Trading Cards"
+              value="cards"
+              sx={{ textTransform: 'none', fontSize: '1rem' }}
+            />
+            <Tab
+              icon={<CardGiftcardIcon />}
+              iconPosition="start"
+              label="Booster Packs"
+              value="packs"
+              sx={{ textTransform: 'none', fontSize: '1rem' }}
+            />
+          </Tabs>
+        </Paper>
 
         {/* Search and Quick Actions Bar */}
         <Paper elevation={1} sx={{ p: { xs: 1.5, sm: 2 } }}>
@@ -411,7 +494,7 @@ export default function MarketplacePage() {
             </Stack>
 
             {/* Results Count */}
-            {!loading && (
+            {!(currentTab === 'cards' ? loading : packsLoading) && (
               <Typography 
                 variant="body2" 
                 color="text.secondary" 
@@ -421,7 +504,10 @@ export default function MarketplacePage() {
                   textAlign: { xs: 'center', md: 'left' }
                 }}
               >
-                {total} {total === 1 ? 'card' : 'cards'} found
+                {total} {currentTab === 'cards' 
+                  ? (total === 1 ? 'card' : 'cards') 
+                  : (total === 1 ? 'pack' : 'packs')
+                } found
               </Typography>
             )}
           </Stack>
@@ -541,7 +627,10 @@ export default function MarketplacePage() {
 
           {/* Product Grid */}
           <Grid container spacing={{ xs: 1.5, sm: 2, md: viewMode === 'list' ? 2 : 3 }}>
-            {loading ? (
+            {currentTab === 'cards' ? (
+              // Trading Cards Tab Content
+              <>
+                {loading ? (
               // Loading Skeletons
               (Array.from({ length: 8 }).map((_, idx) => (
                 <Grid 
@@ -808,6 +897,207 @@ export default function MarketplacePage() {
                   </Fade>
                 </Grid>
               )))
+                )}
+              </>
+            ) : (
+              // Booster Packs Tab Content
+              <>
+                {packsLoading ? (
+                  // Loading Skeletons for Booster Packs
+                  Array.from({ length: 6 }).map((_, idx) => (
+                    <Grid 
+                      item 
+                      xs={12} 
+                      sm={6} 
+                      md={4} 
+                      key={`pack-skeleton-${idx}`}
+                    >
+                      <Card elevation={2}>
+                        <Box sx={{ 
+                          p: { xs: 2, sm: 3 }, 
+                          bgcolor: 'linear-gradient(135deg, #f5f5f5, #e0e0e0)',
+                          minHeight: 200,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}>
+                          <CardGiftcardIcon sx={{ fontSize: 64, color: 'text.disabled' }} />
+                        </Box>
+                        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+                          <Stack spacing={1}>
+                            <Skeleton width="80%" sx={{ height: { xs: 24, sm: 28 } }} />
+                            <Skeleton width="60%" sx={{ height: { xs: 20, sm: 24 } }} />
+                            <Skeleton width="40%" sx={{ height: { xs: 18, sm: 20 } }} />
+                          </Stack>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  ))
+                ) : boosterPacks.length === 0 ? (
+                  // No Booster Packs Found
+                  <Grid item xs={12}>
+                    <Paper elevation={0} sx={{ p: 6, textAlign: 'center', bgcolor: 'grey.50' }}>
+                      <CardGiftcardIcon sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
+                      <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
+                        No booster packs found
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                        Be the first to create and list a custom booster pack!
+                      </Typography>
+                      <Button 
+                        component={Link} 
+                        href="/gallery/create-pack" 
+                        variant="outlined"
+                        startIcon={<CardGiftcardIcon />}
+                      >
+                        Create Booster Pack
+                      </Button>
+                    </Paper>
+                  </Grid>
+                ) : (
+                  // Booster Pack Cards
+                  boosterPacks.map((pack) => (
+                    <Grid 
+                      item 
+                      xs={12} 
+                      sm={6} 
+                      md={4} 
+                      key={pack.id}
+                    >
+                      <Fade in timeout={300}>
+                        <Card
+                          elevation={2}
+                          sx={{
+                            height: '100%',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                            cursor: 'pointer',
+                            '&:hover': {
+                              transform: 'translateY(-8px)',
+                              boxShadow: (theme) => theme.shadows[12],
+                              '& .packIcon': {
+                                transform: 'scale(1.1) rotate(5deg)'
+                              },
+                              '& .priceTag': {
+                                transform: 'scale(1.1)'
+                              }
+                            }
+                          }}
+                          onClick={() => router.push(`/marketplace/packs/${pack.id}`)}
+                        >
+                          {/* Pack Header */}
+                          <Box
+                            sx={{
+                              position: 'relative',
+                              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                              p: { xs: 3, sm: 4 },
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              minHeight: 160,
+                              color: 'white'
+                            }}
+                          >
+                            <CardGiftcardIcon 
+                              className="packIcon"
+                              sx={{ 
+                                fontSize: { xs: 48, sm: 64 }, 
+                                mb: 1,
+                                transition: 'transform 0.3s ease'
+                              }} 
+                            />
+                            <Typography variant="h6" fontWeight={700} textAlign="center">
+                              {pack.name}
+                            </Typography>
+                            <Typography variant="body2" sx={{ opacity: 0.9, textAlign: 'center' }}>
+                              {pack.packSize} cards per pack
+                            </Typography>
+
+                            {/* Price Tag */}
+                            <Zoom in timeout={500}>
+                              <Box
+                                className="priceTag"
+                                sx={{
+                                  position: 'absolute',
+                                  top: 12,
+                                  right: 12,
+                                  bgcolor: 'success.main',
+                                  color: 'white',
+                                  px: 1.5,
+                                  py: 0.5,
+                                  borderRadius: 2,
+                                  fontSize: '0.875rem',
+                                  fontWeight: 700,
+                                  boxShadow: 2,
+                                  transition: 'transform 0.2s ease'
+                                }}
+                              >
+                                ${parseFloat(pack.priceUsd).toFixed(2)}
+                              </Box>
+                            </Zoom>
+                          </Box>
+
+                          {/* Pack Details */}
+                          <CardContent sx={{ 
+                            flex: 1, 
+                            p: { xs: 2, sm: 3 },
+                            '&:last-child': { pb: { xs: 2, sm: 3 } }
+                          }}>
+                            <Stack spacing={2} sx={{ height: '100%' }}>
+                              {pack.description && (
+                                <Typography 
+                                  variant="body2" 
+                                  color="text.secondary"
+                                  sx={{ 
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    display: '-webkit-box',
+                                    WebkitLineClamp: 2,
+                                    WebkitBoxOrient: 'vertical'
+                                  }}
+                                >
+                                  {pack.description}
+                                </Typography>
+                              )}
+
+                              <Stack direction="row" spacing={1} flexWrap="wrap">
+                                <Chip 
+                                  size="small" 
+                                  label={`${pack.packsAvailable} available`}
+                                  color="primary"
+                                  variant="outlined"
+                                />
+                                <Chip 
+                                  size="small" 
+                                  label={`${pack.packSize} cards`}
+                                  variant="outlined"
+                                />
+                              </Stack>
+
+                              {/* Action Area */}
+                              <Box sx={{ mt: 'auto' }}>
+                                <Button
+                                  variant="contained"
+                                  fullWidth
+                                  startIcon={<ShoppingCartIcon />}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    router.push(`/marketplace/packs/${pack.id}`);
+                                  }}
+                                >
+                                  View Pack
+                                </Button>
+                              </Box>
+                            </Stack>
+                          </CardContent>
+                        </Card>
+                      </Fade>
+                    </Grid>
+                  ))
+                )}
+              </>
             )}
           </Grid>
           {/* Bottom Pagination */}
