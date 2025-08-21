@@ -34,7 +34,9 @@ import {
   ListItemIcon,
   ListItemText,
   Skeleton,
-  Backdrop
+  Backdrop,
+  Tabs,
+  Tab
 } from '@mui/material';
 import { 
   ArrowBack as ArrowBackIcon,
@@ -107,6 +109,7 @@ const CardDetailPage: FC = () => {
   const [animationJobId, setAnimationJobId] = useState<number | null>(null);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [creditError, setCreditError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState(0);
 
 
   // Fetch user credits when component mounts
@@ -287,6 +290,10 @@ const CardDetailPage: FC = () => {
   }, [getCardTypeColor]);
 
   const isOwner = user?.id === card?.userId;
+
+  const handleTabChange = useCallback((event: React.SyntheticEvent, newValue: number) => {
+    setActiveTab(newValue);
+  }, []);
 
   // Print order handlers
   const handlePrintOrderOpen = useCallback(() => {
@@ -712,6 +719,16 @@ const CardDetailPage: FC = () => {
                   </Tooltip>
                 </Stack>
               </Stack>
+
+              {/* Tabs for Card/Animation toggle */}
+              {card.animationUrl && (
+                <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+                  <Tabs value={activeTab} onChange={handleTabChange} aria-label="card view tabs">
+                    <Tab label="Card" />
+                    <Tab label="Animation" />
+                  </Tabs>
+                </Box>
+              )}
               
               <Box
                 sx={{
@@ -722,95 +739,143 @@ const CardDetailPage: FC = () => {
                   position: 'relative'
                 }}
               >
-                {!imageLoaded && getPrimaryImageUrl() && (
-                  <Skeleton 
-                    variant="rectangular" 
-                    width="80%" 
-                    height="100%" 
-                    sx={{ 
-                      borderRadius: 3,
-                      position: 'absolute'
-                    }} 
-                  />
-                )}
-                
-                <Zoom in={true} timeout={600}>
-                  <Box
-                    sx={{
-                      width: { xs: '100%', sm: '80%', md: '70%' },
-                      maxWidth: 500,
-                      aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
-                      position: 'relative'
-                    }}
-                  >
-                    {card && (
-                      <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
-                        <CardDisplayWrapper 
-                          card={card} 
-                          showFrame={true} 
-                          disableParallax={false}
-                          width="responsive"
-                        />
-                      </div>
+                {/* Card Tab Content */}
+                {activeTab === 0 && (
+                  <>
+                    {!imageLoaded && getPrimaryImageUrl() && (
+                      <Skeleton 
+                        variant="rectangular" 
+                        width="80%" 
+                        height="100%" 
+                        sx={{ 
+                          borderRadius: 3,
+                          position: 'absolute'
+                        }} 
+                      />
                     )}
-                    {!card && getPrimaryImageUrl() && (
-                      <picture>
-                        <source
-                          type="image/webp"
-                          srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 480w, ${getPrimaryImageUrl()} 800w`}
-                          sizes="(max-width: 600px) 80vw, 500px"
-                        />
-                        <img
-                          src={getPrimaryImageUrl()!}
-                          alt="Card"
-                          onLoad={handleImageLoad}
-                          onClick={handleFullscreenOpen}
-                          decoding="async"
-                          fetchPriority="high"
-                          style={{
-                            width: '100%',
-                            height: 'auto',
-                            borderRadius: '12px',
-                            boxShadow: `0 20px 40px #88888830, 0 8px 16px rgba(0,0,0,0.15)`,
-                            objectFit: 'contain',
-                            cursor: 'pointer',
-                            transition: 'all 0.3s ease',
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.transform = 'scale(1.02) translateY(-4px)';
-                            e.currentTarget.style.boxShadow = `0 25px 50px #88888840, 0 12px 20px rgba(0,0,0,0.2)`;
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.transform = '';
-                            e.currentTarget.style.boxShadow = `0 20px 40px #88888830, 0 8px 16px rgba(0,0,0,0.15)`;
-                          }}
-                        />
-                      </picture>
-                    )}
-                    {!card && !getPrimaryImageUrl() && (
+                    
+                    <Zoom in={true} timeout={600}>
                       <Box
                         sx={{
-                          width: '100%',
-                          height: '100%',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          backgroundColor: '#f0f0f0',
-                          borderRadius: 3,
-                          color: 'text.secondary',
-                          border: '2px dashed #ddd'
+                          width: { xs: '100%', sm: '80%', md: '70%' },
+                          maxWidth: 500,
+                          aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
+                          position: 'relative'
                         }}
                       >
-                        <PhotoLibraryIcon sx={{ fontSize: 48, mb: 2, opacity: 0.5 }} />
-                        <Typography variant="h6">Card not available</Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          The card image could not be loaded
-                        </Typography>
+                        {card && (
+                          <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
+                            <CardDisplayWrapper 
+                              card={card} 
+                              showFrame={true} 
+                              disableParallax={false}
+                              width="responsive"
+                            />
+                          </div>
+                        )}
+                        {!card && getPrimaryImageUrl() && (
+                          <picture>
+                            <source
+                              type="image/webp"
+                              srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 480w, ${getPrimaryImageUrl()} 800w`}
+                              sizes="(max-width: 600px) 80vw, 500px"
+                            />
+                            <img
+                              src={getPrimaryImageUrl()!}
+                              alt="Card"
+                              onLoad={handleImageLoad}
+                              onClick={handleFullscreenOpen}
+                              decoding="async"
+                              fetchPriority="high"
+                              style={{
+                                width: '100%',
+                                height: 'auto',
+                                borderRadius: '12px',
+                                boxShadow: `0 20px 40px #88888830, 0 8px 16px rgba(0,0,0,0.15)`,
+                                objectFit: 'contain',
+                                cursor: 'pointer',
+                                transition: 'all 0.3s ease',
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.transform = 'scale(1.02) translateY(-4px)';
+                                e.currentTarget.style.boxShadow = `0 25px 50px #88888840, 0 12px 20px rgba(0,0,0,0.2)`;
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.transform = '';
+                                e.currentTarget.style.boxShadow = `0 20px 40px #88888830, 0 8px 16px rgba(0,0,0,0.15)`;
+                              }}
+                            />
+                          </picture>
+                        )}
+                        {!card && !getPrimaryImageUrl() && (
+                          <Box
+                            sx={{
+                              width: '100%',
+                              height: '100%',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              backgroundColor: '#f0f0f0',
+                              borderRadius: 3,
+                              color: 'text.secondary',
+                              border: '2px dashed #ddd'
+                            }}
+                          >
+                            <PhotoLibraryIcon sx={{ fontSize: 48, mb: 2, opacity: 0.5 }} />
+                            <Typography variant="h6">Card not available</Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              The card image could not be loaded
+                            </Typography>
+                          </Box>
+                        )}
                       </Box>
-                    )}
-                  </Box>
-                </Zoom>
+                    </Zoom>
+                  </>
+                )}
+
+                {/* Animation Tab Content */}
+                {activeTab === 1 && card.animationUrl && (
+                  <Zoom in={true} timeout={600}>
+                    <Box
+                      sx={{
+                        width: { xs: '100%', sm: '80%', md: '70%' },
+                        maxWidth: 500,
+                        position: 'relative',
+                        aspectRatio: '1',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <video
+                        src={card.animationUrl}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        style={{
+                          width: '100%',
+                          height: 'auto',
+                          borderRadius: '12px',
+                          boxShadow: `0 20px 40px #88888830, 0 8px 16px rgba(0,0,0,0.15)`,
+                          objectFit: 'contain',
+                          cursor: 'pointer',
+                          transition: 'all 0.3s ease',
+                        }}
+                        onClick={handleFullscreenOpen}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.02) translateY(-4px)';
+                          e.currentTarget.style.boxShadow = `0 25px 50px #88888840, 0 12px 20px rgba(0,0,0,0.2)`;
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = '';
+                          e.currentTarget.style.boxShadow = `0 20px 40px #88888830, 0 8px 16px rgba(0,0,0,0.15)`;
+                        }}
+                      />
+                    </Box>
+                  </Zoom>
+                )}
               </Box>
             </Paper>
           </Grid>
@@ -857,7 +922,7 @@ const CardDetailPage: FC = () => {
                       variant="outlined"
                       size="large"
                       startIcon={animating ? <CircularProgress size={20} /> : <PlayArrowIcon />}
-                      onClick={card.animationUrl ? () => window.open(card.animationUrl, '_blank') : handleAnimate}
+                      onClick={card.animationUrl ? () => setActiveTab(1) : handleAnimate}
                       disabled={animating || (!card.animationUrl && !getPrimaryImageUrl()) || (userCredits !== null && userCredits < 4 && !card.animationUrl)}
                       sx={{
                         borderColor: getCardTypeColor(card.type),
@@ -1066,50 +1131,86 @@ const CardDetailPage: FC = () => {
         <DialogContent 
           sx={{ 
             display: 'flex', 
+            flexDirection: 'column',
             alignItems: 'center', 
             justifyContent: 'center',
-            p: 0,
+            p: 2,
             overflow: 'hidden'
           }}
         >
+          {/* Tabs for fullscreen view */}
+          {card.animationUrl && (
+            <Box sx={{ mb: 2 }}>
+              <Tabs value={activeTab} onChange={handleTabChange} aria-label="fullscreen card view tabs">
+                <Tab label="Card" sx={{ color: 'white' }} />
+                <Tab label="Animation" sx={{ color: 'white' }} />
+              </Tabs>
+            </Box>
+          )}
+
           <Box
             sx={{
               transform: `scale(${zoomLevel})`,
               transition: 'transform 0.2s ease',
               cursor: zoomLevel > 1 ? 'grab' : 'default',
               maxWidth: '100%',
-              maxHeight: '100%'
+              maxHeight: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
             }}
           >
-            {card && (
-              <div style={{ transform: 'scale(1.5)' }}>
-                <CardDisplayWrapper 
-                  card={card} 
-                  showFrame={true} 
-                  disableParallax={true}
-                  width="responsive"
-                />
-              </div>
+            {/* Card Tab Content in Fullscreen */}
+            {activeTab === 0 && (
+              <>
+                {card && (
+                  <div style={{ transform: 'scale(1.5)' }}>
+                    <CardDisplayWrapper 
+                      card={card} 
+                      showFrame={true} 
+                      disableParallax={true}
+                      width="responsive"
+                    />
+                  </div>
+                )}
+                {!card && getPrimaryImageUrl() && (
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 600w, ${getPrimaryImageUrl()} 1200w`}
+                      sizes="(max-width: 900px) 90vw, 1200px"
+                    />
+                    <img
+                      src={getPrimaryImageUrl()!}
+                      alt="Card"
+                      decoding="async"
+                      style={{
+                        maxWidth: '90vw',
+                        maxHeight: '90vh',
+                        objectFit: 'contain',
+                        borderRadius: '8px'
+                      }}
+                    />
+                  </picture>
+                )}
+              </>
             )}
-            {!card && getPrimaryImageUrl() && (
-              <picture>
-                <source
-                  type="image/webp"
-                  srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 600w, ${getPrimaryImageUrl()} 1200w`}
-                  sizes="(max-width: 900px) 90vw, 1200px"
-                />
-                <img
-                  src={getPrimaryImageUrl()!}
-                  alt="Card"
-                  decoding="async"
-                  style={{
-                    maxWidth: '90vw',
-                    maxHeight: '90vh',
-                    objectFit: 'contain',
-                    borderRadius: '8px'
-                  }}
-                />
-              </picture>
+
+            {/* Animation Tab Content in Fullscreen */}
+            {activeTab === 1 && card.animationUrl && (
+              <video
+                src={card.animationUrl}
+                autoPlay
+                loop
+                muted
+                playsInline
+                style={{
+                  maxWidth: '90vw',
+                  maxHeight: '90vh',
+                  objectFit: 'contain',
+                  borderRadius: '8px'
+                }}
+              />
             )}
           </Box>
         </DialogContent>
