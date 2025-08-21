@@ -7,7 +7,7 @@ import { animationJobs } from '../../db/schema/animation-jobs';
 import { eq } from 'drizzle-orm';
 import type { AnimationJob } from './animation-queue';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY!);
 const replicate = new Replicate({
   auth: process.env.REPLICATE_API_TOKEN!,
 });
