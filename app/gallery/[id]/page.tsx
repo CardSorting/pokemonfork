@@ -131,6 +131,15 @@ const CardDetailPage: FC = () => {
     fetchUserCredits();
   }, [user?.id]);
 
+  // Set default tab to animation if it exists
+  useEffect(() => {
+    if (card?.animationUrl) {
+      setActiveTab(1);
+    } else {
+      setActiveTab(0);
+    }
+  }, [card?.animationUrl]);
+
   useEffect(() => {
     const fetchCard = async () => {
       if (!cardId) {
