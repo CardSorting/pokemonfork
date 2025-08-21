@@ -35,6 +35,18 @@
       "@interfaces/*": [
         "src/interfaces/*"
       ],
+      "@services/*": [
+        "src/services/*"
+      ],
+      "@db": [
+        "src/db"
+      ],
+      "@db/*": [
+        "src/db/*"
+      ],
+      "@auth": [
+        "auth"
+      ],
       "@layout": [
         "src/layout"
       ],

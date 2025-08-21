@@ -10,7 +10,7 @@ import {
   users 
 } from '@db/schema';
 import { eq, and, sql } from 'drizzle-orm';
-import { normalizeCardData } from '@components/CardDisplayWrapper';
+import { normalizeCardData } from '@components/CardDisplayWrapper/utils';
 
 export async function GET(
   request: NextRequest,
