@@ -1,4 +1,4 @@
-import { createTheme, responsiveFontSizes } from '@mui/material';
+import { createTheme, responsiveFontSizes, ThemeOptions } from '@mui/material';
 
 interface CustomThemeProps {
   space: (n: number) => number;
@@ -38,10 +38,10 @@ declare module '@mui/material/styles' {
 
 const spacingAmount = 4;
 
-let theme = createTheme({
+// Base theme configuration shared between light and dark modes
+const baseTheme: ThemeOptions = {
   spacing: spacingAmount,
   palette: {
-    mode: 'light',
     primary: {
       main: '#007AFF', // Apple Blue
       dark: '#0056CC',
@@ -51,14 +51,6 @@ let theme = createTheme({
       main: '#FF3B30', // Apple Red
       dark: '#D60017',
       light: '#FF6B60',
-    },
-    background: {
-      default: '#F8F9FA', // Apple Light Background
-      paper: 'rgba(255, 255, 255, 0.85)', // Glassmorphism
-    },
-    text: {
-      primary: '#1D1D1F', // Apple Dark Text
-      secondary: '#6E6E73', // Apple Secondary Text
     },
     grey: {
       50: '#FAFAFA',
@@ -127,12 +119,59 @@ let theme = createTheme({
   shape: {
     borderRadius: 12, // Apple's preferred radius
   },
-});
+};
 
-theme = createTheme(theme, {
+// Create theme function that accepts mode
+export const createAppTheme = (mode: 'light' | 'dark' = 'light') => {
+  let theme = createTheme({
+    ...baseTheme,
+    palette: {
+      mode,
+      primary: {
+        main: '#007AFF', // Apple Blue
+        dark: '#0056CC',
+        light: '#4DA6FF',
+      },
+      secondary: {
+        main: '#FF3B30', // Apple Red
+        dark: '#D60017',
+        light: '#FF6B60',
+      },
+      background: mode === 'light' ? {
+        default: '#F8F9FA',
+        paper: 'rgba(255, 255, 255, 0.85)',
+      } : {
+        default: '#0D1117',
+        paper: 'rgba(22, 27, 34, 0.85)',
+      },
+      text: mode === 'light' ? {
+        primary: '#1D1D1F',
+        secondary: '#6E6E73',
+      } : {
+        primary: '#F0F6FC',
+        secondary: '#8B949E',
+      },
+      grey: {
+        50: mode === 'light' ? '#FAFAFA' : '#161B22',
+        100: mode === 'light' ? '#F5F5F7' : '#21262D',
+        200: mode === 'light' ? '#E8E8ED' : '#30363D',
+        300: mode === 'light' ? '#D2D2D7' : '#484F58',
+        400: mode === 'light' ? '#AEAEB2' : '#656D76',
+        500: mode === 'light' ? '#8E8E93' : '#8B949E',
+        600: mode === 'light' ? '#636366' : '#B1BAC4',
+        700: mode === 'light' ? '#48484A' : '#C9D1D9',
+        800: mode === 'light' ? '#3A3A3C' : '#F0F6FC',
+        900: mode === 'light' ? '#1D1D1F' : '#FAFBFC',
+      },
+    },
+  });
+
+  theme = createTheme(theme, {
   custom: {
     space: (n: number) => n * spacingAmount,
-    backgroundGradient: `radial-gradient(ellipse at top, #F8F9FA 0%, #E8E8ED 100%)`,
+    backgroundGradient: mode === 'light' 
+      ? `radial-gradient(ellipse at top, #F8F9FA 0%, #E8E8ED 100%)`
+      : `radial-gradient(ellipse at top, #0D1117 0%, #161B22 100%)`,
     apple: {
       shadows: {
         soft: '0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.08)',
@@ -144,10 +183,14 @@ theme = createTheme(theme, {
         glass: 'blur(20px)',
         subtle: 'blur(10px)',
       },
-      surfaces: {
+      surfaces: mode === 'light' ? {
         glass: 'rgba(255, 255, 255, 0.85)',
         frosted: 'rgba(255, 255, 255, 0.7)',
         elevated: 'rgba(255, 255, 255, 0.95)',
+      } : {
+        glass: 'rgba(22, 27, 34, 0.85)',
+        frosted: 'rgba(22, 27, 34, 0.7)',
+        elevated: 'rgba(22, 27, 34, 0.95)',
       },
       motion: {
         spring: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
@@ -156,7 +199,6 @@ theme = createTheme(theme, {
       },
     },
   } as CustomThemeProps,
-  palette: {},
   components: {
     MuiCssBaseline: {
       styleOverrides: {
@@ -181,9 +223,15 @@ theme = createTheme(theme, {
           display: 'flex',
           justifyContent: 'center',
           backdropFilter: 'blur(20px)',
-          backgroundColor: 'rgba(255, 255, 255, 0.85)',
-          borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+          backgroundColor: mode === 'light' 
+            ? 'rgba(255, 255, 255, 0.85)'
+            : 'rgba(22, 27, 34, 0.85)',
+          borderBottom: mode === 'light' 
+            ? '1px solid rgba(0, 0, 0, 0.06)'
+            : '1px solid rgba(240, 246, 252, 0.06)',
+          boxShadow: mode === 'light' 
+            ? '0 1px 3px rgba(0, 0, 0, 0.05)'
+            : '0 1px 3px rgba(0, 0, 0, 0.3)',
         },
       },
     },
@@ -241,16 +289,22 @@ theme = createTheme(theme, {
       styleOverrides: {
         root: {
           borderRadius: 16,
-          backgroundColor: 'rgba(255, 255, 255, 0.85)',
+          backgroundColor: mode === 'light' 
+            ? 'rgba(255, 255, 255, 0.85)'
+            : 'rgba(22, 27, 34, 0.85)',
           backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(0, 0, 0, 0.06)',
-          boxShadow:
-            '0 2px 16px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.1)',
+          border: mode === 'light' 
+            ? '1px solid rgba(0, 0, 0, 0.06)'
+            : '1px solid rgba(240, 246, 252, 0.06)',
+          boxShadow: mode === 'light'
+            ? '0 2px 16px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.1)'
+            : '0 2px 16px rgba(0, 0, 0, 0.3), 0 1px 4px rgba(0, 0, 0, 0.4)',
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           '&:hover': {
             transform: 'translateY(-2px)',
-            boxShadow:
-              '0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.14)',
+            boxShadow: mode === 'light'
+              ? '0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.14)'
+              : '0 8px 32px rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.5)',
           },
         },
       },
@@ -398,8 +452,12 @@ theme = createTheme(theme, {
       },
     },
   },
-});
+  });
 
-theme = responsiveFontSizes(theme);
+  theme = responsiveFontSizes(theme);
+  return theme;
+};
 
+// Default light theme export
+const theme = createAppTheme('light');
 export default theme;

@@ -2,241 +2,160 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import { FC } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { SEO } from '@layout';
-import {
-  Box,
-  Button,
-  Container,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  useTheme,
-} from '@mui/material';
-import {
-  AutoAwesome,
-  Speed,
-  Palette,
-  Share,
-} from '@mui/icons-material';
-import Image from 'next/image';
-import Link from 'next/link';
-import Routes from '@routes';
-import banner from '@assets/images/banner.png';
+import { AutoAwesome, Speed, Palette, Share } from '@mui/icons-material';
 import NextDynamic from 'next/dynamic';
-const OpenPackButton = NextDynamic(() => import('../src/components/OpenPackButton'), { ssr: false });
+import {
+  Hero,
+  FeatureGrid,
+  CreatorSpotlights,
+  HowItWorks,
+  PricingPreview,
+  FAQ,
+  FinalCTA,
+} from '../src/home';
+import type { FeedItem } from '../src/home';
+
+// Lazy-load below-the-fold CommunityFeed to keep critical JS small
+const CommunityFeed = NextDynamic(
+  () => import('../src/home').then((m) => m.CommunityFeed),
+  { ssr: true, loading: () => null },
+);
 
 const HomePage: FC = () => {
-  const theme = useTheme();
-
-  const features = [
-    {
-      icon: <AutoAwesome />,
-      title: 'Instant Booster Packs',
-      description: 'Open digital booster packs and discover what cards you\'ll get.',
-    },
-    {
-      icon: <Speed />,
-      title: 'Lightning Fast',
-      description: 'Get your cards in seconds, not hours.',
-    },
-    {
-      icon: <Palette />,
-      title: 'Build Your Collection',
-      description: 'Collect your favorite cards and build your dream deck.',
-    },
-    {
-      icon: <Share />,
-      title: 'Easy Sharing',
-      description: 'Show off your pulls to your friends with a single click.',
-    },
-  ];
-
+  const [feed, setFeed] = useState<FeedItem[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/home-feed')
+      .then((r) => r.json())
+      .then((d) => {
+        if (!alive) return;
+        setFeed(Array.isArray(d?.data) ? d.data : []);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setFeed([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   return (
     <>
       <SEO
-        fullTitle="PlayMoreTCG.com | AI-Powered Pokémon Booster Pack Opener"
-        description="Open stunning custom Pokémon booster packs in seconds with AI. Discover rare cards, build your collection, and share with your friends."
+        title="Create AI-Powered Trading Card Packs | PlayMoreTCG"
+        description="Join 50,000+ creators using our intuitive AI tools to generate stunning custom  cards. Start with templates, customize with ease, and share with the community."
+        keywords="AI Trading card generator, custom Trading cards, TCG creator tool, booster pack maker, Trading card design, AI card art generator"
+        image="https://playmoretcg.com/assets/images/banner.png"
+        url="https://playmoretcg.com"
       />
-      {/* Hero Section */}
-      <Box
-        sx={{
-          minHeight: '70vh',
-          display: 'flex',
-          alignItems: 'center',
-          background: `linear-gradient(135deg, ${theme.palette.primary.main}20, ${theme.palette.secondary.main}20)`,
-          py: 8,
+
+      {/* Hero: clear value prop and dual CTAs */}
+      <Hero
+        headline="Create AI-powered Pokémon card packs in seconds"
+        subhead="Join 50,000+ creators using our intuitive tools to generate stunning custom cards. Start with templates, then unleash your creativity."
+        primary={{ label: 'Start creating for free', href: '/gallery/create-pack' }}
+        secondary={{ label: 'Sign in to save work', href: '/signin' }}
+        media={{
+          src: '/assets/images/demoFull.png',
+          alt: 'Interactive demo showing Trading card pack opening experience with AI-generated cards',
+          width: 480,
+          height: 320,
         }}
-      >
-        <Container maxWidth="lg">
-          <Grid container spacing={6} alignItems="center">
-            <Grid item xs={12} md={6}>
-              <Typography
-                variant="h1"
-                component="h1"
-                sx={{
-                  fontSize: { xs: '2.5rem', md: '3.5rem' },
-                  fontWeight: 700,
-                  mb: 3,
-                  background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-                  backgroundClip: 'text',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
-              >
-                Open Epic Booster Packs with AI
-              </Typography>
-              
-              <Typography
-                variant="h6"
-                color="text.secondary"
-                sx={{ mb: 4, lineHeight: 1.6 }}
-              >
-                Experience the thrill of opening virtual booster packs. Each pack has
-                its own unique drop and themed art concepts.
-              </Typography>
+      />
 
-              <OpenPackButton
-                label="Browse Packs"
-                variant="contained"
-                size="large"
-                sx={{
-                  px: 4,
-                  py: 1.5,
-                  fontSize: '1.1rem',
-                  borderRadius: 3,
-                  background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-                  '&:hover': {
-                    transform: 'translateY(-2px)',
-                    transition: 'transform 0.2s ease-in-out',
-                  },
-                }}
-              />
-            </Grid>
+      {/* Benefits and top features */}
+      <FeatureGrid
+        title="Why creators choose PlayMoreTCG"
+        items={[
+          {
+            icon: <Speed />,
+            title: 'Fast start',
+            description: 'Go from idea to first pack in under 60 seconds—no design skills needed.',
+          },
+          {
+            icon: <AutoAwesome />,
+            title: 'Quality cards',
+            description: 'Styled prompts and templates keep layouts consistent and shareable.',
+          },
+          {
+            icon: <Palette />,
+            title: 'Creator tools',
+            description: 'Publish packs, track engagement, and grow your audience.',
+          },
+          {
+            icon: <Share />,
+            title: 'Share and grow',
+            description: 'Easy links and embeds for forums and social posts.',
+          },
+        ]}
+      />
 
-            <Grid item xs={12} md={6}>
-              <Box
-                sx={{
-                  position: 'relative',
-                  textAlign: 'center',
-                }}
-              >
-                <Image
-                  src={banner}
-                  alt="Pokémon Booster Pack Opening"
-                  style={{
-                    maxWidth: '100%',
-                    height: 'auto',
-                    borderRadius: '16px',
-                    boxShadow: theme.shadows[8],
-                  }}
-                />
-              </Box>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
-      {/* Features Section */}
-      <Container maxWidth="lg" sx={{ py: 8 }}>
-        <Typography
-          variant="h2"
-          component="h2"
-          textAlign="center"
-          sx={{
-            fontSize: { xs: '2rem', md: '2.5rem' },
-            fontWeight: 600,
-            mb: 6,
-          }}
-        >
-          Why Open Our Booster Packs?
-        </Typography>
+      {/* Creator testimonials replacing trust logos */}
+      <CreatorSpotlights
+        title="What creators say"
+        items={[
+          {
+            byline: 'Riley M. • Streamer',
+            quote: 'I opened a themed pack for my stream—chat loved the pulls.',
+            href: '/gallery',
+          },
+          {
+            byline: 'Sam K. • Hobby artist',
+            quote: 'The guided prompts helped me get consistent art fast.',
+            href: '/gallery',
+          },
+        ]}
+      />
 
-        <Grid container spacing={4}>
-          {features.map((feature, index) => (
-            <Grid item xs={12} sm={6} md={3} key={index}>
-              <Card
-                sx={{
-                  height: '100%',
-                  p: 3,
-                  textAlign: 'center',
-                  border: `1px solid ${theme.palette.divider}`,
-                  transition: 'all 0.3s ease-in-out',
-                  '&:hover': {
-                    transform: 'translateY(-8px)',
-                    boxShadow: theme.shadows[8],
-                  },
-                }}
-              >
-                <CardContent>
-                  <Box
-                    sx={{
-                      color: theme.palette.primary.main,
-                      mb: 2,
-                      '& svg': { fontSize: 48 },
-                    }}
-                  >
-                    {feature.icon}
-                  </Box>
-                  <Typography
-                    variant="h6"
-                    component="h3"
-                    gutterBottom
-                    sx={{ fontWeight: 600 }}
-                  >
-                    {feature.title}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {feature.description}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </Container>
-      {/* CTA Section */}
-      <Box
-        sx={{
-          background: `linear-gradient(135deg, ${theme.palette.primary.main}10, ${theme.palette.secondary.main}10)`,
-          py: 8,
-        }}
-      >
-        <Container maxWidth="md" sx={{ textAlign: 'center' }}>
-          <Typography
-            variant="h3"
-            component="h2"
-            sx={{
-              fontSize: { xs: '1.8rem', md: '2.2rem' },
-              fontWeight: 600,
-              mb: 3,
-            }}
-          >
-            Ready to Open Your First Pack?
-          </Typography>
-          
-          <Typography
-            variant="body1"
-            color="text.secondary"
-            sx={{ mb: 4, fontSize: '1.1rem' }}
-          >
-            Join thousands of collectors opening amazing Pokémon cards
-          </Typography>
+      {/* Community feed with loading skeletons and empty states */}
+      <CommunityFeed
+        title="See what creators are making right now"
+        items={feed ?? []}
+        loading={feed === null}
+      />
 
-           <OpenPackButton
-            label="Browse Packs"
-            variant="contained"
-            size="large"
-            sx={{
-              px: 6,
-              py: 2,
-              fontSize: '1.1rem',
-              borderRadius: 3,
-              background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-            }}
-          />
-        </Container>
-      </Box>
+      {/* How it works / onboarding overview */}
+      <HowItWorks
+        title="How it works"
+        steps={[
+          { title: 'Pick a theme or template', body: 'Start fast with guided prompts and proven styles.' },
+          { title: 'Open a demo pack and generate cards', body: 'Preview results instantly with consistent layouts.' },
+          { title: 'Customize and publish your pack', body: 'Tweak art and details, then publish with confidence.' },
+          { title: 'Share and get feedback', body: 'Invite your audience, collect reactions, and iterate.' },
+        ]}
+      />
+
+      {/* Pricing preview with path to full details */}
+      <PricingPreview
+        title="Start free. Pay only when you generate."
+        plans={[
+          { name: 'Starter', blurb: 'Pay-as-you-go credits for first-time creators.', href: '/credits' },
+          { name: 'Creator', blurb: 'Bundle credits and unlock creator tools.', href: '/credits' },
+          { name: 'Pro', blurb: 'High-volume tools and priority resources.', href: '/credits' },
+        ]}
+      />
+
+      {/* FAQ for customers and creators */}
+      <FAQ
+        title="Frequently asked questions"
+        items={[
+          { q: 'Do I need design skills?', a: 'No—templates and guided prompts help you get great results.' },
+          { q: 'Can I sell my packs?', a: 'Yes—listings are supported. Fees are shown before you publish.' },
+          { q: 'How is AI used?', a: 'We generate art concepts and assist with layouts; you approve before publishing.' },
+          { q: 'What about content safety?', a: 'We moderate featured content; see our community standards.' },
+          { q: 'Refunds?', a: 'Unused credits are refundable within 14 days in supported regions.' },
+          { q: 'Are my cards mine?', a: 'You control distribution of your outputs, subject to our terms.' },
+        ]}
+      />
+
+      {/* Final conversion block with dual CTAs */}
+      <FinalCTA
+        headline="Ready to start creating?"
+        primary={{ label: 'Sign in to start creating', href: '/signin' }}
+        secondary={{ label: 'Try a demo', href: '/gallery/create-pack' }}
+      />
     </>
   );
 };
