@@ -104,6 +104,7 @@ const CardDetailPage: FC = () => {
   const [showDetails, setShowDetails] = useState(true);
   const [printOrderOpen, setPrintOrderOpen] = useState(false);
   const [animating, setAnimating] = useState(false);
+  const [animationJobId, setAnimationJobId] = useState<number | null>(null);
 
 
   useEffect(() => {
@@ -305,22 +306,100 @@ const CardDetailPage: FC = () => {
       });
       
       if (!response.ok) {
-        throw new Error('Failed to generate animation');
+        throw new Error('Failed to queue animation job');
       }
       
       const result = await response.json();
       
-      // Open the video in a new tab or show in a modal
-      if (result.videoUrl) {
-        window.open(result.videoUrl, '_blank');
+      if (result.success && result.jobId) {
+        setAnimationJobId(result.jobId);
+        // Start polling for job completion
+        pollForAnimationCompletion(result.jobId);
+      } else {
+        throw new Error(result.message || 'Failed to queue animation job');
       }
     } catch (error) {
       console.error('Animation failed:', error);
-      alert('Failed to generate animation. Please try again.');
-    } finally {
+      alert('Failed to start animation generation. Please try again.');
       setAnimating(false);
     }
   }, [card, cardId, getPrimaryImageUrl]);
+
+  const pollForAnimationCompletion = useCallback(async (jobId: number) => {
+    const maxPolls = 60; // 5 minutes with 5-second intervals
+    let pollCount = 0;
+    
+    const poll = async () => {
+      try {
+        const response = await fetch(`/api/animation-jobs/${jobId}/status`);
+        
+        if (!response.ok) {
+          throw new Error('Failed to get job status');
+        }
+        
+        const result = await response.json();
+        
+        if (result.success && result.job) {
+          const job = result.job;
+          
+          if (job.status === 'complete') {
+            console.log('Animation job completed successfully');
+            setAnimating(false);
+            setAnimationJobId(null);
+            
+            // Refresh card data to get the new animation URL
+            const cardResponse = await fetch(`/api/cards/${cardId}`);
+            if (cardResponse.ok) {
+              const cardData = await cardResponse.json();
+              const normalizedCard = {
+                ...normalizeCardData(cardData.data),
+                isPublic: cardData.data.isPublic,
+                cardNumber: cardData.data.cardNumber,
+                totalInSet: cardData.data.totalInSet,
+                createdAt: cardData.data.createdAt,
+                updatedAt: cardData.data.updatedAt,
+                userId: cardData.data.userId,
+                animationUrl: cardData.data.animationUrl,
+                animationKey: cardData.data.animationKey,
+                animationPrompt: cardData.data.animationPrompt,
+                animatedAt: cardData.data.animatedAt
+              };
+              setCard(normalizedCard);
+            }
+            
+            return;
+          } else if (job.status === 'failed') {
+            console.error('Animation job failed:', job.error);
+            setAnimating(false);
+            setAnimationJobId(null);
+            alert(`Animation generation failed: ${job.error || 'Unknown error'}`);
+            return;
+          }
+          
+          // Job is still processing, continue polling
+          if (pollCount < maxPolls) {
+            pollCount++;
+            setTimeout(poll, 5000); // Poll every 5 seconds
+          } else {
+            console.error('Animation job polling timed out');
+            setAnimating(false);
+            setAnimationJobId(null);
+            alert('Animation generation is taking longer than expected. Please check back later.');
+          }
+        } else {
+          throw new Error('Invalid job status response');
+        }
+      } catch (error) {
+        console.error('Failed to poll job status:', error);
+        setAnimating(false);
+        setAnimationJobId(null);
+        alert('Failed to check animation progress. Please try again.');
+      }
+    };
+    
+    // Start polling
+    setTimeout(poll, 2000); // First poll after 2 seconds
+  }, [cardId]);
 
 
 
@@ -749,7 +828,12 @@ const CardDetailPage: FC = () => {
                       }
                     }}
                   >
-                    {animating ? 'Animating...' : card.animationUrl ? 'View Animation' : 'Animate'}
+                    {animating 
+                      ? (animationJobId ? 'Processing...' : 'Queuing...') 
+                      : card.animationUrl 
+                        ? 'View Animation' 
+                        : 'Animate'
+                    }
                   </Button>
 
                   {isOwner && (
