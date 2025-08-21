@@ -105,7 +105,28 @@ const CardDetailPage: FC = () => {
   const [printOrderOpen, setPrintOrderOpen] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [animationJobId, setAnimationJobId] = useState<number | null>(null);
+  const [userCredits, setUserCredits] = useState<number | null>(null);
+  const [creditError, setCreditError] = useState<string | null>(null);
 
+
+  // Fetch user credits when component mounts
+  useEffect(() => {
+    const fetchUserCredits = async () => {
+      if (user?.id) {
+        try {
+          const response = await fetch('/api/user/credits');
+          if (response.ok) {
+            const data = await response.json();
+            setUserCredits(data.credits);
+          }
+        } catch (error) {
+          console.error('Failed to fetch user credits:', error);
+        }
+      }
+    };
+    
+    fetchUserCredits();
+  }, [user?.id]);
 
   useEffect(() => {
     const fetchCard = async () => {
@@ -285,7 +306,9 @@ const CardDetailPage: FC = () => {
   const handleAnimate = useCallback(async () => {
     if (!card || !getPrimaryImageUrl()) return;
     
+    setCreditError(null);
     setAnimating(true);
+    
     try {
       const response = await fetch('/api/animate-card', {
         method: 'POST',
@@ -305,14 +328,29 @@ const CardDetailPage: FC = () => {
         }),
       });
       
-      if (!response.ok) {
-        throw new Error('Failed to queue animation job');
-      }
-      
       const result = await response.json();
+      
+      if (!response.ok) {
+        if (response.status === 402) {
+          // Credit-related error
+          setCreditError(result.error || 'Insufficient credits for animation generation');
+          setAnimating(false);
+          return;
+        } else if (response.status === 401) {
+          setCreditError('Please sign in to generate animations');
+          setAnimating(false);
+          return;
+        } else {
+          throw new Error(result.error || 'Failed to queue animation job');
+        }
+      }
       
       if (result.success && result.jobId) {
         setAnimationJobId(result.jobId);
+        // Update user credits after successful job creation
+        if (userCredits !== null) {
+          setUserCredits(userCredits - 4);
+        }
         // Start polling for job completion
         pollForAnimationCompletion(result.jobId);
       } else {
@@ -320,10 +358,10 @@ const CardDetailPage: FC = () => {
       }
     } catch (error) {
       console.error('Animation failed:', error);
-      alert('Failed to start animation generation. Please try again.');
+      setCreditError(error instanceof Error ? error.message : 'Failed to start animation generation. Please try again.');
       setAnimating(false);
     }
-  }, [card, cardId, getPrimaryImageUrl]);
+  }, [card, cardId, getPrimaryImageUrl, userCredits]);
 
   const pollForAnimationCompletion = useCallback(async (jobId: number) => {
     const maxPolls = 60; // 5 minutes with 5-second intervals
@@ -346,6 +384,7 @@ const CardDetailPage: FC = () => {
             console.log('Animation job completed successfully');
             setAnimating(false);
             setAnimationJobId(null);
+            setCreditError(null); // Clear any previous errors
             
             // Refresh card data to get the new animation URL
             const cardResponse = await fetch(`/api/cards/${cardId}`);
@@ -372,7 +411,7 @@ const CardDetailPage: FC = () => {
             console.error('Animation job failed:', job.error);
             setAnimating(false);
             setAnimationJobId(null);
-            alert(`Animation generation failed: ${job.error || 'Unknown error'}`);
+            setCreditError(`Animation generation failed: ${job.error || 'Unknown error'}`);
             return;
           }
           
@@ -384,7 +423,7 @@ const CardDetailPage: FC = () => {
             console.error('Animation job polling timed out');
             setAnimating(false);
             setAnimationJobId(null);
-            alert('Animation generation is taking longer than expected. Please check back later.');
+            setCreditError('Animation generation is taking longer than expected. Please check back later.');
           }
         } else {
           throw new Error('Invalid job status response');
@@ -393,7 +432,7 @@ const CardDetailPage: FC = () => {
         console.error('Failed to poll job status:', error);
         setAnimating(false);
         setAnimationJobId(null);
-        alert('Failed to check animation progress. Please try again.');
+        setCreditError('Failed to check animation progress. Please try again.');
       }
     };
     
@@ -812,29 +851,60 @@ const CardDetailPage: FC = () => {
                     Order Physical Print
                   </Button>
 
-                  <Button
-                    fullWidth
-                    variant="outlined"
-                    size="large"
-                    startIcon={animating ? <CircularProgress size={20} /> : <PlayArrowIcon />}
-                    onClick={card.animationUrl ? () => window.open(card.animationUrl, '_blank') : handleAnimate}
-                    disabled={animating || (!card.animationUrl && !getPrimaryImageUrl())}
-                    sx={{
-                      borderColor: getCardTypeColor(card.type),
-                      color: getCardTypeColor(card.type),
-                      '&:hover': {
+                  <Stack spacing={1}>
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      size="large"
+                      startIcon={animating ? <CircularProgress size={20} /> : <PlayArrowIcon />}
+                      onClick={card.animationUrl ? () => window.open(card.animationUrl, '_blank') : handleAnimate}
+                      disabled={animating || (!card.animationUrl && !getPrimaryImageUrl()) || (userCredits !== null && userCredits < 4 && !card.animationUrl)}
+                      sx={{
                         borderColor: getCardTypeColor(card.type),
-                        backgroundColor: `${getCardTypeColor(card.type)}10`
+                        color: getCardTypeColor(card.type),
+                        '&:hover': {
+                          borderColor: getCardTypeColor(card.type),
+                          backgroundColor: `${getCardTypeColor(card.type)}10`
+                        }
+                      }}
+                    >
+                      {animating 
+                        ? (animationJobId ? 'Processing...' : 'Queuing...') 
+                        : card.animationUrl 
+                          ? 'View Animation' 
+                          : 'Animate (4 credits)'
                       }
-                    }}
-                  >
-                    {animating 
-                      ? (animationJobId ? 'Processing...' : 'Queuing...') 
-                      : card.animationUrl 
-                        ? 'View Animation' 
-                        : 'Animate'
-                    }
-                  </Button>
+                    </Button>
+                    
+                    {/* Credit status and error display */}
+                    {user && (
+                      <Box sx={{ textAlign: 'center' }}>
+                        {userCredits !== null && (
+                          <Typography variant="caption" color="text.secondary">
+                            Your credits: {userCredits}
+                          </Typography>
+                        )}
+                        {creditError && (
+                          <Alert severity="warning" sx={{ mt: 1, fontSize: '0.875rem' }}>
+                            {creditError}
+                            {userCredits !== null && userCredits < 4 && (
+                              <Box sx={{ mt: 1 }}>
+                                <Button
+                                  component={Link}
+                                  href="/credits"
+                                  size="small"
+                                  variant="text"
+                                  color="inherit"
+                                >
+                                  Get more credits
+                                </Button>
+                              </Box>
+                            )}
+                          </Alert>
+                        )}
+                      </Box>
+                    )}
+                  </Stack>
 
                   {isOwner && (
                     <Button
