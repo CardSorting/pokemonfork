@@ -83,7 +83,11 @@ export async function POST(
 
       const totalCost = listing.priceCredits * quantity;
       if (buyer.credits < totalCost) {
-        throw new Error('Insufficient credits');
+        return NextResponse.json({
+          error: `Insufficient credits. ${totalCost} credits required for purchase.`,
+          required: totalCost,
+          available: buyer.credits
+        }, { status: 402 });
       }
 
       // Update user credits

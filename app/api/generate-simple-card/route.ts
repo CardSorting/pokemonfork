@@ -32,8 +32,12 @@ export async function POST(request: NextRequest) {
     if (!hasEnoughCredits) {
       const balance = await CreditService.getBalance(currentUser.id!);
       return NextResponse.json(
-        { error: `Insufficient credits. Required: ${AI_GENERATION_COST_CREDITS}, Available: ${balance?.balance || 0}` },
-        { status: 403 }
+        { 
+          error: `Insufficient credits. ${AI_GENERATION_COST_CREDITS} credits required for AI card generation.`,
+          required: AI_GENERATION_COST_CREDITS,
+          available: balance?.balance || 0
+        },
+        { status: 402 }
       );
     }
 

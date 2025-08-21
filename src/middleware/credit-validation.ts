@@ -95,7 +95,11 @@ export async function validateCreditRequest(
       if (balance.balance < validation.requiredCredits) {
         return {
           success: false,
-          error: NextResponse.json({ error: 'Insufficient credits' }, { status: 403 })
+          error: NextResponse.json({ 
+            error: `Insufficient credits. ${validation.requiredCredits} credits required.`,
+            required: validation.requiredCredits,
+            available: balance.balance
+          }, { status: 402 })
         };
       }
 
@@ -123,7 +127,9 @@ export async function validateCreditRequest(
         'marketplace_purchase',
         'marketplace_refund',
         'ai_generation',
-        'ai_generation_refund'
+        'ai_generation_refund',
+        'card_animation',
+        'animation_job_queue_failed'
       ];
 
       if (!validReasons.includes(validation.reason)) {

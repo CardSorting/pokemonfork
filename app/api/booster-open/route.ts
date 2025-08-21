@@ -45,8 +45,14 @@ export async function POST(request: NextRequest) {
     const hasCredits = await CreditService.hasEnoughCredits(currentUser.id!, BOOSTER_COST_CREDITS);
     if (!hasCredits) {
       const balance = await CreditService.getBalance(currentUser.id!);
-      const msg = balance ? 'Not enough credits' : 'Account not found';
-      return NextResponse.json({ error: msg }, { status: 403 });
+      if (!balance) {
+        return NextResponse.json({ error: 'Account not found' }, { status: 404 });
+      }
+      return NextResponse.json({ 
+        error: `Insufficient credits. ${BOOSTER_COST_CREDITS} credits required for booster pack opening.`,
+        required: BOOSTER_COST_CREDITS,
+        available: balance.balance
+      }, { status: 402 });
     }
 
     let createdJobId: number | null = null;
@@ -99,7 +105,11 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'Account is inactive' }, { status: 403 });
         }
         if (balance.balance < BOOSTER_COST_CREDITS) {
-          return NextResponse.json({ error: 'Not enough credits' }, { status: 403 });
+          return NextResponse.json({ 
+            error: `Insufficient credits. ${BOOSTER_COST_CREDITS} credits required for booster pack opening.`,
+            required: BOOSTER_COST_CREDITS,
+            available: balance.balance
+          }, { status: 402 });
         }
         return NextResponse.json({ error: 'Transaction failed' }, { status: 500 });
       }

@@ -33,7 +33,8 @@ import {
   CalendarToday as DateIcon,
   Inventory as InventoryIcon,
   ArrowBack as ArrowBackIcon,
-  Share as ShareIcon
+  Share as ShareIcon,
+  CardGiftcard as CardGiftcardIcon
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
@@ -71,6 +72,27 @@ export default function BoosterPackDetailPage() {
   const [purchasing, setPurchasing] = useState(false);
   const [purchaseDialog, setPurchaseDialog] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [userCredits, setUserCredits] = useState<number | null>(null);
+  const [creditError, setCreditError] = useState<string | null>(null);
+
+  // Fetch user credits when component mounts
+  useEffect(() => {
+    const fetchUserCredits = async () => {
+      if (user?.id) {
+        try {
+          const response = await fetch('/api/user/credits');
+          if (response.ok) {
+            const data = await response.json();
+            setUserCredits(data.credits);
+          }
+        } catch (error) {
+          console.error('Failed to fetch user credits:', error);
+        }
+      }
+    };
+    
+    fetchUserCredits();
+  }, [user?.id]);
 
   useEffect(() => {
     const fetchPackDetails = async () => {
@@ -106,7 +128,9 @@ export default function BoosterPackDetailPage() {
   const handlePurchase = async () => {
     if (!user || !pack) return;
     
+    setCreditError(null);
     setPurchasing(true);
+    
     try {
       const response = await fetch(`/api/marketplace/booster-packs/${pack.id}/purchase`, {
         method: 'POST',
@@ -116,19 +140,33 @@ export default function BoosterPackDetailPage() {
         body: JSON.stringify({ quantity })
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Purchase failed');
-      }
-
       const result = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 402) {
+          // Credit-related error
+          setCreditError(result.error || 'Insufficient credits for purchase');
+          setPurchasing(false);
+          return;
+        } else if (response.status === 401) {
+          setCreditError('Please sign in to make purchases');
+          setPurchasing(false);
+          return;
+        } else {
+          throw new Error(result.error || 'Purchase failed');
+        }
+      }
+      
+      // Update user credits after successful purchase
+      if (userCredits !== null) {
+        setUserCredits(userCredits - (pack.priceCredits * quantity));
+      }
       
       // Redirect to the opening page or show success
       router.push(`/booster/opening/${result.jobId}`);
       
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Purchase failed');
-    } finally {
       setPurchasing(false);
       setPurchaseDialog(false);
     }
@@ -401,39 +439,75 @@ export default function BoosterPackDetailPage() {
                   </Stack>
                 </Box>
 
-                {user ? (
-                  pack.packsAvailable > 0 ? (
+                <Stack spacing={2}>
+                  {user ? (
+                    pack.packsAvailable > 0 ? (
+                      <Button
+                        fullWidth
+                        variant="contained"
+                        size="large"
+                        startIcon={<ShoppingCartIcon />}
+                        onClick={() => setPurchaseDialog(true)}
+                        disabled={pack.sellerUserId === user.id || (userCredits !== null && userCredits < pack.priceCredits)}
+                      >
+                        {pack.sellerUserId === user.id 
+                          ? 'Your Own Pack' 
+                          : userCredits !== null && userCredits < pack.priceCredits
+                            ? `Need ${pack.priceCredits} Credits`
+                            : 'Open Pack'
+                        }
+                      </Button>
+                    ) : (
+                      <Button
+                        fullWidth
+                        variant="outlined"
+                        size="large"
+                        disabled
+                      >
+                        Sold Out
+                      </Button>
+                    )
+                  ) : (
                     <Button
                       fullWidth
                       variant="contained"
                       size="large"
-                      startIcon={<ShoppingCartIcon />}
-                      onClick={() => setPurchaseDialog(true)}
-                      disabled={pack.sellerUserId === user.id}
+                      component={Link}
+                      href="/auth/signin"
                     >
-                      {pack.sellerUserId === user.id ? 'Your Own Pack' : 'Open Pack'}
+                      Sign in to Purchase
                     </Button>
-                  ) : (
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      size="large"
-                      disabled
-                    >
-                      Sold Out
-                    </Button>
-                  )
-                ) : (
-                  <Button
-                    fullWidth
-                    variant="contained"
-                    size="large"
-                    component={Link}
-                    href="/auth/signin"
-                  >
-                    Sign in to Purchase
-                  </Button>
-                )}
+                  )}
+                  
+                  {/* Credit status and error display */}
+                  {user && (
+                    <Box sx={{ textAlign: 'center' }}>
+                      {userCredits !== null && (
+                        <Typography variant="caption" color="text.secondary">
+                          Your credits: {userCredits}
+                        </Typography>
+                      )}
+                      {creditError && (
+                        <Alert severity="warning" sx={{ mt: 1, fontSize: '0.875rem' }}>
+                          {creditError}
+                          {userCredits !== null && userCredits < pack.priceCredits && (
+                            <Box sx={{ mt: 1 }}>
+                              <Button
+                                component={Link}
+                                href="/credits"
+                                size="small"
+                                variant="text"
+                                color="inherit"
+                              >
+                                Get more credits
+                              </Button>
+                            </Box>
+                          )}
+                        </Alert>
+                      )}
+                    </Box>
+                  )}
+                </Stack>
               </Stack>
             </Paper>
           </Grid>

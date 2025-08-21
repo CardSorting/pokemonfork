@@ -1,18 +1,44 @@
 import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
-import { FC, useCallback, useState } from 'react';
+import { FC, useCallback, useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import TextInput from '@components/inputs/TextInput';
 import AccordionForm from '@components/AccordionForm';
 import LoadingButton from '../CardDownloader/atoms/LoadingButton';
 import { SimpleAIGeneratorProps } from './types';
 import { populateCardFromAI } from './utils';
+import { Alert, Box, Typography, Button } from '@mui/material';
 
 const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
   const [pokemonName, setPokemonName] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState(false);
+  const [userCredits, setUserCredits] = useState<number | null>(null);
+  const [creditError, setCreditError] = useState<string | null>(null);
+  
+  const { data: session } = useSession();
+  const user = session?.user;
 
   const cardOptions = useCardOptions();
+
+  // Fetch user credits when component mounts
+  useEffect(() => {
+    const fetchUserCredits = async () => {
+      if (user?.id) {
+        try {
+          const response = await fetch('/api/user/credits');
+          if (response.ok) {
+            const data = await response.json();
+            setUserCredits(data.credits);
+          }
+        } catch (error) {
+          console.error('Failed to fetch user credits:', error);
+        }
+      }
+    };
+    
+    fetchUserCredits();
+  }, [user?.id]);
 
   const handleGenerate = useCallback(async () => {
     if (!pokemonName.trim()) return;
@@ -20,6 +46,7 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
     setIsGenerating(true);
     setError(undefined);
     setSuccess(false);
+    setCreditError(null);
 
     try {
       const response = await fetch('/api/generate-simple-card', {
@@ -30,12 +57,36 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
         }),
       });
 
+      const errorData = await response.json();
+
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to generate card');
+        if (response.status === 402) {
+          // Credit-specific error
+          const creditMsg = errorData.error || 'Insufficient credits for AI card generation';
+          const required = errorData.required;
+          const available = errorData.available;
+          if (required && available !== undefined) {
+            setCreditError(`${creditMsg} (Need ${required}, have ${available})`);
+          } else {
+            setCreditError(creditMsg);
+          }
+          setIsGenerating(false);
+          return;
+        } else if (response.status === 401) {
+          setCreditError('Please sign in to generate AI cards');
+          setIsGenerating(false);
+          return;
+        } else {
+          throw new Error(errorData.error || 'Failed to generate card');
+        }
       }
 
-      const cardData = await response.json();
+      const cardData = errorData;
+
+      // Update user credits after successful generation (assuming 2 credits cost)
+      if (userCredits !== null) {
+        setUserCredits(userCredits - 2);
+      }
 
       // Populate ALL card fields at once
       populateCardFromAI(cardData, cardOptions);
@@ -47,12 +98,13 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
     } finally {
       setIsGenerating(false);
     }
-  }, [pokemonName, cardOptions, onGenerated]);
+  }, [pokemonName, cardOptions, onGenerated, userCredits]);
 
   const handleReset = useCallback(() => {
     setPokemonName('');
     setError(undefined);
     setSuccess(false);
+    setCreditError(null);
   }, []);
 
   return (
@@ -74,14 +126,45 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
         onClick={handleGenerate}
         isLoading={isGenerating}
         startIcon={null}
-        disabled={!pokemonName.trim()}
+        disabled={!pokemonName.trim() || (userCredits !== null && userCredits < 2)}
         fullWidth
         sx={{ mt: 2 }}
       >
         {isGenerating
           ? 'Generating Complete Card...'
-          : 'Generate Complete Card'}
+          : userCredits !== null && userCredits < 2
+            ? 'Need 2 Credits'
+            : 'Generate Complete Card (2 credits)'}
       </LoadingButton>
+      
+      {/* Credit status */}
+      {user && userCredits !== null && (
+        <Box sx={{ mt: 1, textAlign: 'center' }}>
+          <Typography variant="caption" color="text.secondary">
+            Your credits: {userCredits}
+          </Typography>
+        </Box>
+      )}
+      
+      {/* Credit error display */}
+      {creditError && (
+        <Alert severity="warning" sx={{ mt: 1, fontSize: '14px' }}>
+          {creditError}
+          {userCredits !== null && userCredits < 2 && (
+            <Box sx={{ mt: 1 }}>
+              <Button
+                href="/credits"
+                size="small"
+                variant="text"
+                color="inherit"
+                component="a"
+              >
+                Get more credits
+              </Button>
+            </Box>
+          )}
+        </Alert>
+      )}
 
       {success && (
         <div
@@ -110,17 +193,8 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
       )}
 
       {error && (
-        <div
-          style={{
-            color: 'red',
-            marginTop: '8px',
-            padding: '8px',
-            backgroundColor: '#fff0f0',
-            borderRadius: '4px',
-            fontSize: '14px',
-          }}
-        >
-          ❌ {error}
+        <Alert severity="error" sx={{ mt: 1, fontSize: '14px' }}>
+          {error}
           <LoadingButton
             variant="outlined"
             onClick={handleGenerate}
@@ -128,11 +202,11 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
             startIcon={null}
             sx={{ mt: 1, fontSize: '12px' }}
             size="small"
-            disabled={!pokemonName.trim()}
+            disabled={!pokemonName.trim() || (userCredits !== null && userCredits < 2)}
           >
             Try Again
           </LoadingButton>
-        </div>
+        </Alert>
       )}
     </AccordionForm>
   );

@@ -187,6 +187,16 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
       const res = await fetch('/api/booster-open', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ packSlug }) });
       if (!res.ok) {
         const data = await res.json().catch(() => ({} as any));
+        if (res.status === 402) {
+          // Credit-specific error
+          const creditError = data?.error || 'Insufficient credits for booster pack opening';
+          const required = data?.required;
+          const available = data?.available;
+          if (required && available !== undefined) {
+            throw new Error(`${creditError} (Need ${required}, have ${available})`);
+          }
+          throw new Error(creditError);
+        }
         throw new Error((data as any)?.error || `Failed to open card: ${res.status}`);
       }
       const { jobId } = (await res.json()) as BoosterJobResponse;
