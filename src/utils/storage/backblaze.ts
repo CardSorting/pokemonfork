@@ -52,6 +52,9 @@ function extFromContentType(contentType: string): string {
     'image/jpeg': 'jpg',
     'image/webp': 'webp',
     'image/gif': 'gif',
+    'video/mp4': 'mp4',
+    'video/webm': 'webm',
+    'video/quicktime': 'mov',
   };
   return map[contentType] || 'bin';
 }
@@ -181,6 +184,41 @@ export const backblazeStorage = {
       key: mainKey,
       thumbKey,
       contentType: 'image/webp',
+    };
+  },
+
+  async uploadVideoFromUrl(
+    videoUrl: string,
+    options?: { keyPrefix?: string; contentType?: string },
+  ): Promise<UploadResult> {
+    // Fetch the video from the URL
+    const response = await fetch(videoUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch video: ${response.status} ${response.statusText}`);
+    }
+
+    const buffer = Buffer.from(await response.arrayBuffer());
+    const contentType = options?.contentType || response.headers.get('content-type') || 'video/mp4';
+    
+    const client = getClient();
+    const bucket = process.env.B2_BUCKET!;
+    const key = buildKey(options?.keyPrefix || 'videos', contentType);
+
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        Body: buffer,
+        ContentType: contentType,
+        CacheControl: 'public, max-age=31536000, immutable',
+      }),
+    );
+
+    return {
+      key,
+      url: getPublicUrl(key),
+      contentType,
+      size: buffer.length,
     };
   },
 };

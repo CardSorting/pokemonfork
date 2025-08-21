@@ -53,7 +53,8 @@ import {
   PhotoLibrary as PhotoLibraryIcon,
   Public as PublicIcon,
   Lock as LockIcon,
-  Print as PrintIcon
+  Print as PrintIcon,
+  PlayArrow as PlayArrowIcon
 } from '@mui/icons-material';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -98,6 +99,7 @@ const CardDetailPage: FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [showDetails, setShowDetails] = useState(true);
   const [printOrderOpen, setPrintOrderOpen] = useState(false);
+  const [animating, setAnimating] = useState(false);
 
 
   useEffect(() => {
@@ -270,6 +272,47 @@ const CardDetailPage: FC = () => {
     // Could show success message or redirect
     console.log('Print order created:', orderId);
   }, []);
+
+  const handleAnimate = useCallback(async () => {
+    if (!card || !getPrimaryImageUrl()) return;
+    
+    setAnimating(true);
+    try {
+      const response = await fetch('/api/animate-card', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          cardId: cardId,
+          imageUrl: getPrimaryImageUrl(),
+          cardData: {
+            name: card.name,
+            type: card.type,
+            supertype: card.supertype,
+            subtype: card.subtype,
+            dexEntry: card.dexEntry
+          }
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to generate animation');
+      }
+      
+      const result = await response.json();
+      
+      // Open the video in a new tab or show in a modal
+      if (result.videoUrl) {
+        window.open(result.videoUrl, '_blank');
+      }
+    } catch (error) {
+      console.error('Animation failed:', error);
+      alert('Failed to generate animation. Please try again.');
+    } finally {
+      setAnimating(false);
+    }
+  }, [card, cardId, getPrimaryImageUrl]);
 
 
 
@@ -680,6 +723,25 @@ const CardDetailPage: FC = () => {
                     disabled={!user}
                   >
                     Order Physical Print
+                  </Button>
+
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    size="large"
+                    startIcon={animating ? <CircularProgress size={20} /> : <PlayArrowIcon />}
+                    onClick={handleAnimate}
+                    disabled={animating || !getPrimaryImageUrl()}
+                    sx={{
+                      borderColor: getCardTypeColor(card.type),
+                      color: getCardTypeColor(card.type),
+                      '&:hover': {
+                        borderColor: getCardTypeColor(card.type),
+                        backgroundColor: `${getCardTypeColor(card.type)}10`
+                      }
+                    }}
+                  >
+                    {animating ? 'Animating...' : 'Animate'}
                   </Button>
 
                   {isOwner && (
