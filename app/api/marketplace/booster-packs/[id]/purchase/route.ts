@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@auth';
+import { auth } from '../../../../../../auth';
 import { db } from '@db';
 import { 
   customBoosterPackListings, 
@@ -17,10 +16,12 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
+    
+    const userId = session.user.id;
 
     const listingId = parseInt(params.id);
     if (isNaN(listingId)) {
@@ -63,7 +64,7 @@ export async function POST(
         throw new Error('Booster pack not found or no longer available');
       }
 
-      if (listing.sellerUserId === session.user.id) {
+      if (listing.sellerUserId === userId) {
         throw new Error('Cannot purchase your own booster pack');
       }
 
@@ -75,7 +76,7 @@ export async function POST(
       const [buyer] = await tx
         .select({ credits: users.credits })
         .from(users)
-        .where(eq(users.userId, session.user.id));
+        .where(eq(users.userId, userId));
 
       if (!buyer) {
         throw new Error('User not found');
@@ -97,7 +98,7 @@ export async function POST(
           credits: sql`${users.credits} - ${totalCost}`,
           updatedAt: sql`NOW()`
         })
-        .where(eq(users.userId, session.user.id));
+        .where(eq(users.userId, userId));
 
       // Update seller credits
       await tx
@@ -113,7 +114,7 @@ export async function POST(
         .insert(customBoosterPackPurchases)
         .values({
           listingId: listing.id,
-          buyerUserId: session.user.id,
+          buyerUserId: userId,
           packsPurchased: quantity,
           totalPriceCredits: totalCost,
           totalPriceUsd: (parseFloat(listing.priceUsd) * quantity).toFixed(2)
@@ -146,27 +147,21 @@ export async function POST(
       // Record credit transactions for audit trail
       await tx.insert(creditTransactions).values([
         {
-          userId: session.user.id,
-          amount: -totalCost,
-          type: 'purchase',
-          description: `Purchased ${quantity}x ${listing.name} booster pack(s)`,
-          relatedId: purchase.id.toString(),
-          relatedType: 'booster_pack_purchase'
+          userId: userId,
+          delta: -totalCost,
+          reason: `Purchased ${quantity}x ${listing.name} booster pack(s)`
         },
         {
           userId: listing.sellerUserId,
-          amount: totalCost,
-          type: 'sale',
-          description: `Sold ${quantity}x ${listing.name} booster pack(s)`,
-          relatedId: purchase.id.toString(),
-          relatedType: 'booster_pack_sale'
+          delta: totalCost,
+          reason: `Sold ${quantity}x ${listing.name} booster pack(s)`
         }
       ]);
 
       // Create booster opening job(s) for the purchased pack(s)
       const baseUrl = request.nextUrl.origin;
       const { jobId, success } = await CustomBoosterService.addCustomPackOpeningJob(
-        session.user.id,
+        userId,
         listing.packId,
         quantity,
         purchase.id,

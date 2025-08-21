@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@auth';
+import { auth } from '../../../../auth';
 import { db } from '@db';
 import { customBoosterPacks, customBoosterPackCards, cards } from '@db/schema';
 import { eq, and, inArray } from 'drizzle-orm';
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
@@ -99,13 +98,18 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await auth();
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50);
     const offset = parseInt(searchParams.get('offset') || '0');
 
-    let query = db
+    let whereConditions = [eq(customBoosterPacks.isActive, true)];
+    if (userId) {
+      whereConditions.push(eq(customBoosterPacks.creatorUserId, userId));
+    }
+
+    const query = db
       .select({
         id: customBoosterPacks.id,
         name: customBoosterPacks.name,
@@ -117,14 +121,10 @@ export async function GET(request: NextRequest) {
         creatorUserId: customBoosterPacks.creatorUserId,
       })
       .from(customBoosterPacks)
-      .where(eq(customBoosterPacks.isActive, true))
+      .where(and(...whereConditions))
       .orderBy(customBoosterPacks.createdAt)
       .limit(limit)
       .offset(offset);
-
-    if (userId) {
-      query = query.where(eq(customBoosterPacks.creatorUserId, userId));
-    }
 
     const packs = await query;
 

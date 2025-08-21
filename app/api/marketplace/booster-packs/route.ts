@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@auth';
+import { auth } from '../../../../auth';
 import { db } from '@db';
 import { 
   customBoosterPackListings, 
@@ -32,7 +31,17 @@ export async function GET(request: NextRequest) {
         break;
     }
 
-    let query = db
+    let whereConditions = [
+      eq(customBoosterPackListings.status, 'active'),
+      eq(customBoosterPacks.isActive, true)
+    ];
+
+    // Add search filter if provided
+    if (search && search.trim()) {
+      whereConditions.push(ilike(customBoosterPacks.name, `%${search.trim()}%`));
+    }
+
+    const query = db
       .select({
         id: customBoosterPackListings.id,
         packId: customBoosterPackListings.packId,
@@ -49,50 +58,19 @@ export async function GET(request: NextRequest) {
       .from(customBoosterPackListings)
       .innerJoin(customBoosterPacks, eq(customBoosterPackListings.packId, customBoosterPacks.id))
       .leftJoin(users, eq(customBoosterPackListings.sellerUserId, users.userId))
-      .where(
-        and(
-          eq(customBoosterPackListings.status, 'active'),
-          eq(customBoosterPacks.isActive, true)
-        )
-      )
+      .where(and(...whereConditions))
       .orderBy(orderBy)
       .limit(limit)
       .offset(offset);
 
-    // Add search filter if provided
-    if (search && search.trim()) {
-      query = query.where(
-        and(
-          eq(customBoosterPackListings.status, 'active'),
-          eq(customBoosterPacks.isActive, true),
-          ilike(customBoosterPacks.name, `%${search.trim()}%`)
-        )
-      );
-    }
-
     const listings = await query;
 
     // Get total count for pagination
-    let countQuery = db
+    const countQuery = db
       .select({ count: sql<number>`count(*)` })
       .from(customBoosterPackListings)
       .innerJoin(customBoosterPacks, eq(customBoosterPackListings.packId, customBoosterPacks.id))
-      .where(
-        and(
-          eq(customBoosterPackListings.status, 'active'),
-          eq(customBoosterPacks.isActive, true)
-        )
-      );
-
-    if (search && search.trim()) {
-      countQuery = countQuery.where(
-        and(
-          eq(customBoosterPackListings.status, 'active'),
-          eq(customBoosterPacks.isActive, true),
-          ilike(customBoosterPacks.name, `%${search.trim()}%`)
-        )
-      );
-    }
+      .where(and(...whereConditions));
 
     const [{ count: total }] = await countQuery;
 

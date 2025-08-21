@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@auth';
+import { auth } from '../../../../../auth';
 import { db } from '@db';
 import { 
   customBoosterPackListings, 
@@ -60,7 +59,6 @@ export async function GET(
         type: cards.type,
         rarity: cards.rarity,
         imageData: cards.imageData,
-        primaryImage: cards.primaryImage,
         userId: cards.userId
       })
       .from(customBoosterPackCards)

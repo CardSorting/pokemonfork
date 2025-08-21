@@ -6,7 +6,8 @@ import {
   users
 } from '@db/schema';
 import { eq, sql } from 'drizzle-orm';
-import { addJobToQueue, type Job } from '@features/booster-queue/manager';
+import { addJobToQueue } from '@features/booster-queue/manager';
+import { type Job } from '@features/booster-queue/pg-boss-queue';
 
 export class CustomBoosterService {
   /**
@@ -90,7 +91,6 @@ export class CustomBoosterService {
             type: cards.type,
             rarity: cards.rarity,
             imageData: cards.imageData,
-            primaryImage: cards.primaryImage,
             userId: cards.userId
           }
         })
@@ -186,9 +186,9 @@ export class CustomBoosterService {
           userId,
           name: originalCard.name,
           type: originalCard.type,
+          supertype: originalCard.supertype || 'Pokémon',
           rarity: originalCard.rarity,
           imageData: originalCard.imageData,
-          primaryImage: originalCard.primaryImage,
           isPublic: false, // User can choose to make it public later
           // Copy other relevant fields as needed
         })
