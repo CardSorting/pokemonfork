@@ -4,14 +4,15 @@ import { marketplaceListings } from '../../../../../src/db/schema/marketplace';
 import { eq } from 'drizzle-orm';
 import { requireAdmin } from '../../../../../src/utils/adminAuth';
 
-export const GET = async (req: Request, { params }: { params: { id: string } }) => {
+export const GET = async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   try {
     await requireAdmin();
   } catch (error) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const id = parseInt(params.id);
+  const { id: idParam } = await params;
+  const id = parseInt(idParam);
 
   try {
     const listing = await db
@@ -30,14 +31,15 @@ export const GET = async (req: Request, { params }: { params: { id: string } }) 
   }
 };
 
-export const PATCH = async (req: Request, { params }: { params: { id: string } }) => {
+export const PATCH = async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   try {
     await requireAdmin();
   } catch (error) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const id = parseInt(params.id);
+  const { id: idParam } = await params;
+  const id = parseInt(idParam);
   const { status } = await req.json();
 
   try {
@@ -54,14 +56,15 @@ export const PATCH = async (req: Request, { params }: { params: { id: string } }
   }
 };
 
-export const DELETE = async (req: Request, { params }: { params: { id: string } }) => {
+export const DELETE = async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
   try {
     await requireAdmin();
   } catch (error) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const id = parseInt(params.id);
+  const { id: idParam } = await params;
+  const id = parseInt(idParam);
 
   try {
     await db.delete(marketplaceListings).where(eq(marketplaceListings.id, id));

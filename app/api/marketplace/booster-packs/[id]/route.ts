@@ -13,10 +13,11 @@ import { normalizeCardData } from '@components/CardDisplayWrapper/utils';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const listingId = parseInt(params.id);
+    const { id } = await params;
+    const listingId = parseInt(id);
     if (isNaN(listingId)) {
       return NextResponse.json({ error: 'Invalid listing ID' }, { status: 400 });
     }

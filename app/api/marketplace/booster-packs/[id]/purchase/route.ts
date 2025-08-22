@@ -13,7 +13,7 @@ import { eq, and, sql } from 'drizzle-orm';
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -22,8 +22,9 @@ export async function POST(
     }
     
     const userId = session.user.id;
+    const { id } = await params;
 
-    const listingId = parseInt(params.id);
+    const listingId = parseInt(id);
     if (isNaN(listingId)) {
       return NextResponse.json({ error: 'Invalid listing ID' }, { status: 400 });
     }
