@@ -1,10 +1,10 @@
 'use client';
 
-import { FC, ReactNode, useCallback } from 'react';
+import { FC, ReactNode, useCallback, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Box, Button, Container, Stack, Typography, Grid, Card, CardContent, Divider, useTheme, Skeleton, Fade, useMediaQuery, Chip } from '@mui/material';
-import { TrendingUp } from '@mui/icons-material';
+import { Box, Button, Container, Stack, Typography, Grid, Card, CardContent, Divider, useTheme, Skeleton, Fade, useMediaQuery, Chip, Collapse, IconButton } from '@mui/material';
+import { TrendingUp, ExpandMore } from '@mui/icons-material';
 import OpenPackButton from '../components/OpenPackButton';
 
 type Cta = { label: string; href?: string; onClick?: () => void };
@@ -57,22 +57,41 @@ export const Hero: FC<{
   }, [secondary, variantId]);
 
   return (
-    <Box component="section" role="banner" sx={{ py: { xs: 6, md: 10 } }}>
+    <Box component="section" role="banner" sx={{ 
+      py: { xs: 6, md: 10 },
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      position: 'relative',
+      overflow: 'hidden',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.05\'%3E%3Ccircle cx=\'30\' cy=\'30\' r=\'2\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+        opacity: 0.3,
+      }
+    }}>
       <Container maxWidth="lg">
         <Grid container spacing={6} alignItems="center">
           <Grid item xs={12} md={6}>
             <Typography component="h1" variant="h1" sx={{
-              fontSize: { xs: '2rem', md: '3rem' },
+              fontSize: { xs: '2.5rem', md: '3.5rem' },
               fontWeight: 800,
               lineHeight: 1.1,
               mb: 2,
-              background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
+              color: 'white',
+              textShadow: '0 2px 4px rgba(0,0,0,0.3)',
             }}>
               {headline}
             </Typography>
-            <Typography variant="h6" color="text.secondary" sx={{ mb: 3, maxWidth: 640 }}>
+            <Typography variant="h6" sx={{ 
+              mb: 3, 
+              maxWidth: 640,
+              color: 'rgba(255,255,255,0.9)',
+              textShadow: '0 1px 2px rgba(0,0,0,0.2)',
+            }}>
               {subhead}
             </Typography>
 
@@ -84,11 +103,42 @@ export const Hero: FC<{
                   onClick={onPrimary}
                   variant="contained"
                   size="large"
+                  sx={{
+                    bgcolor: 'white',
+                    color: theme.palette.primary.main,
+                    fontWeight: 600,
+                    px: 4,
+                    py: 1.5,
+                    '&:hover': {
+                      bgcolor: 'rgba(255,255,255,0.9)',
+                      transform: 'translateY(-2px)',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.3)',
+                    },
+                    transition: 'all 0.3s ease',
+                  }}
                 >
                   {primary.label}
                 </Button>
               ) : (
-                <OpenPackButton label={primary.label} variant="contained" size="large" onClick={onPrimary as any} />
+                <OpenPackButton 
+                  label={primary.label} 
+                  variant="contained" 
+                  size="large" 
+                  onClick={onPrimary as any}
+                  sx={{
+                    bgcolor: 'white',
+                    color: theme.palette.primary.main,
+                    fontWeight: 600,
+                    px: 4,
+                    py: 1.5,
+                    '&:hover': {
+                      bgcolor: 'rgba(255,255,255,0.9)',
+                      transform: 'translateY(-2px)',
+                      boxShadow: '0 8px 25px rgba(0,0,0,0.3)',
+                    },
+                    transition: 'all 0.3s ease',
+                  }}
+                />
               )}
               <Button
                 component={secondary.href ? Link : 'button'}
@@ -96,7 +146,17 @@ export const Hero: FC<{
                 onClick={!secondary.href ? onSecondary : undefined}
                 variant="text"
                 size="large"
-                color="secondary"
+                sx={{
+                  color: 'white',
+                  fontWeight: 500,
+                  px: 4,
+                  py: 1.5,
+                  '&:hover': {
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    transform: 'translateY(-1px)',
+                  },
+                  transition: 'all 0.3s ease',
+                }}
               >
                 {secondary.label}
               </Button>
@@ -105,34 +165,118 @@ export const Hero: FC<{
 
           <Grid item xs={12} md={6}>
             <Box sx={{ position: 'relative', textAlign: 'center' }}>
+              {/* Pure CSS/SVG Card Demo */}
               <Box
                 sx={{
                   position: 'relative',
                   display: 'inline-block',
                   maxWidth: 480,
                   width: '100%',
-                  aspectRatio: media?.src ? `${media.width || 480}/${media.height || 320}` : '3/2',
-                  borderRadius: 2,
+                  aspectRatio: '3/2',
+                  borderRadius: 3,
                   overflow: 'hidden',
-                  bgcolor: 'grey.100',
+                  bgcolor: 'white',
+                  boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
+                  transform: 'perspective(1000px) rotateY(-15deg) rotateX(5deg)',
+                  transition: 'all 0.5s ease',
+                  '&:hover': {
+                    transform: 'perspective(1000px) rotateY(-5deg) rotateX(2deg) scale(1.02)',
+                    boxShadow: '0 30px 60px rgba(0,0,0,0.4)',
+                  },
                 }}
               >
-                <Image
-                  src={media?.src || '/assets/images/demoFull.png'}
-                  alt={media?.alt || 'Interactive demo showing Pokemon card pack opening experience with AI-generated cards'}
-                  width={media?.width || 480}
-                  height={media?.height || 320}
-                  priority
-                  sizes="(max-width: 768px) 100vw, 480px"
-                  style={{
-                    borderRadius: 16,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                  }}
-                />
+                {/* Card Back Design */}
+                <Box sx={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  background: `linear-gradient(45deg, #1a237e, #3949ab, #5c6bc0)`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexDirection: 'column',
+                  p: 3,
+                }}>
+                  {/* Pokemon Logo SVG */}
+                  <svg width="80" height="80" viewBox="0 0 100 100" style={{ marginBottom: '16px' }}>
+                    <circle cx="50" cy="50" r="45" fill="#ffd700" stroke="#fff" strokeWidth="3"/>
+                    <circle cx="35" cy="35" r="8" fill="#fff"/>
+                    <circle cx="65" cy="35" r="8" fill="#fff"/>
+                    <circle cx="35" cy="35" r="4" fill="#000"/>
+                    <circle cx="65" cy="35" r="4" fill="#000"/>
+                    <path d="M 30 60 Q 50 70 70 60" stroke="#fff" strokeWidth="3" fill="none"/>
+                    <path d="M 25 45 Q 50 55 75 45" stroke="#fff" strokeWidth="2" fill="none"/>
+                  </svg>
+                  
+                  <Typography variant="h6" sx={{ 
+                    color: 'white', 
+                    fontWeight: 700,
+                    textAlign: 'center',
+                    mb: 1,
+                  }}>
+                    POKEMON
+                  </Typography>
+                  <Typography variant="body2" sx={{ 
+                    color: 'rgba(255,255,255,0.8)',
+                    textAlign: 'center',
+                  }}>
+                    Trading Card Game
+                  </Typography>
+                </Box>
+
+                {/* Floating Cards Effect */}
+                <Box sx={{
+                  position: 'absolute',
+                  top: '10%',
+                  right: '10%',
+                  width: '30%',
+                  height: '40%',
+                  background: 'linear-gradient(135deg, #ff6b6b, #ee5a24)',
+                  borderRadius: 2,
+                  transform: 'rotate(15deg)',
+                  boxShadow: '0 8px 16px rgba(0,0,0,0.3)',
+                  animation: 'float 3s ease-in-out infinite',
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    width: '60%',
+                    height: '60%',
+                    background: 'rgba(255,255,255,0.2)',
+                    borderRadius: '50%',
+                  }
+                }} />
+                
+                <Box sx={{
+                  position: 'absolute',
+                  bottom: '15%',
+                  left: '15%',
+                  width: '25%',
+                  height: '35%',
+                  background: 'linear-gradient(135deg, #4834d4, #686de0)',
+                  borderRadius: 2,
+                  transform: 'rotate(-10deg)',
+                  boxShadow: '0 8px 16px rgba(0,0,0,0.3)',
+                  animation: 'float 3s ease-in-out infinite 1.5s',
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    width: '60%',
+                    height: '60%',
+                    background: 'rgba(255,255,255,0.2)',
+                    borderRadius: '50%',
+                  }
+                }} />
+
                 <Chip
-                  label={media?.src ? 'Live Demo' : 'Interactive Demo'}
+                  label="Live Demo"
                   size="small"
                   sx={{
                     position: 'absolute',
@@ -142,31 +286,44 @@ export const Hero: FC<{
                     color: 'white',
                     fontWeight: 600,
                     zIndex: 2,
+                    animation: 'pulse 2s ease-in-out infinite',
                   }}
                 />
-                {!media?.src && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      bottom: 16,
-                      left: 16,
-                      right: 16,
-                      bgcolor: 'rgba(255, 255, 255, 0.9)',
-                      backdropFilter: 'blur(10px)',
-                      borderRadius: 2,
-                      p: 2,
-                      zIndex: 2,
-                    }}
-                  >
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <TrendingUp color="primary" fontSize="small" />
-                      <Typography variant="caption" fontWeight={600}>
-                        50,000+ cards created this month
-                      </Typography>
-                    </Stack>
-                  </Box>
-                )}
+                
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    bottom: 16,
+                    left: 16,
+                    right: 16,
+                    bgcolor: 'rgba(255, 255, 255, 0.95)',
+                    backdropFilter: 'blur(10px)',
+                    borderRadius: 2,
+                    p: 2,
+                    zIndex: 2,
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                  }}
+                >
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <TrendingUp color="primary" fontSize="small" />
+                    <Typography variant="caption" fontWeight={600}>
+                      50,000+ cards created this month
+                    </Typography>
+                  </Stack>
+                </Box>
               </Box>
+
+              {/* CSS Animations */}
+              <style jsx>{`
+                @keyframes float {
+                  0%, 100% { transform: translateY(0px) rotate(15deg); }
+                  50% { transform: translateY(-10px) rotate(15deg); }
+                }
+                @keyframes pulse {
+                  0%, 100% { opacity: 1; }
+                  50% { opacity: 0.7; }
+                }
+              `}</style>
             </Box>
           </Grid>
         </Grid>
@@ -215,14 +372,33 @@ export const FeatureGrid: FC<{
   items: { icon?: ReactNode; title: string; description: string }[];
 }> = ({ title, items }) => {
   return (
-    <Box component="section" aria-labelledby="features-heading" sx={{ py: { xs: 6, md: 8 }, bgcolor: 'grey.50' }}>
-      <Container maxWidth="lg">
+    <Box component="section" aria-labelledby="features-heading" sx={{ 
+      py: { xs: 6, md: 8 }, 
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      position: 'relative',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.05\'%3E%3Ccircle cx=\'30\' cy=\'30\' r=\'2\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+        opacity: 0.3,
+      }
+    }}>
+      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
         <Typography
           id="features-heading"
           component="h2"
           variant="h2"
           textAlign="center"
-          sx={{ mb: { xs: 4, md: 6 } }}
+          sx={{ 
+            mb: { xs: 4, md: 6 },
+            color: 'white',
+            fontWeight: 700,
+            textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+          }}
         >
           {title}
         </Typography>
@@ -232,15 +408,18 @@ export const FeatureGrid: FC<{
               <Card
                 sx={{
                   height: '100%',
-                  p: { xs: 2, md: 3 },
+                  p: { xs: 3, md: 4 },
                   display: 'flex',
                   flexDirection: 'column',
                   border: '1px solid',
-                  borderColor: 'divider',
-                  transition: 'all 0.2s ease-in-out',
+                  borderColor: 'rgba(255,255,255,0.2)',
+                  bgcolor: 'rgba(255,255,255,0.95)',
+                  backdropFilter: 'blur(10px)',
+                  transition: 'all 0.3s ease-in-out',
                   '&:hover': {
                     borderColor: 'primary.main',
-                    transform: 'translateY(-4px)',
+                    transform: 'translateY(-8px) scale(1.02)',
+                    boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
                   },
                 }}
               >
@@ -248,15 +427,20 @@ export const FeatureGrid: FC<{
                   <Box
                     sx={{
                       color: 'primary.main',
-                      mb: 2,
+                      mb: 3,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      width: 48,
-                      height: 48,
+                      width: 64,
+                      height: 64,
                       bgcolor: 'primary.light',
-                      borderRadius: 2,
-                      opacity: 0.8,
+                      borderRadius: 3,
+                      opacity: 0.9,
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                      transition: 'all 0.3s ease',
+                      '&:hover': {
+                        transform: 'scale(1.1) rotate(5deg)',
+                      }
                     }}
                   >
                     {f.icon}
@@ -264,14 +448,22 @@ export const FeatureGrid: FC<{
                   <Typography
                     component="h3"
                     variant="h6"
-                    sx={{ fontWeight: 600, mb: 1 }}
+                    sx={{ 
+                      fontWeight: 700, 
+                      mb: 2,
+                      color: 'text.primary',
+                    }}
                   >
                     {f.title}
                   </Typography>
                   <Typography
-                    variant="body2"
+                    variant="body1"
                     color="text.secondary"
-                    sx={{ lineHeight: 1.6, flex: 1 }}
+                    sx={{ 
+                      lineHeight: 1.7, 
+                      flex: 1,
+                      fontSize: '1rem',
+                    }}
                   >
                     {f.description}
                   </Typography>
@@ -292,47 +484,86 @@ export const CreatorSpotlights: FC<{
   items: { avatarUrl?: string; byline: string; quote: string; metric?: string; href?: string }[];
 }> = ({ title, items }) => {
   return (
-    <Box component="section" aria-labelledby="spotlights-heading" sx={{ py: { xs: 6, md: 8 } }}>
+    <Box component="section" aria-labelledby="spotlights-heading" sx={{ 
+      py: { xs: 6, md: 8 },
+      background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+    }}>
       <Container maxWidth="lg">
-        <Typography id="spotlights-heading" component="h2" variant="h2" textAlign="center" sx={{ mb: 4 }}>
+        <Typography id="spotlights-heading" component="h2" variant="h2" textAlign="center" sx={{ 
+          mb: 6,
+          fontWeight: 700,
+          background: 'linear-gradient(45deg, #667eea, #764ba2)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          backgroundClip: 'text',
+        }}>
           {title}
         </Typography>
-        <Grid container spacing={3}>
+        <Grid container spacing={4}>
           {items.map((s, i) => (
-            <Grid item xs={12} md={4} key={i}>
-              <Card sx={{ height: '100%' }}>
-                <CardContent>
-                  <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+            <Grid item xs={12} md={6} key={i}>
+              <Card sx={{ 
+                height: '100%',
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                color: 'white',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-8px) scale(1.02)',
+                  boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+                },
+              }}>
+                <CardContent sx={{ p: 4 }}>
+                  <Stack direction="row" spacing={3} alignItems="center" sx={{ mb: 3 }}>
                     <Box
                       sx={{
-                        width: 40,
-                        height: 40,
+                        width: 60,
+                        height: 60,
                         borderRadius: '50%',
-                        backgroundColor: 'grey.200',
+                        backgroundColor: 'rgba(255,255,255,0.2)',
                         overflow: 'hidden',
                         flex: '0 0 auto',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: '2px solid rgba(255,255,255,0.3)',
                       }}
                       aria-label={s.byline}
                       role="img"
                     >
-                      {s.avatarUrl && (
-                        <Image src={s.avatarUrl} alt={s.byline} width={40} height={40} />
+                      {s.avatarUrl ? (
+                        <Image src={s.avatarUrl} alt={s.byline} width={60} height={60} />
+                      ) : (
+                        <Typography variant="h6" sx={{ color: 'white', fontWeight: 700 }}>
+                          {s.byline.charAt(0)}
+                        </Typography>
                       )}
                     </Box>
-                    <Typography variant="subtitle2">{s.byline}</Typography>
+                    <Typography variant="h6" sx={{ color: 'white', fontWeight: 600 }}>
+                      {s.byline}
+                    </Typography>
                   </Stack>
-                  <Typography component="blockquote" variant="body1" sx={{ mb: 1 }}>
+                  <Typography component="blockquote" variant="h6" sx={{ mb: 3, color: 'white', fontStyle: 'italic', lineHeight: 1.6 }}>
                     “{s.quote}”
                   </Typography>
                   {s.metric && (
-                    <Typography variant="caption" color="text.secondary">{s.metric}</Typography>
+                    <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)', mb: 2 }}>
+                      {s.metric}
+                    </Typography>
                   )}
                   {s.href && (
-                    <Box sx={{ mt: 2 }}>
+                    <Box sx={{ mt: 3 }}>
                       <Button
                         component={Link}
                         href={s.href}
-                        variant="text"
+                        variant="outlined"
+                        sx={{
+                          color: 'white',
+                          borderColor: 'rgba(255,255,255,0.5)',
+                          '&:hover': {
+                            borderColor: 'white',
+                            bgcolor: 'rgba(255,255,255,0.1)',
+                          }
+                        }}
                         onClick={() => track('spotlight_profile_click', { byline: s.byline })}
                       >
                         View profile
@@ -635,20 +866,109 @@ export const FAQ: FC<{
   title: string;
   items: { q: string; a: string }[];
 }> = ({ title, items }) => {
+  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
+
+  const handleExpandClick = (index: number) => {
+    const newExpanded = new Set(expandedItems);
+    if (newExpanded.has(index)) {
+      newExpanded.delete(index);
+    } else {
+      newExpanded.add(index);
+    }
+    setExpandedItems(newExpanded);
+  };
+
   return (
-    <Box component="section" aria-labelledby="faq-heading" sx={{ py: { xs: 6, md: 8 } }}>
+    <Box component="section" aria-labelledby="faq-heading" sx={{ 
+      py: { xs: 6, md: 8 },
+      background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+    }}>
       <Container maxWidth="md">
-        <Typography id="faq-heading" component="h2" variant="h2" textAlign="center" sx={{ mb: 4 }}>
+        <Typography id="faq-heading" component="h2" variant="h2" textAlign="center" sx={{ 
+          mb: 6,
+          fontWeight: 700,
+          background: 'linear-gradient(45deg, #667eea, #764ba2)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          backgroundClip: 'text',
+        }}>
           {title}
         </Typography>
-        <Divider />
-        <Stack sx={{ mt: 2 }}>
-          {items.map((f, i) => (
-            <Box key={i} sx={{ py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
-              <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 600 }}>{f.q}</Typography>
-              <Typography variant="body2" color="text.secondary">{f.a}</Typography>
-            </Box>
-          ))}
+        
+        <Stack spacing={2}>
+          {items.map((f, i) => {
+            const isExpanded = expandedItems.has(i);
+            return (
+              <Card key={i} sx={{
+                border: '1px solid',
+                borderColor: isExpanded ? 'primary.main' : 'divider',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  borderColor: 'primary.main',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                  transform: 'translateY(-2px)',
+                },
+                overflow: 'hidden',
+              }}>
+                <Box
+                  onClick={() => handleExpandClick(i)}
+                  sx={{
+                    p: 3,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    '&:hover': {
+                      bgcolor: 'action.hover',
+                    },
+                    transition: 'background-color 0.2s ease',
+                  }}
+                >
+                  <Typography 
+                    component="h3" 
+                    variant="h6" 
+                    sx={{ 
+                      fontWeight: 600,
+                      color: isExpanded ? 'primary.main' : 'text.primary',
+                      pr: 2,
+                    }}
+                  >
+                    {f.q}
+                  </Typography>
+                  <IconButton 
+                    size="small" 
+                    sx={{ 
+                      transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.3s ease',
+                      color: isExpanded ? 'primary.main' : 'text.secondary',
+                    }}
+                  >
+                    <ExpandMore />
+                  </IconButton>
+                </Box>
+                <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+                  <Box sx={{ 
+                    px: 3, 
+                    pb: 3,
+                    borderTop: isExpanded ? '1px solid' : 'none',
+                    borderColor: 'divider',
+                  }}>
+                    <Typography 
+                      variant="body1" 
+                      color="text.secondary" 
+                      sx={{ 
+                        mt: 2,
+                        lineHeight: 1.6,
+                        fontSize: '1rem',
+                      }}
+                    >
+                      {f.a}
+                    </Typography>
+                  </Box>
+                </Collapse>
+              </Card>
+            );
+          })}
         </Stack>
       </Container>
     </Box>
@@ -663,19 +983,102 @@ export const FinalCTA: FC<{
   secondary: Cta;
 }> = ({ headline, primary, secondary }) => {
   return (
-    <Box component="section" aria-label="Get started" sx={{ py: { xs: 6, md: 8 } }}>
-      <Container maxWidth="md">
-        <Stack spacing={2} alignItems="center" textAlign="center">
-          <Typography component="h2" variant="h3">{headline}</Typography>
-          <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap' }}>
+    <Box component="section" aria-label="Get started" sx={{ 
+      py: { xs: 8, md: 12 },
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      position: 'relative',
+      overflow: 'hidden',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.05\'%3E%3Ccircle cx=\'30\' cy=\'30\' r=\'2\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+        opacity: 0.3,
+      }
+    }}>
+      <Container maxWidth="md" sx={{ position: 'relative', zIndex: 1 }}>
+        <Stack spacing={4} alignItems="center" textAlign="center">
+          <Typography 
+            component="h2" 
+            variant="h2" 
+            sx={{ 
+              color: 'white',
+              fontWeight: 700,
+              textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+              fontSize: { xs: '2.5rem', md: '3.5rem' },
+            }}
+          >
+            {headline}
+          </Typography>
+          <Stack direction="row" spacing={3} sx={{ flexWrap: 'wrap', justifyContent: 'center' }}>
             {primary.href ? (
-              <Button component={Link} href={primary.href} variant="contained" size="large" onClick={() => track('final_cta_primary_click', { label: primary.label })}>
+              <Button 
+                component={Link} 
+                href={primary.href} 
+                variant="contained" 
+                size="large" 
+                onClick={() => track('final_cta_primary_click', { label: primary.label })}
+                sx={{
+                  bgcolor: 'white',
+                  color: 'primary.main',
+                  fontWeight: 600,
+                  px: 6,
+                  py: 2,
+                  fontSize: '1.1rem',
+                  '&:hover': {
+                    bgcolor: 'rgba(255,255,255,0.9)',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 8px 25px rgba(0,0,0,0.3)',
+                  },
+                  transition: 'all 0.3s ease',
+                }}
+              >
                 {primary.label}
               </Button>
             ) : (
-              <OpenPackButton label={primary.label} variant="contained" size="large" onClick={() => track('final_cta_primary_click', { label: primary.label })} />
+              <OpenPackButton 
+                label={primary.label} 
+                variant="contained" 
+                size="large" 
+                onClick={() => track('final_cta_primary_click', { label: primary.label })}
+                sx={{
+                  bgcolor: 'white',
+                  color: 'primary.main',
+                  fontWeight: 600,
+                  px: 6,
+                  py: 2,
+                  fontSize: '1.1rem',
+                  '&:hover': {
+                    bgcolor: 'rgba(255,255,255,0.9)',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 8px 25px rgba(0,0,0,0.3)',
+                  },
+                  transition: 'all 0.3s ease',
+                }}
+              />
             )}
-            <Button component={Link} href={secondary.href || '#'} variant="text" size="large" onClick={() => track('final_cta_secondary_click', { label: secondary.label })}>
+            <Button 
+              component={Link} 
+              href={secondary.href || '#'} 
+              variant="text" 
+              size="large" 
+              onClick={() => track('final_cta_secondary_click', { label: secondary.label })}
+              sx={{
+                color: 'white',
+                fontWeight: 500,
+                px: 6,
+                py: 2,
+                fontSize: '1.1rem',
+                '&:hover': {
+                  bgcolor: 'rgba(255,255,255,0.1)',
+                  transform: 'translateY(-1px)',
+                },
+                transition: 'all 0.3s ease',
+              }}
+            >
               {secondary.label}
             </Button>
           </Stack>

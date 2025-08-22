@@ -4,7 +4,7 @@ export const fetchCache = 'force-no-store';
 
 import { FC, useEffect, useState } from 'react';
 import { SEO } from '@layout';
-import { AutoAwesome, Speed, Palette, Share } from '@mui/icons-material';
+import { AutoAwesome, Speed, Palette, Share, ExpandMore, ExpandLess } from '@mui/icons-material';
 import NextDynamic from 'next/dynamic';
 import {
   Hero,
