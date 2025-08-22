@@ -10,18 +10,13 @@ import {
   Hero,
   FeatureGrid,
   CreatorSpotlights,
-  HowItWorks,
   PricingPreview,
   FAQ,
   FinalCTA,
 } from '../src/home';
 
 
-// Lazy-load below-the-fold FeaturedCreatorsCTA to keep critical JS small
-const FeaturedCreatorsCTA = NextDynamic(
-  () => import('../src/home').then((m) => m.FeaturedCreatorsCTA),
-  { ssr: true, loading: () => null },
-);
+
 
 const HomePage: FC = () => {
   return (
@@ -92,21 +87,7 @@ const HomePage: FC = () => {
         ]}
       />
 
-      {/* Featured creators CTA section */}
-      <FeaturedCreatorsCTA
-        title="Meet Our Featured Creators"
-      />
 
-      {/* How it works / onboarding overview */}
-      <HowItWorks
-        title="How it works"
-        steps={[
-          { title: 'Pick a theme or template', body: 'Start fast with guided prompts and proven styles.' },
-          { title: 'Open a demo pack and generate cards', body: 'Preview results instantly with consistent layouts.' },
-          { title: 'Customize and publish your pack', body: 'Tweak art and details, then publish with confidence.' },
-          { title: 'Share and get feedback', body: 'Invite your audience, collect reactions, and iterate.' },
-        ]}
-      />
 
       {/* Pricing preview with path to full details */}
       <PricingPreview

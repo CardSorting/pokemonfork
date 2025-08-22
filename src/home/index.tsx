@@ -165,163 +165,274 @@ export const Hero: FC<{
 
           <Grid item xs={12} md={6}>
             <Box sx={{ position: 'relative', textAlign: 'center' }}>
-              {/* Pure CSS/SVG Card Demo */}
-              <Box
-                sx={{
-                  position: 'relative',
-                  display: 'inline-block',
-                  maxWidth: 480,
-                  width: '100%',
-                  aspectRatio: '3/2',
-                  borderRadius: 3,
-                  overflow: 'hidden',
-                  bgcolor: 'white',
-                  boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
-                  transform: 'perspective(1000px) rotateY(-15deg) rotateX(5deg)',
-                  transition: 'all 0.5s ease',
-                  '&:hover': {
-                    transform: 'perspective(1000px) rotateY(-5deg) rotateX(2deg) scale(1.02)',
-                    boxShadow: '0 30px 60px rgba(0,0,0,0.4)',
-                  },
-                }}
-              >
-                {/* Card Back Design */}
-                <Box sx={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  background: `linear-gradient(45deg, #1a237e, #3949ab, #5c6bc0)`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexDirection: 'column',
-                  p: 3,
-                }}>
-                  {/* Trading Logo SVG */}
-                  <svg width="80" height="80" viewBox="0 0 100 100" style={{ marginBottom: '16px' }}>
-                    <circle cx="50" cy="50" r="45" fill="#ffd700" stroke="#fff" strokeWidth="3"/>
-                    <circle cx="35" cy="35" r="8" fill="#fff"/>
-                    <circle cx="65" cy="35" r="8" fill="#fff"/>
-                    <circle cx="35" cy="35" r="4" fill="#000"/>
-                    <circle cx="65" cy="35" r="4" fill="#000"/>
-                    <path d="M 30 60 Q 50 70 70 60" stroke="#fff" strokeWidth="3" fill="none"/>
-                    <path d="M 25 45 Q 50 55 75 45" stroke="#fff" strokeWidth="2" fill="none"/>
-                  </svg>
-                  
-                  <Typography variant="h6" sx={{ 
-                    color: 'white', 
-                    fontWeight: 700,
-                    textAlign: 'center',
-                    mb: 1,
-                  }}>
-                    Trading
-                  </Typography>
-                  <Typography variant="body2" sx={{ 
-                    color: 'rgba(255,255,255,0.8)',
-                    textAlign: 'center',
-                  }}>
-                    Trading Card Game
-                  </Typography>
-                </Box>
-
-                {/* Floating Cards Effect */}
-                <Box sx={{
-                  position: 'absolute',
-                  top: '10%',
-                  right: '10%',
-                  width: '30%',
-                  height: '40%',
-                  background: 'linear-gradient(135deg, #ff6b6b, #ee5a24)',
-                  borderRadius: 2,
-                  transform: 'rotate(15deg)',
-                  boxShadow: '0 8px 16px rgba(0,0,0,0.3)',
-                  animation: 'float 3s ease-in-out infinite',
-                  '&::before': {
-                    content: '""',
-                    position: 'absolute',
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    width: '60%',
-                    height: '60%',
-                    background: 'rgba(255,255,255,0.2)',
-                    borderRadius: '50%',
-                  }
-                }} />
-                
-                <Box sx={{
-                  position: 'absolute',
-                  bottom: '15%',
-                  left: '15%',
-                  width: '25%',
-                  height: '35%',
-                  background: 'linear-gradient(135deg, #4834d4, #686de0)',
-                  borderRadius: 2,
-                  transform: 'rotate(-10deg)',
-                  boxShadow: '0 8px 16px rgba(0,0,0,0.3)',
-                  animation: 'float 3s ease-in-out infinite 1.5s',
-                  '&::before': {
-                    content: '""',
-                    position: 'absolute',
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    width: '60%',
-                    height: '60%',
-                    background: 'rgba(255,255,255,0.2)',
-                    borderRadius: '50%',
-                  }
-                }} />
-
-                <Chip
-                  label="Live Demo"
-                  size="small"
-                  sx={{
-                    position: 'absolute',
-                    top: 16,
-                    right: 16,
-                    bgcolor: 'success.main',
-                    color: 'white',
-                    fontWeight: 600,
-                    zIndex: 2,
-                    animation: 'pulse 2s ease-in-out infinite',
-                  }}
-                />
-                
+              {/* Interactive Card Creation Demo */}
+              <Box sx={{ position: 'relative', maxWidth: 500, mx: 'auto' }}>
+                {/* Main Demo Container */}
                 <Box
                   sx={{
+                    position: 'relative',
+                    width: '100%',
+                    height: 320,
+                    borderRadius: 4,
+                    overflow: 'hidden',
+                    background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+                    boxShadow: '0 25px 50px rgba(0,0,0,0.4)',
+                    transform: 'perspective(1200px) rotateY(-8deg) rotateX(3deg)',
+                    transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
+                    '&:hover': {
+                      transform: 'perspective(1200px) rotateY(-3deg) rotateX(1deg) scale(1.02)',
+                      boxShadow: '0 35px 70px rgba(0,0,0,0.5)',
+                    },
+                  }}
+                >
+                  {/* Animated Background Pattern */}
+                  <Box sx={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    background: 'url("data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' viewBox=\'0 0 40 40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.03\'%3E%3Ccircle cx=\'20\' cy=\'20\' r=\'1\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+                    animation: 'patternMove 20s linear infinite',
+                  }} />
+
+                  {/* Live Demo Badge */}
+                  <Chip
+                    label="✨ Live Demo"
+                    size="small"
+                    sx={{
+                      position: 'absolute',
+                      top: 16,
+                      left: 16,
+                      background: 'linear-gradient(135deg, #667eea, #764ba2)',
+                      color: 'white',
+                      fontWeight: 700,
+                      zIndex: 10,
+                      animation: 'glow 2s ease-in-out infinite alternate',
+                      boxShadow: '0 4px 15px rgba(102, 126, 234, 0.4)',
+                      '& .MuiChip-label': {
+                        px: 2,
+                      }
+                    }}
+                  />
+
+                  {/* Card Stack Animation */}
+                  <Box sx={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    width: 200,
+                    height: 280,
+                  }}>
+                    {/* Base Card */}
+                    <Box sx={{
+                      position: 'absolute',
+                      width: '100%',
+                      height: '100%',
+                      background: 'linear-gradient(135deg, #667eea, #764ba2)',
+                      borderRadius: 3,
+                      boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+                      transform: 'rotate(-5deg)',
+                      animation: 'cardFloat 4s ease-in-out infinite',
+                    }}>
+                      <Box sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        textAlign: 'center',
+                        color: 'white',
+                      }}>
+                        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
+                          AI Card
+                        </Typography>
+                        <Typography variant="caption" sx={{ opacity: 0.8 }}>
+                          Generated
+                        </Typography>
+                      </Box>
+                    </Box>
+
+                    {/* Middle Card */}
+                    <Box sx={{
+                      position: 'absolute',
+                      width: '100%',
+                      height: '100%',
+                      background: 'linear-gradient(135deg, #f093fb, #f5576c)',
+                      borderRadius: 3,
+                      boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
+                      transform: 'rotate(2deg)',
+                      animation: 'cardFloat 4s ease-in-out infinite 1s',
+                    }}>
+                      <Box sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        textAlign: 'center',
+                        color: 'white',
+                      }}>
+                        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
+                          Custom
+                        </Typography>
+                        <Typography variant="caption" sx={{ opacity: 0.8 }}>
+                          Design
+                        </Typography>
+                      </Box>
+                    </Box>
+
+                    {/* Top Card */}
+                    <Box sx={{
+                      position: 'absolute',
+                      width: '100%',
+                      height: '100%',
+                      background: 'linear-gradient(135deg, #4facfe, #00f2fe)',
+                      borderRadius: 3,
+                      boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+                      transform: 'rotate(8deg)',
+                      animation: 'cardFloat 4s ease-in-out infinite 2s',
+                      cursor: 'pointer',
+                      '&:hover': {
+                        transform: 'rotate(8deg) scale(1.05)',
+                        transition: 'transform 0.3s ease',
+                      }
+                    }}>
+                      <Box sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        textAlign: 'center',
+                        color: 'white',
+                      }}>
+                        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
+                          Trading
+                        </Typography>
+                        <Typography variant="caption" sx={{ opacity: 0.8 }}>
+                          Card
+                        </Typography>
+                      </Box>
+                    </Box>
+                  </Box>
+
+                  {/* Floating Elements */}
+                  <Box sx={{
+                    position: 'absolute',
+                    top: '15%',
+                    right: '15%',
+                    width: 60,
+                    height: 60,
+                    background: 'rgba(255,255,255,0.1)',
+                    borderRadius: '50%',
+                    animation: 'float 3s ease-in-out infinite',
+                    backdropFilter: 'blur(10px)',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                  }} />
+
+                  <Box sx={{
+                    position: 'absolute',
+                    bottom: '20%',
+                    left: '10%',
+                    width: 40,
+                    height: 40,
+                    background: 'rgba(255,255,255,0.08)',
+                    borderRadius: '50%',
+                    animation: 'float 4s ease-in-out infinite 1.5s',
+                    backdropFilter: 'blur(8px)',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                  }} />
+
+                  {/* Progress Indicator */}
+                  <Box sx={{
                     position: 'absolute',
                     bottom: 16,
                     left: 16,
                     right: 16,
-                    bgcolor: 'rgba(255, 255, 255, 0.95)',
-                    backdropFilter: 'blur(10px)',
+                    height: 4,
+                    background: 'rgba(255,255,255,0.1)',
                     borderRadius: 2,
-                    p: 2,
-                    zIndex: 2,
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                  }}
-                >
-                  <Stack direction="row" spacing={1} alignItems="center">
-                    <TrendingUp color="primary" fontSize="small" />
-                    <Typography variant="caption" fontWeight={600}>
-                      50,000+ cards created this month
-                    </Typography>
-                  </Stack>
+                    overflow: 'hidden',
+                  }}>
+                    <Box sx={{
+                      width: '75%',
+                      height: '100%',
+                      background: 'linear-gradient(90deg, #667eea, #764ba2)',
+                      borderRadius: 2,
+                      animation: 'progress 3s ease-in-out infinite',
+                    }} />
+                  </Box>
+
+                  {/* Stats Overlay */}
+                  <Box sx={{
+                    position: 'absolute',
+                    bottom: 32,
+                    right: 16,
+                    background: 'rgba(255,255,255,0.95)',
+                    backdropFilter: 'blur(20px)',
+                    borderRadius: 2,
+                    px: 2,
+                    py: 1,
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                  }}>
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <TrendingUp color="primary" fontSize="small" />
+                      <Typography variant="caption" fontWeight={600} sx={{ color: 'text.primary' }}>
+                        50K+ Created
+                      </Typography>
+                    </Stack>
+                  </Box>
+                </Box>
+
+                {/* Call to Action */}
+                <Box sx={{ mt: 3, textAlign: 'center' }}>
+                  <Typography variant="body2" sx={{ 
+                    color: 'rgba(255,255,255,0.8)', 
+                    mb: 2,
+                    textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                  }}>
+                    Click to see it in action
+                  </Typography>
+                  <Button
+                    component={Link}
+                    href="/gallery/create-pack"
+                    variant="outlined"
+                    size="small"
+                    sx={{
+                      color: 'white',
+                      borderColor: 'rgba(255,255,255,0.3)',
+                      '&:hover': {
+                        borderColor: 'white',
+                        background: 'rgba(255,255,255,0.1)',
+                      }
+                    }}
+                  >
+                    Try Demo
+                  </Button>
                 </Box>
               </Box>
 
-              {/* CSS Animations */}
+              {/* Enhanced Animations */}
               <style jsx>{`
-                @keyframes float {
-                  0%, 100% { transform: translateY(0px) rotate(15deg); }
-                  50% { transform: translateY(-10px) rotate(15deg); }
+                @keyframes cardFloat {
+                  0%, 100% { transform: translateY(0px) rotate(var(--rotation)); }
+                  50% { transform: translateY(-8px) rotate(var(--rotation)); }
                 }
-                @keyframes pulse {
-                  0%, 100% { opacity: 1; }
-                  50% { opacity: 0.7; }
+                @keyframes float {
+                  0%, 100% { transform: translateY(0px) scale(1); }
+                  50% { transform: translateY(-10px) scale(1.1); }
+                }
+                @keyframes glow {
+                  0% { box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+                  100% { box-shadow: 0 4px 25px rgba(102, 126, 234, 0.6); }
+                }
+                @keyframes progress {
+                  0%, 100% { width: 75%; }
+                  50% { width: 90%; }
+                }
+                @keyframes patternMove {
+                  0% { transform: translateX(0px) translateY(0px); }
+                  100% { transform: translateX(-40px) translateY(-40px); }
                 }
               `}</style>
             </Box>
@@ -699,7 +810,6 @@ export const FeaturedCreatorsCTA: FC<{
   const creators = [
     { name: 'Resonix', theme: 'Futuristic Tech', color: '#667eea' },
     { name: 'Vulkrak', theme: 'Dark Mysteries', color: '#2c3e50' },
-    { name: 'Charizard', theme: 'Fiery Legends', color: '#e74c3c' },
     { name: 'Lunaclasm', theme: 'Cosmic Dreams', color: '#1a1a2e' },
     { name: 'Corollith', theme: 'Natural Crystals', color: '#27ae60' },
     { name: 'Brawddle', theme: 'Playful Adventures', color: '#e91e63' },

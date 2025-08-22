@@ -149,7 +149,6 @@ export async function GET(request: NextRequest) {
       const sampleCreators = [
         { handle: 'Resonix', title: 'Cyberpunk Evolution Pack', type: 'pack' as const, price: 12.99 },
         { handle: 'Vulkrak', title: 'Shadow Realm Collection', type: 'card' as const, price: 8.50 },
-        { handle: 'Charizard', title: 'Dragon\'s Breath Series', type: 'pack' as const, price: 15.99 },
         { handle: 'Lunaclasm', title: 'Stellar Nebula Cards', type: 'card' as const, price: 6.75 },
         { handle: 'Corollith', title: 'Crystal Guardian Set', type: 'pack' as const, price: 11.25 },
         { handle: 'Brawddle', title: 'Adventure Quest Pack', type: 'card' as const, price: 9.99 },
