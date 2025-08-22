@@ -168,30 +168,30 @@ export const Hero: FC<{
               {/* Interactive Card Creation Demo */}
               <Box sx={{ position: 'relative', maxWidth: 500, mx: 'auto' }}>
                 {/* Main Demo Container */}
-                <Box
-                  sx={{
-                    position: 'relative',
-                    width: '100%',
+              <Box
+                sx={{
+                  position: 'relative',
+                  width: '100%',
                     height: 320,
                     borderRadius: 4,
-                    overflow: 'hidden',
+                  overflow: 'hidden',
                     background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
                     boxShadow: '0 25px 50px rgba(0,0,0,0.4)',
                     transform: 'perspective(1200px) rotateY(-8deg) rotateX(3deg)',
                     transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)',
-                    '&:hover': {
+                  '&:hover': {
                       transform: 'perspective(1200px) rotateY(-3deg) rotateX(1deg) scale(1.02)',
                       boxShadow: '0 35px 70px rgba(0,0,0,0.5)',
-                    },
-                  }}
-                >
+                  },
+                }}
+              >
                   {/* Animated Background Pattern */}
-                  <Box sx={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
+                <Box sx={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
                     background: 'url("data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' viewBox=\'0 0 40 40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.03\'%3E%3Ccircle cx=\'20\' cy=\'20\' r=\'1\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
                     animation: 'patternMove 20s linear infinite',
                   }} />
@@ -231,7 +231,7 @@ export const Hero: FC<{
                         width: '100%',
                         height: '100%',
                         transformStyle: 'preserve-3d',
-                        animation: 'cardShuffle1 15s ease-in-out infinite',
+                        animation: 'cardCycle1 12s ease-in-out infinite',
                         '&:hover': {
                           animationPlayState: 'paused',
                         }
@@ -276,9 +276,9 @@ export const Hero: FC<{
                          height: 120,
                          background: 'linear-gradient(45deg, #ff8a80, #ff5722)',
                          borderRadius: 2,
-                         display: 'flex',
-                         alignItems: 'center',
-                         justifyContent: 'center',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                        }}>
                          <svg width="60" height="60" viewBox="0 0 100 100">
                            <defs>
@@ -290,23 +290,23 @@ export const Hero: FC<{
                            </defs>
                            <path d="M50,80 Q30,60 50,40 Q70,60 50,80" fill="url(#fireGradient)" />
                            <path d="M45,75 Q25,55 45,35 Q65,55 45,75" fill="url(#fireGradient)" opacity="0.7" />
-                         </svg>
+                  </svg>
                        </Box>
-                       
+                  
                        {/* Card Name */}
-                       <Typography variant="h6" sx={{
+                  <Typography variant="h6" sx={{ 
                          position: 'absolute',
                          top: 170,
                          left: 8,
                          right: 8,
-                         color: 'white',
-                         fontWeight: 700,
+                    color: 'white', 
+                    fontWeight: 700,
                          fontSize: '0.9rem',
-                         textAlign: 'center',
+                    textAlign: 'center',
                          textShadow: '0 1px 2px rgba(0,0,0,0.5)',
-                       }}>
+                  }}>
                          Blaze Dragon
-                       </Typography>
+                  </Typography>
                        
                                                {/* Card Stats */}
                         <Box sx={{
@@ -324,19 +324,19 @@ export const Hero: FC<{
                             <Typography variant="caption" sx={{ color: 'white', fontSize: '0.6rem' }}>DEF: 1200</Typography>
                           </Box>
                           <Typography variant="caption" sx={{ 
-                            color: 'rgba(255,255,255,0.8)', 
+                    color: 'rgba(255,255,255,0.8)',
                             fontSize: '0.5rem',
                             display: 'block',
-                            textAlign: 'center',
-                          }}>
+                    textAlign: 'center',
+                  }}>
                             A fierce dragon with burning flames
-                          </Typography>
-                        </Box>
+                  </Typography>
+                </Box>
                         </Box>
 
                         {/* Back - Earth Card */}
-                        <Box sx={{
-                          position: 'absolute',
+                <Box sx={{
+                  position: 'absolute',
                           width: '100%',
                           height: '100%',
                           background: 'linear-gradient(135deg, #8bc34a, #4caf50)',
@@ -373,7 +373,7 @@ export const Hero: FC<{
                             right: 8,
                             height: 120,
                             background: 'linear-gradient(45deg, #795548, #8d6e63)',
-                            borderRadius: 2,
+                  borderRadius: 2,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -393,7 +393,7 @@ export const Hero: FC<{
                           
                           {/* Card Name */}
                           <Typography variant="h6" sx={{
-                            position: 'absolute',
+                    position: 'absolute',
                             top: 170,
                             left: 8,
                             right: 8,
@@ -439,7 +439,7 @@ export const Hero: FC<{
                         width: '100%',
                         height: '100%',
                         transformStyle: 'preserve-3d',
-                        animation: 'cardShuffle2 15s ease-in-out infinite 5s',
+                        animation: 'cardCycle2 12s ease-in-out infinite 4s',
                         '&:hover': {
                           animationPlayState: 'paused',
                         }
@@ -476,14 +476,14 @@ export const Hero: FC<{
                        </Box>
                        
                        {/* Card Art */}
-                       <Box sx={{
-                         position: 'absolute',
+                <Box sx={{
+                  position: 'absolute',
                          top: 40,
                          left: 8,
                          right: 8,
                          height: 120,
                          background: 'linear-gradient(45deg, #81c784, #4caf50)',
-                         borderRadius: 2,
+                  borderRadius: 2,
                          display: 'flex',
                          alignItems: 'center',
                          justifyContent: 'center',
@@ -504,7 +504,7 @@ export const Hero: FC<{
                        
                        {/* Card Name */}
                        <Typography variant="h6" sx={{
-                         position: 'absolute',
+                    position: 'absolute',
                          top: 170,
                          left: 8,
                          right: 8,
@@ -647,7 +647,7 @@ export const Hero: FC<{
                         width: '100%',
                         height: '100%',
                         transformStyle: 'preserve-3d',
-                        animation: 'cardShuffle3 15s ease-in-out infinite 10s',
+                        animation: 'cardCycle3 12s ease-in-out infinite 8s',
                         cursor: 'pointer',
                         '&:hover': {
                           animationPlayState: 'paused',
@@ -686,7 +686,7 @@ export const Hero: FC<{
                        
                        {/* Card Art */}
                        <Box sx={{
-                         position: 'absolute',
+                    position: 'absolute',
                          top: 40,
                          left: 8,
                          right: 8,
@@ -716,7 +716,7 @@ export const Hero: FC<{
                          top: 170,
                          left: 8,
                          right: 8,
-                         color: 'white',
+                    color: 'white',
                          fontWeight: 700,
                          fontSize: '0.9rem',
                          textAlign: 'center',
@@ -774,7 +774,7 @@ export const Hero: FC<{
                             alignItems: 'center',
                             justifyContent: 'space-between',
                             px: 1.5,
-                            zIndex: 2,
+                    zIndex: 2,
                           }}>
                             <Typography variant="caption" sx={{ color: 'white', fontWeight: 600, fontSize: '0.7rem' }}>
                               Dark
@@ -912,14 +912,14 @@ export const Hero: FC<{
                     boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
                     border: '1px solid rgba(255,255,255,0.2)',
                   }}>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <TrendingUp color="primary" fontSize="small" />
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <TrendingUp color="primary" fontSize="small" />
                       <Typography variant="caption" fontWeight={600} sx={{ color: 'text.primary' }}>
                         50K+ Created
-                      </Typography>
-                    </Stack>
-                  </Box>
+                    </Typography>
+                  </Stack>
                 </Box>
+              </Box>
 
                 {/* Call to Action */}
                 <Box sx={{ mt: 3, textAlign: 'center' }}>
@@ -949,28 +949,23 @@ export const Hero: FC<{
                 </Box>
               </Box>
 
-              {/* Smooth Card Shuffling Animations */}
+              {/* Enhanced Card Cycling Animations */}
               <style jsx>{`
-                @keyframes cardShuffle1 {
-                  0%, 20% { 
+                @keyframes cardCycle1 {
+                  0%, 30% { 
                     transform: translateY(0px) rotate(-5deg) rotateY(0deg) translateZ(0px);
                     box-shadow: 0 8px 32px rgba(0,0,0,0.3);
                     z-index: 1;
                   }
-                  25%, 45% { 
-                    transform: translateY(-8px) rotate(3deg) rotateY(90deg) translateZ(15px);
-                    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
-                    z-index: 3;
-                  }
-                  50%, 70% { 
-                    transform: translateY(-12px) rotate(-2deg) rotateY(180deg) translateZ(25px);
-                    box-shadow: 0 15px 45px rgba(0,0,0,0.5);
-                    z-index: 5;
-                  }
-                  75%, 95% { 
-                    transform: translateY(-6px) rotate(1deg) rotateY(45deg) translateZ(10px);
-                    box-shadow: 0 10px 35px rgba(0,0,0,0.35);
+                  33%, 63% { 
+                    transform: translateY(-5px) rotate(2deg) rotateY(180deg) translateZ(10px);
+                    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
                     z-index: 2;
+                  }
+                  66%, 96% { 
+                    transform: translateY(-10px) rotate(8deg) rotateY(0deg) translateZ(20px);
+                    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+                    z-index: 3;
                   }
                   100% { 
                     transform: translateY(0px) rotate(-5deg) rotateY(0deg) translateZ(0px);
@@ -979,58 +974,48 @@ export const Hero: FC<{
                   }
                 }
                 
-                @keyframes cardShuffle2 {
-                  0%, 20% { 
-                    transform: translateY(-8px) rotate(2deg) rotateY(180deg) translateZ(15px);
-                    box-shadow: 0 10px 35px rgba(0,0,0,0.35);
+                @keyframes cardCycle2 {
+                  0%, 30% { 
+                    transform: translateY(-5px) rotate(2deg) rotateY(180deg) translateZ(10px);
+                    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
                     z-index: 2;
                   }
-                  25%, 45% { 
-                    transform: translateY(-15px) rotate(-3deg) rotateY(45deg) translateZ(30px);
-                    box-shadow: 0 15px 48px rgba(0,0,0,0.5);
-                    z-index: 4;
-                  }
-                  50%, 70% { 
-                    transform: translateY(-4px) rotate(4deg) rotateY(90deg) translateZ(8px);
-                    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
-                    z-index: 1;
-                  }
-                  75%, 95% { 
-                    transform: translateY(-10px) rotate(-1deg) rotateY(135deg) translateZ(20px);
-                    box-shadow: 0 12px 38px rgba(0,0,0,0.4);
+                  33%, 63% { 
+                    transform: translateY(-10px) rotate(8deg) rotateY(0deg) translateZ(20px);
+                    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
                     z-index: 3;
                   }
+                  66%, 96% { 
+                    transform: translateY(0px) rotate(-5deg) rotateY(0deg) translateZ(0px);
+                    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+                    z-index: 1;
+                  }
                   100% { 
-                    transform: translateY(-8px) rotate(2deg) rotateY(180deg) translateZ(15px);
-                    box-shadow: 0 10px 35px rgba(0,0,0,0.35);
+                    transform: translateY(-5px) rotate(2deg) rotateY(180deg) translateZ(10px);
+                    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
                     z-index: 2;
                   }
                 }
                 
-                @keyframes cardShuffle3 {
-                  0%, 20% { 
-                    transform: translateY(-12px) rotate(4deg) rotateY(0deg) translateZ(25px);
-                    box-shadow: 0 12px 38px rgba(0,0,0,0.4);
+                @keyframes cardCycle3 {
+                  0%, 30% { 
+                    transform: translateY(-10px) rotate(8deg) rotateY(0deg) translateZ(20px);
+                    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
                     z-index: 3;
                   }
-                  25%, 45% { 
-                    transform: translateY(-2px) rotate(-2deg) rotateY(135deg) translateZ(5px);
-                    box-shadow: 0 6px 28px rgba(0,0,0,0.25);
+                  33%, 63% { 
+                    transform: translateY(0px) rotate(-5deg) rotateY(0deg) translateZ(0px);
+                    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
                     z-index: 1;
                   }
-                  50%, 70% { 
-                    transform: translateY(-18px) rotate(6deg) rotateY(45deg) translateZ(35px);
-                    box-shadow: 0 18px 50px rgba(0,0,0,0.6);
-                    z-index: 5;
-                  }
-                  75%, 95% { 
-                    transform: translateY(-8px) rotate(1deg) rotateY(90deg) translateZ(18px);
-                    box-shadow: 0 10px 35px rgba(0,0,0,0.35);
+                  66%, 96% { 
+                    transform: translateY(-5px) rotate(2deg) rotateY(180deg) translateZ(10px);
+                    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
                     z-index: 2;
                   }
                   100% { 
-                    transform: translateY(-12px) rotate(4deg) rotateY(0deg) translateZ(25px);
-                    box-shadow: 0 12px 38px rgba(0,0,0,0.4);
+                    transform: translateY(-10px) rotate(8deg) rotateY(0deg) translateZ(20px);
+                    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
                     z-index: 3;
                   }
                 }
