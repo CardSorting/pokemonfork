@@ -199,7 +199,7 @@ export const Hero: FC<{
                   flexDirection: 'column',
                   p: 3,
                 }}>
-                  {/* Pokemon Logo SVG */}
+                  {/* Trading Logo SVG */}
                   <svg width="80" height="80" viewBox="0 0 100 100" style={{ marginBottom: '16px' }}>
                     <circle cx="50" cy="50" r="45" fill="#ffd700" stroke="#fff" strokeWidth="3"/>
                     <circle cx="35" cy="35" r="8" fill="#fff"/>
@@ -216,7 +216,7 @@ export const Hero: FC<{
                     textAlign: 'center',
                     mb: 1,
                   }}>
-                    POKEMON
+                    Trading
                   </Typography>
                   <Typography variant="body2" sx={{ 
                     color: 'rgba(255,255,255,0.8)',
@@ -487,6 +487,18 @@ export const CreatorSpotlights: FC<{
     <Box component="section" aria-labelledby="spotlights-heading" sx={{ 
       py: { xs: 6, md: 8 },
       background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+      position: 'relative',
+      overflow: 'hidden',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23667eea\' fill-opacity=\'0.03\'%3E%3Ccircle cx=\'30\' cy=\'30\' r=\'2\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+        opacity: 0.5,
+      }
     }}>
       <Container maxWidth="lg">
         <Typography id="spotlights-heading" component="h2" variant="h2" textAlign="center" sx={{ 
@@ -507,25 +519,74 @@ export const CreatorSpotlights: FC<{
                 background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                 color: 'white',
                 transition: 'all 0.3s ease',
+                position: 'relative',
+                overflow: 'hidden',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: -50,
+                  right: -50,
+                  width: 100,
+                  height: 100,
+                  background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%)',
+                  borderRadius: '50%',
+                  zIndex: 0,
+                },
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  bottom: -30,
+                  left: -30,
+                  width: 60,
+                  height: 60,
+                  background: 'radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%)',
+                  borderRadius: '50%',
+                  zIndex: 0,
+                },
                 '&:hover': {
                   transform: 'translateY(-8px) scale(1.02)',
                   boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+                  '&::before': {
+                    transform: 'scale(1.2)',
+                  },
+                  '&::after': {
+                    transform: 'scale(1.1)',
+                  },
                 },
               }}>
-                <CardContent sx={{ p: 4 }}>
+                <CardContent sx={{ p: 4, position: 'relative', zIndex: 1 }}>
                   <Stack direction="row" spacing={3} alignItems="center" sx={{ mb: 3 }}>
                     <Box
                       sx={{
                         width: 60,
                         height: 60,
                         borderRadius: '50%',
-                        backgroundColor: 'rgba(255,255,255,0.2)',
                         overflow: 'hidden',
                         flex: '0 0 auto',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        border: '2px solid rgba(255,255,255,0.3)',
+                        border: '3px solid rgba(255,255,255,0.4)',
+                        position: 'relative',
+                        background: i === 0 
+                          ? 'linear-gradient(135deg, #ff6b6b, #ee5a24)' 
+                          : 'linear-gradient(135deg, #4834d4, #686de0)',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+                        '&::before': {
+                          content: '""',
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3) 0%, transparent 50%)',
+                          borderRadius: '50%',
+                        },
+                        '&:hover': {
+                          transform: 'scale(1.1) rotate(5deg)',
+                          boxShadow: '0 8px 20px rgba(0,0,0,0.3)',
+                        },
+                        transition: 'all 0.3s ease',
                       }}
                       aria-label={s.byline}
                       role="img"
@@ -533,16 +594,66 @@ export const CreatorSpotlights: FC<{
                       {s.avatarUrl ? (
                         <Image src={s.avatarUrl} alt={s.byline} width={60} height={60} />
                       ) : (
-                        <Typography variant="h6" sx={{ color: 'white', fontWeight: 700 }}>
-                          {s.byline.charAt(0)}
-                        </Typography>
+                        <Box sx={{ position: 'relative', zIndex: 1 }}>
+                          {/* SVG Avatar Icon */}
+                          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <defs>
+                              <linearGradient id="avatarGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stopColor="rgba(255,255,255,0.9)" />
+                                <stop offset="100%" stopColor="rgba(255,255,255,0.7)" />
+                              </linearGradient>
+                            </defs>
+                            {/* Head */}
+                            <circle cx="16" cy="12" r="6" fill="url(#avatarGradient)" />
+                            {/* Body */}
+                            <path d="M 4 28 C 4 22 9 18 16 18 C 23 18 28 22 28 28" fill="url(#avatarGradient)" />
+                            {/* Eyes */}
+                            <circle cx="13" cy="10" r="1" fill="rgba(0,0,0,0.3)" />
+                            <circle cx="19" cy="10" r="1" fill="rgba(0,0,0,0.3)" />
+                            {/* Smile */}
+                            <path d="M 12 14 Q 16 16 20 14" stroke="rgba(0,0,0,0.3)" strokeWidth="1" fill="none" />
+                          </svg>
+                          {/* Initial Letter */}
+                          <Typography 
+                            variant="h6" 
+                            sx={{ 
+                              color: 'white', 
+                              fontWeight: 700,
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              fontSize: '1.2rem',
+                              textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                            }}
+                          >
+                            {s.byline.charAt(0)}
+                          </Typography>
+                        </Box>
                       )}
                     </Box>
                     <Typography variant="h6" sx={{ color: 'white', fontWeight: 600 }}>
                       {s.byline}
                     </Typography>
                   </Stack>
-                  <Typography component="blockquote" variant="h6" sx={{ mb: 3, color: 'white', fontStyle: 'italic', lineHeight: 1.6 }}>
+                  <Typography component="blockquote" variant="h6" sx={{ 
+                    mb: 3, 
+                    color: 'white', 
+                    fontStyle: 'italic', 
+                    lineHeight: 1.6,
+                    position: 'relative',
+                    pl: 3,
+                    '&::after': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: 3,
+                      height: '100%',
+                      background: 'linear-gradient(180deg, rgba(255,255,255,0.5) 0%, transparent 100%)',
+                      borderRadius: 2,
+                    }
+                  }}>
                     “{s.quote}”
                   </Typography>
                   {s.metric && (
@@ -674,7 +785,7 @@ export const CommunityFeed: FC<{
                     No community creations yet
                   </Typography>
                   <Typography color="text.secondary">
-                    Be the first to share your Pokemon card creations with the community
+                    Be the first to share your Trading card creations with the community
                   </Typography>
                 </Stack>
                 <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -880,96 +991,138 @@ export const FAQ: FC<{
 
   return (
     <Box component="section" aria-labelledby="faq-heading" sx={{ 
-      py: { xs: 6, md: 8 },
-      background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+      py: { xs: 8, md: 12 },
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      position: 'relative',
+      overflow: 'hidden',
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.05\'%3E%3Ccircle cx=\'30\' cy=\'30\' r=\'2\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+        opacity: 0.3,
+      }
     }}>
-      <Container maxWidth="md">
+      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
         <Typography id="faq-heading" component="h2" variant="h2" textAlign="center" sx={{ 
-          mb: 6,
-          fontWeight: 700,
-          background: 'linear-gradient(45deg, #667eea, #764ba2)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text',
+          mb: 8,
+          fontWeight: 800,
+          color: 'white',
+          textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+          fontSize: { xs: '2.5rem', md: '3.5rem' },
         }}>
           {title}
         </Typography>
         
-        <Stack spacing={2}>
+        <Grid container spacing={3}>
           {items.map((f, i) => {
             const isExpanded = expandedItems.has(i);
             return (
-              <Card key={i} sx={{
-                border: '1px solid',
-                borderColor: isExpanded ? 'primary.main' : 'divider',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  borderColor: 'primary.main',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                  transform: 'translateY(-2px)',
-                },
-                overflow: 'hidden',
-              }}>
-                <Box
-                  onClick={() => handleExpandClick(i)}
-                  sx={{
-                    p: 3,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    '&:hover': {
-                      bgcolor: 'action.hover',
+              <Grid item xs={12} md={6} key={i}>
+                <Card sx={{
+                  height: '100%',
+                  background: 'rgba(255,255,255,0.95)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid',
+                  borderColor: isExpanded ? 'primary.main' : 'rgba(255,255,255,0.2)',
+                  transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 4,
+                    background: isExpanded 
+                      ? 'linear-gradient(90deg, #667eea, #764ba2)' 
+                      : 'linear-gradient(90deg, #e0e0e0, #f0f0f0)',
+                    transition: 'all 0.3s ease',
+                  },
+                  '&:hover': {
+                    borderColor: 'primary.main',
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+                    transform: 'translateY(-4px) scale(1.02)',
+                    '&::before': {
+                      background: 'linear-gradient(90deg, #667eea, #764ba2)',
                     },
-                    transition: 'background-color 0.2s ease',
-                  }}
-                >
-                  <Typography 
-                    component="h3" 
-                    variant="h6" 
-                    sx={{ 
-                      fontWeight: 600,
-                      color: isExpanded ? 'primary.main' : 'text.primary',
-                      pr: 2,
+                  },
+                }}>
+                                  <Box
+                    onClick={() => handleExpandClick(i)}
+                    sx={{
+                      p: 4,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      minHeight: 80,
+                      '&:hover': {
+                        bgcolor: 'rgba(102, 126, 234, 0.05)',
+                      },
+                      transition: 'all 0.3s ease',
                     }}
                   >
-                    {f.q}
-                  </Typography>
-                  <IconButton 
-                    size="small" 
-                    sx={{ 
-                      transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.3s ease',
-                      color: isExpanded ? 'primary.main' : 'text.secondary',
-                    }}
-                  >
-                    <ExpandMore />
-                  </IconButton>
-                </Box>
-                <Collapse in={isExpanded} timeout="auto" unmountOnExit>
-                  <Box sx={{ 
-                    px: 3, 
-                    pb: 3,
-                    borderTop: isExpanded ? '1px solid' : 'none',
-                    borderColor: 'divider',
-                  }}>
-                    <Typography 
-                      variant="body1" 
-                      color="text.secondary" 
+                                      <Typography 
+                      component="h3" 
+                      variant="h6" 
                       sx={{ 
-                        mt: 2,
-                        lineHeight: 1.6,
-                        fontSize: '1rem',
+                        fontWeight: 700,
+                        color: isExpanded ? 'primary.main' : 'text.primary',
+                        pr: 3,
+                        lineHeight: 1.4,
+                        fontSize: '1.1rem',
                       }}
                     >
-                      {f.a}
+                      {f.q}
                     </Typography>
-                  </Box>
-                </Collapse>
-              </Card>
+                    <IconButton 
+                      size="small" 
+                      sx={{ 
+                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'all 0.3s ease',
+                        color: isExpanded ? 'primary.main' : 'text.secondary',
+                        bgcolor: isExpanded ? 'primary.light' : 'transparent',
+                        '&:hover': {
+                          bgcolor: 'primary.light',
+                          transform: isExpanded ? 'rotate(180deg) scale(1.1)' : 'rotate(0deg) scale(1.1)',
+                        },
+                      }}
+                    >
+                      <ExpandMore />
+                    </IconButton>
+                </Box>
+                                  <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+                    <Box sx={{ 
+                      px: 4, 
+                      pb: 4,
+                      borderTop: isExpanded ? '1px solid' : 'none',
+                      borderColor: 'divider',
+                      background: 'rgba(102, 126, 234, 0.02)',
+                    }}>
+                      <Typography 
+                        variant="body1" 
+                        color="text.secondary" 
+                        sx={{ 
+                          mt: 3,
+                          lineHeight: 1.7,
+                          fontSize: '1rem',
+                          fontWeight: 400,
+                        }}
+                      >
+                        {f.a}
+                      </Typography>
+                    </Box>
+                  </Collapse>
+                </Card>
+              </Grid>
             );
           })}
-        </Stack>
+        </Grid>
       </Container>
     </Box>
   );

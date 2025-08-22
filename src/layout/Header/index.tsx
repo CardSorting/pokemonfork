@@ -26,7 +26,7 @@ const HeaderContainer = styled('header')(({ theme }) => ({
   },
 }));
 
-const LogoLink = styled(Link)(({ theme }) => ({
+const LogoLink = styled(NextLink)(({ theme }: { theme: any }) => ({
   color: 'white',
   textDecoration: 'none',
   transition: `all 0.2s ${theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'}`,
@@ -73,13 +73,11 @@ const Header: FC = () => {
 
   return (
     <HeaderContainer>
-      <NextLink href={Routes.Home} passHref legacyBehavior>
-        <LogoLink>
-          <LogoText variant="h1" color="inherit" noWrap>
-            PlayMore TCG
-          </LogoText>
-        </LogoLink>
-      </NextLink>
+      <LogoLink href={Routes.Home}>
+        <LogoText variant="h1" color="inherit" noWrap>
+          PlayMore TCG
+        </LogoText>
+      </LogoLink>
       <DesktopOnly>
         <DesktopHeader />
       </DesktopOnly>

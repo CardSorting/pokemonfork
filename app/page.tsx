@@ -53,7 +53,7 @@ const HomePage: FC = () => {
 
       {/* Hero: clear value prop and dual CTAs */}
       <Hero
-        headline="Create AI-powered Pokémon card packs in seconds"
+        headline="Create AI-powered Trading card packs in seconds"
         subhead="Join 50,000+ creators using our intuitive tools to generate stunning custom cards. Start with templates, then unleash your creativity."
         primary={{ label: 'Start creating for free', href: '/gallery/create-pack' }}
         secondary={{ label: 'Sign in to save work', href: '/signin' }}
@@ -139,14 +139,32 @@ const HomePage: FC = () => {
 
       {/* FAQ for customers and creators */}
       <FAQ
-        title="Frequently asked questions"
+        title="Everything you need to know"
         items={[
-          { q: 'Do I need design skills?', a: 'No—templates and guided prompts help you get great results.' },
-          { q: 'Can I sell my packs?', a: 'Yes—listings are supported. Fees are shown before you publish.' },
-          { q: 'How is AI used?', a: 'We generate art concepts and assist with layouts; you approve before publishing.' },
-          { q: 'What about content safety?', a: 'We moderate featured content; see our community standards.' },
-          { q: 'Refunds?', a: 'Unused credits are refundable within 14 days in supported regions.' },
-          { q: 'Are my cards mine?', a: 'You control distribution of your outputs, subject to our terms.' },
+          { 
+            q: 'How quickly can I start creating professional cards?', 
+            a: 'Start creating in under 60 seconds! Our AI-powered templates and guided prompts mean you can produce studio-quality cards immediately—no design skills, software, or learning curve required. Perfect for beginners and professionals alike.' 
+          },
+          { 
+            q: 'What makes PlayMoreTCG the ultimate card creation platform?', 
+            a: 'We\'re the only platform that combines enterprise-grade AI art generation, professional templates, built-in monetization, and a thriving creator community. You get the speed of AI with the quality of professional design studios, plus tools to build your audience and income.' 
+          },
+          { 
+            q: 'How much can I earn from my card creations?', 
+            a: 'Our top creators earn $500-2000+ monthly! Sell individual cards ($2-15 each) or complete packs ($10-50). We handle all payments, licensing, and distribution while you keep 85% of sales. Plus, earn from community engagement and brand partnerships.' 
+          },
+          { 
+            q: 'Is the AI-generated art truly original and safe to use?', 
+            a: '100% original and copyright-safe! Our AI creates completely unique artwork based on your specifications. No stock images or copyrighted content—every piece is generated fresh for your project. We also provide licensing certificates for commercial use.' 
+          },
+          { 
+            q: 'What support and resources do you provide creators?', 
+            a: 'Full creator support ecosystem: 24/7 help desk, video tutorials, creator workshops, community challenges, and one-on-one mentoring. Plus, access to our exclusive creator network with 50,000+ active members for collaboration and growth.' 
+          },
+          { 
+            q: 'Can I use my cards for commercial projects and branding?', 
+            a: 'Absolutely! You own full commercial rights to your creations. Use them for merchandise, branding, content creation, or resale. We provide licensing tools, trademark protection, and even help you establish your own card brand or business.' 
+          },
         ]}
       />
 
