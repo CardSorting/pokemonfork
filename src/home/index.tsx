@@ -231,7 +231,7 @@ export const Hero: FC<{
                         width: '100%',
                         height: '100%',
                         transformStyle: 'preserve-3d',
-                        animation: 'cardShuffle1 8s ease-in-out infinite',
+                        animation: 'cardShuffle1 15s ease-in-out infinite',
                         '&:hover': {
                           animationPlayState: 'paused',
                         }
@@ -439,7 +439,7 @@ export const Hero: FC<{
                         width: '100%',
                         height: '100%',
                         transformStyle: 'preserve-3d',
-                        animation: 'cardShuffle2 8s ease-in-out infinite 2.5s',
+                        animation: 'cardShuffle2 15s ease-in-out infinite 5s',
                         '&:hover': {
                           animationPlayState: 'paused',
                         }
@@ -647,7 +647,7 @@ export const Hero: FC<{
                         width: '100%',
                         height: '100%',
                         transformStyle: 'preserve-3d',
-                        animation: 'cardShuffle3 8s ease-in-out infinite 5s',
+                        animation: 'cardShuffle3 15s ease-in-out infinite 10s',
                         cursor: 'pointer',
                         '&:hover': {
                           animationPlayState: 'paused',
@@ -949,102 +949,87 @@ export const Hero: FC<{
                 </Box>
               </Box>
 
-              {/* Dynamic Card Shuffling Animations */}
+              {/* Smooth Card Shuffling Animations */}
               <style jsx>{`
                 @keyframes cardShuffle1 {
-                  0%, 15% { 
-                    transform: translateY(0px) rotate(-8deg) rotateY(0deg) translateZ(0px) scale(1);
+                  0%, 20% { 
+                    transform: translateY(0px) rotate(-5deg) rotateY(0deg) translateZ(0px);
                     box-shadow: 0 8px 32px rgba(0,0,0,0.3);
                     z-index: 1;
                   }
-                  20%, 35% { 
-                    transform: translateY(-15px) rotate(15deg) rotateY(90deg) translateZ(30px) scale(1.05);
-                    box-shadow: 0 15px 45px rgba(0,0,0,0.4);
-                    z-index: 4;
+                  25%, 45% { 
+                    transform: translateY(-8px) rotate(3deg) rotateY(90deg) translateZ(15px);
+                    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+                    z-index: 3;
                   }
-                  40%, 55% { 
-                    transform: translateY(-8px) rotate(-3deg) rotateY(180deg) translateZ(15px) scale(1.02);
+                  50%, 70% { 
+                    transform: translateY(-12px) rotate(-2deg) rotateY(180deg) translateZ(25px);
+                    box-shadow: 0 15px 45px rgba(0,0,0,0.5);
+                    z-index: 5;
+                  }
+                  75%, 95% { 
+                    transform: translateY(-6px) rotate(1deg) rotateY(45deg) translateZ(10px);
                     box-shadow: 0 10px 35px rgba(0,0,0,0.35);
                     z-index: 2;
                   }
-                  60%, 75% { 
-                    transform: translateY(-20px) rotate(12deg) rotateY(45deg) translateZ(40px) scale(1.08);
-                    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-                    z-index: 5;
-                  }
-                  80%, 95% { 
-                    transform: translateY(-5px) rotate(-5deg) rotateY(0deg) translateZ(8px) scale(1.01);
-                    box-shadow: 0 6px 28px rgba(0,0,0,0.25);
-                    z-index: 3;
-                  }
                   100% { 
-                    transform: translateY(0px) rotate(-8deg) rotateY(0deg) translateZ(0px) scale(1);
+                    transform: translateY(0px) rotate(-5deg) rotateY(0deg) translateZ(0px);
                     box-shadow: 0 8px 32px rgba(0,0,0,0.3);
                     z-index: 1;
                   }
                 }
                 
                 @keyframes cardShuffle2 {
-                  0%, 15% { 
-                    transform: translateY(-8px) rotate(5deg) rotateY(180deg) translateZ(15px) scale(1.02);
+                  0%, 20% { 
+                    transform: translateY(-8px) rotate(2deg) rotateY(180deg) translateZ(15px);
                     box-shadow: 0 10px 35px rgba(0,0,0,0.35);
                     z-index: 2;
                   }
-                  20%, 35% { 
-                    transform: translateY(-25px) rotate(-12deg) rotateY(45deg) translateZ(45px) scale(1.1);
-                    box-shadow: 0 25px 55px rgba(0,0,0,0.6);
-                    z-index: 6;
+                  25%, 45% { 
+                    transform: translateY(-15px) rotate(-3deg) rotateY(45deg) translateZ(30px);
+                    box-shadow: 0 15px 48px rgba(0,0,0,0.5);
+                    z-index: 4;
                   }
-                  40%, 55% { 
-                    transform: translateY(-12px) rotate(8deg) rotateY(90deg) translateZ(25px) scale(1.03);
+                  50%, 70% { 
+                    transform: translateY(-4px) rotate(4deg) rotateY(90deg) translateZ(8px);
+                    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+                    z-index: 1;
+                  }
+                  75%, 95% { 
+                    transform: translateY(-10px) rotate(-1deg) rotateY(135deg) translateZ(20px);
                     box-shadow: 0 12px 38px rgba(0,0,0,0.4);
                     z-index: 3;
                   }
-                  60%, 75% { 
-                    transform: translateY(-3px) rotate(-2deg) rotateY(0deg) translateZ(5px) scale(1.01);
-                    box-shadow: 0 5px 25px rgba(0,0,0,0.2);
-                    z-index: 1;
-                  }
-                  80%, 95% { 
-                    transform: translateY(-18px) rotate(10deg) rotateY(135deg) translateZ(35px) scale(1.06);
-                    box-shadow: 0 18px 48px rgba(0,0,0,0.45);
-                    z-index: 4;
-                  }
                   100% { 
-                    transform: translateY(-8px) rotate(5deg) rotateY(180deg) translateZ(15px) scale(1.02);
+                    transform: translateY(-8px) rotate(2deg) rotateY(180deg) translateZ(15px);
                     box-shadow: 0 10px 35px rgba(0,0,0,0.35);
                     z-index: 2;
                   }
                 }
                 
                 @keyframes cardShuffle3 {
-                  0%, 15% { 
-                    transform: translateY(-15px) rotate(10deg) rotateY(0deg) translateZ(25px) scale(1.03);
+                  0%, 20% { 
+                    transform: translateY(-12px) rotate(4deg) rotateY(0deg) translateZ(25px);
                     box-shadow: 0 12px 38px rgba(0,0,0,0.4);
                     z-index: 3;
                   }
-                  20%, 35% { 
-                    transform: translateY(-5px) rotate(-3deg) rotateY(135deg) translateZ(10px) scale(1.01);
+                  25%, 45% { 
+                    transform: translateY(-2px) rotate(-2deg) rotateY(135deg) translateZ(5px);
                     box-shadow: 0 6px 28px rgba(0,0,0,0.25);
-                    z-index: 2;
+                    z-index: 1;
                   }
-                  40%, 55% { 
-                    transform: translateY(-22px) rotate(18deg) rotateY(45deg) translateZ(50px) scale(1.12);
-                    box-shadow: 0 28px 60px rgba(0,0,0,0.7);
-                    z-index: 7;
-                  }
-                  60%, 75% { 
-                    transform: translateY(-8px) rotate(-1deg) rotateY(90deg) translateZ(18px) scale(1.02);
-                    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-                    z-index: 4;
-                  }
-                  80%, 95% { 
-                    transform: translateY(-12px) rotate(7deg) rotateY(180deg) translateZ(22px) scale(1.04);
-                    box-shadow: 0 14px 42px rgba(0,0,0,0.4);
+                  50%, 70% { 
+                    transform: translateY(-18px) rotate(6deg) rotateY(45deg) translateZ(35px);
+                    box-shadow: 0 18px 50px rgba(0,0,0,0.6);
                     z-index: 5;
                   }
+                  75%, 95% { 
+                    transform: translateY(-8px) rotate(1deg) rotateY(90deg) translateZ(18px);
+                    box-shadow: 0 10px 35px rgba(0,0,0,0.35);
+                    z-index: 2;
+                  }
                   100% { 
-                    transform: translateY(-15px) rotate(10deg) rotateY(0deg) translateZ(25px) scale(1.03);
+                    transform: translateY(-12px) rotate(4deg) rotateY(0deg) translateZ(25px);
                     box-shadow: 0 12px 38px rgba(0,0,0,0.4);
                     z-index: 3;
                   }
