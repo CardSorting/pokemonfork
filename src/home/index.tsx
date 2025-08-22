@@ -216,104 +216,318 @@ export const Hero: FC<{
                     }}
                   />
 
-                  {/* Card Stack Animation */}
-                  <Box sx={{
-                    position: 'absolute',
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    width: 200,
-                    height: 280,
-                  }}>
-                    {/* Base Card */}
-                    <Box sx={{
-                      position: 'absolute',
-                      width: '100%',
-                      height: '100%',
-                      background: 'linear-gradient(135deg, #667eea, #764ba2)',
-                      borderRadius: 3,
-                      boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
-                      transform: 'rotate(-5deg)',
-                      animation: 'cardFloat 4s ease-in-out infinite',
-                    }}>
-                      <Box sx={{
-                        position: 'absolute',
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        textAlign: 'center',
-                        color: 'white',
-                      }}>
-                        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
-                          AI Card
-                        </Typography>
-                        <Typography variant="caption" sx={{ opacity: 0.8 }}>
-                          Generated
-                        </Typography>
-                      </Box>
-                    </Box>
+                                     {/* Detailed Trading Card Stack */}
+                   <Box sx={{
+                     position: 'absolute',
+                     top: '50%',
+                     left: '50%',
+                     transform: 'translate(-50%, -50%)',
+                     width: 200,
+                     height: 280,
+                   }}>
+                     {/* Base Card - Fire Type */}
+                     <Box sx={{
+                       position: 'absolute',
+                       width: '100%',
+                       height: '100%',
+                       background: 'linear-gradient(135deg, #ff6b6b, #ee5a24)',
+                       borderRadius: 3,
+                       boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+                       transform: 'rotate(-5deg)',
+                       animation: 'cardFloat 4s ease-in-out infinite',
+                       overflow: 'hidden',
+                     }}>
+                       {/* Card Header */}
+                       <Box sx={{
+                         position: 'absolute',
+                         top: 0,
+                         left: 0,
+                         right: 0,
+                         height: 40,
+                         background: 'rgba(0,0,0,0.3)',
+                         display: 'flex',
+                         alignItems: 'center',
+                         justifyContent: 'space-between',
+                         px: 1.5,
+                         zIndex: 2,
+                       }}>
+                         <Typography variant="caption" sx={{ color: 'white', fontWeight: 600, fontSize: '0.7rem' }}>
+                           Fire
+                         </Typography>
+                         <Box sx={{ width: 16, height: 16, borderRadius: '50%', background: '#ffd700' }} />
+                       </Box>
+                       
+                       {/* Card Art */}
+                       <Box sx={{
+                         position: 'absolute',
+                         top: 40,
+                         left: 8,
+                         right: 8,
+                         height: 120,
+                         background: 'linear-gradient(45deg, #ff8a80, #ff5722)',
+                         borderRadius: 2,
+                         display: 'flex',
+                         alignItems: 'center',
+                         justifyContent: 'center',
+                       }}>
+                         <svg width="60" height="60" viewBox="0 0 100 100">
+                           <defs>
+                             <radialGradient id="fireGradient" cx="50%" cy="50%" r="50%">
+                               <stop offset="0%" style={{ stopColor: '#ffeb3b', stopOpacity: 1 }} />
+                               <stop offset="50%" style={{ stopColor: '#ff9800', stopOpacity: 1 }} />
+                               <stop offset="100%" style={{ stopColor: '#f44336', stopOpacity: 1 }} />
+                             </radialGradient>
+                           </defs>
+                           <path d="M50,80 Q30,60 50,40 Q70,60 50,80" fill="url(#fireGradient)" />
+                           <path d="M45,75 Q25,55 45,35 Q65,55 45,75" fill="url(#fireGradient)" opacity="0.7" />
+                         </svg>
+                       </Box>
+                       
+                       {/* Card Name */}
+                       <Typography variant="h6" sx={{
+                         position: 'absolute',
+                         top: 170,
+                         left: 8,
+                         right: 8,
+                         color: 'white',
+                         fontWeight: 700,
+                         fontSize: '0.9rem',
+                         textAlign: 'center',
+                         textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+                       }}>
+                         Blaze Dragon
+                       </Typography>
+                       
+                       {/* Card Stats */}
+                       <Box sx={{
+                         position: 'absolute',
+                         bottom: 8,
+                         left: 8,
+                         right: 8,
+                         height: 60,
+                         background: 'rgba(0,0,0,0.2)',
+                         borderRadius: 2,
+                         p: 1,
+                       }}>
+                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                           <Typography variant="caption" sx={{ color: 'white', fontSize: '0.6rem' }}>ATK: 1800</Typography>
+                           <Typography variant="caption" sx={{ color: 'white', fontSize: '0.6rem' }}>DEF: 1200</Typography>
+                         </Box>
+                         <Typography variant="caption" sx={{ 
+                           color: 'rgba(255,255,255,0.8)', 
+                           fontSize: '0.5rem',
+                           display: 'block',
+                           textAlign: 'center',
+                         }}>
+                           A fierce dragon with burning flames
+                         </Typography>
+                       </Box>
+                     </Box>
 
-                    {/* Middle Card */}
-                    <Box sx={{
-                      position: 'absolute',
-                      width: '100%',
-                      height: '100%',
-                      background: 'linear-gradient(135deg, #f093fb, #f5576c)',
-                      borderRadius: 3,
-                      boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
-                      transform: 'rotate(2deg)',
-                      animation: 'cardFloat 4s ease-in-out infinite 1s',
-                    }}>
-                      <Box sx={{
-                        position: 'absolute',
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        textAlign: 'center',
-                        color: 'white',
-                      }}>
-                        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
-                          Custom
-                        </Typography>
-                        <Typography variant="caption" sx={{ opacity: 0.8 }}>
-                          Design
-                        </Typography>
-                      </Box>
-                    </Box>
+                     {/* Middle Card - Water Type */}
+                     <Box sx={{
+                       position: 'absolute',
+                       width: '100%',
+                       height: '100%',
+                       background: 'linear-gradient(135deg, #4facfe, #00f2fe)',
+                       borderRadius: 3,
+                       boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
+                       transform: 'rotate(2deg)',
+                       animation: 'cardFloat 4s ease-in-out infinite 1s',
+                       overflow: 'hidden',
+                     }}>
+                       {/* Card Header */}
+                       <Box sx={{
+                         position: 'absolute',
+                         top: 0,
+                         left: 0,
+                         right: 0,
+                         height: 40,
+                         background: 'rgba(0,0,0,0.3)',
+                         display: 'flex',
+                         alignItems: 'center',
+                         justifyContent: 'space-between',
+                         px: 1.5,
+                         zIndex: 2,
+                       }}>
+                         <Typography variant="caption" sx={{ color: 'white', fontWeight: 600, fontSize: '0.7rem' }}>
+                           Water
+                         </Typography>
+                         <Box sx={{ width: 16, height: 16, borderRadius: '50%', background: '#2196f3' }} />
+                       </Box>
+                       
+                       {/* Card Art */}
+                       <Box sx={{
+                         position: 'absolute',
+                         top: 40,
+                         left: 8,
+                         right: 8,
+                         height: 120,
+                         background: 'linear-gradient(45deg, #81c784, #4caf50)',
+                         borderRadius: 2,
+                         display: 'flex',
+                         alignItems: 'center',
+                         justifyContent: 'center',
+                       }}>
+                         <svg width="60" height="60" viewBox="0 0 100 100">
+                           <defs>
+                             <radialGradient id="waterGradient" cx="50%" cy="50%" r="50%">
+                               <stop offset="0%" style={{ stopColor: '#81d4fa', stopOpacity: 1 }} />
+                               <stop offset="50%" style={{ stopColor: '#29b6f6', stopOpacity: 1 }} />
+                               <stop offset="100%" style={{ stopColor: '#0277bd', stopOpacity: 1 }} />
+                             </radialGradient>
+                           </defs>
+                           <circle cx="50" cy="50" r="30" fill="url(#waterGradient)" />
+                           <circle cx="40" cy="40" r="15" fill="url(#waterGradient)" opacity="0.6" />
+                           <circle cx="60" cy="60" r="10" fill="url(#waterGradient)" opacity="0.4" />
+                         </svg>
+                       </Box>
+                       
+                       {/* Card Name */}
+                       <Typography variant="h6" sx={{
+                         position: 'absolute',
+                         top: 170,
+                         left: 8,
+                         right: 8,
+                         color: 'white',
+                         fontWeight: 700,
+                         fontSize: '0.9rem',
+                         textAlign: 'center',
+                         textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+                       }}>
+                         Ocean Serpent
+                       </Typography>
+                       
+                       {/* Card Stats */}
+                       <Box sx={{
+                         position: 'absolute',
+                         bottom: 8,
+                         left: 8,
+                         right: 8,
+                         height: 60,
+                         background: 'rgba(0,0,0,0.2)',
+                         borderRadius: 2,
+                         p: 1,
+                       }}>
+                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                           <Typography variant="caption" sx={{ color: 'white', fontSize: '0.6rem' }}>ATK: 1600</Typography>
+                           <Typography variant="caption" sx={{ color: 'white', fontSize: '0.6rem' }}>DEF: 1400</Typography>
+                         </Box>
+                         <Typography variant="caption" sx={{ 
+                           color: 'rgba(255,255,255,0.8)', 
+                           fontSize: '0.5rem',
+                           display: 'block',
+                           textAlign: 'center',
+                         }}>
+                           Ancient sea creature of legend
+                         </Typography>
+                       </Box>
+                     </Box>
 
-                    {/* Top Card */}
-                    <Box sx={{
-                      position: 'absolute',
-                      width: '100%',
-                      height: '100%',
-                      background: 'linear-gradient(135deg, #4facfe, #00f2fe)',
-                      borderRadius: 3,
-                      boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-                      transform: 'rotate(8deg)',
-                      animation: 'cardFloat 4s ease-in-out infinite 2s',
-                      cursor: 'pointer',
-                      '&:hover': {
-                        transform: 'rotate(8deg) scale(1.05)',
-                        transition: 'transform 0.3s ease',
-                      }
-                    }}>
-                      <Box sx={{
-                        position: 'absolute',
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        textAlign: 'center',
-                        color: 'white',
-                      }}>
-                        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
-                          Trading
-                        </Typography>
-                        <Typography variant="caption" sx={{ opacity: 0.8 }}>
-                          Card
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </Box>
+                     {/* Top Card - Electric Type */}
+                     <Box sx={{
+                       position: 'absolute',
+                       width: '100%',
+                       height: '100%',
+                       background: 'linear-gradient(135deg, #667eea, #764ba2)',
+                       borderRadius: 3,
+                       boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+                       transform: 'rotate(8deg)',
+                       animation: 'cardFloat 4s ease-in-out infinite 2s',
+                       cursor: 'pointer',
+                       overflow: 'hidden',
+                       '&:hover': {
+                         transform: 'rotate(8deg) scale(1.05)',
+                         transition: 'transform 0.3s ease',
+                       }
+                     }}>
+                       {/* Card Header */}
+                       <Box sx={{
+                         position: 'absolute',
+                         top: 0,
+                         left: 0,
+                         right: 0,
+                         height: 40,
+                         background: 'rgba(0,0,0,0.3)',
+                         display: 'flex',
+                         alignItems: 'center',
+                         justifyContent: 'space-between',
+                         px: 1.5,
+                         zIndex: 2,
+                       }}>
+                         <Typography variant="caption" sx={{ color: 'white', fontWeight: 600, fontSize: '0.7rem' }}>
+                           Electric
+                         </Typography>
+                         <Box sx={{ width: 16, height: 16, borderRadius: '50%', background: '#ffd700' }} />
+                       </Box>
+                       
+                       {/* Card Art */}
+                       <Box sx={{
+                         position: 'absolute',
+                         top: 40,
+                         left: 8,
+                         right: 8,
+                         height: 120,
+                         background: 'linear-gradient(45deg, #ffd54f, #ffb300)',
+                         borderRadius: 2,
+                         display: 'flex',
+                         alignItems: 'center',
+                         justifyContent: 'center',
+                       }}>
+                         <svg width="60" height="60" viewBox="0 0 100 100">
+                           <defs>
+                             <radialGradient id="electricGradient" cx="50%" cy="50%" r="50%">
+                               <stop offset="0%" style={{ stopColor: '#fff59d', stopOpacity: 1 }} />
+                               <stop offset="50%" style={{ stopColor: '#ffd54f', stopOpacity: 1 }} />
+                               <stop offset="100%" style={{ stopColor: '#f57f17', stopOpacity: 1 }} />
+                             </radialGradient>
+                           </defs>
+                           <path d="M30,20 L50,40 L40,50 L70,80 L50,60 L60,50 Z" fill="url(#electricGradient)" />
+                           <circle cx="50" cy="50" r="8" fill="url(#electricGradient)" opacity="0.8" />
+                         </svg>
+                       </Box>
+                       
+                       {/* Card Name */}
+                       <Typography variant="h6" sx={{
+                         position: 'absolute',
+                         top: 170,
+                         left: 8,
+                         right: 8,
+                         color: 'white',
+                         fontWeight: 700,
+                         fontSize: '0.9rem',
+                         textAlign: 'center',
+                         textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+                       }}>
+                         Thunder Wolf
+                       </Typography>
+                       
+                       {/* Card Stats */}
+                       <Box sx={{
+                         position: 'absolute',
+                         bottom: 8,
+                         left: 8,
+                         right: 8,
+                         height: 60,
+                         background: 'rgba(0,0,0,0.2)',
+                         borderRadius: 2,
+                         p: 1,
+                       }}>
+                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                           <Typography variant="caption" sx={{ color: 'white', fontSize: '0.6rem' }}>ATK: 2000</Typography>
+                           <Typography variant="caption" sx={{ color: 'white', fontSize: '0.6rem' }}>DEF: 1000</Typography>
+                         </Box>
+                         <Typography variant="caption" sx={{ 
+                           color: 'rgba(255,255,255,0.8)', 
+                           fontSize: '0.5rem',
+                           display: 'block',
+                           textAlign: 'center',
+                         }}>
+                           Lightning-fast mythical beast
+                         </Typography>
+                       </Box>
+                     </Box>
+                   </Box>
 
                   {/* Floating Elements */}
                   <Box sx={{
