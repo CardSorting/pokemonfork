@@ -225,18 +225,23 @@ export const Hero: FC<{
                      width: 200,
                      height: 280,
                    }}>
-                     {/* Base Card - Fire Type */}
-                     <Box sx={{
-                       position: 'absolute',
-                       width: '100%',
-                       height: '100%',
-                       background: 'linear-gradient(135deg, #ff6b6b, #ee5a24)',
-                       borderRadius: 3,
-                       boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
-                       transform: 'rotate(-5deg)',
-                       animation: 'cardFloat 4s ease-in-out infinite',
-                       overflow: 'hidden',
-                     }}>
+                                           {/* Base Card - Fire Type */}
+                      <Box sx={{
+                        position: 'absolute',
+                        width: '100%',
+                        height: '100%',
+                        background: 'linear-gradient(135deg, #ff6b6b, #ee5a24)',
+                        borderRadius: 3,
+                        boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+                        transform: 'rotate(-5deg)',
+                        animation: 'cardStack1 6s ease-in-out infinite',
+                        overflow: 'hidden',
+                        '&:hover': {
+                          animationPlayState: 'paused',
+                          transform: 'rotate(-5deg) scale(1.02)',
+                          transition: 'transform 0.3s ease',
+                        }
+                      }}>
                        {/* Card Header */}
                        <Box sx={{
                          position: 'absolute',
@@ -324,18 +329,23 @@ export const Hero: FC<{
                        </Box>
                      </Box>
 
-                     {/* Middle Card - Water Type */}
-                     <Box sx={{
-                       position: 'absolute',
-                       width: '100%',
-                       height: '100%',
-                       background: 'linear-gradient(135deg, #4facfe, #00f2fe)',
-                       borderRadius: 3,
-                       boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
-                       transform: 'rotate(2deg)',
-                       animation: 'cardFloat 4s ease-in-out infinite 1s',
-                       overflow: 'hidden',
-                     }}>
+                                           {/* Middle Card - Water Type */}
+                      <Box sx={{
+                        position: 'absolute',
+                        width: '100%',
+                        height: '100%',
+                        background: 'linear-gradient(135deg, #4facfe, #00f2fe)',
+                        borderRadius: 3,
+                        boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
+                        transform: 'rotate(2deg)',
+                        animation: 'cardStack2 6s ease-in-out infinite 2s',
+                        overflow: 'hidden',
+                        '&:hover': {
+                          animationPlayState: 'paused',
+                          transform: 'rotate(2deg) scale(1.02)',
+                          transition: 'transform 0.3s ease',
+                        }
+                      }}>
                        {/* Card Header */}
                        <Box sx={{
                          position: 'absolute',
@@ -424,23 +434,24 @@ export const Hero: FC<{
                        </Box>
                      </Box>
 
-                     {/* Top Card - Electric Type */}
-                     <Box sx={{
-                       position: 'absolute',
-                       width: '100%',
-                       height: '100%',
-                       background: 'linear-gradient(135deg, #667eea, #764ba2)',
-                       borderRadius: 3,
-                       boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
-                       transform: 'rotate(8deg)',
-                       animation: 'cardFloat 4s ease-in-out infinite 2s',
-                       cursor: 'pointer',
-                       overflow: 'hidden',
-                       '&:hover': {
-                         transform: 'rotate(8deg) scale(1.05)',
-                         transition: 'transform 0.3s ease',
-                       }
-                     }}>
+                                           {/* Top Card - Electric Type */}
+                      <Box sx={{
+                        position: 'absolute',
+                        width: '100%',
+                        height: '100%',
+                        background: 'linear-gradient(135deg, #667eea, #764ba2)',
+                        borderRadius: 3,
+                        boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+                        transform: 'rotate(8deg)',
+                        animation: 'cardStack3 6s ease-in-out infinite 4s',
+                        cursor: 'pointer',
+                        overflow: 'hidden',
+                        '&:hover': {
+                          animationPlayState: 'paused',
+                          transform: 'rotate(8deg) scale(1.05)',
+                          transition: 'transform 0.3s ease',
+                        }
+                      }}>
                        {/* Card Header */}
                        <Box sx={{
                          position: 'absolute',
@@ -626,24 +637,80 @@ export const Hero: FC<{
                 </Box>
               </Box>
 
-              {/* Enhanced Animations */}
+              {/* Enhanced Card Stack Animations */}
               <style jsx>{`
-                @keyframes cardFloat {
-                  0%, 100% { transform: translateY(0px) rotate(var(--rotation)); }
-                  50% { transform: translateY(-8px) rotate(var(--rotation)); }
+                @keyframes cardStack1 {
+                  0%, 100% { 
+                    transform: translateY(0px) rotate(-5deg) scale(1);
+                    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+                  }
+                  25% { 
+                    transform: translateY(-12px) rotate(-3deg) scale(1.02);
+                    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+                  }
+                  50% { 
+                    transform: translateY(-8px) rotate(-7deg) scale(1.01);
+                    box-shadow: 0 10px 36px rgba(0,0,0,0.35);
+                  }
+                  75% { 
+                    transform: translateY(-15px) rotate(-2deg) scale(1.03);
+                    box-shadow: 0 14px 44px rgba(0,0,0,0.45);
+                  }
                 }
+                
+                @keyframes cardStack2 {
+                  0%, 100% { 
+                    transform: translateY(0px) rotate(2deg) scale(1);
+                    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+                  }
+                  25% { 
+                    transform: translateY(-10px) rotate(4deg) scale(1.02);
+                    box-shadow: 0 10px 32px rgba(0,0,0,0.35);
+                  }
+                  50% { 
+                    transform: translateY(-6px) rotate(0deg) scale(1.01);
+                    box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+                  }
+                  75% { 
+                    transform: translateY(-13px) rotate(5deg) scale(1.03);
+                    box-shadow: 0 12px 38px rgba(0,0,0,0.4);
+                  }
+                }
+                
+                @keyframes cardStack3 {
+                  0%, 100% { 
+                    transform: translateY(0px) rotate(8deg) scale(1);
+                    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+                  }
+                  25% { 
+                    transform: translateY(-8px) rotate(10deg) scale(1.02);
+                    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+                  }
+                  50% { 
+                    transform: translateY(-4px) rotate(6deg) scale(1.01);
+                    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+                  }
+                  75% { 
+                    transform: translateY(-11px) rotate(11deg) scale(1.03);
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+                  }
+                }
+                
                 @keyframes float {
                   0%, 100% { transform: translateY(0px) scale(1); }
                   50% { transform: translateY(-10px) scale(1.1); }
                 }
+                
                 @keyframes glow {
                   0% { box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
                   100% { box-shadow: 0 4px 25px rgba(102, 126, 234, 0.6); }
                 }
+                
                 @keyframes progress {
                   0%, 100% { width: 75%; }
                   50% { width: 90%; }
                 }
+                
                 @keyframes patternMove {
                   0% { transform: translateX(0px) translateY(0px); }
                   100% { transform: translateX(-40px) translateY(-40px); }
