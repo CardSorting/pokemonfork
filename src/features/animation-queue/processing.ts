@@ -1,4 +1,3 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import Replicate from 'replicate';
 import { backblazeStorage } from '@utils/storage/backblaze';
 import { cardQueries } from '../../db/queries';
@@ -7,7 +6,6 @@ import { animationJobs } from '../../db/schema/animation-jobs';
 import { eq } from 'drizzle-orm';
 import type { AnimationJob } from './animation-queue';
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY!);
 const replicate = new Replicate({
   auth: process.env.REPLICATE_API_TOKEN!,
 });
@@ -21,43 +19,53 @@ interface CardData {
 }
 
 async function generateAnimationPrompt(imageUrl: string, cardData: CardData): Promise<string> {
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-  
-  try {
-    // Fetch the image and convert to base64
-    const response = await fetch(imageUrl);
-    const imageArrayBuffer = await response.arrayBuffer();
-    const base64ImageData = Buffer.from(imageArrayBuffer).toString('base64');
+  // Generate a generic animation prompt based on Pokemon type and data
+  const typeEnvironments: Record<string, string> = {
+    Fire: 'volcanic landscape with glowing embers and warm lighting',
+    Water: 'serene lake with gentle ripples and blue atmospheric lighting', 
+    Grass: 'lush forest clearing with swaying plants and dappled sunlight',
+    Electric: 'stormy sky with crackling electricity and dynamic lighting',
+    Psychic: 'mystical dimension with floating particles and purple energy',
+    Ice: 'frozen tundra with sparkling crystals and cool blue tones',
+    Dragon: 'ancient mountain peak with swirling clouds and dramatic lighting',
+    Dark: 'shadowy realm with mysterious fog and dramatic contrasts',
+    Steel: 'industrial setting with metallic surfaces and sharp reflections',
+    Fairy: 'enchanted meadow with magical sparkles and soft pink lighting',
+    Fighting: 'rocky training ground with dust particles and intense lighting',
+    Poison: 'murky swamp with bubbling effects and eerie green glow',
+    Ground: 'desert landscape with shifting sand and warm earth tones',
+    Flying: 'open sky with flowing wind effects and dynamic cloud movement',
+    Bug: 'dense jungle with filtered light and nature sounds',
+    Rock: 'stone cavern with echoing acoustics and dramatic shadows',
+    Ghost: 'haunted dimension with floating wisps and ethereal effects',
+    Normal: 'peaceful meadow with natural lighting and gentle atmosphere'
+  };
 
-    // Create a detailed prompt for animation based on the card data
-    const contextPrompt = `This is a Pokemon card image for "${cardData.name}", a ${cardData.type}-type ${cardData.supertype}${cardData.subtype ? ` (${cardData.subtype})` : ''}. 
+  const typeActions: Record<string, string> = {
+    Fire: 'breathing flames or creating fire attacks with intense heat effects',
+    Water: 'creating water spouts or swimming gracefully through the scene',
+    Grass: 'growing vines or releasing pollen with nature-based movements',
+    Electric: 'charging up with sparks or releasing lightning bolts',
+    Psychic: 'floating gracefully with psychic energy surrounding them',
+    Ice: 'creating ice crystals or skating across frozen surfaces',
+    Dragon: 'roaring majestically or soaring through the air with power',
+    Dark: 'moving stealthily through shadows with mysterious energy',
+    Steel: 'showing metallic shine or demonstrating incredible strength',
+    Fairy: 'dancing with magical energy or creating sparkling effects',
+    Fighting: 'demonstrating martial arts moves or showing physical prowess',
+    Poison: 'releasing toxic clouds or moving with sinister grace',
+    Ground: 'stomping powerfully or burrowing through earth',
+    Flying: 'soaring through the air or flapping wings majestically',
+    Bug: 'buzzing energetically or demonstrating agile movements',
+    Rock: 'showing solid defensive poses or creating stone attacks',
+    Ghost: 'phasing in and out of visibility with spooky effects',
+    Normal: 'showing natural behaviors and friendly personality'
+  };
 
-${cardData.dexEntry ? `Pokedex entry: "${cardData.dexEntry}"` : ''}
+  const environment = typeEnvironments[cardData.type] || typeEnvironments.Normal;
+  const action = typeActions[cardData.type] || typeActions.Normal;
 
-Please analyze this Pokemon card image and create a detailed animation prompt that would bring this Pokemon to life in a dynamic scene. Consider:
-1. The Pokemon's type (${cardData.type}) and what natural environment or setting would suit them
-2. The Pokemon's appearance and what kind of movements or actions they might do
-3. Environmental elements that would enhance the scene (weather, lighting, background movement)
-4. Camera movements that would make the scene more cinematic
-
-Create a prompt that describes a 3-5 second animation scene where the Pokemon is the main focus, showing personality and movement appropriate to their type and appearance. Keep it suitable for a video generation AI model.`;
-
-    const result = await model.generateContent([
-      {
-        inlineData: {
-          mimeType: 'image/jpeg',
-          data: base64ImageData,
-        },
-      },
-      { text: contextPrompt }
-    ]);
-
-    return result.response.text();
-  } catch (error) {
-    console.error('Error generating animation prompt:', error);
-    // Fallback prompt based on card data only
-    return `A ${cardData.type}-type Pokemon named ${cardData.name} in their natural habitat, showing dynamic movement and personality. The camera slowly pushes in to capture this magical moment with gentle environmental effects and atmospheric lighting appropriate for a ${cardData.type}-type Pokemon.`;
-  }
+  return `${cardData.name}, a ${cardData.type}-type ${cardData.supertype}, in a ${environment}. The Pokemon is ${action}. The camera slowly zooms in to capture the Pokemon's personality and power, with gentle environmental effects and atmospheric lighting that enhances the ${cardData.type}-type theme. Dynamic 3-5 second scene with smooth movements and cinematic quality.`;
 }
 
 export async function processAnimationJob(job: AnimationJob, workerId: string): Promise<void> {
@@ -75,7 +83,7 @@ export async function processAnimationJob(job: AnimationJob, workerId: string): 
       })
       .where(eq(animationJobs.id, jobId));
 
-    // Generate animation prompt using Gemini Vision
+    // Generate animation prompt based on card data
     console.log(`[AnimationProcessing] Generating animation prompt for job ${jobId}...`);
     const animationPrompt = await generateAnimationPrompt(imageUrl, cardData);
     console.log(`[AnimationProcessing] Generated prompt for job ${jobId}:`, animationPrompt);
