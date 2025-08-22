@@ -2,7 +2,7 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import { FC, useEffect, useState } from 'react';
+import { FC } from 'react';
 import { SEO } from '@layout';
 import { AutoAwesome, Speed, Palette, Share, ExpandMore, ExpandLess } from '@mui/icons-material';
 import NextDynamic from 'next/dynamic';
@@ -15,32 +15,15 @@ import {
   FAQ,
   FinalCTA,
 } from '../src/home';
-import type { FeedItem } from '../src/home';
 
-// Lazy-load below-the-fold CommunityFeed to keep critical JS small
-const CommunityFeed = NextDynamic(
-  () => import('../src/home').then((m) => m.CommunityFeed),
+
+// Lazy-load below-the-fold FeaturedCreatorsCTA to keep critical JS small
+const FeaturedCreatorsCTA = NextDynamic(
+  () => import('../src/home').then((m) => m.FeaturedCreatorsCTA),
   { ssr: true, loading: () => null },
 );
 
 const HomePage: FC = () => {
-  const [feed, setFeed] = useState<FeedItem[] | null>(null);
-  useEffect(() => {
-    let alive = true;
-    fetch('/api/home-feed')
-      .then((r) => r.json())
-      .then((d) => {
-        if (!alive) return;
-        setFeed(Array.isArray(d?.data) ? d.data : []);
-      })
-      .catch(() => {
-        if (!alive) return;
-        setFeed([]);
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
   return (
     <>
       <SEO
@@ -109,11 +92,9 @@ const HomePage: FC = () => {
         ]}
       />
 
-      {/* Community feed with loading skeletons and empty states */}
-      <CommunityFeed
-        title="See what creators are making right now"
-        items={feed ?? []}
-        loading={feed === null}
+      {/* Featured creators CTA section */}
+      <FeaturedCreatorsCTA
+        title="Meet Our Featured Creators"
       />
 
       {/* How it works / onboarding overview */}

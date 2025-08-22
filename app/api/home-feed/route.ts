@@ -13,12 +13,26 @@ type FeedItem = {
   ts?: string;
   href: string;
   allowlisted?: boolean;
+  backgroundImage?: string;
 };
 
 function safeJson<T = any>(res: Response, fallback: T): Promise<T> {
   return res
     .json()
     .catch(() => fallback as T);
+}
+
+// Generate background images for specific creators
+function getCreatorBackgroundImage(handle: string): string | undefined {
+  const creatorBackgrounds: Record<string, string> = {
+    'Resonix': '/assets/images/creator-bg-resonix.svg',
+    'Vulkrak': '/assets/images/creator-bg-vulkrak.svg',
+    'Lunaclasm': '/assets/images/creator-bg-lunaclasm.svg',
+    'Corollith': '/assets/images/creator-bg-corollith.svg',
+    'Brawddle': '/assets/images/creator-bg-brawddle.svg',
+  };
+  
+  return creatorBackgrounds[handle] || undefined;
 }
 
 function normalizeCardItems(payload: any): FeedItem[] {
@@ -42,6 +56,7 @@ function normalizeCardItems(payload: any): FeedItem[] {
       ts: createdAt,
       href,
       allowlisted: true, // TODO: wire allowlist once admin UI is in place
+      backgroundImage: getCreatorBackgroundImage(handle),
     };
   });
 }
@@ -64,6 +79,7 @@ function normalizeMarketplaceItems(payload: any): FeedItem[] {
       ts: createdAt,
       href,
       allowlisted: true,
+      backgroundImage: getCreatorBackgroundImage(handle),
     };
   });
 }
@@ -89,6 +105,7 @@ function normalizePackListingItems(payload: any): FeedItem[] {
       ts: createdAt,
       href,
       allowlisted: true,
+      backgroundImage: getCreatorBackgroundImage(handle),
     };
   });
 }
@@ -121,11 +138,39 @@ export async function GET(request: NextRequest) {
     const packs = normalizePackListingItems(packPayload);
 
     // Combine and sort by timestamp desc (fallback stable order)
-    const combined: FeedItem[] = [...packs, ...cards, ...listings].sort((a, b) => {
+    let combined: FeedItem[] = [...packs, ...cards, ...listings].sort((a, b) => {
       const ta = a.ts ? Date.parse(a.ts) || 0 : 0;
       const tb = b.ts ? Date.parse(b.ts) || 0 : 0;
       return tb - ta;
     }).slice(0, 12);
+
+    // If no real data, add sample creator data to showcase background images
+    if (combined.length === 0) {
+      const sampleCreators = [
+        { handle: 'Resonix', title: 'Cyberpunk Evolution Pack', type: 'pack' as const, price: 12.99 },
+        { handle: 'Vulkrak', title: 'Shadow Realm Collection', type: 'card' as const, price: 8.50 },
+        { handle: 'Charizard', title: 'Dragon\'s Breath Series', type: 'pack' as const, price: 15.99 },
+        { handle: 'Lunaclasm', title: 'Stellar Nebula Cards', type: 'card' as const, price: 6.75 },
+        { handle: 'Corollith', title: 'Crystal Guardian Set', type: 'pack' as const, price: 11.25 },
+        { handle: 'Brawddle', title: 'Adventure Quest Pack', type: 'card' as const, price: 9.99 },
+      ];
+
+      combined = sampleCreators.map((creator, index) => ({
+        id: `sample-${index}`,
+        type: creator.type,
+        title: creator.title,
+        creator: { handle: creator.handle },
+        metrics: { 
+          views: Math.floor(Math.random() * 1000) + 100,
+          likes: Math.floor(Math.random() * 500) + 50,
+          priceUsd: creator.price
+        },
+        ts: new Date(Date.now() - index * 86400000).toISOString(), // Stagger by days
+        href: `/u/${creator.handle.toLowerCase()}`,
+        allowlisted: true,
+        backgroundImage: getCreatorBackgroundImage(creator.handle),
+      }));
+    }
 
     return NextResponse.json(
       { data: combined, total: combined.length },

@@ -691,6 +691,129 @@ export const CreatorSpotlights: FC<{
   );
 };
 
+/* -------------------------- FeaturedCreatorsCTA -------------------------- */
+
+export const FeaturedCreatorsCTA: FC<{
+  title: string;
+}> = ({ title }) => {
+  const creators = [
+    { name: 'Resonix', theme: 'Futuristic Tech', color: '#667eea' },
+    { name: 'Vulkrak', theme: 'Dark Mysteries', color: '#2c3e50' },
+    { name: 'Charizard', theme: 'Fiery Legends', color: '#e74c3c' },
+    { name: 'Lunaclasm', theme: 'Cosmic Dreams', color: '#1a1a2e' },
+    { name: 'Corollith', theme: 'Natural Crystals', color: '#27ae60' },
+    { name: 'Brawddle', theme: 'Playful Adventures', color: '#e91e63' },
+  ];
+
+  return (
+    <Box component="section" aria-labelledby="featured-creators-heading" sx={{ py: { xs: 6, md: 8 } }}>
+      <Container maxWidth="lg">
+        <Typography id="featured-creators-heading" component="h2" variant="h2" textAlign="center" sx={{ mb: 4 }}>
+          {title}
+        </Typography>
+        
+        <Grid container spacing={3} sx={{ mb: 6 }}>
+          {creators.map((creator) => (
+            <Grid item xs={6} sm={4} md={2} key={creator.name}>
+              <Card
+                component={Link}
+                href={`/u/${creator.name.toLowerCase()}`}
+                sx={{
+                  textDecoration: 'none',
+                  height: 120,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  background: `linear-gradient(135deg, ${creator.color} 0%, ${creator.color}dd 100%)`,
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: '0 8px 25px rgba(0,0,0,0.15)',
+                    transition: 'all 0.3s ease',
+                  },
+                  '&:focus-visible': {
+                    outline: '2px solid',
+                    outlineColor: 'primary.main',
+                    outlineOffset: 2,
+                  },
+                }}
+              >
+                <Typography
+                  variant="h6"
+                  sx={{
+                    color: 'white',
+                    fontWeight: 700,
+                    textAlign: 'center',
+                    textShadow: '0 2px 4px rgba(0,0,0,0.3)',
+                    fontSize: { xs: '0.9rem', sm: '1rem' },
+                  }}
+                >
+                  {creator.name}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: 'rgba(255,255,255,0.9)',
+                    textAlign: 'center',
+                    fontSize: '0.7rem',
+                    mt: 0.5,
+                  }}
+                >
+                  {creator.theme}
+                </Typography>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        <Box textAlign="center">
+          <Stack spacing={3} alignItems="center" sx={{ maxWidth: 600, mx: 'auto' }}>
+            <Typography variant="h5" color="text.primary" sx={{ fontWeight: 600 }}>
+              Discover Amazing Card Creators
+            </Typography>
+            <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+              Explore unique card collections from talented creators. Each brings their own style and vision to the world of trading cards.
+            </Typography>
+            <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap', justifyContent: 'center' }}>
+              <Button
+                component={Link}
+                href="/gallery"
+                variant="contained"
+                size="large"
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                }}
+              >
+                Explore Gallery
+              </Button>
+              <Button
+                component={Link}
+                href="/gallery/create-pack"
+                variant="outlined"
+                size="large"
+                sx={{
+                  px: 4,
+                  py: 1.5,
+                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                }}
+              >
+                Start Creating
+              </Button>
+            </Stack>
+          </Stack>
+        </Box>
+      </Container>
+    </Box>
+  );
+};
+
 /* -------------------------- CommunityFeed -------------------------- */
 
 export type FeedItem = {
@@ -702,6 +825,7 @@ export type FeedItem = {
   ts?: string;
   href: string;
   allowlisted?: boolean;
+  backgroundImage?: string; // Add background image field
 };
 
 export const CommunityFeed: FC<{
@@ -723,7 +847,7 @@ export const CommunityFeed: FC<{
               <Grid item xs={12} sm={6} md={4} key={`skeleton-${i}`}>
                 <Card
                   sx={{
-                    height: 200, // Fixed height to prevent layout shift
+                    height: 280, // Fixed height to prevent layout shift
                     display: 'flex',
                     flexDirection: 'column',
                   }}
@@ -820,42 +944,96 @@ export const CommunityFeed: FC<{
                     onClick={() => track('community_item_click', { type: it.type, id: it.id })}
                     sx={{
                       textDecoration: 'none',
-                      height: 200, // Fixed height to prevent layout shift
+                      height: 280, // Increased height to accommodate background image
                       display: 'flex',
                       flexDirection: 'column',
                       cursor: 'pointer',
                       position: 'relative',
+                      overflow: 'hidden',
                       '&:focus-visible': {
                         outline: '2px solid',
                         outlineColor: 'primary.main',
                         outlineOffset: 2,
                       },
+                      '&:hover': {
+                        transform: 'translateY(-4px)',
+                        boxShadow: '0 8px 25px rgba(0,0,0,0.15)',
+                        transition: 'all 0.3s ease',
+                      },
                     }}
                   >
-                    <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    {/* Background Image */}
+                    {it.backgroundImage && (
+                      <Box
+                        sx={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          height: 140,
+                          backgroundImage: `url(${it.backgroundImage})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center',
+                          backgroundRepeat: 'no-repeat',
+                          '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            background: 'linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.6) 100%)',
+                          },
+                        }}
+                      />
+                    )}
+                    <CardContent sx={{ 
+                      flex: 1, 
+                      display: 'flex', 
+                      flexDirection: 'column',
+                      position: 'relative',
+                      zIndex: 1,
+                      pt: it.backgroundImage ? 2 : 3,
+                    }}>
                       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
                         <Box
                           sx={{
                             width: 28,
                             height: 28,
                             borderRadius: '50%',
-                            bgcolor: 'grey.200',
+                            bgcolor: it.backgroundImage ? 'rgba(255,255,255,0.9)' : 'grey.200',
                             overflow: 'hidden',
                             flexShrink: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '12px',
+                            fontWeight: 'bold',
+                            color: it.backgroundImage ? 'primary.main' : 'text.secondary',
                           }}
                           role="img"
                           aria-label={`${it.creator.handle}'s avatar`}
                         >
-                          {it.creator.avatarUrl && (
+                          {it.creator.avatarUrl ? (
                             <Image
                               src={it.creator.avatarUrl}
                               alt={`${it.creator.handle}'s avatar`}
                               width={28}
                               height={28}
                             />
+                          ) : (
+                            it.creator.handle.charAt(0).toUpperCase()
                           )}
                         </Box>
-                        <Typography variant="body2" color="text.secondary">@{it.creator.handle}</Typography>
+                        <Typography 
+                          variant="body2" 
+                          sx={{ 
+                            color: it.backgroundImage ? 'rgba(255,255,255,0.9)' : 'text.secondary',
+                            fontWeight: it.backgroundImage ? 600 : 400,
+                          }}
+                        >
+                          @{it.creator.handle}
+                        </Typography>
                         {it.allowlisted === false && (
                           <Chip
                             label="Pending review"
@@ -876,6 +1054,8 @@ export const CommunityFeed: FC<{
                           WebkitBoxOrient: 'vertical',
                           overflow: 'hidden',
                           fontWeight: 500,
+                          color: it.backgroundImage ? 'rgba(255,255,255,0.95)' : 'text.primary',
+                          textShadow: it.backgroundImage ? '0 1px 2px rgba(0,0,0,0.3)' : 'none',
                         }}
                       >
                         {it.title}
@@ -883,17 +1063,36 @@ export const CommunityFeed: FC<{
                       {it.metrics && (
                         <Stack direction="row" spacing={1} sx={{ mt: 'auto' }}>
                           {it.metrics.views && (
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography 
+                              variant="caption" 
+                              sx={{ 
+                                color: it.backgroundImage ? 'rgba(255,255,255,0.8)' : 'text.secondary',
+                                textShadow: it.backgroundImage ? '0 1px 1px rgba(0,0,0,0.2)' : 'none',
+                              }}
+                            >
                               {it.metrics.views.toLocaleString()} views
                             </Typography>
                           )}
                           {it.metrics.likes && (
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography 
+                              variant="caption" 
+                              sx={{ 
+                                color: it.backgroundImage ? 'rgba(255,255,255,0.8)' : 'text.secondary',
+                                textShadow: it.backgroundImage ? '0 1px 1px rgba(0,0,0,0.2)' : 'none',
+                              }}
+                            >
                               {it.metrics.likes.toLocaleString()} likes
                             </Typography>
                           )}
                           {it.metrics.priceUsd && (
-                            <Typography variant="caption" color="primary.main" fontWeight={600}>
+                            <Typography 
+                              variant="caption" 
+                              sx={{ 
+                                color: it.backgroundImage ? 'rgba(255,255,255,0.95)' : 'primary.main',
+                                fontWeight: 600,
+                                textShadow: it.backgroundImage ? '0 1px 1px rgba(0,0,0,0.2)' : 'none',
+                              }}
+                            >
                               ${it.metrics.priceUsd.toFixed(2)}
                             </Typography>
                           )}
