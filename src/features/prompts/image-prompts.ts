@@ -21,10 +21,68 @@ function seededPick<T>(items: T[], seedKey: string, fallback?: T): T {
   return items[idx];
 }
 
-// --- Style add-on (injectable) ---
-const styleAddon = `in a vibrant fantasy creature illustration style, with dynamic posing, clean sharp linework, bold saturated colors, and expressive personality. The rendering combines smooth digital painting with soft painterly shading for a polished yet lively look. The background should be subtle but atmospheric, with gradients, natural elements, mist, sparkles, or glowing effects that enhance the subject while keeping the focus clear. The overall aesthetic is colorful, energetic, and cinematic, balancing playful charm with dramatic flair.`;
+// --- Core Style (always injected) ---
+const coreStyle = `clean sharp linework, bold saturated colors, expressive personality, dynamic posing, polished painterly digital rendering`;
 
-// --- Element pools (lightweight) ---
+// --- Style Flavors by Rarity ---
+const rarityFlavors = {
+  common: {
+    atmospheres: [
+      'bright and energetic, playful charm with sparkle accents',
+      'simple and lively, warm and inviting'
+    ],
+    backgrounds: [
+      'subtle gradients with natural elements',
+      'painterly landscapes with flowing brushstrokes'
+    ],
+    lightings: [
+      'soft natural light',
+      'gentle ambient glow'
+    ],
+    effects: [
+      'subtle glimmer in the eyes',
+      'soft shimmering outline around the creature'
+    ]
+  },
+  uncommon: {
+    atmospheres: [
+      'mystical and dreamlike, glowing effects, magical aura',
+      'enigmatic and surreal, otherworldly presence'
+    ],
+    backgrounds: [
+      'cosmic skies with auroras and starlight',
+      'swirling elemental vortex'
+    ],
+    lightings: [
+      'ethereal shimmer lighting',
+      'radiant glow illuminating the subject'
+    ],
+    effects: [
+      'mystical aura surrounding the body',
+      'glowing elemental energy radiating from markings'
+    ]
+  },
+  rare: {
+    atmospheres: [
+      'tense and dramatic, cinematic shadows and highlights',
+      'legendary and majestic, grand sweeping scale'
+    ],
+    backgrounds: [
+      'shattered cosmic horizon',
+      'epic landscapes painted with grandeur'
+    ],
+    lightings: [
+      'dramatic high-contrast shadows',
+      'prismatic refracted highlights'
+    ],
+    effects: [
+      'divine radiant aura bursting outward',
+      'legendary energy storm swirling around the creature'
+    ]
+  }
+};
+
+// --- Scene Elements (neutral pools) ---
 const environments = [
   'in a tranquil forest clearing',
   'at the edge of a roaring waterfall',
@@ -32,7 +90,6 @@ const environments = [
   'soaring above desert ruins',
   'beneath glowing auroras in the night sky',
   'inside a crystalline cavern',
-  'on a battlefield with ancient relics',
   'emerging from temple gates',
   'rising above stormy seas',
   'in a meadow under falling stars'
@@ -46,34 +103,33 @@ const actions = [
   'poised in a majestic pose'
 ];
 
-const atmospheres = [
-  'mystical and awe-inspiring',
-  'tense and dramatic',
-  'bright and energetic',
-  'dreamlike and surreal',
-  'grand and legendary'
-];
-
 // --- Generator ---
 export const generateImagePrompt = (
-  subject: string, // user input instead of pokemonName
-  typeId: number, // can still keep if useful, or drop
+  subject: string,
   rarity: Rarity,
   options?: PromptOptions
 ): string => {
-  const seedBase = `${options?.packSlug || ''}|${subject}|${typeId}|${rarity}`;
+  const seedBase = `${options?.packSlug || ''}|${subject}|${rarity}`;
   const useSeeded = Boolean(options?.packSlug);
 
   const pick = <T>(arr: T[], key: string, fallback: T) =>
     useSeeded ? seededPick(arr, key, fallback) : chooseRandom(arr);
 
+  // Scene picks
   const env = pick(environments, `env:${seedBase}`, environments[0]);
   const act = pick(actions, `act:${seedBase}`, actions[0]);
-  const atm = pick(atmospheres, `atm:${seedBase}`, atmospheres[0]);
+
+  // Style picks influenced by rarity
+  const rareSet = rarityFlavors[rarity];
+  const atmosphere = pick(rareSet.atmospheres, `atm:${seedBase}`, rareSet.atmospheres[0]);
+  const background = pick(rareSet.backgrounds, `bg:${seedBase}`, rareSet.backgrounds[0]);
+  const lighting = pick(rareSet.lightings, `lit:${seedBase}`, rareSet.lightings[0]);
+  const effect = pick(rareSet.effects, `fx:${seedBase}`, rareSet.effects[0]);
 
   return [
-    `${subject} ${act} ${env}, with an atmosphere that is ${atm}.`,
-    styleAddon,
+    `${subject} ${act} ${env}, ${effect}.`,
+    `${coreStyle}.`,
+    `${atmosphere}, ${background}, ${lighting}.`,
     `Negative prompt: no text, no words, no watermarks, not blurry, no humans, no borders, ugly, deformed, disfigured.`
   ].join(' ');
 };
