@@ -2,7 +2,7 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import { FC, useEffect, useState, useCallback, memo } from 'react';
+import { FC, useEffect, useState, useCallback, memo, useMemo } from 'react';
 import { 
   Box, 
   Container, 
@@ -20,9 +20,31 @@ import {
   CardContent,
   CardActions,
   IconButton,
-  Tooltip
+  Tooltip,
+  TextField,
+  InputAdornment,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Collapse,
+  ToggleButtonGroup,
+  ToggleButton
 } from '@mui/material';
-import { Share as ShareIcon, Visibility as VisibilityIcon, FavoriteBorder as FavoriteBorderIcon, Favorite as FavoriteIcon, ChatBubbleOutline as CommentIcon } from '@mui/icons-material';
+import { 
+  Share as ShareIcon, 
+  Visibility as VisibilityIcon, 
+  FavoriteBorder as FavoriteBorderIcon, 
+  Favorite as FavoriteIcon, 
+  ChatBubbleOutline as CommentIcon,
+  Search as SearchIcon,
+  FilterList as FilterIcon,
+  Sort as SortIcon,
+  ViewModule as GridViewIcon,
+  ViewList as ListViewIcon,
+  Add as AddIcon,
+  ExpandMore as ExpandMoreIcon
+} from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
@@ -42,6 +64,7 @@ import { useRouter } from 'next/navigation';
 interface UserCard extends CardData {
   isPublic: boolean;
   createdAt: string;
+  likes?: number;
 }
 
 // Gallery card component using the new CardDisplayWrapper
@@ -174,10 +197,20 @@ const ClientGalleryPage: FC = () => {
   const { data: session } = useSession();
   const user = session?.user;
   const [cards, setCards] = useState<UserCard[]>([]);
+  const [allCards, setAllCards] = useState<UserCard[]>([]); // Store all cards for client-side filtering
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [initialRender, setInitialRender] = useState(true);
   const [isClient, setIsClient] = useState(false);
+  
+  // Search and Filter state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'name' | 'date' | 'likes'>('date');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [filterType, setFilterType] = useState<string>('all');
+  const [filterRarity, setFilterRarity] = useState<string>('all');
+  const [showFilters, setShowFilters] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   
   // Use the new hooks from CardDisplayWrapper
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
@@ -189,34 +222,128 @@ const ClientGalleryPage: FC = () => {
     setError(null);
     
     try {
-      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=${itemsPerPage}&offset=${offset}&view=summary`);
+      // Fetch all cards at once for better client-side filtering
+      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=1000&view=summary`);
       if (!response.ok) {
         throw new Error('Failed to fetch cards');
       }
       const data = await response.json();
       
-      // Normalize card data and replace cards for pagination (not append)
+      // Normalize card data
       const normalizedCards = Array.isArray(data.data) 
         ? data.data.map((card: any) => ({
             ...normalizeCardData(card),
             isPublic: card.isPublic,
-            createdAt: card.createdAt
+            createdAt: card.createdAt,
+            likes: card.likes || 0 // Add likes count for sorting
           }))
         : [];
       
-      setCards(normalizedCards);
-      setTotal(data.total || normalizedCards.length || 0);
+      setAllCards(normalizedCards);
       
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load cards');
     } finally {
       setLoading(false);
-      // Set initial render to false after first load
       if (initialRender) {
         setInitialRender(false);
       }
     }
-  }, [user, page, itemsPerPage, offset, initialRender]);
+  }, [user, initialRender]);
+
+  // Filter, sort, and paginate cards
+  const filteredAndSortedCards = useMemo(() => {
+    let filtered = allCards;
+
+    // Apply search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(card => 
+        card.name?.toLowerCase().includes(query) ||
+        card.type?.toLowerCase().includes(query) ||
+        card.rarity?.toLowerCase().includes(query)
+      );
+    }
+
+    // Apply type filter
+    if (filterType !== 'all') {
+      filtered = filtered.filter(card => card.type === filterType);
+    }
+
+    // Apply rarity filter
+    if (filterRarity !== 'all') {
+      filtered = filtered.filter(card => card.rarity === filterRarity);
+    }
+
+    // Apply sorting
+    filtered.sort((a, b) => {
+      let compareResult = 0;
+      
+      switch (sortBy) {
+        case 'name':
+          compareResult = (a.name || '').localeCompare(b.name || '');
+          break;
+        case 'date':
+          compareResult = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          break;
+        case 'likes':
+          compareResult = (a.likes || 0) - (b.likes || 0);
+          break;
+      }
+
+      return sortOrder === 'desc' ? -compareResult : compareResult;
+    });
+
+    return filtered;
+  }, [allCards, searchQuery, filterType, filterRarity, sortBy, sortOrder]);
+
+  // Paginate the filtered results
+  const paginatedCards = useMemo(() => {
+    const start = (page - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    return filteredAndSortedCards.slice(start, end);
+  }, [filteredAndSortedCards, page, itemsPerPage]);
+
+  // Update cards and total when filtered results change
+  useEffect(() => {
+    setCards(paginatedCards);
+    setTotal(filteredAndSortedCards.length);
+    // Reset to first page when filters change
+    if (page > 1 && paginatedCards.length === 0 && filteredAndSortedCards.length > 0) {
+      setPage(1);
+    }
+  }, [paginatedCards, filteredAndSortedCards.length, page, setPage]);
+
+  // Get unique values for filter options
+  const uniqueTypes = useMemo(() => 
+    [...new Set(allCards.map(card => card.type).filter(Boolean))].sort(),
+    [allCards]
+  );
+
+  const uniqueRarities = useMemo(() => 
+    [...new Set(allCards.map(card => card.rarity).filter(Boolean))].sort(),
+    [allCards]
+  );
+
+  // Collection stats
+  const stats = useMemo(() => {
+    const thisMonth = allCards.filter(card => {
+      const cardDate = new Date(card.createdAt);
+      const now = new Date();
+      return cardDate.getMonth() === now.getMonth() && cardDate.getFullYear() === now.getFullYear();
+    }).length;
+
+    const mostLikedCard = allCards.reduce((max, card) => 
+      (card.likes || 0) > (max.likes || 0) ? card : max, 
+      allCards[0] || { likes: 0, name: 'None' }
+    );
+
+    return {
+      total: allCards.length,
+      thisMonth,
+      mostLiked: mostLikedCard.name || 'None'
+    };
+  }, [allCards]);
 
   useEffect(() => {
     setIsClient(true);
@@ -256,7 +383,7 @@ const ClientGalleryPage: FC = () => {
 
 
 
-  const totalPublic = cards.length;
+  const totalPublic = filteredAndSortedCards.length;
 
   if (!user) {
     return (
@@ -292,54 +419,255 @@ const ClientGalleryPage: FC = () => {
         description="View and manage your trading card collection with proper card frames and styling"
       />
       <Container maxWidth="xl" sx={{ py: 4 }}>
+        {/* Enhanced Header Section */}
         <Box sx={{ mb: 4 }}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-            <Typography variant="h3" component="h1" gutterBottom sx={{ mb: 0 }}>
-              My Card Collection
-            </Typography>
-            {user?.id && (
-              <Stack direction="row" spacing={2} flexWrap="wrap">
-                <Button 
-                  component={Link} 
-                  href={Routes.Creator}
-                  variant="contained"
-                  color="primary"
-                  sx={{
-                    background: 'linear-gradient(45deg, #FE6B8B 30%, #FF8E53 90%)',
-                    '&:hover': {
-                      background: 'linear-gradient(45deg, #FF8E53 30%, #FE6B8B 90%)',
-                    }
-                  }}
-                >
-                  Card Creator
-                </Button>
-                <Button component={Link} href="/gallery/create-pack" variant="contained">
-                  Create Booster Pack
-                </Button>
+          {/* Title and Stats Row */}
+          <Stack direction={{ xs: "column", md: "row" }} spacing={3} sx={{ mb: 3 }}>
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="h3" component="h1" gutterBottom sx={{ mb: 1 }}>
+                My Card Collection
+              </Typography>
+              <Typography variant="body1" color="text.secondary">
+                Your collection of trading cards with complete styling and frames
+              </Typography>
+            </Box>
+            
+            {/* Stats Overview */}
+            {allCards.length > 0 && (
+              <Stack direction="row" spacing={2}>
+                <Paper sx={{ p: 2, minWidth: 100, textAlign: 'center' }}>
+                  <Typography variant="h4" color="primary.main" fontWeight="bold">
+                    {stats.total}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Total Cards
+                  </Typography>
+                </Paper>
+                <Paper sx={{ p: 2, minWidth: 100, textAlign: 'center' }}>
+                  <Typography variant="h4" color="secondary.main" fontWeight="bold">
+                    {stats.thisMonth}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    This Month
+                  </Typography>
+                </Paper>
+                <Paper sx={{ p: 2, minWidth: 120, textAlign: 'center' }}>
+                  <Typography variant="body2" fontWeight="bold" noWrap>
+                    {stats.mostLiked}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Most Liked
+                  </Typography>
+                </Paper>
               </Stack>
             )}
           </Stack>
-          <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            Your collection of trading cards with complete styling and frames
-          </Typography>
-          {cards.length > 0 && (
-            <Fade in={!loading}>
-              <Box sx={{ 
-                display: 'flex', 
-                justifyContent: 'flex-start', 
-                alignItems: 'center',
-                gap: 2,
-                p: 2,
-                bgcolor: 'background.paper',
-                borderRadius: 2,
-                boxShadow: 1
-              }}>
-                <Typography variant="body2" color="text.secondary">
-                  Total public: {totalPublic}
-                </Typography>
-              </Box>
-            </Fade>
-          )}
+
+          {/* Search and Controls Row */}
+          <Paper sx={{ p: 3, mb: 3, borderRadius: 2 }}>
+            <Stack spacing={3}>
+              {/* Search and Primary Actions */}
+              <Stack 
+                direction={{ xs: "column", sm: "row" }} 
+                spacing={2} 
+                alignItems={{ xs: "stretch", sm: "center" }}
+              >
+                <TextField
+                  placeholder="Search your cards..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon />
+                      </InputAdornment>
+                    ),
+                  }}
+                  sx={{ flex: 1, minWidth: { xs: "100%", sm: "300px" } }}
+                />
+                
+                <Stack direction="row" spacing={1}>
+                  <Button
+                    startIcon={<FilterIcon />}
+                    onClick={() => setShowFilters(!showFilters)}
+                    variant={showFilters ? "contained" : "outlined"}
+                    size="large"
+                  >
+                    Filters
+                  </Button>
+                  
+                  <FormControl size="small" sx={{ minWidth: 120 }}>
+                    <InputLabel>Sort by</InputLabel>
+                    <Select
+                      value={`${sortBy}-${sortOrder}`}
+                      onChange={(e) => {
+                        const [sort, order] = e.target.value.split('-');
+                        setSortBy(sort as any);
+                        setSortOrder(order as any);
+                      }}
+                      label="Sort by"
+                    >
+                      <MenuItem value="date-desc">Newest First</MenuItem>
+                      <MenuItem value="date-asc">Oldest First</MenuItem>
+                      <MenuItem value="name-asc">Name A-Z</MenuItem>
+                      <MenuItem value="name-desc">Name Z-A</MenuItem>
+                      <MenuItem value="likes-desc">Most Liked</MenuItem>
+                      <MenuItem value="likes-asc">Least Liked</MenuItem>
+                    </Select>
+                  </FormControl>
+
+                  <ToggleButtonGroup
+                    value={viewMode}
+                    exclusive
+                    onChange={(_, newView) => newView && setViewMode(newView)}
+                    size="small"
+                  >
+                    <ToggleButton value="grid">
+                      <GridViewIcon />
+                    </ToggleButton>
+                    <ToggleButton value="list">
+                      <ListViewIcon />
+                    </ToggleButton>
+                  </ToggleButtonGroup>
+                </Stack>
+              </Stack>
+
+              {/* Create Actions */}
+              {user?.id && (
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                  <Button 
+                    component={Link} 
+                    href={Routes.Creator}
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    size="large"
+                    sx={{
+                      background: 'linear-gradient(45deg, #FE6B8B 30%, #FF8E53 90%)',
+                      boxShadow: '0 3px 5px 2px rgba(255, 105, 135, .3)',
+                      color: 'white',
+                      fontWeight: 'bold',
+                      px: 3,
+                      py: 1.5,
+                      borderRadius: 2,
+                      textTransform: 'none',
+                      '&:hover': {
+                        background: 'linear-gradient(45deg, #FF8E53 30%, #FE6B8B 90%)',
+                        boxShadow: '0 4px 8px 3px rgba(255, 105, 135, .4)',
+                        transform: 'translateY(-1px)',
+                      },
+                      transition: 'all 0.2s ease-in-out'
+                    }}
+                  >
+                    Create New Card
+                  </Button>
+                  <Button 
+                    component={Link} 
+                    href="/gallery/create-pack" 
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    size="large"
+                    sx={{
+                      px: 3,
+                      py: 1.5,
+                      borderRadius: 2,
+                      textTransform: 'none',
+                      fontWeight: 'bold',
+                      '&:hover': {
+                        transform: 'translateY(-1px)',
+                      },
+                      transition: 'all 0.2s ease-in-out'
+                    }}
+                  >
+                    Create Booster Pack
+                  </Button>
+                </Stack>
+              )}
+
+              {/* Collapsible Filters */}
+              <Collapse in={showFilters}>
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+                  <FormControl sx={{ minWidth: 150 }}>
+                    <InputLabel>Card Type</InputLabel>
+                    <Select
+                      value={filterType}
+                      onChange={(e) => setFilterType(e.target.value)}
+                      label="Card Type"
+                    >
+                      <MenuItem value="all">All Types</MenuItem>
+                      {uniqueTypes.map((type) => (
+                        <MenuItem key={type} value={type}>
+                          {type}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  
+                  <FormControl sx={{ minWidth: 150 }}>
+                    <InputLabel>Rarity</InputLabel>
+                    <Select
+                      value={filterRarity}
+                      onChange={(e) => setFilterRarity(e.target.value)}
+                      label="Rarity"
+                    >
+                      <MenuItem value="all">All Rarities</MenuItem>
+                      {uniqueRarities.map((rarity) => (
+                        <MenuItem key={rarity} value={rarity}>
+                          {rarity}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+
+                  {(filterType !== 'all' || filterRarity !== 'all' || searchQuery) && (
+                    <Button
+                      variant="outlined"
+                      onClick={() => {
+                        setFilterType('all');
+                        setFilterRarity('all');
+                        setSearchQuery('');
+                      }}
+                      sx={{ whiteSpace: 'nowrap' }}
+                    >
+                      Clear Filters
+                    </Button>
+                  )}
+                </Stack>
+              </Collapse>
+
+              {/* Active Filters Display */}
+              {(searchQuery || filterType !== 'all' || filterRarity !== 'all') && (
+                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" sx={{ gap: 1 }}>
+                  <Typography variant="body2" color="text.secondary">
+                    Active filters:
+                  </Typography>
+                  {searchQuery && (
+                    <Chip 
+                      label={`Search: "${searchQuery}"`}
+                      size="small" 
+                      onDelete={() => setSearchQuery('')}
+                    />
+                  )}
+                  {filterType !== 'all' && (
+                    <Chip 
+                      label={`Type: ${filterType}`}
+                      size="small" 
+                      onDelete={() => setFilterType('all')}
+                    />
+                  )}
+                  {filterRarity !== 'all' && (
+                    <Chip 
+                      label={`Rarity: ${filterRarity}`}
+                      size="small" 
+                      onDelete={() => setFilterRarity('all')}
+                    />
+                  )}
+                  <Typography variant="body2" color="primary">
+                    {totalPublic} result{totalPublic !== 1 ? 's' : ''}
+                  </Typography>
+                </Stack>
+              )}
+            </Stack>
+          </Paper>
         </Box>
 
         {error && (
@@ -469,11 +797,34 @@ const ClientGalleryPage: FC = () => {
           </Stack>
         )}
 
-        {!loading && cards.length === 0 && (
+        {!loading && allCards.length > 0 && filteredAndSortedCards.length === 0 && (
           <Fade in={true}>
             <Box textAlign="center" py={8}>
               <Typography variant="h6" gutterBottom color="text.secondary">
-                No public cards found
+                No cards match your filters
+              </Typography>
+              <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
+                Try adjusting your search or filter criteria.
+              </Typography>
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  setFilterType('all');
+                  setFilterRarity('all');
+                  setSearchQuery('');
+                }}
+              >
+                Clear All Filters
+              </Button>
+            </Box>
+          </Fade>
+        )}
+
+        {!loading && allCards.length === 0 && (
+          <Fade in={true}>
+            <Box textAlign="center" py={8}>
+              <Typography variant="h6" gutterBottom color="text.secondary">
+                No cards found
               </Typography>
               <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
                 Create and publish cards to see them here.

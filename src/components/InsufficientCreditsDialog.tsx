@@ -14,7 +14,7 @@ import {
   Paper
 } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { CREDIT_PACKAGES, getTotalCredits } from '@/utils/credit-packages';
+import { CREDIT_PACKAGES, getTotalCredits } from '../utils/credit-packages';
 
 interface InsufficientCreditsDialogProps {
   open: boolean;
