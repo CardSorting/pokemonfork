@@ -177,7 +177,7 @@ const AuthenticatedMobileHeader: FC = () => {
     },
     {
       icon: <AutoAwesomeIcon />,
-      text: '✨ Feed',
+      text: '✨ Social',
       href: Routes.Feed,
       primary: false,
     },

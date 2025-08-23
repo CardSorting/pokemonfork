@@ -95,7 +95,7 @@ const AuthenticatedDesktopHeader: FC = () => {
             '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
           }}
         >
-          ✨ Feed
+          ✨ Social
         </Button>
         <Button
           component={NextLink}
