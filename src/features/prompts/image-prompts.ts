@@ -118,15 +118,118 @@ function selectCoherentElements(
 
   const typeSet = typeDescriptors[typeId] || typeDescriptors[0];
 
-  const generic = {
-    camera: ['dynamic action shot', 'dramatic close-up', 'cinematic wide shot', 'low-angle heroic perspective'],
-    lighting: ['golden hour glow', 'dramatic spotlighting', 'ethereal aura', 'harsh dramatic shadows'],
-    weather: ['under clear skies', 'amid heavy rain', 'surrounded by lightning', 'in gentle snowfall'],
-    colorTone: ['rich crimson highlights', 'cool sapphire tones', 'glowing emerald hues', 'golden accents'],
-    composition: ['rule of thirds positioning', 'dynamic diagonal framing', 'centered iconic showcase'],
-    texture: ['intricate scale patterns', 'smooth metallic gleam', 'soft fur detail', 'crystalline shimmer'],
-    background: ['ornate collectible card backdrop', 'dreamlike watercolor wash', 'cosmic nebula patterns']
+  // Type-specific generic elements that complement the type descriptors
+  const typeSpecificGeneric: Record<number, {
+    camera: string[];
+    lighting: string[];
+    weather: string[];
+    colorTone: string[];
+    composition: string[];
+    texture: string[];
+    background: string[];
+  }> = {
+    1: { // Grass
+      camera: ['nature\'s perspective shot', 'forest canopy view', 'ground-level intimate shot'],
+      lighting: ['dappled sunlight', 'golden forest glow', 'natural ambient lighting'],
+      weather: ['under clear skies', 'amid gentle breezes', 'in soft sunlight'],
+      colorTone: ['vibrant emerald greens', 'rich earth tones', 'golden sunlight accents'],
+      composition: ['rule of thirds with natural framing', 'centered showcase with organic elements'],
+      texture: ['detailed leaf patterns', 'rough bark textures', 'soft moss details'],
+      background: ['lush forest backdrop', 'meadow landscape', 'ancient tree silhouettes']
+    },
+    2: { // Fire
+      camera: ['dynamic action shot', 'dramatic close-up', 'low-angle heroic perspective'],
+      lighting: ['fiery glow', 'dramatic orange lighting', 'intense warm highlights'],
+      weather: ['under stormy skies', 'amid smoke and ash', 'in scorching heat'],
+      colorTone: ['burning orange and red', 'fiery crimson highlights', 'golden flame accents'],
+      composition: ['dynamic diagonal framing', 'centered with flame effects'],
+      texture: ['scorched earth patterns', 'flame-like textures', 'charred surface details'],
+      background: ['volcanic landscape', 'burning inferno backdrop', 'smoldering ruins']
+    },
+    3: { // Water
+      camera: ['flowing motion shot', 'underwater perspective', 'reflection-focused angle'],
+      lighting: ['aquatic blue glow', 'underwater lighting', 'reflective surface highlights'],
+      weather: ['amid gentle rain', 'under cloudy skies', 'in misty conditions'],
+      colorTone: ['deep ocean blues', 'crystal clear tones', 'aquatic shimmer'],
+      composition: ['flowing diagonal lines', 'reflection symmetry', 'water-focused framing'],
+      texture: ['smooth water surfaces', 'rippling wave patterns', 'crystalline textures'],
+      background: ['ocean horizon', 'waterfall backdrop', 'underwater scene']
+    },
+    4: { // Lightning
+      camera: ['electric action shot', 'storm perspective', 'lightning-focused angle'],
+      lighting: ['electric blue glow', 'storm lighting', 'lightning flash highlights'],
+      weather: ['amid thunderstorm', 'under storm clouds', 'in electric atmosphere'],
+      colorTone: ['electric blue and yellow', 'storm gray tones', 'lightning white highlights'],
+      composition: ['dynamic zigzag framing', 'lightning bolt symmetry', 'storm-focused composition'],
+      texture: ['electric discharge patterns', 'storm cloud textures', 'lightning bolt details'],
+      background: ['stormy sky backdrop', 'lightning storm scene', 'electric field effects']
+    },
+    5: { // Psychic
+      camera: ['ethereal perspective', 'dreamlike angle', 'mystical viewpoint'],
+      lighting: ['psychic purple glow', 'ethereal lighting', 'mystical aura'],
+      weather: ['in dreamlike atmosphere', 'amid floating particles', 'under mystical skies'],
+      colorTone: ['psychic purple and pink', 'ethereal pastels', 'mystical shimmer'],
+      composition: ['floating composition', 'mystical symmetry', 'dreamlike framing'],
+      texture: ['crystalline patterns', 'ethereal textures', 'mystical energy details'],
+      background: ['dreamscape backdrop', 'floating crystal scene', 'mystical realm']
+    },
+    6: { // Fighting
+      camera: ['action combat shot', 'dynamic angle', 'battle perspective'],
+      lighting: ['dramatic spotlighting', 'intense lighting', 'battle glow'],
+      weather: ['under clear skies', 'amid dust clouds', 'in training atmosphere'],
+      colorTone: ['bold earth tones', 'strong contrast', 'battle-worn colors'],
+      composition: ['dynamic action framing', 'power stance composition', 'battle-ready pose'],
+      texture: ['rough training surfaces', 'battle-worn textures', 'muscular details'],
+      background: ['dojo backdrop', 'training ground scene', 'battle arena']
+    },
+    7: { // Dark
+      camera: ['shadowy perspective', 'dark angle', 'sinister viewpoint'],
+      lighting: ['dark moody lighting', 'shadow highlights', 'sinister glow'],
+      weather: ['in darkness', 'amid shadows', 'under night skies'],
+      colorTone: ['deep purples and blacks', 'shadow tones', 'sinister highlights'],
+      composition: ['shadowy framing', 'dark symmetry', 'sinister composition'],
+      texture: ['shadow patterns', 'dark textures', 'corrupted details'],
+      background: ['shadow realm backdrop', 'dark landscape', 'corrupted scene']
+    },
+    8: { // Metal
+      camera: ['industrial perspective', 'metallic angle', 'steel viewpoint'],
+      lighting: ['metallic reflections', 'industrial lighting', 'steel highlights'],
+      weather: ['in industrial atmosphere', 'amid steel structures', 'under factory skies'],
+      colorTone: ['metallic grays and silvers', 'steel tones', 'chrome highlights'],
+      composition: ['geometric framing', 'industrial symmetry', 'metallic composition'],
+      texture: ['metallic patterns', 'steel textures', 'industrial details'],
+      background: ['factory backdrop', 'steel landscape', 'industrial scene']
+    },
+    9: { // Dragon
+      camera: ['majestic perspective', 'legendary angle', 'dragon viewpoint'],
+      lighting: ['dragon fire glow', 'majestic lighting', 'legendary aura'],
+      weather: ['in mystical atmosphere', 'amid dragon energy', 'under ancient skies'],
+      colorTone: ['dragon gold and red', 'majestic tones', 'legendary highlights'],
+      composition: ['majestic framing', 'legendary symmetry', 'dragon pose composition'],
+      texture: ['dragon scale patterns', 'majestic textures', 'legendary details'],
+      background: ['dragon lair backdrop', 'ancient ruins scene', 'legendary realm']
+    },
+    10: { // Fairy
+      camera: ['enchanted perspective', 'magical angle', 'fairy viewpoint'],
+      lighting: ['fairy dust glow', 'magical lighting', 'enchanted aura'],
+      weather: ['in magical atmosphere', 'amid fairy dust', 'under enchanted skies'],
+      colorTone: ['fairy pastels and pinks', 'magical tones', 'enchanted highlights'],
+      composition: ['magical framing', 'fairy symmetry', 'enchanted composition'],
+      texture: ['fairy wing patterns', 'magical textures', 'enchanted details'],
+      background: ['enchanted garden backdrop', 'fairy realm scene', 'magical forest']
+    },
+    11: { // Colorless
+      camera: ['balanced perspective', 'neutral angle', 'pure viewpoint'],
+      lighting: ['pure white glow', 'balanced lighting', 'neutral highlights'],
+      weather: ['in pure atmosphere', 'amid balanced elements', 'under clear skies'],
+      colorTone: ['pure whites and grays', 'balanced tones', 'neutral highlights'],
+      composition: ['balanced framing', 'pure symmetry', 'neutral composition'],
+      texture: ['pure patterns', 'balanced textures', 'neutral details'],
+      background: ['pure backdrop', 'balanced landscape', 'neutral scene']
+    }
   };
+
+  const generic = typeSpecificGeneric[typeId] || typeSpecificGeneric[11]; // Default to Colorless
 
   return {
     environment: pick(typeSet.env, `env:${seedBase}`, typeSet.env[0]),
@@ -177,10 +280,13 @@ export const generateImagePrompt = (
     artistStatement = `in the style of ${solo}`;
   }
 
+  // Create a more coherent and type-specific prompt
+  const typeName = ['Grass', 'Fire', 'Water', 'Lightning', 'Psychic', 'Fighting', 'Dark', 'Metal', 'Dragon', 'Fairy', 'Colorless'][typeId - 1] || 'Colorless';
+  
   const prompt = [
-    `Cinematic full-body illustration of the ${pokemonName}, ${el.action}, ${el.environment} ${el.weather}.`,
+    `Cinematic full-body illustration of ${pokemonName}, a ${typeName} type Pokemon, ${el.action}, ${el.environment} ${el.weather}.`,
     `${pokemonName} is the clear focus — ${el.texture}, enhanced with ${el.colorTone}, framed in ${el.composition}, captured as a ${el.camera}, bathed in ${el.lighting}.`,
-    `The scene feels ${el.atmosphere}, with ${el.background} amplifying its elemental presence.`,
+    `The scene feels ${el.atmosphere}, with ${el.background} amplifying its ${typeName.toLowerCase()} elemental presence.`,
     `Art direction ${artistStatement}, ${artStyleDirectives.join(', ')}.`,
     `Finish: ${rarityFinish}.`
   ].join(' ');
