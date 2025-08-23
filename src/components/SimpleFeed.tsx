@@ -130,26 +130,6 @@ const SimplePostComponent = ({ card }: { card: AnimatedCard }) => {
             disableParallax={false}
             width="responsive"
           />
-          {card.animationUrl && (
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 8,
-                right: 8,
-                bgcolor: 'rgba(0,0,0,0.8)',
-                color: 'white',
-                px: 1.5,
-                py: 0.5,
-                borderRadius: 2,
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                zIndex: 10,
-                backdropFilter: 'blur(4px)'
-              }}
-            >
-              ✨ ANIMATED
-            </Box>
-          )}
         </Box>
       </Box>
 
