@@ -177,7 +177,7 @@ const SimpleAIGenerator: FC = () => {
     }
   }, [pokemonName, cardOptions, advanceToStep, completeStep, resetSteps, fetchCredits]);
 
-  const hasInsufficientCredits = credits !== null && credits < 5;
+  const hasInsufficientCredits = credits !== null && credits < 13;
   const canGenerate = pokemonName.trim() && !isGenerating && !hasInsufficientCredits;
   const generationProgress = isGenerating ? ((currentStep + 1) / GENERATION_STEPS.length) * 100 : 0;
 
@@ -472,7 +472,7 @@ const SimpleAIGenerator: FC = () => {
               Insufficient Credits 💳
             </Typography>
             <Typography variant="body2" sx={{ mb: 1 }}>
-              You need at least 5 credits to generate a card.
+              You need at least 13 credits to generate a card.
             </Typography>
             <Button 
               variant="contained"

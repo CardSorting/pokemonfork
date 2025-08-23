@@ -199,10 +199,10 @@ export default function CreditPackagePage() {
                         What you can do:
                       </Typography>
                       <Typography variant="body1">
-                        📦 Open {Math.floor(getTotalCredits(creditPackage) / 15)} booster packs
+                        📦 Open {Math.floor(getTotalCredits(creditPackage) / 38)} booster packs
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        (15 credits = 15¢ per pack)
+                        (38 credits = 38¢ per pack)
                       </Typography>
                     </Paper>
 
@@ -250,7 +250,7 @@ export default function CreditPackagePage() {
 
           <Box textAlign="center" sx={{ mt: 4 }}>
             <Typography variant="body2" color="text.secondary">
-              Credits are used to open booster packs (15 credits = 15¢ each) and will be used for future features.
+              Credits are used to open booster packs (38 credits = 38¢ each) and will be used for future features.
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Payments are securely processed by PayPal.

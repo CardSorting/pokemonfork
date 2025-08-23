@@ -13,6 +13,6 @@ export const siteDescription =
   'PlayMoreTCG.com lets you create your own custom Pokémon cards in the modern Sword and Shield format, including Pokémon-V, V-Max and Full Art Trainers!';
 
 // User and Credits Configuration
-export const WELCOME_CREDITS = parseInt(process.env.WELCOME_CREDITS || '15', 10);
-export const BOOSTER_COST_CREDITS = 15;
-export const AI_GENERATION_COST_CREDITS = 5;
+export const WELCOME_CREDITS = parseInt(process.env.WELCOME_CREDITS || '40', 10);
+export const BOOSTER_COST_CREDITS = 38;
+export const AI_GENERATION_COST_CREDITS = 13;

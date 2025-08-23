@@ -87,7 +87,7 @@ export class GeneratedCardsService {
         
         // Generation metadata
         generationModel: 'gemini-2.5-flash',
-        creditsCost: 5,
+        creditsCost: 13,
         generationTime: data.generationTimeMs,
         
         // Raw AI response for debugging
