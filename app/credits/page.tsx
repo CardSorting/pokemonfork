@@ -82,7 +82,9 @@ export default function CreditsPage() {
       }
 
       try {
-        const response = await fetch('/api/credits');
+        const response = await fetch('/api/credits', {
+        credentials: 'include',
+      });
         const data = await response.json();
         setUserCredits(data.credits || 0);
       } catch (error) {

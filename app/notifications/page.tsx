@@ -107,7 +107,9 @@ export default function NotificationsPage() {
       setLoading(true);
       setError(null);
       
-      const response = await fetch('/api/notifications');
+      const response = await fetch('/api/notifications', {
+        credentials: 'include',
+      });
       if (!response.ok) {
         throw new Error('Failed to fetch notifications');
       }
@@ -133,6 +135,7 @@ export default function NotificationsPage() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({
           action: 'markAsRead',
         }),

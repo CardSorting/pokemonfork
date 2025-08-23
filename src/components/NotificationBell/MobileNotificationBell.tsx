@@ -94,6 +94,7 @@ export const MobileNotificationBell: React.FC = () => {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
       });
       
       if (response.ok) {

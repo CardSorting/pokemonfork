@@ -225,7 +225,9 @@ const CreditsLabel: FC = () => {
     let active = true;
     const load = async () => {
       try {
-        const res = await fetch('/api/credits');
+        const res = await fetch('/api/credits', {
+          credentials: 'include',
+        });
         const data = await res.json();
         if (active) setCredits(typeof data.credits === 'number' ? data.credits : null);
       } catch {

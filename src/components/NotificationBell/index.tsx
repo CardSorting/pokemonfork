@@ -55,6 +55,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ className })
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
       });
       
       if (response.ok) {
