@@ -66,6 +66,7 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
   const [isFollowing, setIsFollowing] = useState<boolean>(card.isFollowedUser || false);
   const [isLikeLoading, setIsLikeLoading] = useState<boolean>(false);
   const [isFollowLoading, setIsFollowLoading] = useState<boolean>(false);
+  const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
   const viewTracked = useRef(false);
 
   // Track card view when component mounts
@@ -158,6 +159,14 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
     }
   };
 
+  const handleBookmark = async () => {
+    if (!user?.id) return;
+    
+    setIsBookmarked(!isBookmarked);
+    // TODO: Implement bookmark functionality
+    console.log('Bookmark functionality to be implemented');
+  };
+
   const handleFollow = async () => {
     if (!user?.id || !card.userId || isFollowLoading || card.userId === user.id) return;
     
@@ -235,6 +244,11 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
       <PostContent
         card={card}
         onCardClick={handleCardClick}
+        onLike={handleLike}
+        onShare={handleShare}
+        onBookmark={handleBookmark}
+        isLiked={isLiked}
+        isBookmarked={isBookmarked}
       />
       
       <PostActions

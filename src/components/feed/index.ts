@@ -6,3 +6,6 @@ export { default as PostContent } from './PostContent';
 export { default as PostActions } from './PostActions';
 export { default as FeedSkeleton } from './FeedSkeleton';
 export { default as EmptyState } from './EmptyState';
+
+// Post Content Components
+export * from './components';
