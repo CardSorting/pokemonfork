@@ -299,6 +299,20 @@ const ClientGalleryPage: FC = () => {
             </Typography>
             {user?.id && (
               <Stack direction="row" spacing={2} flexWrap="wrap">
+                <Button 
+                  component={Link} 
+                  href={Routes.Creator}
+                  variant="contained"
+                  color="primary"
+                  sx={{
+                    background: 'linear-gradient(45deg, #FE6B8B 30%, #FF8E53 90%)',
+                    '&:hover': {
+                      background: 'linear-gradient(45deg, #FF8E53 30%, #FE6B8B 90%)',
+                    }
+                  }}
+                >
+                  Card Creator
+                </Button>
                 <Button component={Link} href="/gallery/create-pack" variant="contained">
                   Create Booster Pack
                 </Button>

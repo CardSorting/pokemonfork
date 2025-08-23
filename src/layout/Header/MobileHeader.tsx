@@ -167,12 +167,6 @@ const AuthenticatedMobileHeader: FC = () => {
       primary: true,
     },
     {
-      icon: <EditIcon />,
-      text: 'Card Editor',
-      href: Routes.Creator,
-      primary: false,
-    },
-    {
       icon: <CollectionsIcon />,
       text: 'My Collection',
       href: Routes.Gallery,
