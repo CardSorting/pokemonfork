@@ -1,13 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Badge,
-  Fade,
-  IconButton,
-  Slide,
-  alpha,
-  styled,
-  useTheme,
-} from '@mui/material';
+import { Badge, Fade, IconButton, Slide, alpha, styled } from '@mui/material';
 import {
   Notifications as NotificationsIcon,
   NotificationsNone as NotificationsNoneIcon,
