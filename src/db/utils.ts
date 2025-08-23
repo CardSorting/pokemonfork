@@ -49,38 +49,38 @@ export const dbUtils = {
 
           // Composite covering index to accelerate user-scoped listings and reduce heap fetches
           await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS cards_user_id_created_at_cover_idx ON public.cards (user_id, created_at DESC) INCLUDE (id, name, type, subtype, supertype, rarity, hitpoints, is_public, image_data)`
+            drizzleSql`CREATE INDEX IF NOT EXISTS cards_user_id_created_at_cover_idx ON public.cards (user_id, created_at DESC) INCLUDE (id, name, type, subtype, supertype, rarity, hitpoints, is_public, image_data)`,
           );
 
           // Composite index to accelerate public listings ordered by created_at DESC
           await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS cards_is_public_created_at_idx ON public.cards (is_public, created_at DESC)`
+            drizzleSql`CREATE INDEX IF NOT EXISTS cards_is_public_created_at_idx ON public.cards (is_public, created_at DESC)`,
           );
 
           // Single-column index for generic ordering
           await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS cards_created_at_idx ON public.cards (created_at DESC)`
+            drizzleSql`CREATE INDEX IF NOT EXISTS cards_created_at_idx ON public.cards (created_at DESC)`,
           );
 
           // Booster jobs: ordering by created_at
           await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS booster_jobs_created_at_idx ON public.booster_jobs (created_at DESC)`
+            drizzleSql`CREATE INDEX IF NOT EXISTS booster_jobs_created_at_idx ON public.booster_jobs (created_at DESC)`,
           );
 
           // Users: accelerate username lookups used in profile endpoints
           await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS users_username_idx ON public.users (username)`
+            drizzleSql`CREATE INDEX IF NOT EXISTS users_username_idx ON public.users (username)`,
           );
 
           // Marketplace: speed up listing queries
           await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS marketplace_listings_status_created_at_idx ON public.marketplace_listings (status, created_at DESC)`
+            drizzleSql`CREATE INDEX IF NOT EXISTS marketplace_listings_status_created_at_idx ON public.marketplace_listings (status, created_at DESC)`,
           );
           await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS marketplace_listings_card_id_idx ON public.marketplace_listings (card_id)`
+            drizzleSql`CREATE INDEX IF NOT EXISTS marketplace_listings_card_id_idx ON public.marketplace_listings (card_id)`,
           );
           await db.execute(
-            drizzleSql`CREATE INDEX IF NOT EXISTS marketplace_listings_seller_user_id_idx ON public.marketplace_listings (seller_user_id)`
+            drizzleSql`CREATE INDEX IF NOT EXISTS marketplace_listings_seller_user_id_idx ON public.marketplace_listings (seller_user_id)`,
           );
         } finally {
           ensured = true;

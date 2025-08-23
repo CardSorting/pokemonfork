@@ -22,11 +22,14 @@ export interface UserContext {
  * This gracefully handles user creation with welcome credits
  */
 export async function withAuthenticatedUser<T = any>(
-  handler: (request: NextRequest, context: UserContext & T) => Promise<NextResponse>,
+  handler: (
+    request: NextRequest,
+    context: UserContext & T,
+  ) => Promise<NextResponse>,
   options: {
     required?: boolean;
     ensureLocalUser?: boolean;
-  } = {}
+  } = {},
 ) {
   const { required = true, ensureLocalUser = true } = options;
 
@@ -35,7 +38,7 @@ export async function withAuthenticatedUser<T = any>(
       // Get authenticated user from Auth.js
       const session = await auth();
       const currentUser = session?.user;
-      
+
       if (!currentUser) {
         if (required) {
           return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -53,7 +56,7 @@ export async function withAuthenticatedUser<T = any>(
         try {
           const email = currentUser.email ?? undefined;
           const username = currentUser.name ?? undefined;
-          
+
           const result = await userService.ensureUserExists({
             userId: currentUser.id!,
             email,
@@ -66,10 +69,15 @@ export async function withAuthenticatedUser<T = any>(
 
           // Log new user welcome (optional notification hook)
           if (isNewUser && creditsAwarded) {
-            console.log(`[Auth Middleware] 🎉 Welcome ${currentUser.id}! Awarded ${creditsAwarded} credits`);
+            console.log(
+              `[Auth Middleware] 🎉 Welcome ${currentUser.id}! Awarded ${creditsAwarded} credits`,
+            );
           }
         } catch (error) {
-          console.error('[Auth Middleware] Failed to ensure local user exists:', error);
+          console.error(
+            '[Auth Middleware] Failed to ensure local user exists:',
+            error,
+          );
           // Continue anyway - don't break the request
         }
       }
@@ -81,10 +89,14 @@ export async function withAuthenticatedUser<T = any>(
         creditsAwarded,
       };
 
-      return handler(request, { ...context, ...userContext } as UserContext & T);
+      return handler(request, { ...context, ...userContext } as UserContext &
+        T);
     } catch (error) {
       console.error('[Auth Middleware] Unexpected error:', error);
-      return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Internal server error' },
+        { status: 500 },
+      );
     }
   };
 }
@@ -93,16 +105,28 @@ export async function withAuthenticatedUser<T = any>(
  * Simplified helper for common use case: require authenticated user with local DB record
  */
 export function requireAuthenticatedUser<T = any>(
-  handler: (request: NextRequest, context: UserContext & T) => Promise<NextResponse>
+  handler: (
+    request: NextRequest,
+    context: UserContext & T,
+  ) => Promise<NextResponse>,
 ) {
-  return withAuthenticatedUser(handler, { required: true, ensureLocalUser: true });
+  return withAuthenticatedUser(handler, {
+    required: true,
+    ensureLocalUser: true,
+  });
 }
 
 /**
  * Helper for optional authentication with local user creation
  */
 export function optionalAuthenticatedUser<T = any>(
-  handler: (request: NextRequest, context: UserContext & T) => Promise<NextResponse>
+  handler: (
+    request: NextRequest,
+    context: UserContext & T,
+  ) => Promise<NextResponse>,
 ) {
-  return withAuthenticatedUser(handler, { required: false, ensureLocalUser: true });
+  return withAuthenticatedUser(handler, {
+    required: false,
+    ensureLocalUser: true,
+  });
 }

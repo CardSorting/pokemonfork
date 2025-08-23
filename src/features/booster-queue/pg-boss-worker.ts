@@ -30,7 +30,7 @@ async function initializePgBoss(): Promise<PgBoss> {
   }
 
   console.log('[PgBossShared] Initializing shared PgBoss instance...');
-  
+
   const boss = new PgBoss({
     connectionString,
     schema: 'pgboss',
@@ -39,19 +39,19 @@ async function initializePgBoss(): Promise<PgBoss> {
     monitorStateIntervalSeconds: 60,
   });
 
-  boss.on('error', (error) => {
+  boss.on('error', error => {
     console.error('[PgBossShared] Error:', error);
   });
 
   await boss.start();
-  
+
   // Ensure the booster-jobs queue exists
   console.log('[PgBossShared] Creating booster-jobs queue...');
   await boss.createQueue('booster-jobs');
   console.log('[PgBossShared] ✅ booster-jobs queue ready');
-  
+
   sharedBossInstance = boss;
-  
+
   console.log('[PgBossShared] ✅ Shared PgBoss instance initialized');
   return boss;
 }
@@ -75,16 +75,20 @@ export class PgBossWorker {
 
     try {
       console.log(`[PgBossWorker-${this.workerId}] Starting worker`);
-      
+
       // Get shared PgBoss instance
       this.boss = await getSharedBossInstance();
       this.isRunning = true;
 
       // Start consuming jobs with the shared instance
-      this.workJobId = await this.boss.work(this.queueName, this.processJob.bind(this));
+      this.workJobId = await this.boss.work(
+        this.queueName,
+        this.processJob.bind(this),
+      );
 
-      console.log(`[PgBossWorker-${this.workerId}] ✅ Worker started successfully with work job ID: ${this.workJobId}`);
-
+      console.log(
+        `[PgBossWorker-${this.workerId}] ✅ Worker started successfully with work job ID: ${this.workJobId}`,
+      );
     } catch (error) {
       console.error(`[PgBossWorker-${this.workerId}] Failed to start:`, error);
       this.isRunning = false;
@@ -104,24 +108,29 @@ export class PgBossWorker {
         console.log(`[PgBossWorker-${this.workerId}] Worker stopped`);
       }
     } catch (error) {
-      console.error(`[PgBossWorker-${this.workerId}] Error stopping worker:`, error);
+      console.error(
+        `[PgBossWorker-${this.workerId}] Error stopping worker:`,
+        error,
+      );
     }
   }
 
   private async processJob(pgBossJobs: any): Promise<void> {
     // pg-boss passes an array of jobs, we need the first one
     const pgBossJob = Array.isArray(pgBossJobs) ? pgBossJobs[0] : pgBossJobs;
-    
+
     if (!pgBossJob) {
       console.error(`[PgBossWorker-${this.workerId}] No job received`);
       throw new Error('No job received');
     }
-    
+
     // pgBossJob has structure: { id, name, data }
     // Our job data is in pgBossJob.data
     const job = pgBossJob.data as Job;
-    
-    console.log(`[PgBossWorker-${this.workerId}] Processing pg-boss job ${pgBossJob.id}`);
+
+    console.log(
+      `[PgBossWorker-${this.workerId}] Processing pg-boss job ${pgBossJob.id}`,
+    );
     console.log(`[PgBossWorker-${this.workerId}] Job data:`, job);
 
     if (!job || !job.id) {
@@ -132,28 +141,37 @@ export class PgBossWorker {
     try {
       // For test jobs, just log and complete
       if (job.metadata?.test) {
-        console.log(`[PgBossWorker-${this.workerId}] Processing test job ${job.id}`);
+        console.log(
+          `[PgBossWorker-${this.workerId}] Processing test job ${job.id}`,
+        );
         await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate processing
-        console.log(`[PgBossWorker-${this.workerId}] ✅ Test job ${job.id} completed successfully`);
+        console.log(
+          `[PgBossWorker-${this.workerId}] ✅ Test job ${job.id} completed successfully`,
+        );
         return;
       }
 
       // Handle custom booster pack jobs differently
       if (job.type === 'custom_booster_pack') {
-        console.log(`[PgBossWorker-${this.workerId}] Processing custom booster pack job ${job.id}`);
-        
+        console.log(
+          `[PgBossWorker-${this.workerId}] Processing custom booster pack job ${job.id}`,
+        );
+
         const result = await CustomBoosterService.processCustomPackOpening(job);
-        
-        console.log(`[PgBossWorker-${this.workerId}] ✅ Custom booster pack job ${job.id} completed with ${result.length} pack(s) opened`);
+
+        console.log(
+          `[PgBossWorker-${this.workerId}] ✅ Custom booster pack job ${job.id} completed with ${result.length} pack(s) opened`,
+        );
         return;
       }
 
       // Update job status to processing for standard booster jobs
-      await db.update(boosterJobs)
+      await db
+        .update(boosterJobs)
         .set({
           status: 'processing',
           updatedAt: new Date(),
-          workerId: this.workerId
+          workerId: this.workerId,
         })
         .where(eq(boosterJobs.id, job.id));
 
@@ -161,7 +179,8 @@ export class PgBossWorker {
       const result = await generateCard(job.id, job.userId, job.baseUrl);
 
       // Update job status to completed
-      await db.update(boosterJobs)
+      await db
+        .update(boosterJobs)
         .set({
           status: 'complete',
           updatedAt: new Date(),
@@ -172,22 +191,27 @@ export class PgBossWorker {
             pokemonName: result.pokemonName,
             imageUrl: result.image,
             card: result.card,
-            cardEditorState: result.cardEditorState
-          }
+            cardEditorState: result.cardEditorState,
+          },
         })
         .where(eq(boosterJobs.id, job.id));
 
-      console.log(`[PgBossWorker-${this.workerId}] ✅ Job ${job.id} completed successfully`);
-
+      console.log(
+        `[PgBossWorker-${this.workerId}] ✅ Job ${job.id} completed successfully`,
+      );
     } catch (error) {
-      console.error(`[PgBossWorker-${this.workerId}] ❌ Job ${job.id} failed:`, error);
+      console.error(
+        `[PgBossWorker-${this.workerId}] ❌ Job ${job.id} failed:`,
+        error,
+      );
 
       // Update job status to failed
-      await db.update(boosterJobs)
+      await db
+        .update(boosterJobs)
         .set({
           status: 'failed',
           updatedAt: new Date(),
-          error: error instanceof Error ? error.message : 'Unknown error'
+          error: error instanceof Error ? error.message : 'Unknown error',
         })
         .where(eq(boosterJobs.id, job.id));
 
@@ -222,7 +246,7 @@ export class PgBossWorkerPool {
     try {
       // Initialize shared PgBoss instance first
       await getSharedBossInstance();
-      
+
       for (let i = 0; i < this.workerCount; i++) {
         const worker = new PgBossWorker(`pg-boss-worker-${i + 1}`);
         this.workers.push(worker);
@@ -230,7 +254,9 @@ export class PgBossWorkerPool {
       }
 
       this.isStarted = true;
-      console.log(`[PgBossWorkerPool] ✅ All ${this.workerCount} workers started`);
+      console.log(
+        `[PgBossWorkerPool] ✅ All ${this.workerCount} workers started`,
+      );
     } catch (error) {
       console.error('[PgBossWorkerPool] Failed to start workers:', error);
       // Clean up any started workers
@@ -258,10 +284,13 @@ export class PgBossWorkerPool {
         sharedBossPromise = null;
         console.log('[PgBossWorkerPool] ✅ Shared PgBoss instance stopped');
       } catch (error) {
-        console.error('[PgBossWorkerPool] Error stopping shared PgBoss instance:', error);
+        console.error(
+          '[PgBossWorkerPool] Error stopping shared PgBoss instance:',
+          error,
+        );
       }
     }
-    
+
     console.log('[PgBossWorkerPool] ✅ All workers stopped');
   }
 
@@ -270,7 +299,7 @@ export class PgBossWorkerPool {
       isRunning: this.isStarted,
       workerCount: this.workers.length,
       workers: this.workers.map(worker => worker.getStatus()),
-      sharedInstanceActive: sharedBossInstance !== null
+      sharedInstanceActive: sharedBossInstance !== null,
     };
   }
 

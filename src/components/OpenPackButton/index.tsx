@@ -15,7 +15,11 @@ function AuthenticatedOpenPackButton({ label, ...props }: Props) {
   const { data: session } = useSession();
   const user = session?.user;
   return (
-    <Button component={Link} href={user ? Routes.BoosterPacks : Routes.Login} {...props}>
+    <Button
+      component={Link}
+      href={user ? Routes.BoosterPacks : Routes.Login}
+      {...props}
+    >
       {label}
     </Button>
   );
@@ -31,13 +35,14 @@ function SimpleOpenPackButton({ label, ...props }: Props) {
 }
 
 export default function OpenPackButton({ label, ...props }: Props) {
-  const isStackConfigured = useMemo(() =>
-    Boolean(
-      typeof window !== 'undefined' &&
-      (window as any).__STACK_CLIENT_APP__ &&
-      process.env.NEXT_PUBLIC_STACK_PROJECT_ID &&
-      process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
-    ),
+  const isStackConfigured = useMemo(
+    () =>
+      Boolean(
+        typeof window !== 'undefined' &&
+          (window as any).__STACK_CLIENT_APP__ &&
+          process.env.NEXT_PUBLIC_STACK_PROJECT_ID &&
+          process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
+      ),
     [],
   );
 
@@ -47,5 +52,3 @@ export default function OpenPackButton({ label, ...props }: Props) {
     <SimpleOpenPackButton label={label} {...props} />
   );
 }
-
-

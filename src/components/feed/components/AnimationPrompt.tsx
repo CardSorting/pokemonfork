@@ -1,16 +1,14 @@
 'use client';
 
-import { FC, useState, useMemo } from 'react';
-import { 
-  Box, 
-  Typography,
-  Button,
-  useTheme,
-  useMediaQuery
-} from '@mui/material';
+import { FC, useMemo, useState } from 'react';
 import {
-  AutoAwesome as AutoAwesomeIcon
-} from '@mui/icons-material';
+  Box,
+  Button,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
+import { AutoAwesome as AutoAwesomeIcon } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 
 interface AnimationPromptProps {
@@ -25,7 +23,9 @@ const AnimationPrompt: FC<AnimationPromptProps> = ({ prompt }) => {
   const truncatedPrompt = useMemo(() => {
     if (!prompt) return '';
     const maxLength = isMobile ? 80 : 120;
-    return prompt.length > maxLength ? prompt.substring(0, maxLength) + '...' : prompt;
+    return prompt.length > maxLength
+      ? prompt.substring(0, maxLength) + '...'
+      : prompt;
   }, [prompt, isMobile]);
 
   if (!prompt) return null;
@@ -48,8 +48,8 @@ const AnimationPrompt: FC<AnimationPromptProps> = ({ prompt }) => {
           transition: 'all 0.2s ease',
           '&:hover': {
             bgcolor: alpha(theme.palette.primary.main, 0.08),
-            borderColor: alpha(theme.palette.primary.main, 0.3)
-          }
+            borderColor: alpha(theme.palette.primary.main, 0.3),
+          },
         }}
       >
         <AutoAwesomeIcon
@@ -57,7 +57,7 @@ const AnimationPrompt: FC<AnimationPromptProps> = ({ prompt }) => {
             color: theme.palette.primary.main,
             fontSize: { xs: '1.1rem', sm: '1.2rem' },
             mt: 0.2,
-            flexShrink: 0
+            flexShrink: 0,
           }}
         />
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -67,7 +67,7 @@ const AnimationPrompt: FC<AnimationPromptProps> = ({ prompt }) => {
               fontWeight: 600,
               fontSize: { xs: '0.8rem', sm: '0.85rem' },
               color: theme.palette.primary.main,
-              mb: 0.5
+              mb: 0.5,
             }}
           >
             Animation Prompt
@@ -79,7 +79,7 @@ const AnimationPrompt: FC<AnimationPromptProps> = ({ prompt }) => {
               color: theme.palette.text.secondary,
               lineHeight: 1.5,
               whiteSpace: 'pre-wrap',
-              wordBreak: 'break-word'
+              wordBreak: 'break-word',
             }}
           >
             {showFullPrompt ? prompt : truncatedPrompt}
@@ -97,8 +97,8 @@ const AnimationPrompt: FC<AnimationPromptProps> = ({ prompt }) => {
                 textTransform: 'none',
                 '&:hover': {
                   bgcolor: 'transparent',
-                  textDecoration: 'underline'
-                }
+                  textDecoration: 'underline',
+                },
               }}
               aria-label={showFullPrompt ? 'Show less' : 'Show more'}
             >

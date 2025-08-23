@@ -1,6 +1,10 @@
 // --- Types ---
 type Rarity = 'common' | 'uncommon' | 'rare';
-type PromptOptions = { packSlug?: string; enhanced?: boolean; mood?: 'epic' | 'serene' | 'mysterious' | 'dynamic' };
+type PromptOptions = {
+  packSlug?: string;
+  enhanced?: boolean;
+  mood?: 'epic' | 'serene' | 'mysterious' | 'dynamic';
+};
 
 // --- Utility functions ---
 const chooseRandom = <T>(arr: T[]): T =>
@@ -9,7 +13,7 @@ const chooseRandom = <T>(arr: T[]): T =>
 function hashStringToInt(input: string): number {
   let hash = 5381;
   for (let i = 0; i < input.length; i++) {
-    hash = ((hash << 5) + hash) + input.charCodeAt(i);
+    hash = (hash << 5) + hash + input.charCodeAt(i);
     hash |= 0;
   }
   return Math.abs(hash);
@@ -23,45 +27,82 @@ function seededPick<T>(items: T[], seedKey: string, fallback?: T): T {
 
 // --- Core constants ---
 const artistStyles: string[] = [
-  'Mitsuhiro Arita', 'Ken Sugimori', 'Kagemaru Himeno', 'Atsuko Nishida',
-  'Tomokazu Komiya', 'Yuka Morii', 'Shinji Kanda', 'sowsow',
-  'Akira Egawa', 'Naoki Saito', 'Hitoshi Ariga', '5ban Graphics',
-  'GOSSAN', 'nagimiso', 'Tika Matsuno', 'Pani Kobayashi',
-  '0313', 'OKACHEKE', 'hatachu', 'Teeziro',
-  'Souichirou Gunjima', 'kurumitsu', 'Shibuzoh.', 'Narumi Sato'
+  'Mitsuhiro Arita',
+  'Ken Sugimori',
+  'Kagemaru Himeno',
+  'Atsuko Nishida',
+  'Tomokazu Komiya',
+  'Yuka Morii',
+  'Shinji Kanda',
+  'sowsow',
+  'Akira Egawa',
+  'Naoki Saito',
+  'Hitoshi Ariga',
+  '5ban Graphics',
+  'GOSSAN',
+  'nagimiso',
+  'Tika Matsuno',
+  'Pani Kobayashi',
+  '0313',
+  'OKACHEKE',
+  'hatachu',
+  'Teeziro',
+  'Souichirou Gunjima',
+  'kurumitsu',
+  'Shibuzoh.',
+  'Narumi Sato',
 ];
 
 // Enhanced mood-specific modifiers
-const moodModifiers: Record<string, {
-  intensity: string[];
-  atmosphere: string[];
-  energy: string[];
-  focus: string[];
-}> = {
+const moodModifiers: Record<
+  string,
+  {
+    intensity: string[];
+    atmosphere: string[];
+    energy: string[];
+    focus: string[];
+  }
+> = {
   epic: {
     intensity: ['epically', 'heroically', 'legendarily', 'majestically'],
-    atmosphere: ['grand and awe-inspiring', 'legendary and monumental', 'epic and dramatic'],
+    atmosphere: [
+      'grand and awe-inspiring',
+      'legendary and monumental',
+      'epic and dramatic',
+    ],
     energy: ['overwhelming power', 'legendary force', 'epic energy'],
-    focus: ['commanding attention', 'dominating the scene', 'radiating power']
+    focus: ['commanding attention', 'dominating the scene', 'radiating power'],
   },
   serene: {
     intensity: ['peacefully', 'tranquilly', 'serenely', 'calmly'],
-    atmosphere: ['peaceful and harmonious', 'tranquil and serene', 'calm and balanced'],
+    atmosphere: [
+      'peaceful and harmonious',
+      'tranquil and serene',
+      'calm and balanced',
+    ],
     energy: ['gentle energy', 'peaceful force', 'serene power'],
-    focus: ['peaceful presence', 'harmonious aura', 'calm demeanor']
+    focus: ['peaceful presence', 'harmonious aura', 'calm demeanor'],
   },
   mysterious: {
     intensity: ['mysteriously', 'enigmaticly', 'cryptically', 'secretively'],
-    atmosphere: ['mysterious and enigmatic', 'cryptic and secretive', 'mystical and unknown'],
+    atmosphere: [
+      'mysterious and enigmatic',
+      'cryptic and secretive',
+      'mystical and unknown',
+    ],
     energy: ['mysterious energy', 'enigmatic force', 'cryptic power'],
-    focus: ['mysterious presence', 'enigmatic aura', 'secretive nature']
+    focus: ['mysterious presence', 'enigmatic aura', 'secretive nature'],
   },
   dynamic: {
     intensity: ['dynamically', 'energetically', 'vigorously', 'powerfully'],
-    atmosphere: ['dynamic and energetic', 'vigorous and powerful', 'active and intense'],
+    atmosphere: [
+      'dynamic and energetic',
+      'vigorous and powerful',
+      'active and intense',
+    ],
     energy: ['dynamic energy', 'vigorous force', 'powerful energy'],
-    focus: ['dynamic presence', 'energetic aura', 'powerful stance']
-  }
+    focus: ['dynamic presence', 'energetic aura', 'powerful stance'],
+  },
 };
 
 const artStyleDirectives: string[] = [
@@ -71,105 +112,311 @@ const artStyleDirectives: string[] = [
   'fine collectible card illustration quality',
   'professional TCG artwork standards',
   'vibrant colors with excellent contrast',
-  'clean composition with clear focal point'
+  'clean composition with clear focal point',
 ];
 
 const negativePrompts =
   'no text, no words, no watermarks, not blurry, no humans, no borders, ugly, deformed, disfigured, no branding, low quality, pixelated, distorted, oversaturated, under saturated, poor lighting, bad anatomy, extra limbs, missing limbs, floating limbs, disconnected limbs, malformed hands, blur, out of focus, long neck, long body, mutated hands and bad fingers, out of frame, blender, doll, cropped, low-res, close-up, poorly-drawn face, out of frame double, two heads, blurred, ugly, disfigured, too many limbs, deformed, repetitive, black and white, grainy, extra limbs, bad anatomy, high pass filter, airbrush, portrait, zoomed, soft light, smooth skin, closeup, deformed, extra limbs, extra fingers, mutated hands, bad anatomy, bad proportions, blind, bad eyes, ugly eyes, dead eyes, blur, vignette, out of shot, out of focus, gaussian, closeup, monochrome, grainy, noisy, text, writing, watermark, logo, oversaturation, over saturation, over shadow';
 
 // --- Type descriptors (enhanced coherence and flow) ---
-const typeDescriptors: Record<number, { 
-  env: string[]; 
-  action: string[]; 
-  atmosphere: string[];
-  energy: string[];
-  personality: string[];
-}> = {
-  1: { // Grass
-    env: ['within lush verdant forests', 'amidst blooming meadows', 'surrounded by ancient trees'],
-    action: ['channeling nature\'s energy', 'summoning vines and growth', 'harnessing earth\'s power'],
-    atmosphere: ['natural and harmonious', 'vibrant with life', 'connected to the earth'],
-    energy: ['vital life force', 'natural growth energy', 'earth\'s nurturing power'],
-    personality: ['nurturing and protective', 'growth-oriented and resilient', 'connected to nature']
+const typeDescriptors: Record<
+  number,
+  {
+    env: string[];
+    action: string[];
+    atmosphere: string[];
+    energy: string[];
+    personality: string[];
+  }
+> = {
+  1: {
+    // Grass
+    env: [
+      'within lush verdant forests',
+      'amidst blooming meadows',
+      'surrounded by ancient trees',
+    ],
+    action: [
+      "channeling nature's energy",
+      'summoning vines and growth',
+      "harnessing earth's power",
+    ],
+    atmosphere: [
+      'natural and harmonious',
+      'vibrant with life',
+      'connected to the earth',
+    ],
+    energy: [
+      'vital life force',
+      'natural growth energy',
+      "earth's nurturing power",
+    ],
+    personality: [
+      'nurturing and protective',
+      'growth-oriented and resilient',
+      'connected to nature',
+    ],
   },
-  2: { // Fire
-    env: ['before erupting volcanoes', 'surrounded by blazing infernos', 'upon scorched rocky plains'],
-    action: ['unleashing torrents of flame', 'summoning pillars of fire', 'charging through burning embers'],
-    atmosphere: ['fiery and destructive', 'volatile and intense', 'apocalyptic and fierce'],
+  2: {
+    // Fire
+    env: [
+      'before erupting volcanoes',
+      'surrounded by blazing infernos',
+      'upon scorched rocky plains',
+    ],
+    action: [
+      'unleashing torrents of flame',
+      'summoning pillars of fire',
+      'charging through burning embers',
+    ],
+    atmosphere: [
+      'fiery and destructive',
+      'volatile and intense',
+      'apocalyptic and fierce',
+    ],
     energy: ['burning passion', 'destructive force', 'consuming power'],
-    personality: ['passionate and intense', 'destructive and powerful', 'uncontrollable and fierce']
+    personality: [
+      'passionate and intense',
+      'destructive and powerful',
+      'uncontrollable and fierce',
+    ],
   },
-  3: { // Water
-    env: ['beneath crashing waves', 'beside crystal waterfalls', 'across endless ocean horizons'],
-    action: ['surging with tidal force', 'weaving streams of water', 'diving with elegance'],
-    atmosphere: ['flowing and tranquil', 'mysterious depths', 'calm yet powerful'],
+  3: {
+    // Water
+    env: [
+      'beneath crashing waves',
+      'beside crystal waterfalls',
+      'across endless ocean horizons',
+    ],
+    action: [
+      'surging with tidal force',
+      'weaving streams of water',
+      'diving with elegance',
+    ],
+    atmosphere: [
+      'flowing and tranquil',
+      'mysterious depths',
+      'calm yet powerful',
+    ],
     energy: ['flowing adaptability', 'deep wisdom', 'tidal force'],
-    personality: ['adaptable and flowing', 'wise and mysterious', 'calm yet powerful']
+    personality: [
+      'adaptable and flowing',
+      'wise and mysterious',
+      'calm yet powerful',
+    ],
   },
-  4: { // Lightning
-    env: ['amidst storm-lashed skies', 'upon crackling power grids', 'surrounded by neon lightning arcs'],
-    action: ['channeling arcs of lightning', 'radiating sparks', 'launching thunderous blasts'],
-    atmosphere: ['charged and explosive', 'electric tension', 'high-energy intensity'],
+  4: {
+    // Lightning
+    env: [
+      'amidst storm-lashed skies',
+      'upon crackling power grids',
+      'surrounded by neon lightning arcs',
+    ],
+    action: [
+      'channeling arcs of lightning',
+      'radiating sparks',
+      'launching thunderous blasts',
+    ],
+    atmosphere: [
+      'charged and explosive',
+      'electric tension',
+      'high-energy intensity',
+    ],
     energy: ['electric speed', 'lightning force', 'storm power'],
-    personality: ['fast and unpredictable', 'energetic and intense', 'powerful and shocking']
+    personality: [
+      'fast and unpredictable',
+      'energetic and intense',
+      'powerful and shocking',
+    ],
   },
-  5: { // Psychic
-    env: ['within ethereal dreamscapes', 'amidst floating crystals', 'surrounded by psychic energy fields'],
-    action: ['projecting psychic waves', 'manipulating reality', 'floating with telekinetic power'],
-    atmosphere: ['mystical and otherworldly', 'dreamlike and surreal', 'psychically charged'],
+  5: {
+    // Psychic
+    env: [
+      'within ethereal dreamscapes',
+      'amidst floating crystals',
+      'surrounded by psychic energy fields',
+    ],
+    action: [
+      'projecting psychic waves',
+      'manipulating reality',
+      'floating with telekinetic power',
+    ],
+    atmosphere: [
+      'mystical and otherworldly',
+      'dreamlike and surreal',
+      'psychically charged',
+    ],
     energy: ['psychic force', 'reality-bending power', 'mind energy'],
-    personality: ['mysterious and wise', 'otherworldly and ethereal', 'psychically gifted']
+    personality: [
+      'mysterious and wise',
+      'otherworldly and ethereal',
+      'psychically gifted',
+    ],
   },
-  6: { // Fighting
-    env: ['within ancient dojos', 'amidst rocky training grounds', 'surrounded by battle scars'],
-    action: ['executing martial arts moves', 'charging with fighting spirit', 'delivering powerful strikes'],
-    atmosphere: ['intense and focused', 'disciplined and strong', 'battle-ready and determined'],
+  6: {
+    // Fighting
+    env: [
+      'within ancient dojos',
+      'amidst rocky training grounds',
+      'surrounded by battle scars',
+    ],
+    action: [
+      'executing martial arts moves',
+      'charging with fighting spirit',
+      'delivering powerful strikes',
+    ],
+    atmosphere: [
+      'intense and focused',
+      'disciplined and strong',
+      'battle-ready and determined',
+    ],
     energy: ['fighting spirit', 'martial power', 'battle force'],
-    personality: ['disciplined and focused', 'strong and determined', 'battle-hardened']
+    personality: [
+      'disciplined and focused',
+      'strong and determined',
+      'battle-hardened',
+    ],
   },
-  7: { // Dark
-    env: ['within shadowy realms', 'amidst corrupted landscapes', 'surrounded by darkness'],
-    action: ['manipulating shadows', 'corrupting with dark energy', 'emerging from the void'],
-    atmosphere: ['sinister and mysterious', 'corrupted and malevolent', 'dark and foreboding'],
+  7: {
+    // Dark
+    env: [
+      'within shadowy realms',
+      'amidst corrupted landscapes',
+      'surrounded by darkness',
+    ],
+    action: [
+      'manipulating shadows',
+      'corrupting with dark energy',
+      'emerging from the void',
+    ],
+    atmosphere: [
+      'sinister and mysterious',
+      'corrupted and malevolent',
+      'dark and foreboding',
+    ],
     energy: ['shadow force', 'corrupting power', 'dark energy'],
-    personality: ['sinister and mysterious', 'corrupted and malevolent', 'dark and foreboding']
+    personality: [
+      'sinister and mysterious',
+      'corrupted and malevolent',
+      'dark and foreboding',
+    ],
   },
-  8: { // Metal
-    env: ['within industrial complexes', 'amidst metallic structures', 'surrounded by steel and chrome'],
-    action: ['transforming with metallic power', 'forging with steel strength', 'resonating with metal energy'],
-    atmosphere: ['industrial and powerful', 'metallic and unyielding', 'strong and resilient'],
+  8: {
+    // Metal
+    env: [
+      'within industrial complexes',
+      'amidst metallic structures',
+      'surrounded by steel and chrome',
+    ],
+    action: [
+      'transforming with metallic power',
+      'forging with steel strength',
+      'resonating with metal energy',
+    ],
+    atmosphere: [
+      'industrial and powerful',
+      'metallic and unyielding',
+      'strong and resilient',
+    ],
     energy: ['metallic force', 'steel power', 'industrial energy'],
-    personality: ['strong and resilient', 'unyielding and determined', 'industrial and powerful']
+    personality: [
+      'strong and resilient',
+      'unyielding and determined',
+      'industrial and powerful',
+    ],
   },
-  9: { // Dragon
-    env: ['within ancient dragon lairs', 'amidst mystical ruins', 'surrounded by dragon energy'],
-    action: ['unleashing dragon breath', 'soaring with majestic wings', 'commanding ancient power'],
-    atmosphere: ['legendary and majestic', 'ancient and powerful', 'dragon-like and awe-inspiring'],
+  9: {
+    // Dragon
+    env: [
+      'within ancient dragon lairs',
+      'amidst mystical ruins',
+      'surrounded by dragon energy',
+    ],
+    action: [
+      'unleashing dragon breath',
+      'soaring with majestic wings',
+      'commanding ancient power',
+    ],
+    atmosphere: [
+      'legendary and majestic',
+      'ancient and powerful',
+      'dragon-like and awe-inspiring',
+    ],
     energy: ['dragon force', 'ancient power', 'legendary energy'],
-    personality: ['legendary and majestic', 'ancient and wise', 'powerful and awe-inspiring']
+    personality: [
+      'legendary and majestic',
+      'ancient and wise',
+      'powerful and awe-inspiring',
+    ],
   },
-  10: { // Fairy
-    env: ['within enchanted gardens', 'amidst magical forests', 'surrounded by fairy dust'],
-    action: ['casting fairy spells', 'dancing with ethereal grace', 'spreading magical energy'],
-    atmosphere: ['magical and enchanting', 'ethereal and graceful', 'whimsical and pure'],
+  10: {
+    // Fairy
+    env: [
+      'within enchanted gardens',
+      'amidst magical forests',
+      'surrounded by fairy dust',
+    ],
+    action: [
+      'casting fairy spells',
+      'dancing with ethereal grace',
+      'spreading magical energy',
+    ],
+    atmosphere: [
+      'magical and enchanting',
+      'ethereal and graceful',
+      'whimsical and pure',
+    ],
     energy: ['fairy magic', 'enchanted power', 'ethereal energy'],
-    personality: ['magical and enchanting', 'ethereal and graceful', 'whimsical and pure']
+    personality: [
+      'magical and enchanting',
+      'ethereal and graceful',
+      'whimsical and pure',
+    ],
   },
-  11: { // Colorless
-    env: ['within neutral landscapes', 'amidst balanced environments', 'surrounded by pure energy'],
-    action: ['channeling pure power', 'balancing all elements', 'manifesting universal energy'],
-    atmosphere: ['balanced and pure', 'universal and harmonious', 'neutral and adaptable'],
+  11: {
+    // Colorless
+    env: [
+      'within neutral landscapes',
+      'amidst balanced environments',
+      'surrounded by pure energy',
+    ],
+    action: [
+      'channeling pure power',
+      'balancing all elements',
+      'manifesting universal energy',
+    ],
+    atmosphere: [
+      'balanced and pure',
+      'universal and harmonious',
+      'neutral and adaptable',
+    ],
     energy: ['pure force', 'balanced power', 'universal energy'],
-    personality: ['balanced and pure', 'universal and harmonious', 'neutral and adaptable']
+    personality: [
+      'balanced and pure',
+      'universal and harmonious',
+      'neutral and adaptable',
+    ],
   },
   // fallback: normal/neutral
   0: {
-    env: ['upon grassy meadows', 'within tranquil forests', 'beneath starlit skies'],
-    action: ['standing proudly', 'interacting peacefully', 'showcasing natural grace'],
+    env: [
+      'upon grassy meadows',
+      'within tranquil forests',
+      'beneath starlit skies',
+    ],
+    action: [
+      'standing proudly',
+      'interacting peacefully',
+      'showcasing natural grace',
+    ],
     atmosphere: ['calm and balanced', 'serene', 'majestic and timeless'],
     energy: ['natural force', 'peaceful power', 'timeless energy'],
-    personality: ['natural and peaceful', 'serene and balanced', 'timeless and graceful']
-  }
+    personality: [
+      'natural and peaceful',
+      'serene and balanced',
+      'timeless and graceful',
+    ],
+  },
 };
 
 // --- Full coherent element selector ---
@@ -177,7 +424,7 @@ function selectCoherentElements(
   seedBase: string,
   useSeeded: boolean,
   typeId: number,
-  rarity: Rarity
+  rarity: Rarity,
 ) {
   const pick = <T>(arr: T[], key: string, fallback: T) =>
     useSeeded ? seededPick(arr, key, fallback) : chooseRandom(arr);
@@ -185,114 +432,323 @@ function selectCoherentElements(
   const typeSet = typeDescriptors[typeId] || typeDescriptors[0];
 
   // Type-specific generic elements that complement the type descriptors
-  const typeSpecificGeneric: Record<number, {
-    camera: string[];
-    lighting: string[];
-    weather: string[];
-    colorTone: string[];
-    composition: string[];
-    texture: string[];
-    background: string[];
-  }> = {
-    1: { // Grass
-      camera: ['nature\'s perspective shot', 'forest canopy view', 'ground-level intimate shot'],
-      lighting: ['dappled sunlight', 'golden forest glow', 'natural ambient lighting'],
+  const typeSpecificGeneric: Record<
+    number,
+    {
+      camera: string[];
+      lighting: string[];
+      weather: string[];
+      colorTone: string[];
+      composition: string[];
+      texture: string[];
+      background: string[];
+    }
+  > = {
+    1: {
+      // Grass
+      camera: [
+        "nature's perspective shot",
+        'forest canopy view',
+        'ground-level intimate shot',
+      ],
+      lighting: [
+        'dappled sunlight',
+        'golden forest glow',
+        'natural ambient lighting',
+      ],
       weather: ['under clear skies', 'amid gentle breezes', 'in soft sunlight'],
-      colorTone: ['vibrant emerald greens', 'rich earth tones', 'golden sunlight accents'],
-      composition: ['rule of thirds with natural framing', 'centered showcase with organic elements'],
-      texture: ['detailed leaf patterns', 'rough bark textures', 'soft moss details'],
-      background: ['lush forest backdrop', 'meadow landscape', 'ancient tree silhouettes']
+      colorTone: [
+        'vibrant emerald greens',
+        'rich earth tones',
+        'golden sunlight accents',
+      ],
+      composition: [
+        'rule of thirds with natural framing',
+        'centered showcase with organic elements',
+      ],
+      texture: [
+        'detailed leaf patterns',
+        'rough bark textures',
+        'soft moss details',
+      ],
+      background: [
+        'lush forest backdrop',
+        'meadow landscape',
+        'ancient tree silhouettes',
+      ],
     },
-    2: { // Fire
-      camera: ['dynamic action shot', 'dramatic close-up', 'low-angle heroic perspective'],
-      lighting: ['fiery glow', 'dramatic orange lighting', 'intense warm highlights'],
-      weather: ['under stormy skies', 'amid smoke and ash', 'in scorching heat'],
-      colorTone: ['burning orange and red', 'fiery crimson highlights', 'golden flame accents'],
+    2: {
+      // Fire
+      camera: [
+        'dynamic action shot',
+        'dramatic close-up',
+        'low-angle heroic perspective',
+      ],
+      lighting: [
+        'fiery glow',
+        'dramatic orange lighting',
+        'intense warm highlights',
+      ],
+      weather: [
+        'under stormy skies',
+        'amid smoke and ash',
+        'in scorching heat',
+      ],
+      colorTone: [
+        'burning orange and red',
+        'fiery crimson highlights',
+        'golden flame accents',
+      ],
       composition: ['dynamic diagonal framing', 'centered with flame effects'],
-      texture: ['scorched earth patterns', 'flame-like textures', 'charred surface details'],
-      background: ['volcanic landscape', 'burning inferno backdrop', 'smoldering ruins']
+      texture: [
+        'scorched earth patterns',
+        'flame-like textures',
+        'charred surface details',
+      ],
+      background: [
+        'volcanic landscape',
+        'burning inferno backdrop',
+        'smoldering ruins',
+      ],
     },
-    3: { // Water
-      camera: ['flowing motion shot', 'underwater perspective', 'reflection-focused angle'],
-      lighting: ['aquatic blue glow', 'underwater lighting', 'reflective surface highlights'],
-      weather: ['amid gentle rain', 'under cloudy skies', 'in misty conditions'],
+    3: {
+      // Water
+      camera: [
+        'flowing motion shot',
+        'underwater perspective',
+        'reflection-focused angle',
+      ],
+      lighting: [
+        'aquatic blue glow',
+        'underwater lighting',
+        'reflective surface highlights',
+      ],
+      weather: [
+        'amid gentle rain',
+        'under cloudy skies',
+        'in misty conditions',
+      ],
       colorTone: ['deep ocean blues', 'crystal clear tones', 'aquatic shimmer'],
-      composition: ['flowing diagonal lines', 'reflection symmetry', 'water-focused framing'],
-      texture: ['smooth water surfaces', 'rippling wave patterns', 'crystalline textures'],
-      background: ['ocean horizon', 'waterfall backdrop', 'underwater scene']
+      composition: [
+        'flowing diagonal lines',
+        'reflection symmetry',
+        'water-focused framing',
+      ],
+      texture: [
+        'smooth water surfaces',
+        'rippling wave patterns',
+        'crystalline textures',
+      ],
+      background: ['ocean horizon', 'waterfall backdrop', 'underwater scene'],
     },
-    4: { // Lightning
-      camera: ['electric action shot', 'storm perspective', 'lightning-focused angle'],
-      lighting: ['electric blue glow', 'storm lighting', 'lightning flash highlights'],
-      weather: ['amid thunderstorm', 'under storm clouds', 'in electric atmosphere'],
-      colorTone: ['electric blue and yellow', 'storm gray tones', 'lightning white highlights'],
-      composition: ['dynamic zigzag framing', 'lightning bolt symmetry', 'storm-focused composition'],
-      texture: ['electric discharge patterns', 'storm cloud textures', 'lightning bolt details'],
-      background: ['stormy sky backdrop', 'lightning storm scene', 'electric field effects']
+    4: {
+      // Lightning
+      camera: [
+        'electric action shot',
+        'storm perspective',
+        'lightning-focused angle',
+      ],
+      lighting: [
+        'electric blue glow',
+        'storm lighting',
+        'lightning flash highlights',
+      ],
+      weather: [
+        'amid thunderstorm',
+        'under storm clouds',
+        'in electric atmosphere',
+      ],
+      colorTone: [
+        'electric blue and yellow',
+        'storm gray tones',
+        'lightning white highlights',
+      ],
+      composition: [
+        'dynamic zigzag framing',
+        'lightning bolt symmetry',
+        'storm-focused composition',
+      ],
+      texture: [
+        'electric discharge patterns',
+        'storm cloud textures',
+        'lightning bolt details',
+      ],
+      background: [
+        'stormy sky backdrop',
+        'lightning storm scene',
+        'electric field effects',
+      ],
     },
-    5: { // Psychic
+    5: {
+      // Psychic
       camera: ['ethereal perspective', 'dreamlike angle', 'mystical viewpoint'],
       lighting: ['psychic purple glow', 'ethereal lighting', 'mystical aura'],
-      weather: ['in dreamlike atmosphere', 'amid floating particles', 'under mystical skies'],
-      colorTone: ['psychic purple and pink', 'ethereal pastels', 'mystical shimmer'],
-      composition: ['floating composition', 'mystical symmetry', 'dreamlike framing'],
-      texture: ['crystalline patterns', 'ethereal textures', 'mystical energy details'],
-      background: ['dreamscape backdrop', 'floating crystal scene', 'mystical realm']
+      weather: [
+        'in dreamlike atmosphere',
+        'amid floating particles',
+        'under mystical skies',
+      ],
+      colorTone: [
+        'psychic purple and pink',
+        'ethereal pastels',
+        'mystical shimmer',
+      ],
+      composition: [
+        'floating composition',
+        'mystical symmetry',
+        'dreamlike framing',
+      ],
+      texture: [
+        'crystalline patterns',
+        'ethereal textures',
+        'mystical energy details',
+      ],
+      background: [
+        'dreamscape backdrop',
+        'floating crystal scene',
+        'mystical realm',
+      ],
     },
-    6: { // Fighting
+    6: {
+      // Fighting
       camera: ['action combat shot', 'dynamic angle', 'battle perspective'],
       lighting: ['dramatic spotlighting', 'intense lighting', 'battle glow'],
-      weather: ['under clear skies', 'amid dust clouds', 'in training atmosphere'],
+      weather: [
+        'under clear skies',
+        'amid dust clouds',
+        'in training atmosphere',
+      ],
       colorTone: ['bold earth tones', 'strong contrast', 'battle-worn colors'],
-      composition: ['dynamic action framing', 'power stance composition', 'battle-ready pose'],
-      texture: ['rough training surfaces', 'battle-worn textures', 'muscular details'],
-      background: ['dojo backdrop', 'training ground scene', 'battle arena']
+      composition: [
+        'dynamic action framing',
+        'power stance composition',
+        'battle-ready pose',
+      ],
+      texture: [
+        'rough training surfaces',
+        'battle-worn textures',
+        'muscular details',
+      ],
+      background: ['dojo backdrop', 'training ground scene', 'battle arena'],
     },
-    7: { // Dark
+    7: {
+      // Dark
       camera: ['shadowy perspective', 'dark angle', 'sinister viewpoint'],
       lighting: ['dark moody lighting', 'shadow highlights', 'sinister glow'],
       weather: ['in darkness', 'amid shadows', 'under night skies'],
-      colorTone: ['deep purples and blacks', 'shadow tones', 'sinister highlights'],
+      colorTone: [
+        'deep purples and blacks',
+        'shadow tones',
+        'sinister highlights',
+      ],
       composition: ['shadowy framing', 'dark symmetry', 'sinister composition'],
       texture: ['shadow patterns', 'dark textures', 'corrupted details'],
-      background: ['shadow realm backdrop', 'dark landscape', 'corrupted scene']
+      background: [
+        'shadow realm backdrop',
+        'dark landscape',
+        'corrupted scene',
+      ],
     },
-    8: { // Metal
+    8: {
+      // Metal
       camera: ['industrial perspective', 'metallic angle', 'steel viewpoint'],
-      lighting: ['metallic reflections', 'industrial lighting', 'steel highlights'],
-      weather: ['in industrial atmosphere', 'amid steel structures', 'under factory skies'],
-      colorTone: ['metallic grays and silvers', 'steel tones', 'chrome highlights'],
-      composition: ['geometric framing', 'industrial symmetry', 'metallic composition'],
+      lighting: [
+        'metallic reflections',
+        'industrial lighting',
+        'steel highlights',
+      ],
+      weather: [
+        'in industrial atmosphere',
+        'amid steel structures',
+        'under factory skies',
+      ],
+      colorTone: [
+        'metallic grays and silvers',
+        'steel tones',
+        'chrome highlights',
+      ],
+      composition: [
+        'geometric framing',
+        'industrial symmetry',
+        'metallic composition',
+      ],
       texture: ['metallic patterns', 'steel textures', 'industrial details'],
-      background: ['factory backdrop', 'steel landscape', 'industrial scene']
+      background: ['factory backdrop', 'steel landscape', 'industrial scene'],
     },
-    9: { // Dragon
+    9: {
+      // Dragon
       camera: ['majestic perspective', 'legendary angle', 'dragon viewpoint'],
       lighting: ['dragon fire glow', 'majestic lighting', 'legendary aura'],
-      weather: ['in mystical atmosphere', 'amid dragon energy', 'under ancient skies'],
-      colorTone: ['dragon gold and red', 'majestic tones', 'legendary highlights'],
-      composition: ['majestic framing', 'legendary symmetry', 'dragon pose composition'],
-      texture: ['dragon scale patterns', 'majestic textures', 'legendary details'],
-      background: ['dragon lair backdrop', 'ancient ruins scene', 'legendary realm']
+      weather: [
+        'in mystical atmosphere',
+        'amid dragon energy',
+        'under ancient skies',
+      ],
+      colorTone: [
+        'dragon gold and red',
+        'majestic tones',
+        'legendary highlights',
+      ],
+      composition: [
+        'majestic framing',
+        'legendary symmetry',
+        'dragon pose composition',
+      ],
+      texture: [
+        'dragon scale patterns',
+        'majestic textures',
+        'legendary details',
+      ],
+      background: [
+        'dragon lair backdrop',
+        'ancient ruins scene',
+        'legendary realm',
+      ],
     },
-    10: { // Fairy
+    10: {
+      // Fairy
       camera: ['enchanted perspective', 'magical angle', 'fairy viewpoint'],
       lighting: ['fairy dust glow', 'magical lighting', 'enchanted aura'],
-      weather: ['in magical atmosphere', 'amid fairy dust', 'under enchanted skies'],
-      colorTone: ['fairy pastels and pinks', 'magical tones', 'enchanted highlights'],
-      composition: ['magical framing', 'fairy symmetry', 'enchanted composition'],
+      weather: [
+        'in magical atmosphere',
+        'amid fairy dust',
+        'under enchanted skies',
+      ],
+      colorTone: [
+        'fairy pastels and pinks',
+        'magical tones',
+        'enchanted highlights',
+      ],
+      composition: [
+        'magical framing',
+        'fairy symmetry',
+        'enchanted composition',
+      ],
       texture: ['fairy wing patterns', 'magical textures', 'enchanted details'],
-      background: ['enchanted garden backdrop', 'fairy realm scene', 'magical forest']
+      background: [
+        'enchanted garden backdrop',
+        'fairy realm scene',
+        'magical forest',
+      ],
     },
-    11: { // Colorless
+    11: {
+      // Colorless
       camera: ['balanced perspective', 'neutral angle', 'pure viewpoint'],
       lighting: ['pure white glow', 'balanced lighting', 'neutral highlights'],
-      weather: ['in pure atmosphere', 'amid balanced elements', 'under clear skies'],
-      colorTone: ['pure whites and grays', 'balanced tones', 'neutral highlights'],
+      weather: [
+        'in pure atmosphere',
+        'amid balanced elements',
+        'under clear skies',
+      ],
+      colorTone: [
+        'pure whites and grays',
+        'balanced tones',
+        'neutral highlights',
+      ],
       composition: ['balanced framing', 'pure symmetry', 'neutral composition'],
       texture: ['pure patterns', 'balanced textures', 'neutral details'],
-      background: ['pure backdrop', 'balanced landscape', 'neutral scene']
-    }
+      background: ['pure backdrop', 'balanced landscape', 'neutral scene'],
+    },
   };
 
   const generic = typeSpecificGeneric[typeId] || typeSpecificGeneric[11]; // Default to Colorless
@@ -300,16 +756,32 @@ function selectCoherentElements(
   return {
     environment: pick(typeSet.env, `env:${seedBase}`, typeSet.env[0]),
     action: pick(typeSet.action, `act:${seedBase}`, typeSet.action[0]),
-    atmosphere: pick(typeSet.atmosphere, `atm:${seedBase}`, typeSet.atmosphere[0]),
+    atmosphere: pick(
+      typeSet.atmosphere,
+      `atm:${seedBase}`,
+      typeSet.atmosphere[0],
+    ),
     energy: pick(typeSet.energy, `eng:${seedBase}`, typeSet.energy[0]),
-    personality: pick(typeSet.personality, `per:${seedBase}`, typeSet.personality[0]),
+    personality: pick(
+      typeSet.personality,
+      `per:${seedBase}`,
+      typeSet.personality[0],
+    ),
     camera: pick(generic.camera, `cam:${seedBase}`, generic.camera[0]),
     lighting: pick(generic.lighting, `lit:${seedBase}`, generic.lighting[0]),
     weather: pick(generic.weather, `wth:${seedBase}`, generic.weather[0]),
     colorTone: pick(generic.colorTone, `col:${seedBase}`, generic.colorTone[0]),
-    composition: pick(generic.composition, `cmp:${seedBase}`, generic.composition[0]),
+    composition: pick(
+      generic.composition,
+      `cmp:${seedBase}`,
+      generic.composition[0],
+    ),
     texture: pick(generic.texture, `tex:${seedBase}`, generic.texture[0]),
-    background: pick(generic.background, `bg:${seedBase}`, generic.background[0])
+    background: pick(
+      generic.background,
+      `bg:${seedBase}`,
+      generic.background[0],
+    ),
   };
 }
 
@@ -318,7 +790,7 @@ export const generateImagePrompt = (
   pokemonName: string,
   typeId: number,
   rarity: Rarity,
-  options?: PromptOptions
+  options?: PromptOptions,
 ): { prompt: string; negativePrompt: string } => {
   const rarityFinish =
     rarity === 'rare'
@@ -327,7 +799,9 @@ export const generateImagePrompt = (
       ? 'premium glossy finish, subtle aura effects highlighting its presence'
       : 'classic matte collectible finish with timeless colors';
 
-  const seedBase = `${options?.packSlug || ''}|${pokemonName}|${typeId}|${rarity}`;
+  const seedBase = `${
+    options?.packSlug || ''
+  }|${pokemonName}|${typeId}|${rarity}`;
   const useSeeded = Boolean(options?.packSlug);
   const el = selectCoherentElements(seedBase, useSeeded, typeId, rarity);
 
@@ -337,73 +811,128 @@ export const generateImagePrompt = (
     ? (hashStringToInt(`blend:${seedBase}`) % 100) / 100
     : Math.random();
   if (blendThreshold < 0.5 && artistStyles.length >= 2) {
-    const a1 = useSeeded ? seededPick(artistStyles, `a1:${seedBase}`) : chooseRandom(artistStyles);
-    let a2 = useSeeded ? seededPick(artistStyles, `a2:${seedBase}`) : chooseRandom(artistStyles);
+    const a1 = useSeeded
+      ? seededPick(artistStyles, `a1:${seedBase}`)
+      : chooseRandom(artistStyles);
+    let a2 = useSeeded
+      ? seededPick(artistStyles, `a2:${seedBase}`)
+      : chooseRandom(artistStyles);
     while (a1 === a2) {
-      a2 = useSeeded ? seededPick(artistStyles, `a2b:${seedBase}${a2}`) : chooseRandom(artistStyles);
+      a2 = useSeeded
+        ? seededPick(artistStyles, `a2b:${seedBase}${a2}`)
+        : chooseRandom(artistStyles);
     }
     artistStatement = `blending ${a1} and ${a2}`;
   } else {
-    const solo = useSeeded ? seededPick(artistStyles, `a0:${seedBase}`) : chooseRandom(artistStyles);
+    const solo = useSeeded
+      ? seededPick(artistStyles, `a0:${seedBase}`)
+      : chooseRandom(artistStyles);
     artistStatement = `in the style of ${solo}`;
   }
 
   // Create a more coherent and type-specific prompt
-  const typeName = ['Grass', 'Fire', 'Water', 'Lightning', 'Psychic', 'Fighting', 'Dark', 'Metal', 'Dragon', 'Fairy', 'Colorless'][typeId - 1] || 'Colorless';
-  
+  const typeName =
+    [
+      'Grass',
+      'Fire',
+      'Water',
+      'Lightning',
+      'Psychic',
+      'Fighting',
+      'Dark',
+      'Metal',
+      'Dragon',
+      'Fairy',
+      'Colorless',
+    ][typeId - 1] || 'Colorless';
+
   // Enhanced rarity-specific modifiers for better coherence
-  const rarityModifiers: Record<Rarity, {
-    intensity: string;
-    presence: string;
-    effect: string;
-  }> = {
+  const rarityModifiers: Record<
+    Rarity,
+    {
+      intensity: string;
+      presence: string;
+      effect: string;
+    }
+  > = {
     rare: {
       intensity: 'powerfully, dramatically, majestically',
       presence: 'commanding presence, legendary aura, mystical power',
-      effect: 'radiant energy, prismatic glow, cosmic force'
+      effect: 'radiant energy, prismatic glow, cosmic force',
     },
     uncommon: {
       intensity: 'skillfully, gracefully, elegantly',
       presence: 'notable presence, distinguished aura, refined power',
-      effect: 'subtle energy, gentle glow, natural force'
+      effect: 'subtle energy, gentle glow, natural force',
     },
     common: {
       intensity: 'naturally, simply, authentically',
       presence: 'friendly presence, approachable aura, balanced power',
-      effect: 'steady energy, warm glow, grounded force'
-    }
+      effect: 'steady energy, warm glow, grounded force',
+    },
   };
-  
+
   const modifiers = rarityModifiers[rarity];
-  const intensity = useSeeded ? seededPick(modifiers.intensity.split(', '), `int:${seedBase}`) : chooseRandom(modifiers.intensity.split(', '));
-  const presence = useSeeded ? seededPick(modifiers.presence.split(', '), `pre:${seedBase}`) : chooseRandom(modifiers.presence.split(', '));
-  const effect = useSeeded ? seededPick(modifiers.effect.split(', '), `eff:${seedBase}`) : chooseRandom(modifiers.effect.split(', '));
-  
+  const _intensity = useSeeded
+    ? seededPick(modifiers.intensity.split(', '), `int:${seedBase}`)
+    : chooseRandom(modifiers.intensity.split(', '));
+  const presence = useSeeded
+    ? seededPick(modifiers.presence.split(', '), `pre:${seedBase}`)
+    : chooseRandom(modifiers.presence.split(', '));
+  const effect = useSeeded
+    ? seededPick(modifiers.effect.split(', '), `eff:${seedBase}`)
+    : chooseRandom(modifiers.effect.split(', '));
+
   // Enhanced mood integration
-  const mood = options?.mood || (useSeeded ? seededPick(['epic', 'serene', 'mysterious', 'dynamic'], `mood:${seedBase}`) : chooseRandom(['epic', 'serene', 'mysterious', 'dynamic']));
+  const mood =
+    options?.mood ||
+    (useSeeded
+      ? seededPick(
+          ['epic', 'serene', 'mysterious', 'dynamic'],
+          `mood:${seedBase}`,
+        )
+      : chooseRandom(['epic', 'serene', 'mysterious', 'dynamic']));
   const moodMods = moodModifiers[mood];
-  const moodIntensity = useSeeded ? seededPick(moodMods.intensity, `moodInt:${seedBase}`) : chooseRandom(moodMods.intensity);
-  const moodAtmosphere = useSeeded ? seededPick(moodMods.atmosphere, `moodAtm:${seedBase}`) : chooseRandom(moodMods.atmosphere);
-  const moodEnergy = useSeeded ? seededPick(moodMods.energy, `moodEng:${seedBase}`) : chooseRandom(moodMods.energy);
-  const moodFocus = useSeeded ? seededPick(moodMods.focus, `moodFocus:${seedBase}`) : chooseRandom(moodMods.focus);
-  
+  const moodIntensity = useSeeded
+    ? seededPick(moodMods.intensity, `moodInt:${seedBase}`)
+    : chooseRandom(moodMods.intensity);
+  const moodAtmosphere = useSeeded
+    ? seededPick(moodMods.atmosphere, `moodAtm:${seedBase}`)
+    : chooseRandom(moodMods.atmosphere);
+  const moodEnergy = useSeeded
+    ? seededPick(moodMods.energy, `moodEng:${seedBase}`)
+    : chooseRandom(moodMods.energy);
+  const moodFocus = useSeeded
+    ? seededPick(moodMods.focus, `moodFocus:${seedBase}`)
+    : chooseRandom(moodMods.focus);
+
   // Enhanced prompt with personality and energy integration
   const prompt = [
     // Main subject and action - clear and direct with enhanced personality
-    `A ${rarity} ${typeName.toLowerCase()} Pokemon card illustration featuring ${pokemonName}, ${moodIntensity} ${el.action} ${el.environment} ${el.weather}, embodying ${el.personality}.`,
-    
+    `A ${rarity} ${typeName.toLowerCase()} Pokemon card illustration featuring ${pokemonName}, ${moodIntensity} ${
+      el.action
+    } ${el.environment} ${el.weather}, embodying ${el.personality}.`,
+
     // Visual details - focused on the Pokemon's appearance and positioning with energy
     `${pokemonName} displays ${el.texture} with ${el.colorTone}, radiating ${el.energy}, positioned in ${el.composition} and captured from ${el.camera} perspective, illuminated by ${el.lighting}.`,
-    
+
     // Atmosphere and background - setting the mood and context with enhanced focus
-    `The ${moodAtmosphere} scene is enhanced by ${el.background}, creating a ${typeName.toLowerCase()} elemental environment where ${pokemonName} is ${moodFocus} with ${moodEnergy}.`,
-    
+    `The ${moodAtmosphere} scene is enhanced by ${
+      el.background
+    }, creating a ${typeName.toLowerCase()} elemental environment where ${pokemonName} is ${moodFocus} with ${moodEnergy}.`,
+
     // Artistic style and finish - professional card quality with enhanced presence
-    `Rendered ${artistStatement} with ${artStyleDirectives.join(', ')}, finished with ${rarityFinish} and ${effect}, showcasing ${pokemonName}'s ${presence}.`
+    `Rendered ${artistStatement} with ${artStyleDirectives.join(
+      ', ',
+    )}, finished with ${rarityFinish} and ${effect}, showcasing ${pokemonName}'s ${presence}.`,
   ].join(' ');
 
   return {
     prompt,
-    negativePrompt: negativePrompts
+    negativePrompt: negativePrompts,
   };
 };
+
+export function getRarityPrompt(_rarity: string): string {
+  return '';
+}

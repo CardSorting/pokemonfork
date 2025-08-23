@@ -21,24 +21,35 @@ export class AnimationPgBossWorker {
     }
 
     try {
-      console.log(`[AnimationPgBossWorker-${this.workerId}] Starting animation worker`);
-      
+      console.log(
+        `[AnimationPgBossWorker-${this.workerId}] Starting animation worker`,
+      );
+
       // Get shared PgBoss instance
       this.boss = await getSharedBossInstance();
-      
+
       // Ensure the animation-jobs queue exists
       await this.boss.createQueue(this.queueName);
-      console.log(`[AnimationPgBossWorker-${this.workerId}] ✅ animation-jobs queue ready`);
-      
+      console.log(
+        `[AnimationPgBossWorker-${this.workerId}] ✅ animation-jobs queue ready`,
+      );
+
       this.isRunning = true;
 
       // Start consuming animation jobs with the shared instance
-      this.workJobId = await this.boss.work(this.queueName, this.processJob.bind(this));
+      this.workJobId = await this.boss.work(
+        this.queueName,
+        this.processJob.bind(this),
+      );
 
-      console.log(`[AnimationPgBossWorker-${this.workerId}] ✅ Animation worker started successfully with work job ID: ${this.workJobId}`);
-
+      console.log(
+        `[AnimationPgBossWorker-${this.workerId}] ✅ Animation worker started successfully with work job ID: ${this.workJobId}`,
+      );
     } catch (error) {
-      console.error(`[AnimationPgBossWorker-${this.workerId}] Failed to start:`, error);
+      console.error(
+        `[AnimationPgBossWorker-${this.workerId}] Failed to start:`,
+        error,
+      );
       this.isRunning = false;
       throw error;
     }
@@ -47,49 +58,70 @@ export class AnimationPgBossWorker {
   async stop(): Promise<void> {
     if (!this.isRunning) return;
 
-    console.log(`[AnimationPgBossWorker-${this.workerId}] Stopping animation worker`);
+    console.log(
+      `[AnimationPgBossWorker-${this.workerId}] Stopping animation worker`,
+    );
     this.isRunning = false;
 
     try {
       if (this.boss && this.workJobId) {
         await this.boss.offWork(this.queueName);
-        console.log(`[AnimationPgBossWorker-${this.workerId}] Animation worker stopped`);
+        console.log(
+          `[AnimationPgBossWorker-${this.workerId}] Animation worker stopped`,
+        );
       }
     } catch (error) {
-      console.error(`[AnimationPgBossWorker-${this.workerId}] Error stopping animation worker:`, error);
+      console.error(
+        `[AnimationPgBossWorker-${this.workerId}] Error stopping animation worker:`,
+        error,
+      );
     }
   }
 
   private async processJob(pgBossJobs: any): Promise<void> {
     // pg-boss passes an array of jobs, we need the first one
     const pgBossJob = Array.isArray(pgBossJobs) ? pgBossJobs[0] : pgBossJobs;
-    
+
     if (!pgBossJob) {
-      console.error(`[AnimationPgBossWorker-${this.workerId}] No animation job received`);
+      console.error(
+        `[AnimationPgBossWorker-${this.workerId}] No animation job received`,
+      );
       throw new Error('No animation job received');
     }
-    
+
     // pgBossJob has structure: { id, name, data }
     // Our job data is in pgBossJob.data
     const job = pgBossJob.data as AnimationJob;
-    
-    console.log(`[AnimationPgBossWorker-${this.workerId}] Processing pg-boss animation job ${pgBossJob.id}`);
-    console.log(`[AnimationPgBossWorker-${this.workerId}] Animation job data:`, job);
+
+    console.log(
+      `[AnimationPgBossWorker-${this.workerId}] Processing pg-boss animation job ${pgBossJob.id}`,
+    );
+    console.log(
+      `[AnimationPgBossWorker-${this.workerId}] Animation job data:`,
+      job,
+    );
 
     if (!job || !job.id) {
-      console.error(`[AnimationPgBossWorker-${this.workerId}] Invalid animation job data:`, job);
+      console.error(
+        `[AnimationPgBossWorker-${this.workerId}] Invalid animation job data:`,
+        job,
+      );
       throw new Error('Invalid animation job data received');
     }
 
     try {
       // Process the animation job
       await processAnimationJob(job, this.workerId);
-      
-      console.log(`[AnimationPgBossWorker-${this.workerId}] ✅ Animation job ${job.id} completed successfully`);
-      
+
+      console.log(
+        `[AnimationPgBossWorker-${this.workerId}] ✅ Animation job ${job.id} completed successfully`,
+      );
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      console.error(`[AnimationPgBossWorker-${this.workerId}] ❌ Animation job ${job.id} failed: ${errorMessage}`);
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+      console.error(
+        `[AnimationPgBossWorker-${this.workerId}] ❌ Animation job ${job.id} failed: ${errorMessage}`,
+      );
       throw error; // Let pg-boss handle retries
     }
   }
@@ -119,7 +151,9 @@ export class AnimationWorkerPool {
       return;
     }
 
-    console.log(`[AnimationWorkerPool] Starting ${this.workers.length} animation workers`);
+    console.log(
+      `[AnimationWorkerPool] Starting ${this.workers.length} animation workers`,
+    );
 
     const startPromises = this.workers.map(worker => worker.start());
     await Promise.all(startPromises);

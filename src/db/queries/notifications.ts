@@ -1,15 +1,20 @@
-import { eq, desc, and, count, sql } from 'drizzle-orm';
+import { and, count, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../index';
-import { notifications, users, cards, marketplaceListings } from '../schema';
+import { cards, notifications, users } from '../schema';
 import type { NewNotification, Notification } from '../schema';
 
 export const notificationQueries = {
   /**
    * Create a new notification
    */
-  create: async (notification: NewNotification): Promise<Notification | null> => {
+  create: async (
+    notification: NewNotification,
+  ): Promise<Notification | null> => {
     try {
-      const [created] = await db.insert(notifications).values(notification).returning();
+      const [created] = await db
+        .insert(notifications)
+        .values(notification)
+        .returning();
       return created || null;
     } catch (error) {
       console.error('Failed to create notification:', error);
@@ -21,18 +26,18 @@ export const notificationQueries = {
    * Get notifications for a user with pagination
    */
   list: async (
-    userId: string, 
-    options: { limit?: number; offset?: number; unreadOnly?: boolean } = {}
+    userId: string,
+    options: { limit?: number; offset?: number; unreadOnly?: boolean } = {},
   ): Promise<Notification[]> => {
     const { limit = 20, offset = 0, unreadOnly = false } = options;
-    
+
     const whereConditions = [eq(notifications.userId, userId)];
-    
+
     if (unreadOnly) {
       whereConditions.push(eq(notifications.isRead, false));
     }
 
-    let query = db
+    const query = db
       .select({
         id: notifications.id,
         userId: notifications.userId,
@@ -66,11 +71,20 @@ export const notificationQueries = {
       const [result] = await db
         .select({ count: count() })
         .from(notifications)
-        .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
-      
+        .where(
+          and(
+            eq(notifications.userId, userId),
+            eq(notifications.isRead, false),
+          ),
+        );
+
       // Ensure we always return a number, never null or undefined
       const countValue = result?.count;
-      if (countValue === null || countValue === undefined || typeof countValue !== 'number') {
+      if (
+        countValue === null ||
+        countValue === undefined ||
+        typeof countValue !== 'number'
+      ) {
         return 0;
       }
       return Math.max(0, Math.floor(countValue));
@@ -83,19 +97,24 @@ export const notificationQueries = {
   /**
    * Mark notifications as read
    */
-  markAsRead: async (userId: string, notificationIds?: number[]): Promise<boolean> => {
+  markAsRead: async (
+    userId: string,
+    notificationIds?: number[],
+  ): Promise<boolean> => {
     try {
       const whereConditions = [eq(notifications.userId, userId)];
-      
+
       if (notificationIds && notificationIds.length > 0) {
-        whereConditions.push(sql`${notifications.id} = ANY(${notificationIds})`);
+        whereConditions.push(
+          sql`${notifications.id} = ANY(${notificationIds})`,
+        );
       }
-      
+
       const query = db
         .update(notifications)
         .set({ isRead: true })
         .where(and(...whereConditions));
-      
+
       await query;
       return true;
     } catch (error) {
@@ -110,7 +129,7 @@ export const notificationQueries = {
   createFollowerNotification: async (
     followingUserId: string,
     followerUserId: string,
-    followerUsername?: string
+    followerUsername?: string,
   ): Promise<Notification | null> => {
     const displayName = followerUsername || 'Someone';
     return notificationQueries.create({
@@ -130,14 +149,14 @@ export const notificationQueries = {
     likerUserId: string,
     cardId: number,
     cardName?: string,
-    likerUsername?: string
+    likerUsername?: string,
   ): Promise<Notification | null> => {
     // Don't notify users about their own likes
     if (cardOwnerId === likerUserId) return null;
-    
+
     const displayName = likerUsername || 'Someone';
     const displayCardName = cardName || 'your card';
-    
+
     return notificationQueries.create({
       userId: cardOwnerId,
       type: 'like',
@@ -157,12 +176,12 @@ export const notificationQueries = {
     listingId: number,
     cardName?: string,
     buyerUsername?: string,
-    amount?: number
+    amount?: number,
   ): Promise<Notification | null> => {
     const displayName = buyerUsername || 'Someone';
     const displayCardName = cardName || 'your card';
     const amountText = amount ? ` for ${amount} credits` : '';
-    
+
     return notificationQueries.create({
       userId: sellerUserId,
       type: 'sale',
@@ -176,15 +195,15 @@ export const notificationQueries = {
   /**
    * Delete old notifications (cleanup)
    */
-  deleteOld: async (daysOld: number = 30): Promise<number> => {
+  deleteOld: async (daysOld = 30): Promise<number> => {
     try {
       const cutoffDate = new Date();
       cutoffDate.setDate(cutoffDate.getDate() - daysOld);
-      
+
       const result = await db
         .delete(notifications)
         .where(sql`${notifications.createdAt} < ${cutoffDate}`);
-      
+
       return result.rowCount || 0;
     } catch (error) {
       console.error('Failed to delete old notifications:', error);

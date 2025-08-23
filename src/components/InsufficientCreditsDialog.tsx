@@ -2,16 +2,16 @@
 
 import React from 'react';
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
   Box,
-  Stack,
+  Button,
   Chip,
-  Paper
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Paper,
+  Stack,
+  Typography,
 } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { CREDIT_PACKAGES, getTotalCredits } from '../utils/credit-packages';
@@ -31,14 +31,14 @@ export function InsufficientCreditsDialog({
   required,
   available,
   feature,
-  action = "use"
+  action = 'use',
 }: InsufficientCreditsDialogProps) {
   const router = useRouter();
   const needed = required - available;
 
   // Find the best credit package to cover the shortfall
-  const suggestedPackage = CREDIT_PACKAGES.find(pkg => 
-    getTotalCredits(pkg) >= needed
+  const suggestedPackage = CREDIT_PACKAGES.find(
+    pkg => getTotalCredits(pkg) >= needed,
   );
 
   const handlePurchaseCredits = () => {
@@ -51,8 +51,8 @@ export function InsufficientCreditsDialog({
   };
 
   return (
-    <Dialog 
-      open={open} 
+    <Dialog
+      open={open}
       onClose={onClose}
       maxWidth="sm"
       fullWidth
@@ -60,7 +60,7 @@ export function InsufficientCreditsDialog({
         sx: {
           borderRadius: 2,
           background: 'linear-gradient(145deg, #1a1a2e 0%, #16213e 100%)',
-        }
+        },
       }}
     >
       <DialogTitle sx={{ pb: 1 }}>
@@ -70,22 +70,27 @@ export function InsufficientCreditsDialog({
           </Typography>
         </Stack>
       </DialogTitle>
-      
+
       <DialogContent>
         <Stack spacing={2}>
           <Typography variant="body1">
-            You need <strong>{required} credits</strong> to {action} this {feature}, 
-            but you only have <strong>{available} credits</strong>.
+            You need <strong>{required} credits</strong> to {action} this{' '}
+            {feature}, but you only have <strong>{available} credits</strong>.
           </Typography>
 
-          <Paper 
-            sx={{ 
-              p: 2, 
-              bgcolor: 'rgba(255,152,0,0.1)', 
-              border: '1px solid rgba(255,152,0,0.3)' 
+          <Paper
+            sx={{
+              p: 2,
+              bgcolor: 'rgba(255,152,0,0.1)',
+              border: '1px solid rgba(255,152,0,0.3)',
             }}
           >
-            <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
+            <Stack
+              direction="row"
+              spacing={2}
+              alignItems="center"
+              justifyContent="space-between"
+            >
               <Box>
                 <Typography variant="body2" color="text.secondary">
                   You need
@@ -94,7 +99,7 @@ export function InsufficientCreditsDialog({
                   {needed} more credits
                 </Typography>
               </Box>
-              <Chip 
+              <Chip
                 label={`${required - available} needed`}
                 color="warning"
                 variant="outlined"
@@ -103,22 +108,34 @@ export function InsufficientCreditsDialog({
           </Paper>
 
           {suggestedPackage && (
-            <Paper sx={{ p: 2, bgcolor: 'rgba(76,175,80,0.1)', border: '1px solid rgba(76,175,80,0.3)' }}>
+            <Paper
+              sx={{
+                p: 2,
+                bgcolor: 'rgba(76,175,80,0.1)',
+                border: '1px solid rgba(76,175,80,0.3)',
+              }}
+            >
               <Typography variant="subtitle2" sx={{ mb: 1 }}>
                 💡 Recommended Package
               </Typography>
-              <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
+              <Stack
+                direction="row"
+                spacing={2}
+                alignItems="center"
+                justifyContent="space-between"
+              >
                 <Box>
                   <Typography variant="body2" fontWeight="bold">
                     {suggestedPackage.name}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    {getTotalCredits(suggestedPackage)} credits for ${suggestedPackage.priceUsd.toFixed(2)}
+                    {getTotalCredits(suggestedPackage)} credits for $
+                    {suggestedPackage.priceUsd.toFixed(2)}
                   </Typography>
                 </Box>
-                <Chip 
+                <Chip
                   label={`+${getTotalCredits(suggestedPackage) - needed} extra`}
-                  color="success" 
+                  color="success"
                   size="small"
                 />
               </Stack>
@@ -126,25 +143,26 @@ export function InsufficientCreditsDialog({
           )}
 
           <Typography variant="body2" color="text.secondary">
-            Credits are used for premium features like opening booster packs, 
-            animating cards, and AI generation. All purchases are securely processed by PayPal.
+            Credits are used for premium features like opening booster packs,
+            animating cards, and AI generation. All purchases are securely
+            processed by PayPal.
           </Typography>
         </Stack>
       </DialogContent>
-      
+
       <DialogActions sx={{ px: 3, pb: 3 }}>
         <Button onClick={onClose} color="inherit">
           Cancel
         </Button>
-        <Button 
+        <Button
           onClick={handlePurchaseCredits}
           variant="contained"
           color="primary"
-          sx={{ 
+          sx={{
             background: 'linear-gradient(45deg, #4CAF50 30%, #45a049 90%)',
             '&:hover': {
               background: 'linear-gradient(45deg, #45a049 30%, #4CAF50 90%)',
-            }
+            },
           }}
         >
           Buy Credits

@@ -28,7 +28,7 @@ class FeedCache {
       defaultTTL: 5 * 60 * 1000, // 5 minutes
       maxSize: 1000,
       version: 'v2',
-      ...config
+      ...config,
     };
   }
 
@@ -40,7 +40,9 @@ class FeedCache {
     userId?: string;
   }): string {
     const { sortBy, limit, cursor, userId } = params;
-    return `feed:${sortBy}:${limit}:${cursor || 'null'}:${userId || 'anonymous'}:${this.config.version}`;
+    return `feed:${sortBy}:${limit}:${cursor || 'null'}:${
+      userId || 'anonymous'
+    }:${this.config.version}`;
   }
 
   // Get cached data
@@ -78,10 +80,10 @@ class FeedCache {
       userId?: string;
     },
     data: any,
-    ttl?: number
+    ttl?: number,
   ): void {
     const key = this.generateKey(params);
-    
+
     // Implement LRU eviction if cache is full
     if (this.cache.size >= this.config.maxSize) {
       this.evictOldest();
@@ -94,22 +96,27 @@ class FeedCache {
       version: this.config.version,
       metadata: {
         algorithm: 'enhanced-v2',
-        features: ['engagement-velocity', 'content-freshness', 'creator-authority', 'content-diversity'],
-        personalization: !!params.userId
-      }
+        features: [
+          'engagement-velocity',
+          'content-freshness',
+          'creator-authority',
+          'content-diversity',
+        ],
+        personalization: !!params.userId,
+      },
     });
   }
 
   // Invalidate cache entries
   invalidate(pattern: string): void {
     const keysToDelete: string[] = [];
-    
+
     for (const key of this.cache.keys()) {
       if (key.includes(pattern)) {
         keysToDelete.push(key);
       }
     }
-    
+
     keysToDelete.forEach(key => this.cache.delete(key));
   }
 
@@ -126,14 +133,15 @@ class FeedCache {
   // Get cache statistics
   getStats() {
     const totalRequests = this.hitCount + this.missCount;
-    const hitRate = totalRequests > 0 ? (this.hitCount / totalRequests) * 100 : 0;
-    
+    const hitRate =
+      totalRequests > 0 ? (this.hitCount / totalRequests) * 100 : 0;
+
     return {
       size: this.cache.size,
       hitCount: this.hitCount,
       missCount: this.missCount,
       hitRate: `${hitRate.toFixed(2)}%`,
-      maxSize: this.config.maxSize
+      maxSize: this.config.maxSize,
     };
   }
 
@@ -156,11 +164,7 @@ class FeedCache {
 
   // Warm up cache with popular queries
   async warmup(): Promise<void> {
-    const popularQueries = [
-      { sortBy: 'ranked', limit: 20, userId: undefined },
-      { sortBy: 'latest', limit: 20, userId: undefined },
-      { sortBy: 'trending', limit: 20, userId: undefined }
-    ];
+    // Warm up cache with popular queries
 
     // This would typically fetch data and cache it
     // For now, we'll just log the warmup
@@ -172,7 +176,7 @@ class FeedCache {
 export const feedCache = new FeedCache({
   defaultTTL: 3 * 60 * 1000, // 3 minutes for feed data
   maxSize: 500,
-  version: 'enhanced-v2'
+  version: 'enhanced-v2',
 });
 
 // Cache middleware for feed requests
@@ -183,7 +187,7 @@ export function withFeedCache<T>(
     limit: number;
     cursor?: string;
     userId?: string;
-  }
+  },
 ): Promise<T> {
   // Check cache first
   const cached = feedCache.get(params);
@@ -202,8 +206,12 @@ export function withFeedCache<T>(
 
 // Cache invalidation helpers
 export function invalidateFeedCache(reason: string, userId?: string): void {
-  console.log(`🗑️ Invalidating feed cache: ${reason}${userId ? ` for user ${userId}` : ''}`);
-  
+  console.log(
+    `🗑️ Invalidating feed cache: ${reason}${
+      userId ? ` for user ${userId}` : ''
+    }`,
+  );
+
   if (userId) {
     feedCache.invalidateUser(userId);
   } else {

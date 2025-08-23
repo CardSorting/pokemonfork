@@ -11,14 +11,16 @@ const BackgroundImg: FC = () => {
 
   // Use animation video if available, otherwise use the original image
   const hasAnimation = animationData?.animationUrl;
-  const mediaSrc = hasAnimation ? animationData.animationUrl : backgroundImg.src;
+  const mediaSrc = hasAnimation
+    ? animationData.animationUrl
+    : backgroundImg.src;
 
   return (
     <Wrapper data-bg-src={mediaSrc}>
       {hasAnimation ? (
-        <StyledCroppedVideo 
-          src={mediaSrc!} 
-          croppedArea={backgroundImg.croppedArea} 
+        <StyledCroppedVideo
+          src={mediaSrc!}
+          croppedArea={backgroundImg.croppedArea}
         />
       ) : (
         <StyledCroppedImg {...backgroundImg} />

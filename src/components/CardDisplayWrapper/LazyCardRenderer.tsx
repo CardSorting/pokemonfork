@@ -1,22 +1,22 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
-import { Card, CardContent, Skeleton, Stack, Box } from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
+import { Box, Card, CardContent, Skeleton, Stack } from '@mui/material';
 import { LazyCardRendererProps } from './types';
 
 /**
  * Reusable lazy loading card component with intersection observer
  * Can be used across multiple pages for consistent performance optimization
  */
-export const LazyCardRenderer = ({ 
-  card, 
-  isLoaded, 
+export const LazyCardRenderer: FC<LazyCardRendererProps> = ({
+  _card,
+  isLoaded,
   onLoad,
   children,
-  skeletonHeight = 300,
+  skeletonHeight = 500,
   threshold = 0.1,
-  rootMargin = '50px'
-}: LazyCardRendererProps) => {
+  rootMargin = '50px',
+}) => {
   const [isVisible, setIsVisible] = useState(false);
   const [hasIntersected, setHasIntersected] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -32,8 +32,8 @@ export const LazyCardRenderer = ({
       },
       {
         threshold,
-        rootMargin
-      }
+        rootMargin,
+      },
     );
 
     if (cardRef.current) {
@@ -45,7 +45,9 @@ export const LazyCardRenderer = ({
 
   return (
     <div ref={cardRef}>
-      {(isVisible || isLoaded) ? children : (
+      {isVisible || isLoaded ? (
+        children
+      ) : (
         <Card>
           <Box
             sx={{
@@ -54,12 +56,12 @@ export const LazyCardRenderer = ({
               justifyContent: 'center',
               alignItems: 'center',
               minHeight: skeletonHeight,
-              backgroundColor: '#f8f9fa'
+              backgroundColor: '#f8f9fa',
             }}
           >
-            <Skeleton 
-              variant="rectangular" 
-              width={200} 
+            <Skeleton
+              variant="rectangular"
+              width={200}
               height={278}
               sx={{ borderRadius: 2 }}
             />

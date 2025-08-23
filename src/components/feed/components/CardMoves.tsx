@@ -1,12 +1,7 @@
 'use client';
 
 import { FC, useMemo } from 'react';
-import { 
-  Box, 
-  Typography,
-  useTheme,
-  useMediaQuery
-} from '@mui/material';
+import { Box, Typography, useTheme } from '@mui/material';
 
 interface Move {
   name: string;
@@ -22,21 +17,20 @@ interface CardMovesProps {
 
 const CardMoves: FC<CardMovesProps> = ({ moves }) => {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // Normalize moves data to handle different structures
   const normalizedMoves = useMemo(() => {
     if (!moves) return [];
-    
+
     // If moves is an array, use it directly
     if (Array.isArray(moves)) {
       return moves.filter(move => move && move.name);
     }
-    
+
     // If moves is an object with move1/move2 structure
     if (typeof moves === 'object') {
       const moveArray: Move[] = [];
-      
+
       // Check for move1
       if (moves.move1 && moves.move1.name) {
         moveArray.push({
@@ -44,10 +38,10 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
           damage: moves.move1.damage,
           damageAmount: moves.move1.damageAmount,
           description: moves.move1.description,
-          energyCost: moves.move1.energyCost
+          energyCost: moves.move1.energyCost,
         });
       }
-      
+
       // Check for move2
       if (moves.move2 && moves.move2.name) {
         moveArray.push({
@@ -55,13 +49,13 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
           damage: moves.move2.damage,
           damageAmount: moves.move2.damageAmount,
           description: moves.move2.description,
-          energyCost: moves.move2.energyCost
+          energyCost: moves.move2.energyCost,
         });
       }
-      
+
       return moveArray;
     }
-    
+
     return [];
   }, [moves]);
 
@@ -76,7 +70,7 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
           fontWeight: 600,
           fontSize: { xs: '0.85rem', sm: '0.9rem' },
           color: theme.palette.text.primary,
-          mb: { xs: 1.5, sm: 2 }
+          mb: { xs: 1.5, sm: 2 },
         }}
       >
         Moves ({normalizedMoves.length})
@@ -86,8 +80,11 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fit, minmax(200px, 1fr))' },
-          gap: { xs: 1.5, sm: 2 }
+          gridTemplateColumns: {
+            xs: '1fr',
+            sm: 'repeat(auto-fit, minmax(200px, 1fr))',
+          },
+          gap: { xs: 1.5, sm: 2 },
         }}
       >
         {normalizedMoves.map((move, index) => (
@@ -102,8 +99,8 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
               '&:hover': {
                 borderColor: theme.palette.primary.main,
                 boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                bgcolor: theme.palette.grey[100]
-              }
+                bgcolor: theme.palette.grey[100],
+              },
             }}
           >
             <Box
@@ -111,7 +108,7 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                mb: 1
+                mb: 1,
               }}
             >
               <Typography
@@ -119,7 +116,7 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
                 sx={{
                   fontWeight: 600,
                   fontSize: { xs: '0.8rem', sm: '0.85rem' },
-                  color: theme.palette.text.primary
+                  color: theme.palette.text.primary,
                 }}
               >
                 {move.name}
@@ -134,7 +131,7 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
                     py: 0.5,
                     borderRadius: 1,
                     fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                    fontWeight: 600
+                    fontWeight: 600,
                   }}
                 >
                   {move.damage || move.damageAmount}
@@ -147,7 +144,7 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
                 sx={{
                   fontSize: { xs: '0.75rem', sm: '0.8rem' },
                   color: theme.palette.text.secondary,
-                  lineHeight: 1.4
+                  lineHeight: 1.4,
                 }}
               >
                 {move.description}

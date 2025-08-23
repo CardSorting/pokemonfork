@@ -1,16 +1,22 @@
 'use client';
 
-import { Button, Avatar, Menu, MenuItem, Typography, Chip, Stack } from '@mui/material';
+import {
+  Avatar,
+  Button,
+  Chip,
+  Menu,
+  MenuItem,
+  Stack,
+  Typography,
+} from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
-import { usePathname } from 'next/navigation';
-import { FC, useState, useMemo, useEffect } from 'react';
-import { useSession, signOut } from 'next-auth/react';
+import { FC, useEffect, useMemo, useState } from 'react';
+import { signOut, useSession } from 'next-auth/react';
 import { NavItems } from './styles';
 import NotificationBell from '../../components/NotificationBell';
 
 const AuthenticatedDesktopHeader: FC = () => {
-  const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -33,8 +39,10 @@ const AuthenticatedDesktopHeader: FC = () => {
   // Check if user is admin [[memory:6236774]]
   const isAdmin = useMemo(() => {
     if (!user) return false;
-    return user.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || 
-           user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+    return (
+      user.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
+      user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID
+    );
   }, [user]);
 
   // Load DB username for current user (to avoid fallback to email/displayName)
@@ -43,7 +51,9 @@ const AuthenticatedDesktopHeader: FC = () => {
     async function load() {
       try {
         if (!user?.id) return;
-        const res = await fetch(`/api/users/profile/${encodeURIComponent(user.id)}`);
+        const res = await fetch(
+          `/api/users/profile/${encodeURIComponent(user.id)}`,
+        );
         if (!res.ok) return;
         const data = await res.json();
         if (!active) return;
@@ -53,7 +63,9 @@ const AuthenticatedDesktopHeader: FC = () => {
       }
     }
     load();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [user?.id]);
 
   return (
@@ -134,20 +146,25 @@ const AuthenticatedDesktopHeader: FC = () => {
         )}
         {user ? (
           <>
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ mr: 1 }}>
-              <Chip 
-                id="header-credits-chip" 
-                size="small" 
-                label={<CreditsLabel />} 
-                color="default" 
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="center"
+              sx={{ mr: 1 }}
+            >
+              <Chip
+                id="header-credits-chip"
+                size="small"
+                label={<CreditsLabel />}
+                color="default"
                 clickable
                 component={NextLink}
                 href="/credits"
-                sx={{ 
-                  bgcolor: 'rgba(255,255,255,0.15)', 
+                sx={{
+                  bgcolor: 'rgba(255,255,255,0.15)',
                   color: 'white',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' }
-                }} 
+                  '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' },
+                }}
               />
               <NotificationBell />
             </Stack>
@@ -170,7 +187,7 @@ const AuthenticatedDesktopHeader: FC = () => {
                 {user.name?.charAt(0) || user.email?.charAt(0) || 'U'}
               </Avatar>
               <Typography variant="body2" color="inherit">
-                {username ? `@${username}` : (user.name || user.email)}
+                {username ? `@${username}` : user.name || user.email}
               </Typography>
             </Button>
             <Menu
@@ -208,7 +225,10 @@ const AuthenticatedDesktopHeader: FC = () => {
             variant="outlined"
             sx={{
               borderColor: 'white',
-              '&:hover': { borderColor: 'white', backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+              '&:hover': {
+                borderColor: 'white',
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              },
             }}
           >
             Sign in
@@ -229,21 +249,27 @@ const CreditsLabel: FC = () => {
           credentials: 'include',
         });
         const data = await res.json();
-        if (active) setCredits(typeof data.credits === 'number' ? data.credits : null);
+        if (active)
+          setCredits(typeof data.credits === 'number' ? data.credits : null);
       } catch {
         if (active) setCredits(null);
       }
     };
     load();
     const t = setInterval(load, 15000);
-    return () => { active = false; clearInterval(t); };
+    return () => {
+      active = false;
+      clearInterval(t);
+    };
   }, []);
-  return <Typography variant="caption" sx={{ fontWeight: 700 }}>{credits != null ? `${credits} credits` : '—'}</Typography>;
+  return (
+    <Typography variant="caption" sx={{ fontWeight: 700 }}>
+      {credits != null ? `${credits} credits` : '—'}
+    </Typography>
+  );
 };
 
-const SimpleDesktopHeader: FC = () => {
-  const pathname = usePathname();
-
+const _SimpleDesktopHeader: FC = () => {
   return (
     <>
       <NavItems>
@@ -270,7 +296,10 @@ const SimpleDesktopHeader: FC = () => {
           variant="outlined"
           sx={{
             borderColor: 'white',
-            '&:hover': { borderColor: 'white', backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+            '&:hover': {
+              borderColor: 'white',
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+            },
           }}
         >
           Sign in

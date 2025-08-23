@@ -38,7 +38,7 @@ export const notificationService = {
   createWelcomeNotification: async (
     userId: string,
     creditsAwarded: number = WELCOME_CREDITS,
-    options: NotificationOptions = {}
+    options: NotificationOptions = {},
   ): Promise<WelcomeNotification> => {
     const notification: WelcomeNotification = {
       type: 'welcome',
@@ -60,7 +60,9 @@ export const notificationService = {
 
     // Log to console if enabled (default true)
     if (options.logToConsole !== false) {
-      console.log(`[Notification] Welcome ${userId}! 🎉 Awarded ${creditsAwarded} credits`);
+      console.log(
+        `[Notification] Welcome ${userId}! 🎉 Awarded ${creditsAwarded} credits`,
+      );
     }
 
     return notification;
@@ -69,7 +71,9 @@ export const notificationService = {
   /**
    * Create and store a notification in the database
    */
-  createNotification: async (data: NotificationData): Promise<Notification | null> => {
+  createNotification: async (
+    data: NotificationData,
+  ): Promise<Notification | null> => {
     try {
       return await notificationQueries.create({
         userId: data.userId,
@@ -91,7 +95,7 @@ export const notificationService = {
    */
   getUserNotifications: async (
     userId: string,
-    options: { limit?: number; offset?: number; unreadOnly?: boolean } = {}
+    options: { limit?: number; offset?: number; unreadOnly?: boolean } = {},
   ): Promise<Notification[]> => {
     return notificationQueries.list(userId, options);
   },
@@ -106,7 +110,10 @@ export const notificationService = {
   /**
    * Mark notifications as read
    */
-  markAsRead: async (userId: string, notificationIds?: number[]): Promise<boolean> => {
+  markAsRead: async (
+    userId: string,
+    notificationIds?: number[],
+  ): Promise<boolean> => {
     return notificationQueries.markAsRead(userId, notificationIds);
   },
 
@@ -116,12 +123,12 @@ export const notificationService = {
   notifyNewFollower: async (
     followingUserId: string,
     followerUserId: string,
-    followerUsername?: string
+    followerUsername?: string,
   ): Promise<Notification | null> => {
     return notificationQueries.createFollowerNotification(
       followingUserId,
       followerUserId,
-      followerUsername
+      followerUsername,
     );
   },
 
@@ -133,14 +140,14 @@ export const notificationService = {
     likerUserId: string,
     cardId: number,
     cardName?: string,
-    likerUsername?: string
+    likerUsername?: string,
   ): Promise<Notification | null> => {
     return notificationQueries.createLikeNotification(
       cardOwnerId,
       likerUserId,
       cardId,
       cardName,
-      likerUsername
+      likerUsername,
     );
   },
 
@@ -153,7 +160,7 @@ export const notificationService = {
     listingId: number,
     cardName?: string,
     buyerUsername?: string,
-    amount?: number
+    amount?: number,
   ): Promise<Notification | null> => {
     return notificationQueries.createSaleNotification(
       sellerUserId,
@@ -161,7 +168,7 @@ export const notificationService = {
       listingId,
       cardName,
       buyerUsername,
-      amount
+      amount,
     );
   },
 
@@ -176,7 +183,9 @@ export const notificationService = {
    * Get welcome message for API responses
    */
   getWelcomeMessage: (creditsAwarded: number): string => {
-    return `🎉 Welcome to PlayMore TCG! You received ${notificationService.formatCredits(creditsAwarded)} to get started!`;
+    return `🎉 Welcome to PlayMore TCG! You received ${notificationService.formatCredits(
+      creditsAwarded,
+    )} to get started!`;
   },
 
   /**
@@ -185,11 +194,15 @@ export const notificationService = {
   getBoosterUnlockMessage: (creditsAwarded: number): string => {
     const boosterCost = 25;
     const boostersAvailable = Math.floor(creditsAwarded / boosterCost);
-    
+
     if (boostersAvailable > 0) {
-      return `🎁 With your ${notificationService.formatCredits(creditsAwarded)}, you can open ${boostersAvailable} booster pack${boostersAvailable !== 1 ? 's' : ''} right away!`;
+      return `🎁 With your ${notificationService.formatCredits(
+        creditsAwarded,
+      )}, you can open ${boostersAvailable} booster pack${
+        boostersAvailable !== 1 ? 's' : ''
+      } right away!`;
     }
-    
+
     return `You can purchase more credits to open booster packs and collect cards!`;
   },
 

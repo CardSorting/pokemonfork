@@ -1,12 +1,12 @@
-import { getPgBossQueue, type Job, type QueueStats } from './pg-boss-queue';
+import { type Job, type QueueStats, getPgBossQueue } from './pg-boss-queue';
 
 export async function addJobToQueue(job: Job): Promise<boolean> {
   console.log(`[Manager] Adding new job ${job.id} to pg-boss queue system.`);
-  
+
   try {
     const queue = getPgBossQueue();
     const success = await queue.addJob(job);
-    
+
     if (success) {
       console.log(`[Manager] ✅ Job ${job.id} added to pg-boss queue.`);
       return true;
@@ -15,7 +15,10 @@ export async function addJobToQueue(job: Job): Promise<boolean> {
       return false;
     }
   } catch (error) {
-    console.error(`[Manager] ❌ Failed to add job ${job.id} to pg-boss queue:`, error);
+    console.error(
+      `[Manager] ❌ Failed to add job ${job.id} to pg-boss queue:`,
+      error,
+    );
     return false;
   }
 }
@@ -25,9 +28,10 @@ export async function getQueueStats(): Promise<QueueStats> {
     const queue = getPgBossQueue();
     return await queue.getStats();
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
     console.error('[Manager] Failed to get queue stats:', errorMessage);
-    
+
     return {
       isHealthy: false,
       lastError: errorMessage,
@@ -36,7 +40,7 @@ export async function getQueueStats(): Promise<QueueStats> {
         dead_letter_exchange: true,
         publisher_confirms: true,
         connection_pooling: true,
-      }
+      },
     };
   }
 }
@@ -74,17 +78,22 @@ export async function ensureQueueHealth(maxRetries = 3): Promise<boolean> {
         return true;
       }
     } catch (error) {
-      console.warn(`[Manager] Queue health check failed on attempt ${attempt}:`, error);
+      console.warn(
+        `[Manager] Queue health check failed on attempt ${attempt}:`,
+        error,
+      );
     }
-    
+
     if (attempt < maxRetries) {
       const delay = Math.min(1000 * Math.pow(2, attempt - 1), 5000);
       console.log(`[Manager] Retrying queue health check in ${delay}ms...`);
       await new Promise(resolve => setTimeout(resolve, delay));
     }
   }
-  
-  console.error(`[Manager] Queue health could not be restored after ${maxRetries} attempts.`);
+
+  console.error(
+    `[Manager] Queue health could not be restored after ${maxRetries} attempts.`,
+  );
   return false;
 }
 

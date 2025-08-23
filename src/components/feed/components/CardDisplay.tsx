@@ -1,28 +1,25 @@
 'use client';
 
-import { FC, useState, useCallback, useRef, useEffect } from 'react';
-import { 
-  Box, 
-  Chip,
-  IconButton,
-  Tooltip,
-  Fade,
-  Skeleton,
-  Alert,
-  useTheme,
-  useMediaQuery,
-  alpha
-} from '@mui/material';
-import { 
-  CardDisplayWrapper, 
-  CardData 
-} from '@components/CardDisplayWrapper';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Visibility as VisibilityIcon,
-  Share as ShareIcon,
-  Favorite as FavoriteIcon,
+  Alert,
+  Box,
+  Chip,
+  Fade,
+  IconButton,
+  Skeleton,
+  Tooltip,
+  alpha,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
+import { CardData, CardDisplayWrapper } from '@components/CardDisplayWrapper';
+import {
   Bolt as BoltIcon,
-  Star as StarIcon
+  Favorite as FavoriteIcon,
+  Share as ShareIcon,
+  Star as StarIcon,
+  Visibility as VisibilityIcon,
 } from '@mui/icons-material';
 
 interface AnimatedCard extends CardData {
@@ -53,19 +50,21 @@ interface CardDisplayProps {
   isHighAuthority?: boolean;
 }
 
-const CardDisplay: FC<CardDisplayProps> = ({ 
-  card, 
-  onCardClick, 
-  onLike, 
-  onShare, 
+const CardDisplay: FC<CardDisplayProps> = ({
+  card,
+  onCardClick,
+  onLike,
+  onShare,
   isLiked = false,
   isTrending = false,
-  isHighAuthority = false
+  isHighAuthority = false,
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  
+  const prefersReducedMotion = useMediaQuery(
+    '(prefers-reduced-motion: reduce)',
+  );
+
   const [isHovered, setIsHovered] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
@@ -82,7 +81,7 @@ const CardDisplay: FC<CardDisplayProps> = ({
       ([entry]) => {
         setIntersectionRatio(entry.intersectionRatio);
       },
-      { threshold: [0, 0.25, 0.5, 0.75, 1] }
+      { threshold: [0, 0.25, 0.5, 0.75, 1] },
     );
 
     observer.observe(cardRef.current);
@@ -96,12 +95,15 @@ const CardDisplay: FC<CardDisplayProps> = ({
   }, []);
 
   // Accessibility handlers
-  const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onCardClick();
-    }
-  }, [onCardClick]);
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        onCardClick();
+      }
+    },
+    [onCardClick],
+  );
 
   const handleMouseEnter = useCallback(() => {
     if (!prefersReducedMotion) {
@@ -116,19 +118,22 @@ const CardDisplay: FC<CardDisplayProps> = ({
   const animationDuration = prefersReducedMotion ? 0 : 0.4;
 
   return (
-    <Box 
+    <Box
       ref={cardRef}
-      sx={{ 
+      sx={{
         position: 'relative',
         opacity: intersectionRatio > 0.1 ? 1 : 0.3,
-        transition: `opacity ${animationDuration}s ease`
+        transition: `opacity ${animationDuration}s ease`,
       }}
     >
       {/* Card Display Area */}
-      <Box 
-        sx={{ 
+      <Box
+        sx={{
           position: 'relative',
-          background: `linear-gradient(135deg, ${alpha(theme.palette.grey[50], 0.8)} 0%, ${alpha(theme.palette.grey[100], 0.4)} 100%)`,
+          background: `linear-gradient(135deg, ${alpha(
+            theme.palette.grey[50],
+            0.8,
+          )} 0%, ${alpha(theme.palette.grey[100], 0.4)} 100%)`,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
@@ -145,35 +150,45 @@ const CardDisplay: FC<CardDisplayProps> = ({
             left: 0,
             right: 0,
             bottom: 0,
-            background: `radial-gradient(circle at 50% 50%, ${alpha(theme.palette.primary.main, 0.05)} 0%, transparent 70%)`,
+            background: `radial-gradient(circle at 50% 50%, ${alpha(
+              theme.palette.primary.main,
+              0.05,
+            )} 0%, transparent 70%)`,
             opacity: isHovered ? 1 : 0,
             transition: `opacity ${animationDuration}s ease`,
-            pointerEvents: 'none'
+            pointerEvents: 'none',
           },
           '&:hover': {
-            background: `linear-gradient(135deg, ${alpha(theme.palette.grey[100], 0.9)} 0%, ${alpha(theme.palette.grey[200], 0.6)} 100%)`,
+            background: `linear-gradient(135deg, ${alpha(
+              theme.palette.grey[100],
+              0.9,
+            )} 0%, ${alpha(theme.palette.grey[200], 0.6)} 100%)`,
             '& .card-wrapper': {
-              transform: prefersReducedMotion ? 'none' : 'translateY(-4px) scale(1.02)',
-              boxShadow: '0 20px 60px rgba(0,0,0,0.2)'
+              transform: prefersReducedMotion
+                ? 'none'
+                : 'translateY(-4px) scale(1.02)',
+              boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
             },
             '& .card-overlay': {
-              opacity: 1
+              opacity: 1,
             },
             '& .card-stats': {
               transform: 'translateY(0)',
-              opacity: 1
-            }
+              opacity: 1,
+            },
           },
           '&:active': {
             '& .card-wrapper': {
-              transform: prefersReducedMotion ? 'none' : 'translateY(-2px) scale(1.01)',
-              boxShadow: '0 12px 40px rgba(0,0,0,0.15)'
-            }
+              transform: prefersReducedMotion
+                ? 'none'
+                : 'translateY(-2px) scale(1.01)',
+              boxShadow: '0 12px 40px rgba(0,0,0,0.15)',
+            },
           },
           '&:focus-visible': {
             outline: `2px solid ${theme.palette.primary.main}`,
-            outlineOffset: 2
-          }
+            outlineOffset: 2,
+          },
         }}
         onClick={onCardClick}
         onMouseEnter={handleMouseEnter}
@@ -200,7 +215,7 @@ const CardDisplay: FC<CardDisplayProps> = ({
             transition: `all ${animationDuration}s ease`,
             display: 'flex',
             flexDirection: 'column',
-            gap: 1
+            gap: 1,
           }}
         >
           {isTrending && (
@@ -217,8 +232,8 @@ const CardDisplay: FC<CardDisplayProps> = ({
                   backdropFilter: 'blur(10px)',
                   border: '1px solid rgba(255,255,255,0.2)',
                   '&:hover': {
-                    bgcolor: alpha(theme.palette.success.main, 1)
-                  }
+                    bgcolor: alpha(theme.palette.success.main, 1),
+                  },
                 }}
               />
             </Tooltip>
@@ -237,8 +252,8 @@ const CardDisplay: FC<CardDisplayProps> = ({
                   backdropFilter: 'blur(10px)',
                   border: '1px solid rgba(255,255,255,0.2)',
                   '&:hover': {
-                    bgcolor: alpha(theme.palette.warning.main, 1)
-                  }
+                    bgcolor: alpha(theme.palette.warning.main, 1),
+                  },
                 }}
               />
             </Tooltip>
@@ -249,10 +264,10 @@ const CardDisplay: FC<CardDisplayProps> = ({
         <Box
           className="card-wrapper"
           sx={{
-            width: { 
-              xs: '92%', 
-              sm: '88%', 
-              md: '360px' 
+            width: {
+              xs: '92%',
+              sm: '88%',
+              md: '360px',
             },
             maxWidth: { xs: 340, sm: 360, md: 420 },
             aspectRatio: '747/1038',
@@ -261,8 +276,8 @@ const CardDisplay: FC<CardDisplayProps> = ({
             transition: `all ${animationDuration}s cubic-bezier(0.4, 0, 0.2, 1)`,
             borderRadius: { xs: 2.5, sm: 3, md: 4 },
             overflow: 'hidden',
-            boxShadow: isPressed 
-              ? '0 8px 24px rgba(0,0,0,0.15)' 
+            boxShadow: isPressed
+              ? '0 8px 24px rgba(0,0,0,0.15)'
               : '0 12px 32px rgba(0,0,0,0.12)',
             touchAction: 'manipulation',
             '&::before': {
@@ -272,15 +287,18 @@ const CardDisplay: FC<CardDisplayProps> = ({
               left: 0,
               right: 0,
               bottom: 0,
-              background: `linear-gradient(45deg, transparent 30%, ${alpha(theme.palette.common.white, 0.1)} 50%, transparent 70%)`,
+              background: `linear-gradient(45deg, transparent 30%, ${alpha(
+                theme.palette.common.white,
+                0.1,
+              )} 50%, transparent 70%)`,
               transform: 'translateX(-100%)',
               transition: `transform ${animationDuration * 1.5}s ease`,
               zIndex: 1,
-              pointerEvents: 'none'
+              pointerEvents: 'none',
             },
             '&:hover::before': {
-              transform: prefersReducedMotion ? 'none' : 'translateX(100%)'
-            }
+              transform: prefersReducedMotion ? 'none' : 'translateX(100%)',
+            },
           }}
         >
           {/* Loading Skeleton */}
@@ -306,7 +324,7 @@ const CardDisplay: FC<CardDisplayProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 bgcolor: theme.palette.grey[100],
-                zIndex: 1
+                zIndex: 1,
               }}
             >
               <Alert severity="error" sx={{ m: 2 }}>
@@ -315,14 +333,14 @@ const CardDisplay: FC<CardDisplayProps> = ({
             </Box>
           )}
 
-          <CardDisplayWrapper 
-            card={card} 
-            showFrame={true} 
+          <CardDisplayWrapper
+            card={card}
+            showFrame={true}
             disableParallax={isMobile || prefersReducedMotion}
             width="responsive"
             onLoad={handleImageLoad}
           />
-          
+
           {/* Card Overlay with Quick Actions */}
           <Box
             className="card-overlay"
@@ -332,19 +350,25 @@ const CardDisplay: FC<CardDisplayProps> = ({
               left: 0,
               right: 0,
               bottom: 0,
-              background: `linear-gradient(180deg, ${alpha(theme.palette.common.black, 0.3)} 0%, transparent 30%, transparent 70%, ${alpha(theme.palette.common.black, 0.3)} 100%)`,
+              background: `linear-gradient(180deg, ${alpha(
+                theme.palette.common.black,
+                0.3,
+              )} 0%, transparent 30%, transparent 70%, ${alpha(
+                theme.palette.common.black,
+                0.3,
+              )} 100%)`,
               opacity: 0,
               transition: `opacity ${animationDuration}s ease`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              zIndex: 2
+              zIndex: 2,
             }}
           >
             <Box sx={{ display: 'flex', gap: 1.5 }}>
               <Tooltip title="View details" arrow>
                 <IconButton
-                  onClick={(e) => {
+                  onClick={e => {
                     e.stopPropagation();
                     onCardClick();
                   }}
@@ -354,20 +378,20 @@ const CardDisplay: FC<CardDisplayProps> = ({
                     backdropFilter: 'blur(10px)',
                     '&:hover': {
                       bgcolor: alpha(theme.palette.common.white, 1),
-                      transform: 'scale(1.1)'
+                      transform: 'scale(1.1)',
                     },
-                    transition: 'all 0.2s ease'
+                    transition: 'all 0.2s ease',
                   }}
                   aria-label="View card details"
                 >
                   <VisibilityIcon />
                 </IconButton>
               </Tooltip>
-              
+
               {onShare && (
                 <Tooltip title="Share card" arrow>
                   <IconButton
-                    onClick={(e) => {
+                    onClick={e => {
                       e.stopPropagation();
                       onShare();
                     }}
@@ -377,9 +401,9 @@ const CardDisplay: FC<CardDisplayProps> = ({
                       backdropFilter: 'blur(10px)',
                       '&:hover': {
                         bgcolor: alpha(theme.palette.common.white, 1),
-                        transform: 'scale(1.1)'
+                        transform: 'scale(1.1)',
                       },
-                      transition: 'all 0.2s ease'
+                      transition: 'all 0.2s ease',
                     }}
                     aria-label="Share card"
                   >
@@ -389,23 +413,25 @@ const CardDisplay: FC<CardDisplayProps> = ({
               )}
 
               {onLike && (
-                <Tooltip title={isLiked ? "Unlike" : "Like"} arrow>
+                <Tooltip title={isLiked ? 'Unlike' : 'Like'} arrow>
                   <IconButton
-                    onClick={(e) => {
+                    onClick={e => {
                       e.stopPropagation();
                       onLike();
                     }}
                     sx={{
                       bgcolor: alpha(theme.palette.common.white, 0.9),
-                      color: isLiked ? theme.palette.error.main : theme.palette.text.primary,
+                      color: isLiked
+                        ? theme.palette.error.main
+                        : theme.palette.text.primary,
                       backdropFilter: 'blur(10px)',
                       '&:hover': {
                         bgcolor: alpha(theme.palette.common.white, 1),
-                        transform: 'scale(1.1)'
+                        transform: 'scale(1.1)',
                       },
-                      transition: 'all 0.2s ease'
+                      transition: 'all 0.2s ease',
                     }}
-                    aria-label={isLiked ? "Unlike card" : "Like card"}
+                    aria-label={isLiked ? 'Unlike card' : 'Like card'}
                   >
                     <FavoriteIcon />
                   </IconButton>
@@ -432,7 +458,7 @@ const CardDisplay: FC<CardDisplayProps> = ({
               fontWeight: 500,
               backdropFilter: 'blur(10px)',
               border: '1px solid rgba(255,255,255,0.2)',
-              zIndex: 2
+              zIndex: 2,
             }}
           >
             Click to view details

@@ -1,11 +1,7 @@
 'use client';
 
-import { FC, useEffect, useState, useCallback } from 'react';
-import { 
-  Box, 
-  Alert,
-  Typography
-} from '@mui/material';
+import { FC, useCallback, useEffect, useState } from 'react';
+import { Alert, Box, Typography } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { normalizeCardData } from '@components/CardDisplayWrapper';
 import { getEngagementInsights } from '../../utils/engagement-tracker';
@@ -70,76 +66,84 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
   const [engagementStats, setEngagementStats] = useState<any>(null);
   const { data: session } = useSession();
 
-  const fetchAnimatedCards = useCallback(async (cursor: string | null = null, append = false, sortOption: SortOption = sortBy) => {
-    if (append) {
-      setLoadingMore(true);
-    } else {
-      setLoading(true);
-    }
-    setError(null);
-    
-    try {
-      const url = cursor 
-        ? `/api/cards/feed/animated?limit=${limit}&cursor=${cursor}&sort=${sortOption}`
-        : `/api/cards/feed/animated?limit=${limit}&sort=${sortOption}`;
-        
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error('Failed to fetch animated cards');
-      }
-      const data = await response.json();
-      
-      // Normalize card data  
-      const normalizedCards = Array.isArray(data.data) 
-        ? data.data.map((card: any) => {
-            const normalized = normalizeCardData(card);
-            
-            return {
-              ...normalized,
-              // Ensure all important fields are preserved
-              cardNumber: card.cardNumber,
-              totalInSet: card.totalInSet,
-              weakness: card.weakness,
-              resistance: card.resistance,
-              retreatCost: card.retreatCost,
-              userId: card.userId,
-              // Animation and user fields
-              animationUrl: card.animationUrl,
-              animationPrompt: card.animationPrompt,
-              animatedAt: card.animatedAt,
-              createdAt: card.createdAt,
-              username: card.user?.name || card.username || 'Anonymous',
-              userAvatar: card.user?.image || card.userAvatar,
-              isPublic: card.isPublic,
-              // Social fields
-              likesCount: card.likesCount || 0,
-              isLiked: card.isLiked || false,
-              isFollowedUser: card.isFollowedUser || false,
-              rankingScore: card.rankingScore || 0,
-              engagementVelocity: card.engagementVelocity || 0,
-              contentFreshness: card.contentFreshness || 0,
-              creatorAuthority: card.creatorAuthority || 0
-            };
-          })
-        : [];
-      
+  const fetchAnimatedCards = useCallback(
+    async (
+      cursor: string | null = null,
+      append = false,
+      sortOption: SortOption = sortBy,
+    ) => {
       if (append) {
-        setCards(prev => [...prev, ...normalizedCards]);
+        setLoadingMore(true);
       } else {
-        setCards(normalizedCards);
+        setLoading(true);
       }
-      
-      setNextCursor(data.nextCursor);
-      setHasMore(data.hasMore || false);
-      
-    } catch (err) {
-      console.error('Error fetching cards:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load animated cards');
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  }, [limit, sortBy]);
+      setError(null);
+
+      try {
+        const url = cursor
+          ? `/api/cards/feed/animated?limit=${limit}&cursor=${cursor}&sort=${sortOption}`
+          : `/api/cards/feed/animated?limit=${limit}&sort=${sortOption}`;
+
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error('Failed to fetch animated cards');
+        }
+        const data = await response.json();
+
+        // Normalize card data
+        const normalizedCards = Array.isArray(data.data)
+          ? data.data.map((card: any) => {
+              const normalized = normalizeCardData(card);
+
+              return {
+                ...normalized,
+                // Ensure all important fields are preserved
+                cardNumber: card.cardNumber,
+                totalInSet: card.totalInSet,
+                weakness: card.weakness,
+                resistance: card.resistance,
+                retreatCost: card.retreatCost,
+                userId: card.userId,
+                // Animation and user fields
+                animationUrl: card.animationUrl,
+                animationPrompt: card.animationPrompt,
+                animatedAt: card.animatedAt,
+                createdAt: card.createdAt,
+                username: card.user?.name || card.username || 'Anonymous',
+                userAvatar: card.user?.image || card.userAvatar,
+                isPublic: card.isPublic,
+                // Social fields
+                likesCount: card.likesCount || 0,
+                isLiked: card.isLiked || false,
+                isFollowedUser: card.isFollowedUser || false,
+                rankingScore: card.rankingScore || 0,
+                engagementVelocity: card.engagementVelocity || 0,
+                contentFreshness: card.contentFreshness || 0,
+                creatorAuthority: card.creatorAuthority || 0,
+              };
+            })
+          : [];
+
+        if (append) {
+          setCards(prev => [...prev, ...normalizedCards]);
+        } else {
+          setCards(normalizedCards);
+        }
+
+        setNextCursor(data.nextCursor);
+        setHasMore(data.hasMore || false);
+      } catch (err) {
+        console.error('Error fetching cards:', err);
+        setError(
+          err instanceof Error ? err.message : 'Failed to load animated cards',
+        );
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [limit, sortBy],
+  );
 
   const loadMore = useCallback(() => {
     if (!loadingMore && hasMore && nextCursor) {
@@ -147,18 +151,24 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
     }
   }, [loadingMore, hasMore, nextCursor, fetchAnimatedCards]);
 
-  const handleCardUpdate = useCallback((cardId: number, updates: Partial<AnimatedCard>) => {
-    setCards(prev => prev.map(card => 
-      card.id === cardId ? { ...card, ...updates } : card
-    ));
-  }, []);
+  const handleCardUpdate = useCallback(
+    (cardId: number, updates: Partial<AnimatedCard>) => {
+      setCards(prev =>
+        prev.map(card => (card.id === cardId ? { ...card, ...updates } : card)),
+      );
+    },
+    [],
+  );
 
-  const handleSortChange = useCallback((newSort: SortOption) => {
-    setSortBy(newSort);
-    setNextCursor(null);
-    setHasMore(true);
-    fetchAnimatedCards(null, false, newSort);
-  }, [fetchAnimatedCards]);
+  const handleSortChange = useCallback(
+    (newSort: SortOption) => {
+      setSortBy(newSort);
+      setNextCursor(null);
+      setHasMore(true);
+      fetchAnimatedCards(null, false, newSort);
+    },
+    [fetchAnimatedCards],
+  );
 
   // Load engagement insights
   useEffect(() => {
@@ -174,8 +184,8 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
   useEffect(() => {
     const handleScroll = () => {
       if (
-        window.innerHeight + document.documentElement.scrollTop
-        >= document.documentElement.offsetHeight - 1000
+        window.innerHeight + document.documentElement.scrollTop >=
+        document.documentElement.offsetHeight - 1000
       ) {
         loadMore();
       }
@@ -221,22 +231,20 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
       )}
 
       {/* Empty State */}
-      {!loading && cards.length === 0 && (
-        <EmptyState sortBy={sortBy} />
-      )}
+      {!loading && cards.length === 0 && <EmptyState sortBy={sortBy} />}
 
       {/* Feed Content */}
       {cards.length > 0 && (
         <Box>
           {cards.map((card, index) => (
-            <FeedPost 
-              key={card.id} 
-              card={card} 
+            <FeedPost
+              key={card.id}
+              card={card}
               onUpdate={handleCardUpdate}
               position={index + 1}
             />
           ))}
-          
+
           {/* Load More Indicator */}
           {loadingMore && hasMore && (
             <Box sx={{ py: 4, textAlign: 'center' }}>
@@ -245,11 +253,12 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
               ))}
             </Box>
           )}
-          
+
           {!hasMore && cards.length > 0 && (
             <Box sx={{ py: 4, textAlign: 'center' }}>
               <Typography variant="body2" color="text.secondary">
-                🎉 You've seen all the animated cards! Check back later for more.
+                🎉 You've seen all the animated cards! Check back later for
+                more.
               </Typography>
             </Box>
           )}

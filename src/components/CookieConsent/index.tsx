@@ -24,7 +24,9 @@ const CookieConsent: FC = () => {
     setMounted(true);
     const maybePromise = hasCookie(ConsentCookie.Analytics);
     if (maybePromise instanceof Promise) {
-      maybePromise.then((value) => setConsentChosen(Boolean(value))).catch(() => setConsentChosen(false));
+      maybePromise
+        .then(value => setConsentChosen(Boolean(value)))
+        .catch(() => setConsentChosen(false));
     } else {
       setConsentChosen(Boolean(maybePromise));
     }

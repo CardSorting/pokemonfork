@@ -16,7 +16,7 @@ const Routes = {
   Home: '/',
   Creator: '/creator',
   Booster: '/booster',
-    BoosterPacks: '/booster/packs',
+  BoosterPacks: '/booster/packs',
   Gallery: '/gallery',
   Feed: '/feed',
   Profile: (username: string) => `/u/${urlFriendlyUsername(username)}`,
@@ -31,8 +31,7 @@ const Routes = {
     Home: '',
     Discussions: {
       Home: '',
-      Ideas:
-        '',
+      Ideas: '',
     },
   },
   Assets: {

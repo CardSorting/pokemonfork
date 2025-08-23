@@ -21,7 +21,7 @@ export async function isAdmin(userId: string): Promise<boolean> {
         .from(users)
         .where(eq(users.userId, userId))
         .limit(1);
-      
+
       return user?.email?.toLowerCase() === adminEmail.toLowerCase();
     }
 
@@ -40,7 +40,7 @@ export async function isAdmin(userId: string): Promise<boolean> {
 export async function requireAdmin() {
   const session = await auth();
   const currentUser = session?.user;
-  
+
   if (!currentUser?.id) {
     throw new Error('Authentication required');
   }
@@ -61,7 +61,7 @@ export async function getAdminSession() {
   try {
     const session = await auth();
     const currentUser = session?.user;
-    
+
     if (!currentUser?.id) {
       return null;
     }

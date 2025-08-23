@@ -1,12 +1,12 @@
 import { useCardOptions } from '@cardEditor/cardOptions/hooks';
 import { AnalyticsEvent, useAnalytics } from '@features/analytics';
 import { Download as DownloadIcon } from '@mui/icons-material';
-import { FC, useCallback, useState, useRef } from 'react';
+import { FC, useCallback, useState } from 'react';
 import useIsMobile from '@hooks/useIsMobile';
 import LoadingButton from '../../atoms/LoadingButton';
 import { DownloadButtonProps } from './types';
 
-const DownloadButton: FC<DownloadButtonProps> = ({ cardId, ...props }) => {
+const DownloadButton: FC<DownloadButtonProps> = ({ _cardId }) => {
   const { isMobile } = useIsMobile();
   const { trackCardCreatorEvent } = useAnalytics();
   const cardOptions = useCardOptions();
@@ -64,9 +64,9 @@ const DownloadButton: FC<DownloadButtonProps> = ({ cardId, ...props }) => {
       onClick={handleDownload}
       isLoading={isLoading}
       startIcon={<DownloadIcon />}
-          >
-        Download Card Data
-      </LoadingButton>
+    >
+      Download Card Data
+    </LoadingButton>
   );
 };
 

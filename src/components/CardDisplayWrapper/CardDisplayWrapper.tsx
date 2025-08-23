@@ -21,11 +21,10 @@ export const CardDisplayWrapper = ({
   aspectRatio = '747/1038',
   fallbackContent,
   className,
-  onLoad,
-  children
+  children,
 }: CardDisplayWrapperProps) => {
   const cardState = generateCardState(card);
-  
+
   const animationData = {
     animationUrl: card.animationUrl,
     animationKey: card.animationKey,
@@ -54,7 +53,7 @@ export const CardDisplayWrapper = ({
         maxWidth: '100%',
       };
     }
-    
+
     if (width === 'constrained') {
       // Responsive but with max widths to maintain readability
       return {
@@ -83,7 +82,7 @@ export const CardDisplayWrapper = ({
         maxWidth: '100%',
       };
     }
-    
+
     // Fixed width (legacy support)
     return {
       ...baseStyles,
@@ -93,20 +92,17 @@ export const CardDisplayWrapper = ({
   };
 
   const cardBox = (
-    <Box
-      className={className}
-      sx={getSxStyles()}
-    >
+    <Box className={className} sx={getSxStyles()}>
       {cardState ? (
-        <CardOptionsProvider 
-          key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`} 
+        <CardOptionsProvider
+          key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`}
           initialState={cardState}
         >
           <CardStylesProvider>
             <AnimationProvider animationData={animationData}>
-              <CardDisplay 
-                showFrame={showFrame} 
-                disableParallax={disableParallax} 
+              <CardDisplay
+                showFrame={showFrame}
+                disableParallax={disableParallax}
               />
             </AnimationProvider>
           </CardStylesProvider>
@@ -123,7 +119,7 @@ export const CardDisplayWrapper = ({
               backgroundColor: '#f0f0f0',
               borderRadius: 2,
               color: '#666',
-              fontSize: '0.875rem'
+              fontSize: '0.875rem',
             }}
           >
             Card Preview Unavailable

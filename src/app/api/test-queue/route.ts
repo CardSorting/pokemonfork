@@ -9,24 +9,27 @@ export async function GET() {
     const workerStatus = await getWorkerStatus();
     const queue = getPgBossQueue();
     const queueSize = await queue.getQueueSize();
-    
+
     console.log(`[TestQueue] Queue size: ${queueSize}`);
     console.log(`[TestQueue] Worker status:`, workerStatus);
-    
+
     return NextResponse.json({
       queue: {
         size: queueSize,
         stats: queueStats,
-        isHealthy: queueStats.isHealthy
+        isHealthy: queueStats.isHealthy,
       },
       workers: workerStatus,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   } catch (error) {
     console.error('[TestQueue] Error:', error);
-    return NextResponse.json({ 
-      error: 'Failed to get queue status',
-      details: error instanceof Error ? error.message : 'Unknown error'
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: 'Failed to get queue status',
+        details: error instanceof Error ? error.message : 'Unknown error',
+      },
+      { status: 500 },
+    );
   }
 }

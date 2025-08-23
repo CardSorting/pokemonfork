@@ -14,25 +14,24 @@ async function startWorkerPool() {
   }
 
   console.log('[WorkerManager] 🚀 Starting pg-boss worker pool...');
-  
+
   try {
     const workerPool = getPgBossWorkerPool();
     console.log('[WorkerManager] Got worker pool instance');
-    
+
     await workerPool.startAll();
     console.log('[WorkerManager] Worker pool startAll completed');
-    
+
     workerPoolStarted = true;
     console.log('[WorkerManager] ✅ Pg-boss worker pool started successfully');
-    
+
     // Log worker status after starting
     const status = workerPool.getStatus();
     console.log('[WorkerManager] Worker status after start:', status);
-    
   } catch (error) {
     console.error('[WorkerManager] ❌ Failed to start worker pool:', error);
     workerPoolStarted = false;
-    
+
     // Retry in production
     if (process.env.NODE_ENV === 'production') {
       console.log('[WorkerManager] Will retry in 5 seconds...');
@@ -43,14 +42,13 @@ async function startWorkerPool() {
 
 async function stopWorkerPool() {
   console.log('[WorkerManager] 🛑 Stopping pg-boss worker pool...');
-  
+
   try {
     const workerPool = getPgBossWorkerPool();
     await workerPool.stopAll();
-    
+
     workerPoolStarted = false;
     console.log('[WorkerManager] ✅ Pg-boss worker pool stopped');
-    
   } catch (error) {
     console.error('[WorkerManager] Error stopping worker pool:', error);
   }
@@ -72,10 +70,12 @@ process.on('SIGINT', async () => {
 // Export functions for external control
 export async function startWorkerProcess() {
   if (process.env.DISABLE_BOOSTER_WORKER === 'true') {
-    console.log('[WorkerManager] Booster workers disabled by environment variable');
+    console.log(
+      '[WorkerManager] Booster workers disabled by environment variable',
+    );
     return;
   }
-  
+
   await startWorkerPool();
 }
 
@@ -92,10 +92,10 @@ export async function getWorkerStatus() {
     const workerPool = getPgBossWorkerPool();
     return workerPool.getStatus();
   } catch (error) {
-    return { 
-      isRunning: false, 
+    return {
+      isRunning: false,
       error: error instanceof Error ? error.message : 'Unknown error',
-      note: 'Pg-boss queue processing'
+      note: 'Pg-boss queue processing',
     };
   }
 }

@@ -101,6 +101,4 @@ export const characterRare: Rarity = {
   },
 };
 
-export const rarities: Rarity[] = [
-  characterRare,
-];
+export const rarities: Rarity[] = [characterRare];

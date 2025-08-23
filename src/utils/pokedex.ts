@@ -6,7 +6,7 @@ export const DEFAULT_SPECIES_CACHE_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
 export function normalizePokemonDisplayName(raw: string): string {
   return raw
     .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ')
     .replace(' Nidoran♀', ' Nidoran♀')
     .replace(' Nidoran♂', ' Nidoran♂');
@@ -34,7 +34,7 @@ export async function fetchWithGracefulBackoff(
           }
         }
         delayMs += Math.floor(Math.random() * 250);
-        await new Promise((r) => setTimeout(r, delayMs));
+        await new Promise(r => setTimeout(r, delayMs));
         attempt += 1;
         if (attempt >= maxAttempts) break;
         // retry loop
@@ -42,8 +42,9 @@ export async function fetchWithGracefulBackoff(
         continue;
       }
       if (!res.ok && res.status >= 500) {
-        const delayMs = baseDelayMs * Math.pow(2, attempt) + Math.floor(Math.random() * 250);
-        await new Promise((r) => setTimeout(r, delayMs));
+        const delayMs =
+          baseDelayMs * Math.pow(2, attempt) + Math.floor(Math.random() * 250);
+        await new Promise(r => setTimeout(r, delayMs));
         attempt += 1;
         if (attempt >= maxAttempts) break;
         // eslint-disable-next-line no-continue
@@ -52,16 +53,21 @@ export async function fetchWithGracefulBackoff(
       return res;
     } catch (e) {
       lastErr = e;
-      const delayMs = baseDelayMs * Math.pow(2, attempt) + Math.floor(Math.random() * 250);
-      await new Promise((r) => setTimeout(r, delayMs));
+      const delayMs =
+        baseDelayMs * Math.pow(2, attempt) + Math.floor(Math.random() * 250);
+      await new Promise(r => setTimeout(r, delayMs));
       attempt += 1;
       if (attempt >= maxAttempts) break;
     }
   }
-  throw lastErr instanceof Error ? lastErr : new Error('Failed to fetch after retries');
+  throw lastErr instanceof Error
+    ? lastErr
+    : new Error('Failed to fetch after retries');
 }
 
-export async function fetchSpeciesListFromSource(sourceUrl: string): Promise<string[]> {
+export async function fetchSpeciesListFromSource(
+  sourceUrl: string,
+): Promise<string[]> {
   const res = await fetchWithGracefulBackoff(sourceUrl, { cache: 'no-store' });
   if (!res.ok) throw new Error(`Species fetch failed: ${res.status}`);
 
@@ -71,18 +77,26 @@ export async function fetchSpeciesListFromSource(sourceUrl: string): Promise<str
   if (Array.isArray((data as any).names)) {
     names = (data as any).names as string[];
   } else if (Array.isArray((data as any).results)) {
-    names = (data as any).results.map((r: any) => normalizePokemonDisplayName(r.name));
+    names = (data as any).results.map((r: any) =>
+      normalizePokemonDisplayName(r.name),
+    );
   } else {
     throw new Error('Unexpected species response shape');
   }
 
-  const unique = Array.from(new Set(names.filter((n) => n && typeof n === 'string' && n.trim().length > 0)));
+  const unique = Array.from(
+    new Set(
+      names.filter(n => n && typeof n === 'string' && n.trim().length > 0),
+    ),
+  );
   return unique;
 }
 
 type CacheFileShape = { updatedAt: string; names: string[] };
 
-export async function readCacheFromDisk(cachePath: string): Promise<CacheFileShape | null> {
+export async function readCacheFromDisk(
+  cachePath: string,
+): Promise<CacheFileShape | null> {
   try {
     const content = await fs.readFile(cachePath, 'utf8');
     const parsed = JSON.parse(content) as CacheFileShape;
@@ -93,10 +107,16 @@ export async function readCacheFromDisk(cachePath: string): Promise<CacheFileSha
   }
 }
 
-export async function writeCacheToDisk(cachePath: string, names: string[]): Promise<void> {
+export async function writeCacheToDisk(
+  cachePath: string,
+  names: string[],
+): Promise<void> {
   const dir = path.dirname(cachePath);
   await fs.mkdir(dir, { recursive: true });
-  const payload: CacheFileShape = { updatedAt: new Date().toISOString(), names };
+  const payload: CacheFileShape = {
+    updatedAt: new Date().toISOString(),
+    names,
+  };
   await fs.writeFile(cachePath, JSON.stringify(payload, null, 2), 'utf8');
 }
 
@@ -105,10 +125,16 @@ export async function getCachedSpecies(options: {
   ttlMs?: number;
   sourceUrl: string;
 }): Promise<{ names: string[]; fromCache: boolean }> {
-  const { cachePath, ttlMs = DEFAULT_SPECIES_CACHE_TTL_MS, sourceUrl } = options;
+  const {
+    cachePath,
+    ttlMs = DEFAULT_SPECIES_CACHE_TTL_MS,
+    sourceUrl,
+  } = options;
   const cached = await readCacheFromDisk(cachePath);
   const now = Date.now();
-  const isFresh = cached?.updatedAt ? now - new Date(cached.updatedAt).getTime() < ttlMs : false;
+  const isFresh = cached?.updatedAt
+    ? now - new Date(cached.updatedAt).getTime() < ttlMs
+    : false;
 
   if (cached && isFresh) {
     return { names: cached.names, fromCache: true };
@@ -126,7 +152,8 @@ export async function getCachedSpecies(options: {
 }
 
 // Lightweight in-process cache to avoid disk I/O on hot paths like workers
-let inProcessCache: { names: string[]; expiresAt: number; key: string } | null = null;
+let inProcessCache: { names: string[]; expiresAt: number; key: string } | null =
+  null;
 
 export async function getInProcessSpecies(options: {
   cachePath: string;
@@ -134,15 +161,26 @@ export async function getInProcessSpecies(options: {
   sourceUrl: string;
   inProcessTtlMs?: number;
 }): Promise<{ names: string[]; fromCache: boolean }> {
-  const { cachePath, ttlMs = DEFAULT_SPECIES_CACHE_TTL_MS, sourceUrl, inProcessTtlMs = 5 * 60 * 1000 } = options;
+  const {
+    cachePath,
+    ttlMs = DEFAULT_SPECIES_CACHE_TTL_MS,
+    sourceUrl,
+    inProcessTtlMs = 5 * 60 * 1000,
+  } = options;
   const key = `${cachePath}|${sourceUrl}`;
   const now = Date.now();
-  if (inProcessCache && inProcessCache.key === key && inProcessCache.expiresAt > now) {
+  if (
+    inProcessCache &&
+    inProcessCache.key === key &&
+    inProcessCache.expiresAt > now
+  ) {
     return { names: inProcessCache.names, fromCache: true };
   }
   const result = await getCachedSpecies({ cachePath, ttlMs, sourceUrl });
-  inProcessCache = { names: result.names, expiresAt: now + Math.min(inProcessTtlMs, ttlMs), key };
+  inProcessCache = {
+    names: result.names,
+    expiresAt: now + Math.min(inProcessTtlMs, ttlMs),
+    key,
+  };
   return result;
 }
-
-

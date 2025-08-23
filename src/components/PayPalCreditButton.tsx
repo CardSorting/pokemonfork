@@ -11,7 +11,11 @@ interface PayPalCreditButtonProps {
   onError?: (error: any) => void;
 }
 
-export default function PayPalCreditButton({ creditPackage, onSuccess, onError }: PayPalCreditButtonProps) {
+export default function PayPalCreditButton({
+  creditPackage,
+  onSuccess,
+  onError,
+}: PayPalCreditButtonProps) {
   const [error, setError] = useState<string | null>(null);
 
   return (
@@ -26,7 +30,7 @@ export default function PayPalCreditButton({ creditPackage, onSuccess, onError }
           shape: 'rect',
           layout: 'vertical',
           color: 'blue',
-          label: 'pay'
+          label: 'pay',
         }}
         createOrder={async () => {
           try {
@@ -49,11 +53,13 @@ export default function PayPalCreditButton({ creditPackage, onSuccess, onError }
             return data.id;
           } catch (error) {
             console.error('Error creating PayPal credit order:', error);
-            setError(error instanceof Error ? error.message : 'Failed to create order');
+            setError(
+              error instanceof Error ? error.message : 'Failed to create order',
+            );
             throw error;
           }
         }}
-        onApprove={async (data) => {
+        onApprove={async data => {
           try {
             const response = await fetch('/api/paypal/capture-credit-order', {
               method: 'POST',
@@ -76,12 +82,13 @@ export default function PayPalCreditButton({ creditPackage, onSuccess, onError }
             onSuccess?.(result.creditsAdded, result.newBalance);
           } catch (error) {
             console.error('Error capturing PayPal credit payment:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Payment failed';
+            const errorMessage =
+              error instanceof Error ? error.message : 'Payment failed';
             setError(errorMessage);
             onError?.(error);
           }
         }}
-        onError={(err) => {
+        onError={err => {
           console.error('PayPal credit button error:', err);
           setError('Payment failed. Please try again.');
           onError?.(err);

@@ -3,7 +3,7 @@
  * Provides frequent job processing without relying on cron
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 export const maxDuration = 10; // Keep short for frequent calls
@@ -16,12 +16,12 @@ interface TriggerResponse {
   timestamp: string;
 }
 
-export async function POST(request: NextRequest): Promise<NextResponse<TriggerResponse>> {
+export async function POST(): Promise<NextResponse<TriggerResponse>> {
   const startTime = Date.now();
-  
+
   try {
     // Get the base URL for internal API calls
-        const baseUrl = process.env.NEXTAUTH_URL
+    const baseUrl = process.env.NEXTAUTH_URL
       ? process.env.NEXTAUTH_URL
       : 'http://localhost:3000';
 
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<TriggerRe
         triggered: false,
         reason: 'No pending jobs found',
         duration: Date.now() - startTime,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
     }
 
@@ -57,9 +57,9 @@ export async function POST(request: NextRequest): Promise<NextResponse<TriggerRe
         'Content-Type': 'application/json',
         'User-Agent': 'Auto-Trigger/1.0',
       },
-      body: JSON.stringify({ 
+      body: JSON.stringify({
         queues: 'all',
-        maxJobsPerQueue: 2 // Small batches for frequent processing
+        maxJobsPerQueue: 2, // Small batches for frequent processing
       }),
     });
 
@@ -75,18 +75,20 @@ export async function POST(request: NextRequest): Promise<NextResponse<TriggerRe
       reason: `Processed ${totalProcessed} jobs from ${pendingJobs} pending`,
       processed: totalProcessed,
       duration: Date.now() - startTime,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
-
   } catch (error) {
     console.error('[Auto-Trigger] Failed:', error);
-    
-    return NextResponse.json({
-      triggered: false,
-      reason: error instanceof Error ? error.message : 'Unknown error',
-      duration: Date.now() - startTime,
-      timestamp: new Date().toISOString()
-    }, { status: 500 });
+
+    return NextResponse.json(
+      {
+        triggered: false,
+        reason: error instanceof Error ? error.message : 'Unknown error',
+        duration: Date.now() - startTime,
+        timestamp: new Date().toISOString(),
+      },
+      { status: 500 },
+    );
   }
 }
 
@@ -96,6 +98,6 @@ export async function GET(): Promise<NextResponse> {
     status: 'ready',
     message: 'Auto-trigger endpoint is available',
     usage: 'POST to trigger job processing',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 }

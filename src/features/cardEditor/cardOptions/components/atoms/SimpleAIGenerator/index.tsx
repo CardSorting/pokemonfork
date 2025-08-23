@@ -1,12 +1,12 @@
 import useCardOptions from '@cardEditor/cardOptions/hooks/useCardOptions';
-import { FC, useCallback, useState, useEffect } from 'react';
+import { FC, useCallback, useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import TextInput from '@components/inputs/TextInput';
 import AccordionForm from '@components/AccordionForm';
 import LoadingButton from '../CardDownloader/atoms/LoadingButton';
 import { SimpleAIGeneratorProps } from './types';
 import { populateCardFromAI } from './utils';
-import { Alert, Box, Typography, Button } from '@mui/material';
+import { Alert, Box, Button, Typography } from '@mui/material';
 
 const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
   const [pokemonName, setPokemonName] = useState('');
@@ -15,7 +15,7 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
   const [success, setSuccess] = useState(false);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [creditError, setCreditError] = useState<string | null>(null);
-  
+
   const { data: session } = useSession();
   const user = session?.user;
 
@@ -36,7 +36,7 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
         }
       }
     };
-    
+
     fetchUserCredits();
   }, [user?.id]);
 
@@ -62,7 +62,10 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
       if (!response.ok) {
         if (response.status === 402) {
           // Credit-specific error - use enhanced message from API
-          const message = errorData.message || errorData.error || 'Insufficient credits for AI card generation';
+          const message =
+            errorData.message ||
+            errorData.error ||
+            'Insufficient credits for AI card generation';
           setCreditError(message);
           setIsGenerating(false);
           return;
@@ -120,17 +123,19 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
         onClick={handleGenerate}
         isLoading={isGenerating}
         startIcon={null}
-        disabled={!pokemonName.trim() || (userCredits !== null && userCredits < 2)}
+        disabled={
+          !pokemonName.trim() || (userCredits !== null && userCredits < 2)
+        }
         fullWidth
         sx={{ mt: 2 }}
       >
         {isGenerating
           ? 'Generating Complete Card...'
           : userCredits !== null && userCredits < 25
-            ? 'Need 25 Credits'
-            : 'Generate Complete Card (25 credits)'}
+          ? 'Need 25 Credits'
+          : 'Generate Complete Card (25 credits)'}
       </LoadingButton>
-      
+
       {/* Credit status */}
       {user && userCredits !== null && (
         <Box sx={{ mt: 1, textAlign: 'center' }}>
@@ -139,7 +144,7 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
           </Typography>
         </Box>
       )}
-      
+
       {/* Credit error display */}
       {creditError && (
         <Alert severity="warning" sx={{ mt: 1, fontSize: '14px' }}>
@@ -196,7 +201,9 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
             startIcon={null}
             sx={{ mt: 1, fontSize: '12px' }}
             size="small"
-            disabled={!pokemonName.trim() || (userCredits !== null && userCredits < 2)}
+            disabled={
+              !pokemonName.trim() || (userCredits !== null && userCredits < 2)
+            }
           >
             Try Again
           </LoadingButton>

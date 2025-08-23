@@ -1,13 +1,15 @@
-import {
-  Add as AddIcon,
-  Remove as RemoveIcon,
-} from '@mui/icons-material';
-import { IconButton, Typography, Card, CardContent, Chip } from '@mui/material';
+import { Add as AddIcon, Remove as RemoveIcon } from '@mui/icons-material';
+import { CardContent, Chip, IconButton, Typography } from '@mui/material';
 import { Box } from '@mui/system';
 import Routes from '@routes';
 import Image from 'next/image';
 import { FC, useCallback, useMemo } from 'react';
-import { TypeContainer, EnergyCard, CounterSection, CountDisplay } from './styles';
+import {
+  CountDisplay,
+  CounterSection,
+  EnergyCard,
+  TypeContainer,
+} from './styles';
 import { EnergyCostTypeFieldProps } from './types';
 
 const EnergyCostTypeField: FC<EnergyCostTypeFieldProps> = ({
@@ -76,9 +78,9 @@ const EnergyCostTypeField: FC<EnergyCostTypeFieldProps> = ({
   const isActive = currentAmount > 0;
 
   return (
-    <EnergyCard 
-      variant="outlined" 
-      sx={{ 
+    <EnergyCard
+      variant="outlined"
+      sx={{
         cursor: 'pointer',
         borderColor: isActive ? 'primary.main' : 'grey.300',
         backgroundColor: isActive ? 'primary.50' : 'grey.50',
@@ -90,7 +92,7 @@ const EnergyCostTypeField: FC<EnergyCostTypeFieldProps> = ({
           backgroundColor: isActive ? 'primary.100' : 'primary.25',
           transform: 'scale(1.02)',
           boxShadow: 2,
-        }
+        },
       }}
       onClick={add}
     >
@@ -105,32 +107,32 @@ const EnergyCostTypeField: FC<EnergyCostTypeFieldProps> = ({
               src={Routes.Assets.Icons.TypeBorder(type.slug)}
             />
           </TypeContainer>
-          
+
           {/* Type Name */}
-          <Typography 
-            variant="caption" 
-            sx={{ 
+          <Typography
+            variant="caption"
+            sx={{
               fontSize: '0.7rem',
               fontWeight: 500,
               color: isActive ? 'primary.dark' : 'text.secondary',
               textAlign: 'center',
-              lineHeight: 1
+              lineHeight: 1,
             }}
           >
             {type.displayName}
           </Typography>
-          
+
           {/* Count Display */}
           {isActive ? (
             <Chip
               label={currentAmount}
               size="small"
               color="primary"
-              sx={{ 
-                height: 24, 
+              sx={{
+                height: 24,
                 fontSize: '0.75rem',
                 fontWeight: 'bold',
-                minWidth: 32
+                minWidth: 32,
               }}
             />
           ) : (
@@ -140,41 +142,43 @@ const EnergyCostTypeField: FC<EnergyCostTypeFieldProps> = ({
               </Typography>
             </CountDisplay>
           )}
-          
+
           {/* Controls */}
-          <CounterSection onClick={(e) => e.stopPropagation()}>
-            <IconButton 
+          <CounterSection onClick={e => e.stopPropagation()}>
+            <IconButton
               size="small"
               onClick={remove}
               disabled={currentAmount === 0}
-              sx={{ 
-                width: 28, 
+              sx={{
+                width: 28,
                 height: 28,
                 backgroundColor: currentAmount > 0 ? 'error.light' : 'grey.200',
-                color: currentAmount > 0 ? 'error.contrastText' : 'text.disabled',
+                color:
+                  currentAmount > 0 ? 'error.contrastText' : 'text.disabled',
                 '&:hover': {
-                  backgroundColor: currentAmount > 0 ? 'error.main' : 'grey.300',
+                  backgroundColor:
+                    currentAmount > 0 ? 'error.main' : 'grey.300',
                 },
                 '&:disabled': {
                   backgroundColor: 'grey.100',
                   color: 'text.disabled',
-                }
+                },
               }}
             >
               <RemoveIcon fontSize="small" />
             </IconButton>
-            
-            <IconButton 
+
+            <IconButton
               size="small"
               onClick={add}
-              sx={{ 
-                width: 28, 
+              sx={{
+                width: 28,
                 height: 28,
                 backgroundColor: 'success.light',
                 color: 'success.contrastText',
                 '&:hover': {
                   backgroundColor: 'success.main',
-                }
+                },
               }}
             >
               <AddIcon fontSize="small" />

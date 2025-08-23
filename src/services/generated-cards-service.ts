@@ -1,7 +1,7 @@
 import { db } from '../db';
 import { generatedCards } from '../db/schema/generated-cards';
 import { GeneratedCardData } from '../features/generation/card-service';
-import { eq, desc, count, sum, avg } from 'drizzle-orm';
+import { avg, count, desc, eq, sum } from 'drizzle-orm';
 
 export interface SaveGeneratedCardData {
   userId: string;
@@ -24,25 +24,27 @@ export class GeneratedCardsService {
   /**
    * Save a generated card to the database
    */
-  static async saveGeneratedCard(data: SaveGeneratedCardData): Promise<SaveGeneratedCardResult> {
+  static async saveGeneratedCard(
+    data: SaveGeneratedCardData,
+  ): Promise<SaveGeneratedCardResult> {
     if (!data.userId?.trim()) {
       return {
         success: false,
-        error: 'User ID is required'
+        error: 'User ID is required',
       };
     }
 
     if (!data.pokemonName?.trim()) {
       return {
         success: false,
-        error: 'Pokemon name is required'
+        error: 'Pokemon name is required',
       };
     }
 
     if (!data.generatedData) {
       return {
         success: false,
-        error: 'Generated data is required'
+        error: 'Generated data is required',
       };
     }
 
@@ -50,7 +52,7 @@ export class GeneratedCardsService {
       const insertData = {
         userId: data.userId,
         pokemonName: data.pokemonName,
-        
+
         // Basic card data
         name: data.generatedData.name,
         subname: data.generatedData.subname,
@@ -60,60 +62,63 @@ export class GeneratedCardsService {
         subtypeId: data.generatedData.subtypeId,
         variationId: data.generatedData.variationId,
         rarityId: data.generatedData.rarityId,
-        
+
         // Type effectiveness
         weaknessTypeId: data.generatedData.weaknessTypeId,
         resistanceTypeId: data.generatedData.resistanceTypeId,
         retreatCost: data.generatedData.retreatCost,
-        
+
         // Card info
         illustrator: data.generatedData.illustrator,
         cardNumber: data.generatedData.cardNumber,
         totalInSet: data.generatedData.totalInSet,
-        
+
         // Pokedex data
         dexStats: data.generatedData.dexStats,
         dexEntry: data.generatedData.dexEntry,
         description: data.generatedData.description,
-        
+
         // Ability data
         hasAbility: data.generatedData.hasAbility ?? false,
         abilityData: data.generatedData.ability,
-        
+
         // Move data
         move1Data: data.generatedData.move1,
         hasMove2: data.generatedData.hasMove2 ?? false,
         move2Data: data.generatedData.move2,
-        
+
         // Generation metadata
         generationModel: 'gemini-2.5-flash',
         creditsCost: 25,
         generationTime: data.generationTimeMs,
-        
+
         // Raw AI response for debugging
         rawAiResponse: data.rawAiResponse,
-        
+
         // Timestamps will be set automatically by the database
       };
 
-      const result = await db.insert(generatedCards).values(insertData).returning({ id: generatedCards.id });
-      
+      const result = await db
+        .insert(generatedCards)
+        .values(insertData)
+        .returning({ id: generatedCards.id });
+
       if (result.length > 0) {
         return {
           success: true,
-          cardId: result[0].id
+          cardId: result[0].id,
         };
       } else {
         return {
           success: false,
-          error: 'Failed to insert generated card'
+          error: 'Failed to insert generated card',
         };
       }
     } catch (error) {
       console.error('[GeneratedCardsService.saveGeneratedCard] Error:', error);
       return {
         success: false,
-        error: 'Database operation failed'
+        error: 'Database operation failed',
       };
     }
   }
@@ -121,7 +126,7 @@ export class GeneratedCardsService {
   /**
    * Get generated cards for a user
    */
-  static async getUserGeneratedCards(userId: string, limit: number = 10, offset: number = 0) {
+  static async getUserGeneratedCards(userId: string, limit = 10, offset = 0) {
     if (!userId?.trim()) {
       return [];
     }
@@ -137,7 +142,10 @@ export class GeneratedCardsService {
 
       return cards;
     } catch (error) {
-      console.error('[GeneratedCardsService.getUserGeneratedCards] Error:', error);
+      console.error(
+        '[GeneratedCardsService.getUserGeneratedCards] Error:',
+        error,
+      );
       return [];
     }
   }
@@ -160,7 +168,13 @@ export class GeneratedCardsService {
       }
 
       const result = await query;
-      return result[0] || { totalCards: 0, totalCreditsSpent: 0, averageGenerationTime: 0 };
+      return (
+        result[0] || {
+          totalCards: 0,
+          totalCreditsSpent: 0,
+          averageGenerationTime: 0,
+        }
+      );
     } catch (error) {
       console.error('[GeneratedCardsService.getGenerationStats] Error:', error);
       return { totalCards: 0, totalCreditsSpent: 0, averageGenerationTime: 0 };
@@ -170,7 +184,13 @@ export class GeneratedCardsService {
 
 // Legacy compatibility
 export const generatedCardsService = {
-  saveGeneratedCard: GeneratedCardsService.saveGeneratedCard.bind(GeneratedCardsService),
-  getUserGeneratedCards: GeneratedCardsService.getUserGeneratedCards.bind(GeneratedCardsService),
-  getGenerationStats: GeneratedCardsService.getGenerationStats.bind(GeneratedCardsService),
+  saveGeneratedCard: GeneratedCardsService.saveGeneratedCard.bind(
+    GeneratedCardsService,
+  ),
+  getUserGeneratedCards: GeneratedCardsService.getUserGeneratedCards.bind(
+    GeneratedCardsService,
+  ),
+  getGenerationStats: GeneratedCardsService.getGenerationStats.bind(
+    GeneratedCardsService,
+  ),
 };

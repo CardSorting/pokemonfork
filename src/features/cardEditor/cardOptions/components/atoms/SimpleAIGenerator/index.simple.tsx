@@ -1,39 +1,33 @@
-import { FC, useCallback, useState, useEffect } from 'react';
-import { 
-  Button, 
-  Box, 
-  IconButton, 
-  Tooltip, 
+import { FC, useCallback, useEffect, useState } from 'react';
+import {
   Alert,
-  CircularProgress,
+  Box,
+  Button,
   Chip,
-  Typography,
-  Divider,
-  LinearProgress,
-  Stepper,
-  Step,
-  StepLabel,
-  StepContent,
+  CircularProgress,
+  Collapse,
   Fade,
   Grow,
-  Collapse,
-  Paper,
+  IconButton,
   List,
   ListItem,
   ListItemIcon,
-  ListItemText
+  ListItemText,
+  Paper,
+  Tooltip,
+  Typography,
 } from '@mui/material';
-import { 
-  Casino, 
-  AutoAwesome, 
+import {
   AccountBalanceWallet,
-  Refresh,
+  AutoAwesome,
+  Casino,
   CheckCircle,
-  Psychology,
   DataObject,
+  ErrorOutline,
   Palette,
+  Psychology,
+  Refresh,
   Send,
-  ErrorOutline
 } from '@mui/icons-material';
 import AccordionForm from '@components/AccordionForm';
 import TextInput from '@components/inputs/TextInput';
@@ -60,7 +54,9 @@ const SimpleAIGenerator: FC = () => {
   const [isLoadingCredits, setIsLoadingCredits] = useState(true);
   const [currentStep, setCurrentStep] = useState(-1);
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
-  const [generationStartTime, setGenerationStartTime] = useState<number | null>(null);
+  const [generationStartTime, setGenerationStartTime] = useState<number | null>(
+    null,
+  );
 
   const cardOptions = useCardOptions();
 
@@ -175,29 +171,47 @@ const SimpleAIGenerator: FC = () => {
     } finally {
       setIsGenerating(false);
     }
-  }, [pokemonName, cardOptions, advanceToStep, completeStep, resetSteps, fetchCredits]);
+  }, [
+    pokemonName,
+    cardOptions,
+    advanceToStep,
+    completeStep,
+    resetSteps,
+    fetchCredits,
+  ]);
 
   const hasInsufficientCredits = credits !== null && credits < 25;
-  const canGenerate = pokemonName.trim() && !isGenerating && !hasInsufficientCredits;
-  const generationProgress = isGenerating ? ((currentStep + 1) / GENERATION_STEPS.length) * 100 : 0;
+  const canGenerate =
+    pokemonName.trim() && !isGenerating && !hasInsufficientCredits;
+  const generationProgress = isGenerating
+    ? ((currentStep + 1) / GENERATION_STEPS.length) * 100
+    : 0;
 
   return (
     <AccordionForm slug="simpleAI" header="🤖 AI Card Generator">
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
         {/* Credit Balance Section */}
-        <Paper 
-          elevation={0} 
-          sx={{ 
-            p: 2, 
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2,
             backgroundColor: 'background.default',
             border: '1px solid',
             borderColor: 'divider',
-            borderRadius: 2
+            borderRadius: 2,
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <AccountBalanceWallet sx={{ fontSize: 24, color: 'primary.main' }} />
+              <AccountBalanceWallet
+                sx={{ fontSize: 24, color: 'primary.main' }}
+              />
               <Typography variant="subtitle2" fontWeight={600}>
                 Available Credits
               </Typography>
@@ -214,13 +228,13 @@ const SimpleAIGenerator: FC = () => {
               )}
             </Box>
             <Tooltip title="Refresh Balance">
-              <IconButton 
-                size="small" 
-                onClick={fetchCredits} 
+              <IconButton
+                size="small"
+                onClick={fetchCredits}
                 disabled={isLoadingCredits}
-                sx={{ 
+                sx={{
                   backgroundColor: 'action.hover',
-                  '&:hover': { backgroundColor: 'action.selected' }
+                  '&:hover': { backgroundColor: 'action.selected' },
                 }}
               >
                 <Refresh sx={{ fontSize: 18 }} />
@@ -231,7 +245,11 @@ const SimpleAIGenerator: FC = () => {
 
         {/* Pokemon Name Input Section */}
         <Box>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontWeight: 500 }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mb: 2, fontWeight: 500 }}
+          >
             🎯 Enter a Pokemon name or use the dice for random selection
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1.5 }}>
@@ -243,11 +261,13 @@ const SimpleAIGenerator: FC = () => {
                 onChange={setPokemonName}
               />
             </Box>
-            <Tooltip title={isLoadingRandomName ? "Loading..." : "Random Pokemon Name"}>
+            <Tooltip
+              title={isLoadingRandomName ? 'Loading...' : 'Random Pokemon Name'}
+            >
               <IconButton
                 onClick={handleRandomName}
                 disabled={isLoadingRandomName || isGenerating}
-                sx={{ 
+                sx={{
                   mb: 0.5,
                   width: 48,
                   height: 48,
@@ -275,10 +295,10 @@ const SimpleAIGenerator: FC = () => {
 
         {/* Generation Progress with Detailed Steps */}
         <Collapse in={isGenerating}>
-          <Paper 
-            elevation={1} 
-            sx={{ 
-              p: 3, 
+          <Paper
+            elevation={1}
+            sx={{
+              p: 3,
               backgroundColor: 'primary.50',
               border: '2px solid',
               borderColor: 'primary.main',
@@ -310,7 +330,11 @@ const SimpleAIGenerator: FC = () => {
                 </Box>
               </Box>
               <Box sx={{ flexGrow: 1 }}>
-                <Typography variant="subtitle2" color="primary" fontWeight={600}>
+                <Typography
+                  variant="subtitle2"
+                  color="primary"
+                  fontWeight={600}
+                >
                   Generating {pokemonName} Card
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
@@ -330,11 +354,11 @@ const SimpleAIGenerator: FC = () => {
                 const isActive = currentStep === index;
                 const isCompleted = completedSteps.includes(step.id);
                 const IconComponent = step.icon;
-                
+
                 return (
                   <Grow key={step.id} in timeout={(index + 1) * 200}>
-                    <ListItem 
-                      sx={{ 
+                    <ListItem
+                      sx={{
                         px: 0,
                         opacity: isActive || isCompleted ? 1 : 0.4,
                         transition: 'all 0.3s ease-in-out',
@@ -342,19 +366,27 @@ const SimpleAIGenerator: FC = () => {
                     >
                       <ListItemIcon sx={{ minWidth: 40 }}>
                         {isCompleted ? (
-                          <CheckCircle sx={{ color: 'success.main', fontSize: 20 }} />
+                          <CheckCircle
+                            sx={{ color: 'success.main', fontSize: 20 }}
+                          />
                         ) : isActive ? (
                           <CircularProgress size={20} />
                         ) : (
-                          <IconComponent sx={{ color: 'text.secondary', fontSize: 20 }} />
+                          <IconComponent
+                            sx={{ color: 'text.secondary', fontSize: 20 }}
+                          />
                         )}
                       </ListItemIcon>
-                      <ListItemText 
+                      <ListItemText
                         primary={step.label}
                         primaryTypographyProps={{
                           variant: 'body2',
                           fontWeight: isActive ? 600 : 400,
-                          color: isCompleted ? 'success.main' : isActive ? 'primary.main' : 'text.secondary'
+                          color: isCompleted
+                            ? 'success.main'
+                            : isActive
+                            ? 'primary.main'
+                            : 'text.secondary',
                         }}
                       />
                     </ListItem>
@@ -379,18 +411,20 @@ const SimpleAIGenerator: FC = () => {
               <AutoAwesome />
             )
           }
-          sx={{ 
+          sx={{
             py: 2,
             fontSize: '1.1rem',
             fontWeight: 700,
             textTransform: 'none',
             borderRadius: 3,
-            background: hasInsufficientCredits 
+            background: hasInsufficientCredits
               ? 'linear-gradient(135deg, #f44336 0%, #e57373 100%)'
               : isGenerating
               ? 'linear-gradient(135deg, #4caf50 0%, #81c784 100%)'
               : 'linear-gradient(135deg, #2196f3 0%, #64b5f6 100%)',
-            boxShadow: hasInsufficientCredits ? '0 4px 12px rgba(244, 67, 54, 0.3)' : '0 4px 12px rgba(33, 150, 243, 0.3)',
+            boxShadow: hasInsufficientCredits
+              ? '0 4px 12px rgba(244, 67, 54, 0.3)'
+              : '0 4px 12px rgba(33, 150, 243, 0.3)',
             '&:hover': {
               background: hasInsufficientCredits
                 ? 'linear-gradient(135deg, #d32f2f 0%, #f44336 100%)'
@@ -398,7 +432,9 @@ const SimpleAIGenerator: FC = () => {
                 ? 'linear-gradient(135deg, #388e3c 0%, #4caf50 100%)'
                 : 'linear-gradient(135deg, #1976d2 0%, #2196f3 100%)',
               transform: 'translateY(-2px)',
-              boxShadow: hasInsufficientCredits ? '0 6px 20px rgba(244, 67, 54, 0.4)' : '0 6px 20px rgba(33, 150, 243, 0.4)',
+              boxShadow: hasInsufficientCredits
+                ? '0 6px 20px rgba(244, 67, 54, 0.4)'
+                : '0 6px 20px rgba(33, 150, 243, 0.4)',
             },
             '&:disabled': {
               background: 'rgba(0, 0, 0, 0.12)',
@@ -417,14 +453,14 @@ const SimpleAIGenerator: FC = () => {
 
         {/* Feedback Messages */}
         <Fade in={success}>
-          <Alert 
-            severity="success" 
+          <Alert
+            severity="success"
             variant="filled"
             icon={<CheckCircle />}
-            sx={{ 
+            sx={{
               fontSize: '0.875rem',
               borderRadius: 2,
-              '& .MuiAlert-icon': { fontSize: 20 }
+              '& .MuiAlert-icon': { fontSize: 20 },
             }}
             onClose={() => setSuccess(false)}
           >
@@ -438,31 +474,29 @@ const SimpleAIGenerator: FC = () => {
         </Fade>
 
         <Fade in={!!error}>
-          <Alert 
-            severity="error" 
+          <Alert
+            severity="error"
             variant="filled"
             icon={<ErrorOutline />}
-            sx={{ 
+            sx={{
               fontSize: '0.875rem',
               borderRadius: 2,
-              '& .MuiAlert-icon': { fontSize: 20 }
+              '& .MuiAlert-icon': { fontSize: 20 },
             }}
             onClose={() => setError(undefined)}
           >
             <Typography variant="subtitle2" fontWeight={600}>
               Generation Failed
             </Typography>
-            <Typography variant="body2">
-              {error}
-            </Typography>
+            <Typography variant="body2">{error}</Typography>
           </Alert>
         </Fade>
 
         <Fade in={hasInsufficientCredits && !error}>
-          <Alert 
-            severity="warning" 
+          <Alert
+            severity="warning"
             variant="outlined"
-            sx={{ 
+            sx={{
               fontSize: '0.875rem',
               borderRadius: 2,
               borderWidth: 2,
@@ -472,24 +506,29 @@ const SimpleAIGenerator: FC = () => {
               Insufficient Credits 💳
             </Typography>
             <Typography variant="body2" sx={{ mb: 1 }}>
-              You need <strong>25 credits</strong> to generate a card with AI. 
+              You need <strong>25 credits</strong> to generate a card with AI.
               {credits !== null && (
-                <> You currently have <strong>{credits} credits</strong>.</>
+                <>
+                  {' '}
+                  You currently have <strong>{credits} credits</strong>.
+                </>
               )}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Get credits to unlock AI card generation, booster packs, and card animations.
+              Get credits to unlock AI card generation, booster packs, and card
+              animations.
             </Typography>
-            <Button 
+            <Button
               variant="contained"
-              size="small" 
+              size="small"
               onClick={() => window.open('/credits', '_blank')}
-              sx={{ 
+              sx={{
                 borderRadius: 2,
                 background: 'linear-gradient(45deg, #4CAF50 30%, #45a049 90%)',
                 '&:hover': {
-                  background: 'linear-gradient(45deg, #45a049 30%, #4CAF50 90%)',
-                }
+                  background:
+                    'linear-gradient(45deg, #45a049 30%, #4CAF50 90%)',
+                },
               }}
             >
               Purchase Credits
@@ -498,19 +537,20 @@ const SimpleAIGenerator: FC = () => {
         </Fade>
 
         {/* Enhanced Help Text */}
-        <Paper 
-          elevation={0} 
-          sx={{ 
-            p: 2, 
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2,
             backgroundColor: 'info.50',
             border: '1px solid',
             borderColor: 'info.200',
             borderRadius: 2,
-            textAlign: 'center'
+            textAlign: 'center',
           }}
         >
           <Typography variant="caption" color="info.dark" fontWeight={500}>
-            ✨ AI will intelligently generate stats, moves, abilities, and descriptions based on the Pokemon name
+            ✨ AI will intelligently generate stats, moves, abilities, and
+            descriptions based on the Pokemon name
           </Typography>
         </Paper>
       </Box>

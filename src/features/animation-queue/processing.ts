@@ -18,11 +18,14 @@ interface CardData {
   dexEntry?: string;
 }
 
-async function generateAnimationPrompt(imageUrl: string, cardData: CardData): Promise<string> {
+async function generateAnimationPrompt(
+  imageUrl: string,
+  cardData: CardData,
+): Promise<string> {
   // Generate a generic animation prompt based on Pokemon type and data
   const typeEnvironments: Record<string, string> = {
     Fire: 'volcanic landscape with glowing embers and warm lighting',
-    Water: 'serene lake with gentle ripples and blue atmospheric lighting', 
+    Water: 'serene lake with gentle ripples and blue atmospheric lighting',
     Grass: 'lush forest clearing with swaying plants and dappled sunlight',
     Electric: 'stormy sky with crackling electricity and dynamic lighting',
     Psychic: 'mystical dimension with floating particles and purple energy',
@@ -38,7 +41,7 @@ async function generateAnimationPrompt(imageUrl: string, cardData: CardData): Pr
     Bug: 'dense jungle with filtered light and nature sounds',
     Rock: 'stone cavern with echoing acoustics and dramatic shadows',
     Ghost: 'haunted dimension with floating wisps and ethereal effects',
-    Normal: 'peaceful meadow with natural lighting and gentle atmosphere'
+    Normal: 'peaceful meadow with natural lighting and gentle atmosphere',
   };
 
   const typeActions: Record<string, string> = {
@@ -59,68 +62,93 @@ async function generateAnimationPrompt(imageUrl: string, cardData: CardData): Pr
     Bug: 'buzzing energetically or demonstrating agile movements',
     Rock: 'showing solid defensive poses or creating stone attacks',
     Ghost: 'phasing in and out of visibility with spooky effects',
-    Normal: 'showing natural behaviors and friendly personality'
+    Normal: 'showing natural behaviors and friendly personality',
   };
 
-  const environment = typeEnvironments[cardData.type] || typeEnvironments.Normal;
+  const environment =
+    typeEnvironments[cardData.type] || typeEnvironments.Normal;
   const action = typeActions[cardData.type] || typeActions.Normal;
 
   return `${cardData.name}, a ${cardData.type}-type ${cardData.supertype}, in a ${environment}. The Pokemon is ${action}. The camera slowly zooms in to capture the Pokemon's personality and power, with gentle environmental effects and atmospheric lighting that enhances the ${cardData.type}-type theme. Dynamic 3-5 second scene with smooth movements and cinematic quality.`;
 }
 
-export async function processAnimationJob(job: AnimationJob, workerId: string): Promise<void> {
-  const { id: jobId, userId, cardId, imageUrl, cardData } = job;
-  
-  console.log(`[AnimationProcessing] Worker ${workerId} processing animation job ${jobId} for card ${cardId}`);
-  
+export async function processAnimationJob(
+  job: AnimationJob,
+  workerId: string,
+): Promise<void> {
+  const { id: jobId, cardId, imageUrl, cardData } = job;
+
+  console.log(
+    `[AnimationProcessing] Worker ${workerId} processing animation job ${jobId} for card ${cardId}`,
+  );
+
   try {
     // Update job status to processing
-    await db.update(animationJobs)
-      .set({ 
-        status: 'processing', 
+    await db
+      .update(animationJobs)
+      .set({
+        status: 'processing',
         workerId: workerId,
-        updatedAt: new Date() 
+        updatedAt: new Date(),
       })
       .where(eq(animationJobs.id, jobId));
 
     // Generate animation prompt based on card data
-    console.log(`[AnimationProcessing] Generating animation prompt for job ${jobId}...`);
+    console.log(
+      `[AnimationProcessing] Generating animation prompt for job ${jobId}...`,
+    );
     const animationPrompt = await generateAnimationPrompt(imageUrl, cardData);
-    console.log(`[AnimationProcessing] Generated prompt for job ${jobId}:`, animationPrompt);
+    console.log(
+      `[AnimationProcessing] Generated prompt for job ${jobId}:`,
+      animationPrompt,
+    );
 
     // Update job with generated prompt
-    await db.update(animationJobs)
-      .set({ 
+    await db
+      .update(animationJobs)
+      .set({
         animationPrompt: animationPrompt,
-        updatedAt: new Date() 
+        updatedAt: new Date(),
       })
       .where(eq(animationJobs.id, jobId));
 
     // Generate video using Replicate
-    console.log(`[AnimationProcessing] Starting video generation for job ${jobId}...`);
-    const output = await replicate.run("wan-video/wan-2.2-i2v-fast", {
+    console.log(
+      `[AnimationProcessing] Starting video generation for job ${jobId}...`,
+    );
+    const output = await replicate.run('wan-video/wan-2.2-i2v-fast', {
       input: {
         image: imageUrl,
         prompt: animationPrompt,
       },
     });
 
-    console.log(`[AnimationProcessing] Video generation completed for job ${jobId}:`, output);
-
-    // Save video to Backblaze
-    console.log(`[AnimationProcessing] Uploading video to Backblaze for job ${jobId}...`);
-    const uploadResult = await backblazeStorage.uploadVideoFromUrl(
-      String(output),
-      { 
-        keyPrefix: 'card-animations',
-        contentType: 'video/mp4'
-      }
+    console.log(
+      `[AnimationProcessing] Video generation completed for job ${jobId}:`,
+      output,
     );
 
-    console.log(`[AnimationProcessing] Video uploaded to Backblaze for job ${jobId}:`, uploadResult);
+    // Save video to Backblaze
+    console.log(
+      `[AnimationProcessing] Uploading video to Backblaze for job ${jobId}...`,
+    );
+    const uploadResult = await backblazeStorage.uploadVideoFromUrl(
+      String(output),
+      {
+        keyPrefix: 'card-animations',
+        contentType: 'video/mp4',
+      },
+    );
+
+    console.log(
+      `[AnimationProcessing] Video uploaded to Backblaze for job ${jobId}:`,
+      uploadResult,
+    );
 
     // Update the card record with animation data
-    console.log(`[AnimationProcessing] Updating card ${cardId} with animation data...`);
+    console.log(
+      `[AnimationProcessing] Updating card ${cardId} with animation data...`,
+    );
     await cardQueries.update(cardId, {
       animationUrl: uploadResult.url,
       animationKey: uploadResult.key,
@@ -140,27 +168,34 @@ export async function processAnimationJob(job: AnimationJob, workerId: string): 
     };
 
     // Mark job as completed
-    await db.update(animationJobs)
-      .set({ 
+    await db
+      .update(animationJobs)
+      .set({
         status: 'complete',
         result: result,
         completedAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
       })
       .where(eq(animationJobs.id, jobId));
 
-    console.log(`[AnimationProcessing] ✅ Animation job ${jobId} completed successfully`);
-
+    console.log(
+      `[AnimationProcessing] ✅ Animation job ${jobId} completed successfully`,
+    );
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error(`[AnimationProcessing] ❌ Animation job ${jobId} failed:`, error);
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+    console.error(
+      `[AnimationProcessing] ❌ Animation job ${jobId} failed:`,
+      error,
+    );
 
     // Mark job as failed
-    await db.update(animationJobs)
-      .set({ 
+    await db
+      .update(animationJobs)
+      .set({
         status: 'failed',
         error: errorMessage,
-        updatedAt: new Date()
+        updatedAt: new Date(),
       })
       .where(eq(animationJobs.id, jobId));
 

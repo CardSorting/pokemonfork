@@ -19,7 +19,7 @@ export const getResponsiveCardWidths = {
     list: { xs: 80, sm: 90, md: 100, lg: 110 },
     featured: { xs: 200, sm: 240, md: 280, lg: 320 },
     compact: { xs: 100, sm: 120, md: 140, lg: 160 },
-  }
+  },
 } as const;
 
 /**
@@ -60,40 +60,54 @@ export const generateCardState = (card: CardData) => {
     animationUrl: card.animationUrl,
     animationKey: card.animationKey,
     animationPrompt: card.animationPrompt,
-    animatedAt: card.animatedAt
+    animatedAt: card.animatedAt,
   };
 
   if (normalizedCard.cardEditorState) {
-    console.log(`[${normalizedCard.name}] Using cardEditorState - Rarity: ${normalizedCard.rarity} (ID: ${normalizedCard.cardEditorState.rarityId}), Type: ${normalizedCard.type} (ID: ${normalizedCard.cardEditorState.typeId})`);
-    
+    console.log(
+      `[${normalizedCard.name}] Using cardEditorState - Rarity: ${normalizedCard.rarity} (ID: ${normalizedCard.cardEditorState.rarityId}), Type: ${normalizedCard.type} (ID: ${normalizedCard.cardEditorState.typeId})`,
+    );
+
     // Check if the cardEditorState has incorrect rarity or type data
     const isCharacterRare = normalizedCard.rarity === 'Character Rare';
-    const hasWrongRarity = isCharacterRare && normalizedCard.cardEditorState.rarityId !== 8;
-    const hasWrongType = normalizedCard.cardEditorState.typeId === 11 && normalizedCard.type !== 'Colorless'; // typeId 11 is Colorless
-    
+    const hasWrongRarity =
+      isCharacterRare && normalizedCard.cardEditorState.rarityId !== 8;
+    const hasWrongType =
+      normalizedCard.cardEditorState.typeId === 11 &&
+      normalizedCard.type !== 'Colorless'; // typeId 11 is Colorless
+
     if (hasWrongRarity || hasWrongType) {
       console.log('Fixing incorrect cardEditorState for:', normalizedCard.name);
-      
+
       const correctedTypeId = getTypeIdFromName(normalizedCard.type);
-      
+
       // Create corrected state
       const correctedState = {
         ...normalizedCard.cardEditorState,
         rarityId: isCharacterRare ? 8 : normalizedCard.cardEditorState.rarityId,
         typeId: correctedTypeId,
         typeImgId: correctedTypeId, // Fix type image as well
-        rarityIconId: isCharacterRare ? 8 : normalizedCard.cardEditorState.rarityIconId,
+        rarityIconId: isCharacterRare
+          ? 8
+          : normalizedCard.cardEditorState.rarityIconId,
         subtypeId: 1, // Force Basic subtype which supports Character Rare for most types
       };
-      
-      console.log(`[${normalizedCard.name}] CORRECTED: Rarity ${normalizedCard.cardEditorState.rarityId} → ${correctedState.rarityId}, Type ${normalizedCard.cardEditorState.typeId} → ${correctedState.typeId}, Subtype: ${correctedState.subtypeId}`);
-      
+
+      console.log(
+        `[${normalizedCard.name}] CORRECTED: Rarity ${normalizedCard.cardEditorState.rarityId} → ${correctedState.rarityId}, Type ${normalizedCard.cardEditorState.typeId} → ${correctedState.typeId}, Subtype: ${correctedState.subtypeId}`,
+      );
+
       return correctedState;
     } else {
       return normalizedCard.cardEditorState;
     }
   } else {
-    console.log('Using fallback state for:', normalizedCard.name, 'rarity:', normalizedCard.rarity);
+    console.log(
+      'Using fallback state for:',
+      normalizedCard.name,
+      'rarity:',
+      normalizedCard.rarity,
+    );
     // Fallback for older cards - create state from available data
     return {
       name: normalizedCard.name || '',
@@ -129,8 +143,17 @@ export const generateCardState = (card: CardData) => {
  */
 export const getTypeIdFromName = (typeName: string): number => {
   const typeMap: Record<string, number> = {
-    'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
-    'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11
+    Grass: 1,
+    Fire: 2,
+    Water: 3,
+    Lightning: 4,
+    Psychic: 5,
+    Fighting: 6,
+    Dark: 7,
+    Metal: 8,
+    Dragon: 9,
+    Fairy: 10,
+    Colorless: 11,
   };
   return typeMap[typeName] || 11;
 };
@@ -148,9 +171,19 @@ export const getSupertypeIdFromName = (supertypeName: string): number => {
 export const getSubtypeIdFromName = (subtypeName?: string): number => {
   if (!subtypeName) return 1;
   const subtypeMap: Record<string, number> = {
-    'Basic': 1, 'Stage 1': 2, 'Stage 2': 3, 'Baby': 4, 'Restored': 5,
-    'Level-Up': 6, 'MEGA': 7, 'BREAK': 8, 'GX': 9, 'TAG TEAM': 10,
-    'V': 11, 'VMAX': 12, 'VSTAR': 13
+    Basic: 1,
+    'Stage 1': 2,
+    'Stage 2': 3,
+    Baby: 4,
+    Restored: 5,
+    'Level-Up': 6,
+    MEGA: 7,
+    BREAK: 8,
+    GX: 9,
+    'TAG TEAM': 10,
+    V: 11,
+    VMAX: 12,
+    VSTAR: 13,
   };
   return subtypeMap[subtypeName] || 1;
 };
@@ -161,11 +194,23 @@ export const getSubtypeIdFromName = (subtypeName?: string): number => {
 export const getRarityIdFromName = (rarityName?: string): number => {
   if (!rarityName) return 1;
   const rarityMap: Record<string, number> = {
-    'Promo': 1, 'Full Art': 2, 'Golden Full Art': 3, 'Rainbow': 4,
-    'Supporter Full Art': 5, 'Gold Star': 6, 'Gilded': 7, 'Character Rare': 8,
-    'Common': 1, 'Uncommon': 1, 'Rare': 1, 'Rare Holo': 2, 
-    'Rare Holo EX': 2, 'Rare Holo GX': 2, 'Rare Holo V': 2,
-    'Rare Holo VMAX': 2, 'Rare Secret': 3
+    Promo: 1,
+    'Full Art': 2,
+    'Golden Full Art': 3,
+    Rainbow: 4,
+    'Supporter Full Art': 5,
+    'Gold Star': 6,
+    Gilded: 7,
+    'Character Rare': 8,
+    Common: 1,
+    Uncommon: 1,
+    Rare: 1,
+    'Rare Holo': 2,
+    'Rare Holo EX': 2,
+    'Rare Holo GX': 2,
+    'Rare Holo V': 2,
+    'Rare Holo VMAX': 2,
+    'Rare Secret': 3,
   };
   return rarityMap[rarityName] || 1;
 };
@@ -212,6 +257,6 @@ export const normalizeCardData = (rawCard: any): CardData => {
     status: rawCard.status,
     sellerUserId: rawCard.sellerUserId,
     buyerUserId: rawCard.buyerUserId,
-    soldAt: rawCard.soldAt
+    soldAt: rawCard.soldAt,
   };
 };

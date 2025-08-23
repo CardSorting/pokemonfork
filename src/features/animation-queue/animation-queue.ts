@@ -53,7 +53,10 @@ class AnimationPgBossQueue {
       this.lastError = null;
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : 'Unknown error';
-      console.error('[AnimationPgBossQueue] Failed to get shared instance:', error);
+      console.error(
+        '[AnimationPgBossQueue] Failed to get shared instance:',
+        error,
+      );
       throw error;
     }
   }
@@ -74,11 +77,16 @@ class AnimationPgBossQueue {
         retryDelay: 60,
       });
 
-      console.log(`[AnimationPgBossQueue] Animation job ${job.id} added with pg-boss ID: ${jobId}`);
+      console.log(
+        `[AnimationPgBossQueue] Animation job ${job.id} added with pg-boss ID: ${jobId}`,
+      );
       return true;
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : 'Unknown error';
-      console.error(`[AnimationPgBossQueue] Failed to add animation job ${job.id}:`, error);
+      console.error(
+        `[AnimationPgBossQueue] Failed to add animation job ${job.id}:`,
+        error,
+      );
       return false;
     }
   }
@@ -95,7 +103,10 @@ class AnimationPgBossQueue {
       return jobs[0].data as AnimationJob;
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : 'Unknown error';
-      console.error('[AnimationPgBossQueue] Failed to get next animation job:', error);
+      console.error(
+        '[AnimationPgBossQueue] Failed to get next animation job:',
+        error,
+      );
       return null;
     }
   }
@@ -108,7 +119,10 @@ class AnimationPgBossQueue {
       return true;
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : 'Unknown error';
-      console.error(`[AnimationPgBossQueue] Failed to complete animation job ${jobId}:`, error);
+      console.error(
+        `[AnimationPgBossQueue] Failed to complete animation job ${jobId}:`,
+        error,
+      );
       return false;
     }
   }
@@ -121,7 +135,10 @@ class AnimationPgBossQueue {
       return true;
     } catch (err) {
       this.lastError = err instanceof Error ? err.message : 'Unknown error';
-      console.error(`[AnimationPgBossQueue] Failed to fail animation job ${jobId}:`, err);
+      console.error(
+        `[AnimationPgBossQueue] Failed to fail animation job ${jobId}:`,
+        err,
+      );
       return false;
     }
   }
@@ -131,7 +148,7 @@ class AnimationPgBossQueue {
       await this.ensureConnected();
 
       const queueSize = await this.boss!.getQueueSize(this.queueName);
-      
+
       return {
         isHealthy: this.lastError === null,
         messageCount: queueSize,
@@ -142,12 +159,13 @@ class AnimationPgBossQueue {
           dead_letter_exchange: true,
           publisher_confirms: true,
           connection_pooling: true,
-        }
+        },
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
       this.lastError = errorMessage;
-      
+
       return {
         isHealthy: false,
         lastError: errorMessage,
@@ -156,7 +174,7 @@ class AnimationPgBossQueue {
           dead_letter_exchange: true,
           publisher_confirms: true,
           connection_pooling: true,
-        }
+        },
       };
     }
   }
@@ -200,7 +218,9 @@ declare global {
 export function getAnimationPgBossQueue(): AnimationPgBossQueue {
   if (!global.__animationPgBossQueueInstance) {
     global.__animationPgBossQueueInstance = new AnimationPgBossQueue();
-    console.log('[AnimationPgBossQueue] Initialized new animation pg-boss queue instance');
+    console.log(
+      '[AnimationPgBossQueue] Initialized new animation pg-boss queue instance',
+    );
   }
   return global.__animationPgBossQueueInstance;
 }

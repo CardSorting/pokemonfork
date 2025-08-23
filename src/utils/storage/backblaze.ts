@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { randomUUID } from 'crypto';
 const sharp = require('sharp');
 
@@ -26,7 +26,9 @@ function isConfigured(): boolean {
 function ensureConfigured() {
   if (!isConfigured()) {
     const missing = requiredEnv.filter(name => !process.env[name]);
-    throw new Error(`Backblaze B2 not configured. Missing: ${missing.join(', ')}`);
+    throw new Error(
+      `Backblaze B2 not configured. Missing: ${missing.join(', ')}`,
+    );
   }
 }
 
@@ -87,7 +89,10 @@ function getPublicUrl(key: string): string | null {
   return `${trimmed}/${key}`;
 }
 
-function parseDataUrl(dataUrl: string): { contentType: string; buffer: Buffer } {
+function parseDataUrl(dataUrl: string): {
+  contentType: string;
+  buffer: Buffer;
+} {
   const match = /^data:([^;]+);base64,(.*)$/i.exec(dataUrl);
   if (!match) throw new Error('Invalid data URL');
   const contentType = match[1];
@@ -146,7 +151,10 @@ export const backblazeStorage = {
   }> {
     const { buffer } = parseDataUrl(dataUrl);
     const quality = Math.max(50, Math.min(95, options?.webpQuality ?? 82));
-    const thumbWidth = Math.max(160, Math.min(1024, options?.thumbWidth ?? 480));
+    const thumbWidth = Math.max(
+      160,
+      Math.min(1024, options?.thumbWidth ?? 480),
+    );
 
     // Transcode to WebP
     const mainWebp = await sharp(buffer).webp({ quality }).toBuffer();
@@ -162,21 +170,25 @@ export const backblazeStorage = {
     const client = getClient();
     const bucket = process.env.B2_BUCKET!;
 
-    await client.send(new PutObjectCommand({
-      Bucket: bucket,
-      Key: mainKey,
-      Body: mainWebp,
-      ContentType: 'image/webp',
-      CacheControl: 'public, max-age=31536000, immutable',
-    }));
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: mainKey,
+        Body: mainWebp,
+        ContentType: 'image/webp',
+        CacheControl: 'public, max-age=31536000, immutable',
+      }),
+    );
 
-    await client.send(new PutObjectCommand({
-      Bucket: bucket,
-      Key: thumbKey,
-      Body: thumbWebp,
-      ContentType: 'image/webp',
-      CacheControl: 'public, max-age=31536000, immutable',
-    }));
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: thumbKey,
+        Body: thumbWebp,
+        ContentType: 'image/webp',
+        CacheControl: 'public, max-age=31536000, immutable',
+      }),
+    );
 
     return {
       url: getPublicUrl(mainKey),
@@ -194,12 +206,17 @@ export const backblazeStorage = {
     // Fetch the video from the URL
     const response = await fetch(videoUrl);
     if (!response.ok) {
-      throw new Error(`Failed to fetch video: ${response.status} ${response.statusText}`);
+      throw new Error(
+        `Failed to fetch video: ${response.status} ${response.statusText}`,
+      );
     }
 
     const buffer = Buffer.from(await response.arrayBuffer());
-    const contentType = options?.contentType || response.headers.get('content-type') || 'video/mp4';
-    
+    const contentType =
+      options?.contentType ||
+      response.headers.get('content-type') ||
+      'video/mp4';
+
     const client = getClient();
     const bucket = process.env.B2_BUCKET!;
     const key = buildKey(options?.keyPrefix || 'videos', contentType);
@@ -222,5 +239,3 @@ export const backblazeStorage = {
     };
   },
 };
-
-

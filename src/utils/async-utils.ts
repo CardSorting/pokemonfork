@@ -14,7 +14,9 @@ export interface RetryOptions {
   exponential?: boolean;
 }
 
-export interface RobustAsyncOptions extends Partial<TimeoutOptions>, Partial<RetryOptions> {
+export interface RobustAsyncOptions
+  extends Partial<TimeoutOptions>,
+    Partial<RetryOptions> {
   fallback?: () => Promise<any>;
   onAttempt?: (attempt: number) => void;
   onTimeout?: () => void;
@@ -25,16 +27,19 @@ export interface RobustAsyncOptions extends Partial<TimeoutOptions>, Partial<Ret
  * Add timeout to any promise
  */
 export function withTimeout<T>(
-  promise: Promise<T>, 
-  options: TimeoutOptions
+  promise: Promise<T>,
+  options: TimeoutOptions,
 ): Promise<T> {
-  const { timeoutMs, timeoutMessage = `Operation timed out after ${timeoutMs}ms` } = options;
-  
+  const {
+    timeoutMs,
+    timeoutMessage = `Operation timed out after ${timeoutMs}ms`,
+  } = options;
+
   return Promise.race([
     promise,
     new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error(timeoutMessage)), timeoutMs)
-    )
+      setTimeout(() => reject(new Error(timeoutMessage)), timeoutMs),
+    ),
   ]);
 }
 
@@ -43,19 +48,22 @@ export function withTimeout<T>(
  */
 export async function withRetry<T>(
   fn: () => Promise<T>,
-  options: RetryOptions & { onAttempt?: (attempt: number) => void; onError?: (error: Error, attempt: number) => void }
+  options: RetryOptions & {
+    onAttempt?: (attempt: number) => void;
+    onError?: (error: Error, attempt: number) => void;
+  },
 ): Promise<T> {
-  const { 
-    maxRetries, 
-    backoffMs = 1000, 
-    maxBackoffMs = 10000, 
+  const {
+    maxRetries,
+    backoffMs = 1000,
+    maxBackoffMs = 10000,
     exponential = true,
     onAttempt,
-    onError
+    onError,
   } = options;
 
   let lastError: Error;
-  
+
   for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
     try {
       onAttempt?.(attempt);
@@ -63,16 +71,16 @@ export async function withRetry<T>(
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
       onError?.(lastError, attempt);
-      
+
       if (attempt <= maxRetries) {
-        const delay = exponential 
+        const delay = exponential
           ? Math.min(backoffMs * Math.pow(2, attempt - 1), maxBackoffMs)
           : backoffMs;
         await sleep(delay);
       }
     }
   }
-  
+
   throw lastError!;
 }
 
@@ -81,7 +89,7 @@ export async function withRetry<T>(
  */
 export async function robustAsync<T>(
   fn: () => Promise<T>,
-  options: RobustAsyncOptions = {}
+  options: RobustAsyncOptions = {},
 ): Promise<T> {
   const {
     timeoutMs = 30000,
@@ -93,7 +101,7 @@ export async function robustAsync<T>(
     fallback,
     onAttempt,
     onTimeout,
-    onError
+    onError,
   } = options;
 
   try {
@@ -110,8 +118,8 @@ export async function robustAsync<T>(
             onTimeout?.();
           }
           onError?.(error, attempt);
-        }
-      }
+        },
+      },
     );
   } catch (error) {
     if (fallback) {
@@ -127,7 +135,7 @@ export async function robustAsync<T>(
  */
 export async function parallelRobust<T>(
   tasks: Array<() => Promise<T>>,
-  options: RobustAsyncOptions = {}
+  options: RobustAsyncOptions = {},
 ): Promise<T[]> {
   const promises = tasks.map(task => robustAsync(task, options));
   return Promise.all(promises);
@@ -138,20 +146,22 @@ export async function parallelRobust<T>(
  */
 export async function parallelSettled<T>(
   tasks: Array<() => Promise<T>>,
-  options: RobustAsyncOptions = {}
-): Promise<Array<{ status: 'fulfilled' | 'rejected'; value?: T; reason?: Error }>> {
-  const promises = tasks.map(async (task) => {
+  options: RobustAsyncOptions = {},
+): Promise<
+  Array<{ status: 'fulfilled' | 'rejected'; value?: T; reason?: Error }>
+> {
+  const promises = tasks.map(async task => {
     try {
       const value = await robustAsync(task, options);
       return { status: 'fulfilled' as const, value };
     } catch (error) {
-      return { 
-        status: 'rejected' as const, 
-        reason: error instanceof Error ? error : new Error(String(error))
+      return {
+        status: 'rejected' as const,
+        reason: error instanceof Error ? error : new Error(String(error)),
       };
     }
   });
-  
+
   return Promise.all(promises);
 }
 
@@ -167,33 +177,41 @@ export function sleep(ms: number): Promise<void> {
  */
 export async function raceToSuccess<T>(
   tasks: Array<() => Promise<T>>,
-  options: { 
+  options: {
     timeoutMs?: number;
     minSuccessful?: number;
-  } = {}
+  } = {},
 ): Promise<T[]> {
   const { timeoutMs = 60000, minSuccessful = 1 } = options;
-  
+
   return new Promise((resolve, reject) => {
     const results: T[] = [];
     const errors: Error[] = [];
     let completed = 0;
-    
+
     const timeout = setTimeout(() => {
-      reject(new Error(`Race timed out after ${timeoutMs}ms with ${results.length} successful results`));
+      reject(
+        new Error(
+          `Race timed out after ${timeoutMs}ms with ${results.length} successful results`,
+        ),
+      );
     }, timeoutMs);
-    
+
     const checkCompletion = () => {
       if (results.length >= minSuccessful) {
         clearTimeout(timeout);
         resolve(results);
       } else if (completed === tasks.length) {
         clearTimeout(timeout);
-        reject(new Error(`All tasks failed: ${errors.map(e => e.message).join(', ')}`));
+        reject(
+          new Error(
+            `All tasks failed: ${errors.map(e => e.message).join(', ')}`,
+          ),
+        );
       }
     };
-    
-    tasks.forEach(async (task, index) => {
+
+    tasks.forEach(async (task, _index) => {
       try {
         const result = await task();
         results.push(result);

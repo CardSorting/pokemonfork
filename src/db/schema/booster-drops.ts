@@ -1,4 +1,12 @@
-import { integer, jsonb, pgTable, serial, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
+import {
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  timestamp,
+  uniqueIndex,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 export const boosterDrops = pgTable(
   'booster_drops',
@@ -16,14 +24,12 @@ export const boosterDrops = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
-  (table) => ({
+  table => ({
     slugUnique: uniqueIndex('booster_drops_slug_unique').on(table.slug),
     // Optional composite uniqueness if desired in future migrations
     // packSlugAndSlugUnique: uniqueIndex('booster_drops_pack_slug_slug_unique').on(table.packSlug, table.slug),
-  })
+  }),
 );
 
 export type BoosterDrop = typeof boosterDrops.$inferSelect;
 export type NewBoosterDrop = typeof boosterDrops.$inferInsert;
-
-

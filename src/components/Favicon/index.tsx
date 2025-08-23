@@ -31,10 +31,7 @@ const Favicon: FC = () => {
         color={primaryColor}
       />
       <link rel="shortcut icon" href="/favicon/favicon.ico" />
-      <meta
-        name="msapplication-TileColor"
-        content={primaryColor}
-      />
+      <meta name="msapplication-TileColor" content={primaryColor} />
       <meta name="msapplication-config" content="/favicon/browserconfig.xml" />
       <meta name="theme-color" content={primaryColor} />
     </>

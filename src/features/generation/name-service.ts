@@ -28,7 +28,7 @@ export class PokemonNameGeneratorService {
     const defaultCacheDir = process.env.AWS_LAMBDA_FUNCTION_NAME
       ? '/tmp/.cache'
       : path.join(process.cwd(), '.cache');
-    
+
     this.cacheDirectory = options.cacheDirectory || defaultCacheDir;
     this.defaultOptions = {
       temperature: 0.8, // Higher temperature for more creative names
@@ -47,7 +47,10 @@ export class PokemonNameGeneratorService {
   /**
    * Generate a unique Pokemon name inspired by an original name
    */
-  async generateUniqueName(originalName: string, options?: Partial<NameGenerationOptions>): Promise<string> {
+  async generateUniqueName(
+    originalName: string,
+    options?: Partial<NameGenerationOptions>,
+  ): Promise<string> {
     const opts = { ...this.defaultOptions, ...options };
 
     // Check cache first
@@ -83,7 +86,7 @@ export class PokemonNameGeneratorService {
 
         // Extract the generated name (should be just the name)
         const generatedName = responseText.trim().replace(/['"]/g, '');
-        
+
         // Validate the generated name
         if (this.isValidPokemonName(generatedName)) {
           // Cache the result
@@ -93,22 +96,27 @@ export class PokemonNameGeneratorService {
             createdAt: new Date().toISOString(),
           };
           this.cache.set(originalName, cacheEntry);
-          
+
           // Save to disk
           await this.saveCacheToDisk();
-          
+
           return generatedName;
         } else {
           throw new Error(`Generated name "${generatedName}" is not valid`);
         }
       } catch (error) {
-        console.warn(`Name generation attempt ${attempt} failed for "${originalName}":`, error);
-        
+        console.warn(
+          `Name generation attempt ${attempt} failed for "${originalName}":`,
+          error,
+        );
+
         if (attempt === opts.maxRetries) {
           // Fallback: create a simple variant of the original name
           const fallbackName = this.generateFallbackName(originalName);
-          console.log(`Using fallback name "${fallbackName}" for "${originalName}"`);
-          
+          console.log(
+            `Using fallback name "${fallbackName}" for "${originalName}"`,
+          );
+
           const cacheEntry: GeneratedNameCache = {
             originalName,
             generatedName: fallbackName,
@@ -116,32 +124,42 @@ export class PokemonNameGeneratorService {
           };
           this.cache.set(originalName, cacheEntry);
           await this.saveCacheToDisk();
-          
+
           return fallbackName;
         }
       }
     }
 
-    throw new Error(`Failed to generate name for "${originalName}" after ${opts.maxRetries} attempts`);
+    throw new Error(
+      `Failed to generate name for "${originalName}" after ${opts.maxRetries} attempts`,
+    );
   }
 
   /**
    * Generate multiple unique names from a list of original names
    */
-  async generateUniqueNames(originalNames: string[], options?: Partial<NameGenerationOptions>): Promise<string[]> {
+  async generateUniqueNames(
+    originalNames: string[],
+    options?: Partial<NameGenerationOptions>,
+  ): Promise<string[]> {
     const results: string[] = [];
-    
+
     // Process in batches to avoid overwhelming the API
     const batchSize = 5;
     for (let i = 0; i < originalNames.length; i += batchSize) {
       const batch = originalNames.slice(i, i + batchSize);
-      const batchPromises = batch.map(name => this.generateUniqueName(name, options));
-      
+      const batchPromises = batch.map(name =>
+        this.generateUniqueName(name, options),
+      );
+
       try {
         const batchResults = await Promise.all(batchPromises);
         results.push(...batchResults);
       } catch (error) {
-        console.error(`Batch processing failed for names ${batch.join(', ')}:`, error);
+        console.error(
+          `Batch processing failed for names ${batch.join(', ')}:`,
+          error,
+        );
         // Add fallback names for failed batch
         const fallbacks = batch.map(name => this.generateFallbackName(name));
         results.push(...fallbacks);
@@ -170,15 +188,22 @@ export class PokemonNameGeneratorService {
   /**
    * Get cache statistics
    */
-  getCacheStats(): { totalEntries: number; oldestEntry?: string; newestEntry?: string } {
+  getCacheStats(): {
+    totalEntries: number;
+    oldestEntry?: string;
+    newestEntry?: string;
+  } {
     const entries = Array.from(this.cache.values());
-    
+
     if (entries.length === 0) {
       return { totalEntries: 0 };
     }
 
-    const sorted = entries.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-    
+    const sorted = entries.sort(
+      (a, b) =>
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+    );
+
     return {
       totalEntries: entries.length,
       oldestEntry: sorted[0]?.createdAt,
@@ -206,12 +231,13 @@ Generate one unique name inspired by "${originalName}":`;
     // Basic validation for Pokemon names
     return (
       // Starts with capital
-      (// No spaces
+      // No spaces
       typeof name === 'string' &&
       name.length >= 3 &&
       name.length <= 15 &&
       /^[a-zA-Z]+$/.test(name) && // Only letters
-      !name.includes(' ') && name.charAt(0) === name.charAt(0).toUpperCase())
+      !name.includes(' ') &&
+      name.charAt(0) === name.charAt(0).toUpperCase()
     );
   }
 
@@ -219,7 +245,7 @@ Generate one unique name inspired by "${originalName}":`;
     // Simple fallback: add a suffix or modify the original name slightly
     const suffixes = ['io', 'ara', 'on', 'eon', 'ite', 'us', 'ix', 'ox'];
     const randomSuffix = suffixes[Math.floor(Math.random() * suffixes.length)];
-    
+
     // Take first part of original name and add suffix
     const baseName = originalName.slice(0, Math.min(6, originalName.length));
     return baseName + randomSuffix;
@@ -227,16 +253,19 @@ Generate one unique name inspired by "${originalName}":`;
 
   private async loadCacheFromDisk(): Promise<void> {
     try {
-      const cachePath = path.join(this.cacheDirectory, 'pokemon-names-cache.json');
+      const cachePath = path.join(
+        this.cacheDirectory,
+        'pokemon-names-cache.json',
+      );
       const content = await fs.readFile(cachePath, 'utf8');
       const data = JSON.parse(content) as GeneratedNameCache[];
-      
+
       // Load into Map
       this.cache.clear();
       data.forEach(entry => {
         this.cache.set(entry.originalName, entry);
       });
-      
+
       console.log(`Loaded ${data.length} cached Pokemon names`);
     } catch (error) {
       // Cache file doesn't exist or is corrupted, start fresh
@@ -247,7 +276,10 @@ Generate one unique name inspired by "${originalName}":`;
   private async saveCacheToDisk(): Promise<void> {
     try {
       await fs.mkdir(this.cacheDirectory, { recursive: true });
-      const cachePath = path.join(this.cacheDirectory, 'pokemon-names-cache.json');
+      const cachePath = path.join(
+        this.cacheDirectory,
+        'pokemon-names-cache.json',
+      );
       const data = Array.from(this.cache.values());
       await fs.writeFile(cachePath, JSON.stringify(data, null, 2), 'utf8');
     } catch (error) {
@@ -273,7 +305,9 @@ export async function getPokemonNameGenerator(): Promise<PokemonNameGeneratorSer
 /**
  * Generate a unique Pokemon name inspired by the given original name
  */
-export async function generateUniquePokemonName(originalName: string): Promise<string> {
+export async function generateUniquePokemonName(
+  originalName: string,
+): Promise<string> {
   const generator = await getPokemonNameGenerator();
   return generator.generateUniqueName(originalName);
 }
@@ -281,7 +315,9 @@ export async function generateUniquePokemonName(originalName: string): Promise<s
 /**
  * Generate multiple unique Pokemon names
  */
-export async function generateUniquePokemonNames(originalNames: string[]): Promise<string[]> {
+export async function generateUniquePokemonNames(
+  originalNames: string[],
+): Promise<string[]> {
   const generator = await getPokemonNameGenerator();
   return generator.generateUniqueNames(originalNames);
 }

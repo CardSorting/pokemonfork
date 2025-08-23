@@ -1,20 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  IconButton, 
-  Badge, 
-  Tooltip,
-  Box,
-  styled 
-} from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Badge, Box, IconButton, Tooltip, styled } from '@mui/material';
 import {
   Notifications as NotificationsIcon,
-  NotificationsNone as NotificationsNoneIcon
+  NotificationsNone as NotificationsNoneIcon,
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Routes from '@routes';
 
-const NotificationIconButton = styled(IconButton)(({ theme }) => ({
+const NotificationIconButton = styled(IconButton)(() => ({
   color: 'inherit',
   '&:hover': {
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
@@ -34,10 +28,11 @@ interface NotificationBellProps {
   className?: string;
 }
 
-export const NotificationBell: React.FC<NotificationBellProps> = ({ className }) => {
+export const NotificationBell: React.FC<NotificationBellProps> = ({
+  className,
+}) => {
   const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [hasError, setHasError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
@@ -45,11 +40,10 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ className })
   // Fetch unread count
   const fetchUnreadCount = async (retryCount = 0) => {
     if (!user) return;
-    
+
     try {
-      setLoading(true);
-      setHasError(false);
-      
+      setIsLoading(true);
+
       const response = await fetch('/api/notifications/count', {
         method: 'GET',
         headers: {
@@ -57,28 +51,31 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ className })
         },
         credentials: 'include',
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         // Ensure we always get a valid number
         const count = data?.data?.unreadCount;
-        const safeCount = typeof count === 'number' && !isNaN(count) ? Math.max(0, Math.floor(count)) : 0;
+        const safeCount =
+          typeof count === 'number' && !isNaN(count)
+            ? Math.max(0, Math.floor(count))
+            : 0;
         setUnreadCount(safeCount);
-        setHasError(false);
       } else {
-        console.error('Failed to fetch notification count: HTTP', response.status);
-        setHasError(true);
+        console.error(
+          'Failed to fetch notification count: HTTP',
+          response.status,
+        );
       }
     } catch (error) {
       console.error('Failed to fetch notification count:', error);
-      setHasError(true);
-      
+
       // Retry once after a delay if it's the first attempt
       if (retryCount === 0) {
         setTimeout(() => fetchUnreadCount(1), 2000);
       }
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -110,8 +107,10 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ className })
         <span>
           <NotificationIconButton
             onClick={handleClick}
-            disabled={loading}
-            aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+            disabled={isLoading}
+            aria-label={`Notifications${
+              unreadCount > 0 ? ` (${unreadCount} unread)` : ''
+            }`}
           >
             <NotificationBadge
               badgeContent={unreadCount > 99 ? '99+' : unreadCount}

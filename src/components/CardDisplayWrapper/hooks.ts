@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 /**
  * Hook for managing card loading state across multiple cards
@@ -11,9 +11,12 @@ export const useCardLoadingState = () => {
     setCardsLoaded(prev => new Set(prev).add(cardId));
   }, []);
 
-  const isCardLoaded = useCallback((cardId: number) => {
-    return cardsLoaded.has(cardId);
-  }, [cardsLoaded]);
+  const isCardLoaded = useCallback(
+    (cardId: number) => {
+      return cardsLoaded.has(cardId);
+    },
+    [cardsLoaded],
+  );
 
   const resetLoadingState = useCallback(() => {
     setCardsLoaded(new Set());
@@ -23,7 +26,7 @@ export const useCardLoadingState = () => {
     cardsLoaded,
     handleCardLoad,
     isCardLoaded,
-    resetLoadingState
+    resetLoadingState,
   };
 };
 
@@ -31,7 +34,7 @@ export const useCardLoadingState = () => {
  * Hook for managing pagination state
  * Provides consistent pagination logic across different pages
  */
-export const usePagination = (itemsPerPage: number = 24) => {
+export const usePagination = (itemsPerPage = 24) => {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
 
@@ -42,9 +45,12 @@ export const usePagination = (itemsPerPage: number = 24) => {
     setPage(1);
   }, []);
 
-  const goToPage = useCallback((newPage: number) => {
-    setPage(Math.max(1, Math.min(newPage, totalPages)));
-  }, [totalPages]);
+  const goToPage = useCallback(
+    (newPage: number) => {
+      setPage(Math.max(1, Math.min(newPage, totalPages)));
+    },
+    [totalPages],
+  );
 
   return {
     page,
@@ -55,6 +61,6 @@ export const usePagination = (itemsPerPage: number = 24) => {
     offset,
     itemsPerPage,
     resetPage,
-    goToPage
+    goToPage,
   };
 };

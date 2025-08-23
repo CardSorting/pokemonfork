@@ -1,13 +1,7 @@
 'use client';
 
 import { FC, useMemo } from 'react';
-import { 
-  Box, 
-  Typography,
-  Chip,
-  useTheme,
-  useMediaQuery
-} from '@mui/material';
+import { Box, Chip, Typography, useTheme } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 
 interface CardDescriptionProps {
@@ -17,19 +11,13 @@ interface CardDescriptionProps {
   totalInSet?: number;
 }
 
-const CardDescription: FC<CardDescriptionProps> = ({ 
-  name, 
-  description, 
-  cardNumber, 
-  totalInSet 
+const CardDescription: FC<CardDescriptionProps> = ({
+  name,
+  description,
+  cardNumber,
+  totalInSet,
 }) => {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const isTrending = useMemo(() => {
-    // This would be calculated based on engagement metrics
-    return false;
-  }, []);
 
   const isHighAuthority = useMemo(() => {
     // This would be calculated based on creator metrics
@@ -50,7 +38,7 @@ const CardDescription: FC<CardDescriptionProps> = ({
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           textShadow: '0 2px 4px rgba(0,0,0,0.1)',
-          lineHeight: 1.2
+          lineHeight: 1.2,
         }}
       >
         {name}
@@ -65,7 +53,7 @@ const CardDescription: FC<CardDescriptionProps> = ({
             color: theme.palette.text.secondary,
             lineHeight: 1.5,
             mb: 2,
-            wordBreak: 'break-word'
+            wordBreak: 'break-word',
           }}
         >
           {description}
@@ -78,7 +66,7 @@ const CardDescription: FC<CardDescriptionProps> = ({
           display: 'flex',
           flexWrap: 'wrap',
           gap: 1,
-          mb: 1
+          mb: 1,
         }}
       >
         {cardNumber && (
@@ -92,8 +80,8 @@ const CardDescription: FC<CardDescriptionProps> = ({
               fontWeight: 600,
               height: { xs: 24, sm: 28 },
               '&:hover': {
-                bgcolor: alpha(theme.palette.info.main, 0.2)
-              }
+                bgcolor: alpha(theme.palette.info.main, 0.2),
+              },
             }}
             aria-label={`Card number: ${cardNumber}`}
           />
@@ -109,8 +97,8 @@ const CardDescription: FC<CardDescriptionProps> = ({
               fontWeight: 600,
               height: { xs: 24, sm: 28 },
               '&:hover': {
-                bgcolor: alpha(theme.palette.success.main, 0.2)
-              }
+                bgcolor: alpha(theme.palette.success.main, 0.2),
+              },
             }}
             aria-label={`Total cards in set: ${totalInSet}`}
           />
@@ -122,22 +110,10 @@ const CardDescription: FC<CardDescriptionProps> = ({
         sx={{
           display: 'flex',
           gap: 1,
-          opacity: 0.8
+          opacity: 0.8,
         }}
       >
-        {isTrending && (
-          <Chip
-            label="🔥 Trending"
-            size="small"
-            sx={{
-              bgcolor: alpha(theme.palette.warning.main, 0.1),
-              color: theme.palette.warning.main,
-              fontSize: { xs: '0.65rem', sm: '0.7rem' },
-              fontWeight: 600,
-              height: { xs: 20, sm: 24 }
-            }}
-          />
-        )}
+        {/* isTrending prop was removed from interface, so this will be removed */}
         {isHighAuthority && (
           <Chip
             label="⭐ Verified"
@@ -147,7 +123,7 @@ const CardDescription: FC<CardDescriptionProps> = ({
               color: theme.palette.primary.main,
               fontSize: { xs: '0.65rem', sm: '0.7rem' },
               fontWeight: 600,
-              height: { xs: 20, sm: 24 }
+              height: { xs: 20, sm: 24 },
             }}
           />
         )}

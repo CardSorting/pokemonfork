@@ -44,8 +44,8 @@ const CroppedVideo: FC<CroppedVideoProps> = ({
 
   return (
     <Wrapper {...props}>
-      <Video 
-        src={src} 
+      <Video
+        src={src}
         style={style}
         autoPlay
         loop

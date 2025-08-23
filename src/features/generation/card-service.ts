@@ -25,7 +25,7 @@ export type GeneratedCardData = {
     description: string;
     damageAmount: number | string;
     damageModifier: string | null;
-    energyCost: Array<{ amount: number; typeId: number }>
+    energyCost: Array<{ amount: number; typeId: number }>;
   } | null;
   hasMove2?: boolean;
   move2?: GeneratedCardData['move1'] | null;
@@ -104,7 +104,9 @@ Generate unique, accurate data for ${pokemonName}!
 `;
 }
 
-export async function generateSimpleCardData(pokemonName: string): Promise<GeneratedCardData> {
+export async function generateSimpleCardData(
+  pokemonName: string,
+): Promise<GeneratedCardData> {
   if (!pokemonName?.trim()) {
     throw new Error('Pokemon name is required');
   }
@@ -139,35 +141,38 @@ export async function generateSimpleCardData(pokemonName: string): Promise<Gener
   }
 
   // Check if AI returned template/example data instead of generating new content
-  const isTemplateResponse = (
-    cardData.dexEntry === "When several of these gather, their electricity can build and cause lightning storms." ||
-    cardData.dexEntry === "This creature n is known for its incredible strength and determination in battle." ||
+  const isTemplateResponse =
+    cardData.dexEntry ===
+      'When several of these gather, their electricity can build and cause lightning storms.' ||
+    cardData.dexEntry ===
+      'This creature n is known for its incredible strength and determination in battle.' ||
     cardData.dexStats === `Height: 1'04" Weight: 13.2 lbs` ||
     cardData.dexStats === `Height: 3'07" Weight: 64.0 lbs` ||
-    cardData.cardNumber === "001" ||
-    cardData.cardNumber === "042" ||
-    cardData.totalInSet === "150" ||
-    cardData.totalInSet === "180"
-  );
+    cardData.cardNumber === '001' ||
+    cardData.cardNumber === '042' ||
+    cardData.totalInSet === '150' ||
+    cardData.totalInSet === '180';
 
   if (isTemplateResponse) {
-    throw new Error(`AI returned template data instead of generating unique content for ${pokemonName}`);
+    throw new Error(
+      `AI returned template data instead of generating unique content for ${pokemonName}`,
+    );
   }
 
   // Check if AI tried to generate abilities despite restrictions
   if (cardData.hasAbility === true || cardData.ability !== null) {
-    console.warn(`AI attempted to generate abilities for ${pokemonName}, removing them`);
+    console.warn(
+      `AI attempted to generate abilities for ${pokemonName}, removing them`,
+    );
   }
 
   // Enforce booster requirements
   cardData.supertypeId = 1;
   cardData.rarityId = 8; // Character Rare
-  
+
   // Enforce no abilities - always disable abilities
   cardData.hasAbility = false;
   cardData.ability = null;
 
   return cardData;
 }
-
-

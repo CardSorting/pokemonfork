@@ -1,12 +1,27 @@
 import { Subtype } from '@cardEditor/cardOptions/subtype';
-import { CardStyles } from '@cardEditor/cardStyles';
-import {
-  characterRare,
-} from '../rarity';
+import { characterRare } from '../rarity';
 
-const defaultPokemonTypes: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 11];
-
-const allPokemonTypes: number[] = [...defaultPokemonTypes, 9, 10];
+// Pokemon types for card creation
+export const pokemonTypes = [
+  { id: 1, name: 'Normal' },
+  { id: 2, name: 'Fighting' },
+  { id: 3, name: 'Flying' },
+  { id: 4, name: 'Poison' },
+  { id: 5, name: 'Ground' },
+  { id: 6, name: 'Rock' },
+  { id: 7, name: 'Bug' },
+  { id: 8, name: 'Ghost' },
+  { id: 9, name: 'Steel' },
+  { id: 10, name: 'Fire' },
+  { id: 11, name: 'Water' },
+  { id: 12, name: 'Grass' },
+  { id: 13, name: 'Electric' },
+  { id: 14, name: 'Psychic' },
+  { id: 15, name: 'Ice' },
+  { id: 16, name: 'Dragon' },
+  { id: 17, name: 'Dark' },
+  { id: 18, name: 'Fairy' },
+];
 
 export const basic: Subtype = {
   id: 1,
@@ -19,8 +34,8 @@ export const basic: Subtype = {
     isVariationRequired: false,
   },
   relations: [
-    ...defaultPokemonTypes.map(t => ({
-      type: t,
+    ...pokemonTypes.map(t => ({
+      type: t.id,
       rarities: [characterRare.id],
     })),
     {
@@ -46,8 +61,8 @@ export const stage1: Subtype = {
     isVariationRequired: false,
   },
   relations: [
-    ...defaultPokemonTypes.map(t => ({
-      type: t,
+    ...pokemonTypes.map(t => ({
+      type: t.id,
       rarities: [characterRare.id],
     })),
     {
@@ -73,8 +88,8 @@ export const stage2: Subtype = {
     isVariationRequired: false,
   },
   relations: [
-    ...defaultPokemonTypes.map(t => ({
-      type: t,
+    ...pokemonTypes.map(t => ({
+      type: t.id,
       rarities: [characterRare.id],
     })),
     {
@@ -87,7 +102,6 @@ export const stage2: Subtype = {
     },
   ],
 };
-
 
 export const tool: Subtype = {
   id: 7,
@@ -109,9 +123,4 @@ export const tool: Subtype = {
   ],
 };
 
-export const subtypes: Subtype[] = [
-  basic,
-  stage1,
-  stage2,
-  tool,
-];
+export const subtypes: Subtype[] = [basic, stage1, stage2, tool];

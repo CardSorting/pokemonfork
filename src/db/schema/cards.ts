@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   integer,
   json,
   pgTable,
@@ -7,7 +8,6 @@ import {
   text,
   timestamp,
   varchar,
-  index,
 } from 'drizzle-orm/pg-core';
 
 export const cards = pgTable(
@@ -42,7 +42,7 @@ export const cards = pgTable(
     isPublic: boolean('is_public').default(false),
     userId: varchar('user_id', { length: 255 }),
   },
-  (table) => ({
+  table => ({
     // Speed up common filters and sorting; reduces scanned rows → fewer bytes sent
     idxIsPublicCreatedAt: index('cards_is_public_created_at_idx').on(
       table.isPublic,

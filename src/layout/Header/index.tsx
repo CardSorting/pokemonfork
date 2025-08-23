@@ -1,6 +1,6 @@
 'use client';
 
-import { Link, Typography, styled, useTheme } from '@mui/material';
+import { Typography, styled } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
 import { FC } from 'react';
@@ -16,7 +16,8 @@ const HeaderContainer = styled('header')(({ theme }) => ({
   minHeight: '64px',
   paddingLeft: theme.spacing(2),
   paddingRight: theme.spacing(2),
-  boxShadow: theme.custom?.apple?.shadows?.medium || '0 4px 16px rgba(0, 0, 0, 0.08)',
+  boxShadow:
+    theme.custom?.apple?.shadows?.medium || '0 4px 16px rgba(0, 0, 0, 0.08)',
   backdropFilter: 'blur(10px)',
   borderBottom: `1px solid ${theme.palette.primary.dark}20`,
   [theme.breakpoints.up('sm')]: {
@@ -31,7 +32,9 @@ const HeaderContainer = styled('header')(({ theme }) => ({
 const LogoLink = styled(NextLink)(({ theme }: { theme: any }) => ({
   color: 'white',
   textDecoration: 'none',
-  transition: `all 0.2s ${theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'}`,
+  transition: `all 0.2s ${
+    theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'
+  }`,
   '&:hover': {
     textDecoration: 'none',
     transform: 'scale(1.02)',
@@ -71,8 +74,6 @@ const MobileOnly = styled('div')(({ theme }) => ({
 }));
 
 const Header: FC = () => {
-  const theme = useTheme();
-
   return (
     <HeaderContainer>
       <LogoLink href={Routes.Home}>

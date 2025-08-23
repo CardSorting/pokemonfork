@@ -8,7 +8,12 @@ export type Job = {
   userId: string;
   baseUrl: string;
   priority?: number;
-  type?: 'full_job' | 'subtask_name' | 'subtask_card' | 'subtask_image' | 'custom_booster_pack';
+  type?:
+    | 'full_job'
+    | 'subtask_name'
+    | 'subtask_card'
+    | 'subtask_image'
+    | 'custom_booster_pack';
   metadata?: Record<string, any>;
   timestamp?: Date;
   retries?: number;
@@ -74,7 +79,9 @@ class PgBossQueue {
         retryDelay: 60,
       });
 
-      console.log(`[PgBossQueue] Job ${job.id} added with pg-boss ID: ${jobId}`);
+      console.log(
+        `[PgBossQueue] Job ${job.id} added with pg-boss ID: ${jobId}`,
+      );
       return true;
     } catch (error) {
       this.lastError = error instanceof Error ? error.message : 'Unknown error';
@@ -100,7 +107,7 @@ class PgBossQueue {
     }
   }
 
-  async waitForJob(timeoutMs: number = 30000): Promise<Job | null> {
+  async waitForJob(timeoutMs = 30000): Promise<Job | null> {
     try {
       await this.ensureConnected();
 
@@ -136,7 +143,7 @@ class PgBossQueue {
     }
   }
 
-  async failJob(jobId: string, errorMessage: string): Promise<boolean> {
+  async failJob(jobId: string, _errorMessage: string): Promise<boolean> {
     try {
       await this.ensureConnected();
 
@@ -149,10 +156,12 @@ class PgBossQueue {
     }
   }
 
-  async requeueJob(job: Job): Promise<boolean> {
+  async requeueJob(_job: Job): Promise<boolean> {
     // pg-boss handles retries automatically, so we don't need to manually requeue
     // This method is kept for interface compatibility
-    console.warn('[PgBossQueue] requeueJob called - pg-boss handles retries automatically');
+    console.warn(
+      '[PgBossQueue] requeueJob called - pg-boss handles retries automatically',
+    );
     return true;
   }
 
@@ -162,7 +171,7 @@ class PgBossQueue {
 
       // Get queue state from pg-boss
       const queueSize = await this.boss!.getQueueSize(this.queueName);
-      
+
       return {
         isHealthy: this.lastError === null,
         messageCount: queueSize,
@@ -173,12 +182,13 @@ class PgBossQueue {
           dead_letter_exchange: true,
           publisher_confirms: true,
           connection_pooling: true,
-        }
+        },
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
       this.lastError = errorMessage;
-      
+
       return {
         isHealthy: false,
         lastError: errorMessage,
@@ -187,7 +197,7 @@ class PgBossQueue {
           dead_letter_exchange: true,
           publisher_confirms: true,
           connection_pooling: true,
-        }
+        },
       };
     }
   }

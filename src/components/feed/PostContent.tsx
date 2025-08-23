@@ -1,11 +1,7 @@
 'use client';
 
 import { FC, useCallback } from 'react';
-import { 
-  Box, 
-  useTheme,
-  useMediaQuery
-} from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { CardData } from '@components/CardDisplayWrapper';
 import CardDisplay from './components/CardDisplay';
 import CardDescription from './components/CardDescription';
@@ -35,22 +31,17 @@ interface PostContentProps {
   onCardClick?: () => void;
   onLike?: () => void;
   onShare?: () => void;
-  onBookmark?: () => void;
   isLiked?: boolean;
-  isBookmarked?: boolean;
 }
 
-const PostContent: FC<PostContentProps> = ({ 
-  card, 
-  onCardClick, 
-  onLike, 
-  onShare, 
-  onBookmark,
+const PostContent: FC<PostContentProps> = ({
+  card,
+  onCardClick,
+  onLike,
+  onShare,
   isLiked = false,
-  isBookmarked = false
 }) => {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const handleCardClick = useCallback(() => {
     if (onCardClick) {
@@ -68,8 +59,8 @@ const PostContent: FC<PostContentProps> = ({
         transition: 'all 0.3s ease',
         '&:hover': {
           boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
-          transform: 'translateY(-2px)'
-        }
+          transform: 'translateY(-2px)',
+        },
       }}
     >
       {/* Card Display Section */}
@@ -85,14 +76,11 @@ const PostContent: FC<PostContentProps> = ({
       <Box
         sx={{
           p: { xs: 2, sm: 2.5, md: 3 },
-          background: theme.palette.background.paper
+          background: theme.palette.background.paper,
         }}
       >
         {/* Card Description */}
-        <CardDescription
-          name={card.name}
-          description={card.description}
-        />
+        <CardDescription name={card.name} description={card.description} />
 
         {/* Card Stats */}
         <CardStats

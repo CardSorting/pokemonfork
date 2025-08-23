@@ -1,21 +1,13 @@
 'use client';
 
 import { FC } from 'react';
-import { 
-  Box, 
-  Typography,
-  useTheme,
-  useMediaQuery
-} from '@mui/material';
+import { Box, Typography } from '@mui/material';
 
 interface EmptyStateProps {
   sortBy: string;
 }
 
 const EmptyState: FC<EmptyStateProps> = ({ sortBy }) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
   return (
     <Box
       sx={{
@@ -26,7 +18,7 @@ const EmptyState: FC<EmptyStateProps> = ({ sortBy }) => {
         border: '2px dashed',
         borderColor: 'grey.300',
         bgcolor: 'grey.50',
-        mx: { xs: 1, sm: 0 }
+        mx: { xs: 1, sm: 0 },
       }}
     >
       <Box
@@ -40,38 +32,41 @@ const EmptyState: FC<EmptyStateProps> = ({ sortBy }) => {
           justifyContent: 'center',
           mx: 'auto',
           mb: { xs: 2, sm: 3 },
-          opacity: 0.1
+          opacity: 0.1,
         }}
       >
-        <Typography sx={{ fontSize: { xs: '1.5rem', sm: '2rem' } }}>✨</Typography>
+        <Typography sx={{ fontSize: { xs: '1.5rem', sm: '2rem' } }}>
+          ✨
+        </Typography>
       </Box>
-      <Typography 
-        variant="h5" 
-        gutterBottom 
-        sx={{ 
+      <Typography
+        variant="h5"
+        gutterBottom
+        sx={{
           fontWeight: 700,
           mb: { xs: 0.5, sm: 1 },
           color: 'text.primary',
           fontSize: { xs: '1.25rem', sm: '1.5rem' },
-          lineHeight: { xs: 1.3, sm: 1.4 }
+          lineHeight: { xs: 1.3, sm: 1.4 },
         }}
       >
-        {sortBy === 'following' ? 'No content from followed creators' : 'No animated cards yet'}
+        {sortBy === 'following'
+          ? 'No content from followed creators'
+          : 'No animated cards yet'}
       </Typography>
-      <Typography 
-        variant="body1" 
+      <Typography
+        variant="body1"
         color="text.secondary"
-        sx={{ 
+        sx={{
           fontSize: { xs: '0.875rem', sm: '1.1rem' },
           maxWidth: { xs: 300, sm: 400 },
           mx: 'auto',
-          lineHeight: { xs: 1.5, sm: 1.6 }
+          lineHeight: { xs: 1.5, sm: 1.6 },
         }}
       >
-        {sortBy === 'following' 
+        {sortBy === 'following'
           ? 'Follow some creators to see their latest animated cards here!'
-          : 'Be the first to animate a card and see it featured in the community feed!'
-        }
+          : 'Be the first to animate a card and see it featured in the community feed!'}
       </Typography>
     </Box>
   );

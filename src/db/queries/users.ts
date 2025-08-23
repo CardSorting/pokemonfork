@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../index';
 import { type NewUser, type User, users } from '../schema';
-import { creditTransactions } from '../schema/credit-transactions';
 import { sql } from 'drizzle-orm';
 import { WELCOME_CREDITS } from '../../constants';
 
@@ -74,7 +73,7 @@ export const userQueries = {
   ): Promise<User | null> => {
     // Build update query dynamically based on provided fields
     const updateData: any = {};
-    
+
     if (updates.email !== undefined) {
       updateData.email = updates.email;
     }
@@ -96,7 +95,8 @@ export const userQueries = {
     // Always update the updated_at timestamp
     updateData.updated_at = sql`CURRENT_TIMESTAMP`;
 
-    const result = await db.update(users)
+    const result = await db
+      .update(users)
       .set(updateData)
       .where(eq(users.userId, userId))
       .returning({
@@ -107,7 +107,7 @@ export const userQueries = {
         credits: users.credits,
         createdAt: users.createdAt,
         updatedAt: users.updatedAt,
-        isActive: users.isActive
+        isActive: users.isActive,
       });
 
     const row = result[0];
@@ -163,11 +163,10 @@ export const userQueries = {
   // Create or update user with welcome credits for new users
   // @deprecated Use userService.ensureUserExists() for better error handling
   upsertWithWelcomeCredits: async (userData: NewUser): Promise<User> => {
-    
     // Ensure undefined values are converted to null for SQL
     const email = userData.email ?? null;
     const username = userData.username ?? null;
-    
+
     // Use atomic operation to handle user creation and welcome credits
     const result = await db.execute(sql`
       WITH user_upsert AS (
@@ -199,14 +198,16 @@ export const userQueries = {
 
     // Log if welcome credits were given
     if (row.was_inserted) {
-      console.log(`[userQueries.upsertWithWelcomeCredits] New user ${userData.userId} created with ${WELCOME_CREDITS} welcome credits`);
+      console.log(
+        `[userQueries.upsertWithWelcomeCredits] New user ${userData.userId} created with ${WELCOME_CREDITS} welcome credits`,
+      );
     }
 
     return {
       id: row.id,
       userId: row.user_id,
       email: row.email,
-      username: row.username, 
+      username: row.username,
       credits: row.credits,
       createdAt: row.created_at,
       updatedAt: row.updated_at,

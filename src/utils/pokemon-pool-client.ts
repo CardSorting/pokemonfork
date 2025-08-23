@@ -17,7 +17,7 @@ export async function getPokemonNames(): Promise<string[]> {
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
-    
+
     const data: PokemonPoolResponse = await response.json();
     return data.names || [];
   } catch (error) {
@@ -36,7 +36,7 @@ export async function getRandomPokemonName(): Promise<string> {
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
-    
+
     const data: PokemonPoolResponse = await response.json();
     return data.name || 'Pikachu';
   } catch (error) {

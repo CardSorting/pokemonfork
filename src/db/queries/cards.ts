@@ -60,7 +60,10 @@ export const cardQueries = {
     const queryWithWhere =
       conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
 
-    const safeLimit = Math.max(1, Math.min(50, Math.floor(filters?.limit ?? 50)));
+    const safeLimit = Math.max(
+      1,
+      Math.min(50, Math.floor(filters?.limit ?? 50)),
+    );
     const safeOffset = Math.max(0, Math.floor(filters?.offset ?? 0));
     return queryWithWhere
       .orderBy(desc(cards.createdAt))
@@ -74,27 +77,29 @@ export const cardQueries = {
     userId?: string;
     limit?: number;
     offset?: number;
-  }): Promise<Array<{
-    id: number;
-    name: string;
-    type: string;
-    subtype: string | null;
-    supertype: string;
-    rarity: string | null;
-    hitpoints: number | null;
-    isPublic: boolean | null;
-    createdAt: Date | null;
-    primaryImage: string | null;
-    primaryThumb: string | null;
-    cardEditorState: any;
-    imageData: any;
-    illustrator: string | null;
-    description: string | null;
-    dexStats: string | null;
-    dexEntry: string | null;
-    ability: any;
-    moves: any;
-  }>> => {
+  }): Promise<
+    Array<{
+      id: number;
+      name: string;
+      type: string;
+      subtype: string | null;
+      supertype: string;
+      rarity: string | null;
+      hitpoints: number | null;
+      isPublic: boolean | null;
+      createdAt: Date | null;
+      primaryImage: string | null;
+      primaryThumb: string | null;
+      cardEditorState: any;
+      imageData: any;
+      illustrator: string | null;
+      description: string | null;
+      dexStats: string | null;
+      dexEntry: string | null;
+      ability: any;
+      moves: any;
+    }>
+  > => {
     const conditions: any[] = [];
     if (filters?.isPublic !== undefined) {
       conditions.push(eq(cards.isPublic, filters.isPublic));
@@ -132,7 +137,10 @@ export const cardQueries = {
     const queryWithWhere =
       conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
 
-    const safeLimit = Math.max(1, Math.min(50, Math.floor(filters?.limit ?? 50)));
+    const safeLimit = Math.max(
+      1,
+      Math.min(50, Math.floor(filters?.limit ?? 50)),
+    );
     const safeOffset = Math.max(0, Math.floor(filters?.offset ?? 0));
     return queryWithWhere
       .orderBy(desc(cards.createdAt))
@@ -142,7 +150,11 @@ export const cardQueries = {
 
   // Get a card by ID
   getById: async (id: number): Promise<Card | null> => {
-    const result = await db.select().from(cards).where(eq(cards.id, id)).limit(1);
+    const result = await db
+      .select()
+      .from(cards)
+      .where(eq(cards.id, id))
+      .limit(1);
     return result[0] || null;
   },
 
@@ -155,12 +167,12 @@ export const cardQueries = {
   ): Promise<Card[]> => {
     const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
     const safeOffset = Math.max(0, Math.floor(offset));
-    
+
     const conditions = [like(cards.name, `%${searchTerm}%`)];
     if (publicOnly) {
       conditions.push(eq(cards.isPublic, true));
     }
-    
+
     return db
       .select()
       .from(cards)
@@ -176,26 +188,28 @@ export const cardQueries = {
     publicOnly = true,
     limit = 50,
     offset = 0,
-  ): Promise<Array<{
-    id: number;
-    name: string;
-    type: string;
-    subtype: string | null;
-    supertype: string;
-    rarity: string | null;
-    hitpoints: number | null;
-    isPublic: boolean | null;
-    createdAt: Date | null;
-    primaryImage: string | null;
-    cardEditorState: any;
-    imageData: any;
-    illustrator: string | null;
-    description: string | null;
-    dexStats: string | null;
-    dexEntry: string | null;
-    ability: any;
-    moves: any;
-  }>> => {
+  ): Promise<
+    Array<{
+      id: number;
+      name: string;
+      type: string;
+      subtype: string | null;
+      supertype: string;
+      rarity: string | null;
+      hitpoints: number | null;
+      isPublic: boolean | null;
+      createdAt: Date | null;
+      primaryImage: string | null;
+      cardEditorState: any;
+      imageData: any;
+      illustrator: string | null;
+      description: string | null;
+      dexStats: string | null;
+      dexEntry: string | null;
+      ability: any;
+      moves: any;
+    }>
+  > => {
     const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
     const safeOffset = Math.max(0, Math.floor(offset));
     return db
@@ -222,9 +236,9 @@ export const cardQueries = {
       })
       .from(cards)
       .where(
-        publicOnly 
+        publicOnly
           ? and(like(cards.name, `%${searchTerm}%`), eq(cards.isPublic, true))
-          : like(cards.name, `%${searchTerm}%`)
+          : like(cards.name, `%${searchTerm}%`),
       )
       .orderBy(desc(cards.createdAt))
       .limit(safeLimit)

@@ -1,20 +1,16 @@
 'use client';
 
 import { FC } from 'react';
-import { 
-  Box, 
-  Typography, 
-  Stack,
+import {
   Avatar,
-  IconButton,
+  Box,
   Chip,
+  IconButton,
+  Stack,
   Tooltip,
-  useTheme,
-  useMediaQuery
+  Typography,
 } from '@mui/material';
-import { 
-  MoreVert as MoreVertIcon
-} from '@mui/icons-material';
+import { MoreVert as MoreVertIcon } from '@mui/icons-material';
 
 interface PostHeaderProps {
   username: string;
@@ -24,35 +20,28 @@ interface PostHeaderProps {
   isFollowing: boolean;
   isFollowLoading: boolean;
   onFollow: () => void;
-  animatedAt?: string;
   createdAt: string;
-  hasAnimation: boolean;
-  engagementVelocity?: number;
   creatorAuthority?: number;
 }
 
 const PostHeader: FC<PostHeaderProps> = ({
   username,
   userAvatar,
-  userId,
+  createdAt,
+  creatorAuthority,
   currentUserId,
+  userId,
   isFollowing,
   isFollowLoading,
   onFollow,
-  animatedAt,
-  createdAt,
-  hasAnimation,
-  engagementVelocity,
-  creatorAuthority
 }) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
   const timeAgo = (date: string) => {
     const now = new Date();
     const cardDate = new Date(date);
-    const diffInHours = Math.floor((now.getTime() - cardDate.getTime()) / (1000 * 60 * 60));
-    
+    const diffInHours = Math.floor(
+      (now.getTime() - cardDate.getTime()) / (1000 * 60 * 60),
+    );
+
     if (diffInHours < 1) return 'Just now';
     if (diffInHours < 24) return `${diffInHours}h ago`;
     const diffInDays = Math.floor(diffInHours / 24);
@@ -64,72 +53,76 @@ const PostHeader: FC<PostHeaderProps> = ({
   const canFollow = currentUserId && userId && currentUserId !== userId;
 
   return (
-    <Box sx={{ 
-      px: { xs: 2, sm: 3 }, 
-      py: { xs: 2, sm: 2.5 }, 
-      borderBottom: '1px solid', 
-      borderColor: 'grey.100' 
-    }}>
+    <Box
+      sx={{
+        px: { xs: 2, sm: 3 },
+        py: { xs: 2, sm: 2.5 },
+        borderBottom: '1px solid',
+        borderColor: 'grey.100',
+      }}
+    >
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Stack direction="row" alignItems="center" spacing={{ xs: 2, sm: 2.5 }}>
-          <Avatar 
-            sx={{ 
-              width: { xs: 40, sm: 44 }, 
+          <Avatar
+            sx={{
+              width: { xs: 40, sm: 44 },
               height: { xs: 40, sm: 44 },
               border: '2px solid',
               borderColor: 'grey.200',
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              flexShrink: 0
+              flexShrink: 0,
             }}
             src={userAvatar}
           >
-            <Typography sx={{ 
-              fontWeight: 600, 
-              fontSize: { xs: '1rem', sm: '1.1rem' } 
-            }}>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                fontSize: { xs: '1rem', sm: '1.1rem' },
+              }}
+            >
               {(username || 'U')[0].toUpperCase()}
             </Typography>
           </Avatar>
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack 
-              direction={{ xs: 'column', sm: 'row' }} 
-              alignItems={{ xs: 'flex-start', sm: 'center' }} 
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              alignItems={{ xs: 'flex-start', sm: 'center' }}
               spacing={{ xs: 0.5, sm: 1.5 }}
               sx={{ mb: { xs: 0.5, sm: 0.25 } }}
             >
-              <Stack 
-                direction="row" 
-                alignItems="center" 
+              <Stack
+                direction="row"
+                alignItems="center"
                 spacing={{ xs: 1, sm: 1.5 }}
                 sx={{ flexWrap: 'wrap' }}
               >
-                <Typography 
-                  variant="body2" 
-                  sx={{ 
+                <Typography
+                  variant="body2"
+                  sx={{
                     fontWeight: 600,
                     fontSize: { xs: '0.875rem', sm: '0.95rem' },
                     color: 'text.primary',
-                    lineHeight: 1.2
+                    lineHeight: 1.2,
                   }}
                 >
                   {username || 'Anonymous'}
                 </Typography>
                 {creatorAuthority && creatorAuthority > 10 && (
                   <Tooltip title="High Authority Creator">
-                    <Chip 
-                      label="⭐" 
-                      size="small" 
-                      sx={{ 
-                        bgcolor: 'warning.main', 
+                    <Chip
+                      label="⭐"
+                      size="small"
+                      sx={{
+                        bgcolor: 'warning.main',
                         color: 'white',
                         fontSize: { xs: '0.6rem', sm: '0.7rem' },
-                        height: { xs: 20, sm: 24 }
-                      }} 
+                        height: { xs: 20, sm: 24 },
+                      }}
                     />
                   </Tooltip>
                 )}
                 {canFollow && (
-                  <Box 
+                  <Box
                     component="button"
                     onClick={onFollow}
                     disabled={isFollowLoading}
@@ -147,9 +140,9 @@ const PostHeader: FC<PostHeaderProps> = ({
                       opacity: isFollowLoading ? 0.6 : 1,
                       minHeight: { xs: 28, sm: 32 }, // Better touch target
                       '&:hover': {
-                        bgcolor: isFollowing ? 'grey.100' : 'primary.dark'
+                        bgcolor: isFollowing ? 'grey.100' : 'primary.dark',
                       },
-                      transition: 'all 0.2s ease'
+                      transition: 'all 0.2s ease',
                     }}
                   >
                     {isFollowing ? 'Following' : 'Follow'}
@@ -157,69 +150,51 @@ const PostHeader: FC<PostHeaderProps> = ({
                 )}
               </Stack>
             </Stack>
-            <Stack 
-              direction="row" 
-              alignItems="center" 
-              spacing={{ xs: 0.5, sm: 1 }} 
-              sx={{ 
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={{ xs: 0.5, sm: 1 }}
+              sx={{
                 flexWrap: 'wrap',
-                gap: { xs: 0.25, sm: 0.5 }
+                gap: { xs: 0.25, sm: 0.5 },
               }}
             >
-              <Typography 
-                variant="caption" 
+              <Typography
+                variant="caption"
                 color="text.secondary"
-                sx={{ 
+                sx={{
                   fontSize: { xs: '0.75rem', sm: '0.8rem' },
-                  lineHeight: 1.2
+                  lineHeight: 1.2,
                 }}
               >
-                {timeAgo(animatedAt || createdAt)}
+                {timeAgo(createdAt)}
               </Typography>
-              {hasAnimation && (
+              {creatorAuthority && creatorAuthority > 10 && (
                 <>
-                  <Box sx={{ 
-                    width: { xs: 1.5, sm: 2 }, 
-                    height: { xs: 1.5, sm: 2 }, 
-                    borderRadius: '50%', 
-                    bgcolor: 'grey.400' 
-                  }} />
-                  <Typography 
-                    variant="caption" 
-                    sx={{ 
-                      color: 'primary.main',
+                  <Box
+                    sx={{
+                      width: { xs: 1.5, sm: 2 },
+                      height: { xs: 1.5, sm: 2 },
+                      borderRadius: '50%',
+                      bgcolor: 'warning.main',
+                    }}
+                  />
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: 'white',
                       fontWeight: 500,
-                      fontSize: { xs: '0.7rem', sm: '0.75rem' }
+                      fontSize: { xs: '0.7rem', sm: '0.75rem' },
                     }}
                   >
-                    Animated
-                  </Typography>
-                </>
-              )}
-              {engagementVelocity && engagementVelocity > 2 && (
-                <>
-                  <Box sx={{ 
-                    width: { xs: 1.5, sm: 2 }, 
-                    height: { xs: 1.5, sm: 2 }, 
-                    borderRadius: '50%', 
-                    bgcolor: 'grey.400' 
-                  }} />
-                  <Typography 
-                    variant="caption" 
-                    sx={{ 
-                      color: 'success.main',
-                      fontWeight: 500,
-                      fontSize: { xs: '0.7rem', sm: '0.75rem' }
-                    }}
-                  >
-                    Trending
+                    High Authority
                   </Typography>
                 </>
               )}
             </Stack>
           </Box>
         </Stack>
-        <IconButton 
+        <IconButton
           size="small"
           sx={{
             color: 'grey.500',
@@ -228,8 +203,8 @@ const PostHeader: FC<PostHeaderProps> = ({
             minHeight: { xs: 40, sm: 44 },
             '&:hover': {
               bgcolor: 'grey.100',
-              color: 'grey.700'
-            }
+              color: 'grey.700',
+            },
           }}
         >
           <MoreVertIcon fontSize="small" />

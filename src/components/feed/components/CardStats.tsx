@@ -1,12 +1,7 @@
 'use client';
 
 import { FC, useMemo } from 'react';
-import { 
-  Box, 
-  Chip,
-  useTheme,
-  useMediaQuery
-} from '@mui/material';
+import { Box, Chip, useTheme } from '@mui/material';
 
 interface CardStatsProps {
   type: string;
@@ -16,7 +11,6 @@ interface CardStatsProps {
 
 const CardStats: FC<CardStatsProps> = ({ type, rarity, hitpoints }) => {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const typeColor = useMemo(() => {
     const typeColors: Record<string, string> = {
@@ -30,27 +24,36 @@ const CardStats: FC<CardStatsProps> = ({ type, rarity, hitpoints }) => {
       metal: '#a29bfe',
       fairy: '#fd79a8',
       dragon: '#e17055',
-      normal: '#b2bec3'
+      normal: '#b2bec3',
     };
     return typeColors[type?.toLowerCase()] || theme.palette.primary.main;
   }, [type, theme.palette.primary.main]);
 
   const rarityColor = useMemo(() => {
     switch (rarity?.toLowerCase()) {
-      case 'legendary': return theme.palette.warning.main;
-      case 'rare': return theme.palette.info.main;
-      case 'uncommon': return theme.palette.success.main;
-      default: return theme.palette.grey[500];
+      case 'legendary':
+        return theme.palette.warning.main;
+      case 'rare':
+        return theme.palette.info.main;
+      case 'uncommon':
+        return theme.palette.success.main;
+      default:
+        return theme.palette.grey[500];
     }
   }, [rarity, theme.palette]);
 
   return (
-    <Box sx={{ 
-      display: 'grid',
-      gridTemplateColumns: { xs: 'repeat(auto-fit, minmax(80px, 1fr))', sm: 'repeat(auto-fit, minmax(100px, 1fr))' },
-      gap: { xs: 1, sm: 1.5 },
-      mb: { xs: 2, sm: 2.5 }
-    }}>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'repeat(auto-fit, minmax(80px, 1fr))',
+          sm: 'repeat(auto-fit, minmax(100px, 1fr))',
+        },
+        gap: { xs: 1, sm: 1.5 },
+        mb: { xs: 2, sm: 2.5 },
+      }}
+    >
       <Chip
         label={type}
         size="small"
@@ -62,9 +65,9 @@ const CardStats: FC<CardStatsProps> = ({ type, rarity, hitpoints }) => {
           height: { xs: 28, sm: 32 },
           '&:hover': {
             transform: 'translateY(-1px)',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
           },
-          transition: 'all 0.2s ease'
+          transition: 'all 0.2s ease',
         }}
         aria-label={`Card type: ${type}`}
       />
@@ -80,9 +83,9 @@ const CardStats: FC<CardStatsProps> = ({ type, rarity, hitpoints }) => {
             height: { xs: 28, sm: 32 },
             '&:hover': {
               transform: 'translateY(-1px)',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             },
-            transition: 'all 0.2s ease'
+            transition: 'all 0.2s ease',
           }}
           aria-label={`Card rarity: ${rarity}`}
         />
@@ -99,9 +102,9 @@ const CardStats: FC<CardStatsProps> = ({ type, rarity, hitpoints }) => {
             height: { xs: 28, sm: 32 },
             '&:hover': {
               transform: 'translateY(-1px)',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             },
-            transition: 'all 0.2s ease'
+            transition: 'all 0.2s ease',
           }}
           aria-label={`Hit points: ${hitpoints}`}
         />

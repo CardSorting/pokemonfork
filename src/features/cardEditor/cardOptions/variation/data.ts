@@ -1,7 +1,6 @@
 import { Variation } from '@cardEditor/cardOptions/variation';
 import { basic, stage1, stage2 } from '../subtype';
 
-
 export const light: Variation = {
   id: 3,
   slug: 'light',

@@ -17,7 +17,7 @@ export const EnergyCard = styled(Card)`
   border-radius: 12px;
   transition: all 0.2s ease-in-out;
   user-select: none;
-  
+
   &:hover {
     cursor: pointer;
   }

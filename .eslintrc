@@ -7,12 +7,12 @@
     "node": true
   },
   "extends": [
-    "airbnb-typescript",
-    "plugin:react/recommended",
+    "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
+    "plugin:react/recommended",
+    "plugin:react-hooks/recommended",
     "plugin:prettier/recommended",
-    "prettier",
-    "plugin:@next/next/recommended"
+    "prettier"
   ],
   "parserOptions": {
     "project": [

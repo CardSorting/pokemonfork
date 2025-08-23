@@ -23,14 +23,24 @@ import PrevolveImg from '../fields/PrevolveImg';
 import PrevolveName from '../fields/PrevolveName';
 import SvgHelpers from '../fields/SvgHelpers';
 import TypeImg from '../fields/TypeImg';
-import { CardContainer, CardContent, HolographicShine, ShadowboxBackground, ShadowboxFrame, TransparentGlass } from './styles';
+import {
+  CardContainer,
+  CardContent,
+  HolographicShine,
+  ShadowboxBackground,
+  ShadowboxFrame,
+  TransparentGlass,
+} from './styles';
 
 type CardDisplayProps = {
   showFrame?: boolean;
   disableParallax?: boolean;
 };
 
-const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true, disableParallax = true }) => {
+const CardDisplay: FC<CardDisplayProps> = ({
+  showFrame = true,
+  disableParallax = true,
+}) => {
   const [cardElement, setCardElement] = useState<HTMLDivElement | null>(null);
   const [squareRef, { width }] = useElementSize();
   const debouncedWidth = useDebounce<number>(width, 250);
@@ -49,8 +59,10 @@ const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true, disableParallax =
       const smoothing = 0.12; // lerp factor per frame
       const tx = targetTiltRef.current.x;
       const ty = targetTiltRef.current.y;
-      const cx = currentTiltRef.current.x + (tx - currentTiltRef.current.x) * smoothing;
-      const cy = currentTiltRef.current.y + (ty - currentTiltRef.current.y) * smoothing;
+      const cx =
+        currentTiltRef.current.x + (tx - currentTiltRef.current.x) * smoothing;
+      const cy =
+        currentTiltRef.current.y + (ty - currentTiltRef.current.y) * smoothing;
       currentTiltRef.current = { x: cx, y: cy };
 
       // Update React state only if significant change to reduce re-renders
@@ -60,7 +72,12 @@ const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true, disableParallax =
 
       // Stop loop when near target and not hovering
       const nearTarget = Math.abs(tx - cx) < 0.2 && Math.abs(ty - cy) < 0.2;
-      if (!isHovering && nearTarget && Math.abs(cx) < 0.2 && Math.abs(cy) < 0.2) {
+      if (
+        !isHovering &&
+        nearTarget &&
+        Math.abs(cx) < 0.2 &&
+        Math.abs(cy) < 0.2
+      ) {
         rafRef.current = null;
         return;
       }
@@ -102,7 +119,8 @@ const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true, disableParallax =
       const ny = Math.abs(normalizedY) < deadzone ? 0 : normalizedY;
 
       // Clamp & soften with mild easing
-      const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+      const clamp = (v: number, min: number, max: number) =>
+        Math.min(max, Math.max(min, v));
       const easedX = Math.sign(nx) * Math.pow(Math.abs(nx), 0.6);
       const easedY = Math.sign(ny) * Math.pow(Math.abs(ny), 0.6);
       const maxRotation = 14; // degrees
@@ -127,9 +145,12 @@ const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true, disableParallax =
   }, [startAnimationLoop]);
 
   // Ensure RAF is cleaned up on unmount
-  useEffect(() => () => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    },
+    [],
+  );
 
   const combinedRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -157,10 +178,20 @@ const CardDisplay: FC<CardDisplayProps> = ({ showFrame = true, disableParallax =
       {/* Optional frame/box layers */}
       {showFrame && <ShadowboxBackground $isHovering={isHovering} />}
       {showFrame && (
-        <ShadowboxFrame $tiltX={tilt.x} $tiltY={tilt.y} $isHovering={isHovering} $disableParallax={disableParallax} />
+        <ShadowboxFrame
+          $tiltX={tilt.x}
+          $tiltY={tilt.y}
+          $isHovering={isHovering}
+          $disableParallax={disableParallax}
+        />
       )}
       {showFrame && (
-        <TransparentGlass $tiltX={tilt.x} $tiltY={tilt.y} $isHovering={isHovering} $disableParallax={disableParallax} />
+        <TransparentGlass
+          $tiltX={tilt.x}
+          $tiltY={tilt.y}
+          $isHovering={isHovering}
+          $disableParallax={disableParallax}
+        />
       )}
 
       {/* Holographic shine for rare cards */}

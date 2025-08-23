@@ -29,12 +29,7 @@
     "seed:drops:wipe": "tsx scripts/wipe-all-drops.ts",
     "test:unique-names": "tsx scripts/test-unique-names.ts"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
+
   "browserslist": {
     "production": [
       ">0.2%",

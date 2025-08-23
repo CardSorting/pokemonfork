@@ -1,23 +1,23 @@
 'use client';
 
 import { FC } from 'react';
-import { 
-  Box, 
-  Typography, 
-  Stack,
-  ToggleButtonGroup,
-  ToggleButton,
+import {
+  Box,
   Chip,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
+  Typography,
+  useMediaQuery,
   useTheme,
-  useMediaQuery
 } from '@mui/material';
-import { 
+import {
+  Analytics as AnalyticsIcon,
   AutoAwesome as AutoAwesomeIcon,
+  People as PeopleIcon,
   Schedule as ScheduleIcon,
   TrendingUp as TrendingUpIcon,
-  People as PeopleIcon,
-  Analytics as AnalyticsIcon
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 
@@ -40,20 +40,19 @@ const FeedHeader: FC<FeedHeaderProps> = ({
   animatedCount,
   creatorsCount,
   totalLikes,
-  cacheHitRate
+  cacheHitRate,
 }) => {
   const { data: session } = useSession();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const isTablet = useMediaQuery(theme.breakpoints.down('md'));
 
   return (
     <Box sx={{ mb: { xs: 2, sm: 3, md: 4 } }}>
       {/* Feed Title */}
-      <Stack 
-        direction={{ xs: 'column', sm: 'row' }} 
-        alignItems={{ xs: 'flex-start', sm: 'center' }} 
-        spacing={{ xs: 1.5, sm: 2 }} 
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        spacing={{ xs: 1.5, sm: 2 }}
         sx={{ mb: { xs: 2, sm: 3 } }}
       >
         <Box
@@ -66,33 +65,35 @@ const FeedHeader: FC<FeedHeaderProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             boxShadow: '0 8px 32px rgba(102, 126, 234, 0.3)',
-            flexShrink: 0
+            flexShrink: 0,
           }}
         >
-          <Typography sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>✨</Typography>
+          <Typography sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+            ✨
+          </Typography>
         </Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography 
-            variant="h4" 
+          <Typography
+            variant="h4"
             component="h1"
-            sx={{ 
+            sx={{
               fontWeight: 800,
               fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2.125rem' },
               letterSpacing: '-0.02em',
               mb: { xs: 0.25, sm: 0.5 },
-              lineHeight: { xs: 1.2, sm: 1.3 }
+              lineHeight: { xs: 1.2, sm: 1.3 },
             }}
           >
             Social Feed
           </Typography>
-          <Typography 
-            variant="body1" 
+          <Typography
+            variant="body1"
             color="text.secondary"
-            sx={{ 
+            sx={{
               fontSize: { xs: '0.875rem', sm: '1rem' },
               fontWeight: 400,
               opacity: 0.8,
-              lineHeight: 1.4
+              lineHeight: 1.4,
             }}
           >
             Latest animated cards from the community
@@ -126,39 +127,47 @@ const FeedHeader: FC<FeedHeaderProps> = ({
                 borderColor: 'primary.main',
                 '&:hover': {
                   bgcolor: 'primary.dark',
-                }
+                },
               },
               '&:hover': {
                 bgcolor: 'grey.100',
-              }
-            }
+              },
+            },
           }}
         >
           <ToggleButton value="ranked" aria-label="ranked">
-            <AutoAwesomeIcon sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }} />
+            <AutoAwesomeIcon
+              sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }}
+            />
             {!isMobile && 'For You'}
             {isMobile && 'For You'}
           </ToggleButton>
           <ToggleButton value="latest" aria-label="latest">
-            <ScheduleIcon sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }} />
+            <ScheduleIcon
+              sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }}
+            />
             {!isMobile && 'Latest'}
             {isMobile && 'Latest'}
           </ToggleButton>
           <ToggleButton value="trending" aria-label="trending">
-            <TrendingUpIcon sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }} />
+            <TrendingUpIcon
+              sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }}
+            />
             {!isMobile && 'Trending'}
             {isMobile && 'Trending'}
           </ToggleButton>
           {session?.user && (
             <ToggleButton value="following" aria-label="following">
-              <PeopleIcon sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }} />
+              <PeopleIcon
+                sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }}
+              />
               {!isMobile && 'Following'}
               {isMobile && 'Following'}
             </ToggleButton>
           )}
         </ToggleButtonGroup>
       </Box>
-      
+
       {/* Stats Bar */}
       <Box
         sx={{
@@ -167,90 +176,94 @@ const FeedHeader: FC<FeedHeaderProps> = ({
           bgcolor: 'grey.50',
           border: '1px solid',
           borderColor: 'grey.200',
-          mb: { xs: 3, sm: 4 }
+          mb: { xs: 3, sm: 4 },
         }}
       >
-        <Stack 
-          direction={{ xs: 'column', sm: 'row' }} 
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
           spacing={{ xs: 2, sm: 3 }}
           alignItems={{ xs: 'stretch', sm: 'center' }}
           justifyContent="space-between"
         >
-          <Stack 
-            direction={{ xs: 'column', sm: 'row' }} 
-            alignItems={{ xs: 'flex-start', sm: 'center' }} 
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            alignItems={{ xs: 'flex-start', sm: 'center' }}
             spacing={{ xs: 1, sm: 2 }}
           >
-            <Typography 
-              variant="body2" 
+            <Typography
+              variant="body2"
               color="text.secondary"
-              sx={{ 
+              sx={{
                 fontWeight: 500,
-                fontSize: { xs: '0.875rem', sm: '1rem' }
+                fontSize: { xs: '0.875rem', sm: '1rem' },
               }}
             >
-              {cardsCount > 0 ? `${cardsCount} animated cards` : 'Loading feed...'}
+              {cardsCount > 0
+                ? `${cardsCount} animated cards`
+                : 'Loading feed...'}
             </Typography>
-            
-            <Stack 
-              direction="row" 
+
+            <Stack
+              direction="row"
               spacing={1}
-              sx={{ 
+              sx={{
                 flexWrap: 'wrap',
-                gap: { xs: 0.5, sm: 1 }
+                gap: { xs: 0.5, sm: 1 },
               }}
             >
               {sortBy === 'ranked' && (
-                <Chip 
-                  label="AI Ranked" 
-                  size="small" 
-                  color="primary" 
+                <Chip
+                  label="AI Ranked"
+                  size="small"
+                  color="primary"
                   variant="outlined"
                   icon={<AutoAwesomeIcon />}
-                  sx={{ 
+                  sx={{
                     fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                    height: { xs: 24, sm: 28 }
+                    height: { xs: 24, sm: 28 },
                   }}
                 />
               )}
-              
+
               {cacheHitRate && (
                 <Tooltip title="Engagement Analytics">
-                  <Chip 
-                    label={<AnalyticsIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />}
-                    size="small" 
-                    color="secondary" 
+                  <Chip
+                    label={
+                      <AnalyticsIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />
+                    }
+                    size="small"
+                    color="secondary"
                     variant="outlined"
-                    sx={{ 
-                      height: { xs: 24, sm: 28 }
+                    sx={{
+                      height: { xs: 24, sm: 28 },
                     }}
                   />
                 </Tooltip>
               )}
             </Stack>
           </Stack>
-          
-          <Stack 
-            direction="row" 
+
+          <Stack
+            direction="row"
             spacing={{ xs: 1.5, sm: 2 }}
             sx={{
               justifyContent: { xs: 'space-between', sm: 'flex-end' },
-              width: { xs: '100%', sm: 'auto' }
+              width: { xs: '100%', sm: 'auto' },
             }}
           >
             <Box sx={{ textAlign: 'center', flex: 1 }}>
-              <Typography 
-                variant="h6" 
-                sx={{ 
-                  fontWeight: 700, 
-                  fontSize: { xs: '0.875rem', sm: '1rem' }, 
-                  mb: -0.5 
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: { xs: '0.875rem', sm: '1rem' },
+                  mb: -0.5,
                 }}
               >
                 {animatedCount}
               </Typography>
-              <Typography 
-                variant="caption" 
+              <Typography
+                variant="caption"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
@@ -258,18 +271,18 @@ const FeedHeader: FC<FeedHeaderProps> = ({
               </Typography>
             </Box>
             <Box sx={{ textAlign: 'center', flex: 1 }}>
-              <Typography 
-                variant="h6" 
-                sx={{ 
-                  fontWeight: 700, 
-                  fontSize: { xs: '0.875rem', sm: '1rem' }, 
-                  mb: -0.5 
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: { xs: '0.875rem', sm: '1rem' },
+                  mb: -0.5,
                 }}
               >
                 {creatorsCount}
               </Typography>
-              <Typography 
-                variant="caption" 
+              <Typography
+                variant="caption"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
@@ -277,18 +290,18 @@ const FeedHeader: FC<FeedHeaderProps> = ({
               </Typography>
             </Box>
             <Box sx={{ textAlign: 'center', flex: 1 }}>
-              <Typography 
-                variant="h6" 
-                sx={{ 
-                  fontWeight: 700, 
-                  fontSize: { xs: '0.875rem', sm: '1rem' }, 
-                  mb: -0.5 
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 700,
+                  fontSize: { xs: '0.875rem', sm: '1rem' },
+                  mb: -0.5,
                 }}
               >
                 {totalLikes}
               </Typography>
-              <Typography 
-                variant="caption" 
+              <Typography
+                variant="caption"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
@@ -297,18 +310,18 @@ const FeedHeader: FC<FeedHeaderProps> = ({
             </Box>
             {cacheHitRate && (
               <Box sx={{ textAlign: 'center', flex: 1 }}>
-                <Typography 
-                  variant="h6" 
-                  sx={{ 
-                    fontWeight: 700, 
-                    fontSize: { xs: '0.875rem', sm: '1rem' }, 
-                    mb: -0.5 
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: { xs: '0.875rem', sm: '1rem' },
+                    mb: -0.5,
                   }}
                 >
                   {cacheHitRate}
                 </Typography>
-                <Typography 
-                  variant="caption" 
+                <Typography
+                  variant="caption"
                   color="text.secondary"
                   sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
                 >

@@ -1,10 +1,14 @@
 'use client';
 
-import { FC, useEffect, useState, useRef } from 'react';
-import { Card, useTheme, useMediaQuery } from '@mui/material';
+import { FC, useEffect, useRef, useState } from 'react';
+import { Card, useMediaQuery, useTheme } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { trackCardView, trackCardLike, trackCardShare } from '../../utils/engagement-tracker';
+import {
+  trackCardLike,
+  trackCardShare,
+  trackCardView,
+} from '../../utils/engagement-tracker';
 import PostHeader from './PostHeader';
 import PostContent from './PostContent';
 import PostActions from './PostActions';
@@ -60,10 +64,12 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
   const user = session?.user;
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  
+
   const [likesCount, setLikesCount] = useState<number>(card.likesCount || 0);
   const [isLiked, setIsLiked] = useState<boolean>(card.isLiked || false);
-  const [isFollowing, setIsFollowing] = useState<boolean>(card.isFollowedUser || false);
+  const [isFollowing, setIsFollowing] = useState<boolean>(
+    card.isFollowedUser || false,
+  );
   const [isLikeLoading, setIsLikeLoading] = useState<boolean>(false);
   const [isFollowLoading, setIsFollowLoading] = useState<boolean>(false);
   const [isBookmarked, setIsBookmarked] = useState<boolean>(false);
@@ -75,7 +81,7 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
       trackCardView(card.id, user?.id, {
         source: 'feed',
         position,
-        deviceType: isMobile ? 'mobile' : 'desktop'
+        deviceType: isMobile ? 'mobile' : 'desktop',
       });
       viewTracked.current = true;
     }
@@ -85,50 +91,49 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
     trackCardView(card.id, user?.id, {
       source: 'feed-click',
       position,
-      deviceType: isMobile ? 'mobile' : 'desktop'
+      deviceType: isMobile ? 'mobile' : 'desktop',
     });
     router.push(`/gallery/${card.id}`);
   };
 
   const handleLike = async () => {
     if (!user?.id || isLikeLoading) return;
-    
+
     setIsLikeLoading(true);
     const previousLiked = isLiked;
     const previousCount = likesCount;
-    
+
     // Optimistic update
     setIsLiked(!isLiked);
     setLikesCount(isLiked ? likesCount - 1 : likesCount + 1);
-    
+
     // Track engagement
     trackCardLike(card.id, user.id, {
       source: 'feed',
       position,
-      deviceType: isMobile ? 'mobile' : 'desktop'
+      deviceType: isMobile ? 'mobile' : 'desktop',
     });
-    
+
     try {
       const method = isLiked ? 'DELETE' : 'POST';
       const response = await fetch(`/api/cards/${card.id}/like`, {
         method,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
-      
+
       if (!response.ok) {
         throw new Error('Failed to update like');
       }
-      
+
       const result = await response.json();
       setIsLiked(result.isLiked);
       setLikesCount(result.likesCount);
-      
+
       // Notify parent component
-      onUpdate(card.id, { 
-        isLiked: result.isLiked, 
-        likesCount: result.likesCount 
+      onUpdate(card.id, {
+        isLiked: result.isLiked,
+        likesCount: result.likesCount,
       });
-      
     } catch (error) {
       console.error('Error updating like:', error);
       // Revert optimistic update on error
@@ -143,56 +148,58 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
     trackCardShare(card.id, user?.id, {
       source: 'feed',
       position,
-      deviceType: isMobile ? 'mobile' : 'desktop'
+      deviceType: isMobile ? 'mobile' : 'desktop',
     });
-    
+
     // Implement share functionality
     if (navigator.share) {
       navigator.share({
         title: `${card.name} - Animated Card`,
         text: `Check out this amazing animated ${card.name} card!`,
-        url: `${window.location.origin}/gallery/${card.id}`
+        url: `${window.location.origin}/gallery/${card.id}`,
       });
     } else {
       // Fallback to copying URL
-      navigator.clipboard.writeText(`${window.location.origin}/gallery/${card.id}`);
+      navigator.clipboard.writeText(
+        `${window.location.origin}/gallery/${card.id}`,
+      );
     }
   };
 
   const handleBookmark = async () => {
     if (!user?.id) return;
-    
+
     setIsBookmarked(!isBookmarked);
     // TODO: Implement bookmark functionality
     console.log('Bookmark functionality to be implemented');
   };
 
   const handleFollow = async () => {
-    if (!user?.id || !card.userId || isFollowLoading || card.userId === user.id) return;
-    
+    if (!user?.id || !card.userId || isFollowLoading || card.userId === user.id)
+      return;
+
     setIsFollowLoading(true);
     const previousFollowing = isFollowing;
-    
+
     // Optimistic update
     setIsFollowing(!isFollowing);
-    
+
     try {
       const method = isFollowing ? 'DELETE' : 'POST';
       const response = await fetch(`/api/users/${card.userId}/follow`, {
         method,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
-      
+
       if (!response.ok) {
         throw new Error('Failed to update follow');
       }
-      
+
       const result = await response.json();
       setIsFollowing(result.isFollowing);
-      
+
       // Notify parent component
       onUpdate(card.id, { isFollowedUser: result.isFollowing });
-      
     } catch (error) {
       console.error('Error updating follow:', error);
       // Revert optimistic update on error
@@ -203,9 +210,9 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
   };
 
   return (
-    <Card 
-      elevation={0} 
-      sx={{ 
+    <Card
+      elevation={0}
+      sx={{
         mb: { xs: 2, sm: 3, md: 4 },
         border: '1px solid',
         borderColor: 'grey.200',
@@ -215,15 +222,15 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
         transition: 'all 0.2s ease-in-out',
         '&:hover': {
           borderColor: 'grey.300',
-          boxShadow: '0 4px 24px rgba(0,0,0,0.06)'
+          boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
         },
         // Mobile-specific optimizations
         ...(isMobile && {
           mx: 1, // Add small horizontal margin on mobile
           '&:first-of-type': {
-            mt: 1
-          }
-        })
+            mt: 1,
+          },
+        }),
       }}
     >
       <PostHeader
@@ -240,7 +247,7 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
         engagementVelocity={card.engagementVelocity}
         creatorAuthority={card.creatorAuthority}
       />
-      
+
       <PostContent
         card={card}
         onCardClick={handleCardClick}
@@ -250,7 +257,7 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
         isLiked={isLiked}
         isBookmarked={isBookmarked}
       />
-      
+
       <PostActions
         likesCount={likesCount}
         isLiked={isLiked}

@@ -1,16 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  IconButton, 
-  Badge, 
-  styled,
-  alpha,
-  useTheme,
-  Slide,
+import React, { useEffect, useState } from 'react';
+import {
+  Badge,
   Fade,
+  IconButton,
+  Slide,
+  alpha,
+  styled,
+  useTheme,
 } from '@mui/material';
 import {
   Notifications as NotificationsIcon,
-  NotificationsNone as NotificationsNoneIcon
+  NotificationsNone as NotificationsNoneIcon,
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -20,14 +20,19 @@ const NotificationButton = styled(IconButton)(({ theme }) => ({
   color: 'white',
   padding: theme.spacing(1),
   borderRadius: 12,
-  transition: `all 0.2s ${theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'}`,
+  transition: `all 0.2s ${
+    theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'
+  }`,
   '&:hover': {
     backgroundColor: alpha(theme.palette.common.white, 0.15),
     transform: 'scale(1.05)',
   },
   '&:active': {
     transform: 'scale(0.95)',
-    transition: `all 0.1s ${theme.custom?.apple?.motion?.quick || 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'}`,
+    transition: `all 0.1s ${
+      theme.custom?.apple?.motion?.quick ||
+      'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+    }`,
   },
   '&:disabled': {
     opacity: 0.6,
@@ -63,32 +68,36 @@ const NotificationBadge = styled(Badge)(({ theme }) => ({
 
 const StyledNotificationIcon = styled(NotificationsIcon)(({ theme }) => ({
   fontSize: '1.5rem',
-  transition: `all 0.2s ${theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'}`,
+  transition: `all 0.2s ${
+    theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'
+  }`,
 }));
 
-const StyledNotificationNoneIcon = styled(NotificationsNoneIcon)(({ theme }) => ({
-  fontSize: '1.5rem',
-  transition: `all 0.2s ${theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'}`,
-}));
+const StyledNotificationNoneIcon = styled(NotificationsNoneIcon)(
+  ({ theme }) => ({
+    fontSize: '1.5rem',
+    transition: `all 0.2s ${
+      theme.custom?.apple?.motion?.smooth || 'cubic-bezier(0.4, 0, 0.2, 1)'
+    }`,
+  }),
+);
 
 export const MobileNotificationBell: React.FC = () => {
   const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [hasError, setHasError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
-  const theme = useTheme();
+  const _theme = useTheme();
 
   // Fetch unread count
   const fetchUnreadCount = async (retryCount = 0) => {
     if (!user) return;
-    
+
     try {
-      setLoading(true);
-      setHasError(false);
-      
+      setIsLoading(true);
+
       const response = await fetch('/api/notifications/count', {
         method: 'GET',
         headers: {
@@ -96,28 +105,31 @@ export const MobileNotificationBell: React.FC = () => {
         },
         credentials: 'include',
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         // Ensure we always get a valid number
         const count = data?.data?.unreadCount;
-        const safeCount = typeof count === 'number' && !isNaN(count) ? Math.max(0, Math.floor(count)) : 0;
+        const safeCount =
+          typeof count === 'number' && !isNaN(count)
+            ? Math.max(0, Math.floor(count))
+            : 0;
         setUnreadCount(safeCount);
-        setHasError(false);
       } else {
-        console.error('Failed to fetch notification count: HTTP', response.status);
-        setHasError(true);
+        console.error(
+          'Failed to fetch notification count: HTTP',
+          response.status,
+        );
       }
     } catch (error) {
       console.error('Failed to fetch notification count:', error);
-      setHasError(true);
-      
+
       // Retry once after a delay if it's the first attempt
       if (retryCount === 0) {
         setTimeout(() => fetchUnreadCount(1), 2000);
       }
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -153,8 +165,10 @@ export const MobileNotificationBell: React.FC = () => {
       <Fade in={isVisible} timeout={400}>
         <NotificationButton
           onClick={handleClick}
-          disabled={loading}
-          aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+          disabled={isLoading}
+          aria-label={`Notifications${
+            unreadCount > 0 ? ` (${unreadCount} unread)` : ''
+          }`}
         >
           <NotificationBadge
             badgeContent={unreadCount > 99 ? '99+' : unreadCount}

@@ -6,7 +6,7 @@ import useIsMobile from '@hooks/useIsMobile';
 import LoadingButton from '../../atoms/LoadingButton';
 import { ShareButtonProps } from './types';
 
-const ShareButton: FC<ShareButtonProps> = ({ cardId, ...props }) => {
+const ShareButton: FC<ShareButtonProps> = ({ _cardId }) => {
   const { isMobile } = useIsMobile();
   const { trackCardCreatorEvent } = useAnalytics();
   const cardOptions = useCardOptions();
@@ -14,7 +14,7 @@ const ShareButton: FC<ShareButtonProps> = ({ cardId, ...props }) => {
 
   const handleShare = useCallback(async () => {
     setLoading(true);
-    
+
     try {
       // Share card data as JSON instead of rendered image
       const cardData = {
@@ -26,9 +26,13 @@ const ShareButton: FC<ShareButtonProps> = ({ cardId, ...props }) => {
 
       const jsonString = JSON.stringify(cardData, null, 2);
       const blob = new Blob([jsonString], { type: 'application/json' });
-      const file = new File([blob], `${cardOptions.name || 'PlayMoreTCG-Card'}.json`, {
-        type: 'application/json',
-      });
+      const file = new File(
+        [blob],
+        `${cardOptions.name || 'PlayMoreTCG-Card'}.json`,
+        {
+          type: 'application/json',
+        },
+      );
 
       const shareData: ShareData = {
         title: 'PlayMoreTCG.com - Custom Card',
@@ -38,10 +42,10 @@ const ShareButton: FC<ShareButtonProps> = ({ cardId, ...props }) => {
         } card that I made! Import this file to view it.`,
         url: 'https://playmoretcg.com',
       };
-      
+
       if (!navigator.share) return;
       if (!!navigator.canShare && !navigator.canShare(shareData)) return;
-      
+
       await navigator.share(shareData);
       trackCardCreatorEvent(AnalyticsEvent.CardShare, {
         sharePlatform: 'native',

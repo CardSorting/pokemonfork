@@ -2,7 +2,14 @@
 interface EngagementEvent {
   userId?: string;
   cardId: number;
-  eventType: 'view' | 'like' | 'unlike' | 'follow' | 'unfollow' | 'share' | 'click';
+  eventType:
+    | 'view'
+    | 'like'
+    | 'unlike'
+    | 'follow'
+    | 'unfollow'
+    | 'share'
+    | 'click';
   timestamp: number;
   sessionId?: string;
   metadata?: {
@@ -31,11 +38,11 @@ class EngagementTracker {
   track(event: Omit<EngagementEvent, 'timestamp'>): void {
     const fullEvent: EngagementEvent = {
       ...event,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     };
 
     this.events.push(fullEvent);
-    
+
     // Maintain event limit
     if (this.events.length > this.maxEvents) {
       this.events = this.events.slice(-this.maxEvents);
@@ -47,7 +54,11 @@ class EngagementTracker {
     }
 
     // Log for analytics
-    console.log(`📊 Engagement: ${event.eventType} on card ${event.cardId}${event.userId ? ` by user ${event.userId}` : ''}`);
+    console.log(
+      `📊 Engagement: ${event.eventType} on card ${event.cardId}${
+        event.userId ? ` by user ${event.userId}` : ''
+      }`,
+    );
   }
 
   // Update user engagement profile
@@ -62,7 +73,7 @@ class EngagementTracker {
         activeHours: new Map(),
         engagementVelocity: 0,
         lastActivity: Date.now(),
-        totalEngagements: 0
+        totalEngagements: 0,
       };
       this.userProfiles.set(userId, profile);
     }
@@ -73,7 +84,8 @@ class EngagementTracker {
 
     // Track preferred content types (if we have card type info)
     if (event.metadata?.source) {
-      const currentCount = profile.preferredTypes.get(event.metadata.source) || 0;
+      const currentCount =
+        profile.preferredTypes.get(event.metadata.source) || 0;
       profile.preferredTypes.set(event.metadata.source, currentCount + 1);
     }
 
@@ -83,9 +95,11 @@ class EngagementTracker {
     profile.activeHours.set(hour, currentHourCount + 1);
 
     // Calculate engagement velocity (engagements per hour)
-    const hoursSinceFirstActivity = (event.timestamp - profile.lastActivity) / (1000 * 60 * 60);
+    const hoursSinceFirstActivity =
+      (event.timestamp - profile.lastActivity) / (1000 * 60 * 60);
     if (hoursSinceFirstActivity > 0) {
-      profile.engagementVelocity = profile.totalEngagements / hoursSinceFirstActivity;
+      profile.engagementVelocity =
+        profile.totalEngagements / hoursSinceFirstActivity;
     }
   }
 
@@ -109,8 +123,10 @@ class EngagementTracker {
     const totalViews = cardEvents.filter(e => e.eventType === 'view').length;
     const totalLikes = cardEvents.filter(e => e.eventType === 'like').length;
     const totalShares = cardEvents.filter(e => e.eventType === 'share').length;
-    const recentActivity = cardEvents.filter(e => e.timestamp > oneDayAgo).length;
-    
+    const recentActivity = cardEvents.filter(
+      e => e.timestamp > oneDayAgo,
+    ).length;
+
     const engagementRate = totalViews > 0 ? (totalLikes / totalViews) * 100 : 0;
 
     return {
@@ -118,17 +134,17 @@ class EngagementTracker {
       totalLikes,
       totalShares,
       engagementRate,
-      recentActivity
+      recentActivity,
     };
   }
 
   // Get trending cards based on recent engagement
-  getTrendingCards(hours: number = 24): Array<{ cardId: number; engagement: number }> {
+  getTrendingCards(hours = 24): Array<{ cardId: number; engagement: number }> {
     const cutoff = Date.now() - hours * 60 * 60 * 1000;
     const recentEvents = this.events.filter(e => e.timestamp > cutoff);
-    
+
     const cardEngagement = new Map<number, number>();
-    
+
     recentEvents.forEach(event => {
       const current = cardEngagement.get(event.cardId) || 0;
       const weight = this.getEventWeight(event.eventType);
@@ -144,12 +160,18 @@ class EngagementTracker {
   // Get event weight for trending calculation
   private getEventWeight(eventType: string): number {
     switch (eventType) {
-      case 'like': return 10;
-      case 'share': return 15;
-      case 'follow': return 20;
-      case 'view': return 1;
-      case 'click': return 5;
-      default: return 1;
+      case 'like':
+        return 10;
+      case 'share':
+        return 15;
+      case 'follow':
+        return 20;
+      case 'view':
+        return 1;
+      case 'click':
+        return 5;
+      default:
+        return 1;
     }
   }
 
@@ -174,22 +196,28 @@ class EngagementTracker {
   } {
     const totalEvents = this.events.length;
     const activeUsers = this.userProfiles.size;
-    const totalEngagements = Array.from(this.userProfiles.values())
-      .reduce((sum, profile) => sum + profile.totalEngagements, 0);
-    
-    const averageEngagementVelocity = Array.from(this.userProfiles.values())
-      .reduce((sum, profile) => sum + profile.engagementVelocity, 0) / activeUsers || 0;
+    const totalEngagements = Array.from(this.userProfiles.values()).reduce(
+      (sum, profile) => sum + profile.totalEngagements,
+      0,
+    );
+
+    const averageEngagementVelocity =
+      Array.from(this.userProfiles.values()).reduce(
+        (sum, profile) => sum + profile.engagementVelocity,
+        0,
+      ) / activeUsers || 0;
 
     return {
       totalEvents,
       activeUsers,
       totalEngagements,
-      averageEngagementVelocity
+      averageEngagementVelocity,
     };
   }
 
   // Clear old events (cleanup)
-  cleanup(maxAgeHours: number = 168): void { // 1 week default
+  cleanup(maxAgeHours = 168): void {
+    // 1 week default
     const cutoff = Date.now() - maxAgeHours * 60 * 60 * 1000;
     this.events = this.events.filter(e => e.timestamp > cutoff);
   }
@@ -200,7 +228,7 @@ export const engagementTracker = new EngagementTracker();
 
 // Helper functions for tracking
 export function trackEngagement(
-  event: Omit<EngagementEvent, 'timestamp'>
+  event: Omit<EngagementEvent, 'timestamp'>,
 ): void {
   engagementTracker.track(event);
 }
@@ -208,39 +236,39 @@ export function trackEngagement(
 export function trackCardView(
   cardId: number,
   userId?: string,
-  metadata?: EngagementEvent['metadata']
+  metadata?: EngagementEvent['metadata'],
 ): void {
   trackEngagement({
     cardId,
     userId,
     eventType: 'view',
-    metadata
+    metadata,
   });
 }
 
 export function trackCardLike(
   cardId: number,
   userId?: string,
-  metadata?: EngagementEvent['metadata']
+  metadata?: EngagementEvent['metadata'],
 ): void {
   trackEngagement({
     cardId,
     userId,
     eventType: 'like',
-    metadata
+    metadata,
   });
 }
 
 export function trackCardShare(
   cardId: number,
   userId?: string,
-  metadata?: EngagementEvent['metadata']
+  metadata?: EngagementEvent['metadata'],
 ): void {
   trackEngagement({
     cardId,
     userId,
     eventType: 'share',
-    metadata
+    metadata,
   });
 }
 
@@ -249,7 +277,7 @@ export function getEngagementInsights(userId?: string) {
   if (!userId) {
     return {
       trendingCards: engagementTracker.getTrendingCards(),
-      stats: engagementTracker.getStats()
+      stats: engagementTracker.getStats(),
     };
   }
 
@@ -257,6 +285,6 @@ export function getEngagementInsights(userId?: string) {
     userProfile: engagementTracker.getUserProfile(userId),
     userPreferences: engagementTracker.getUserPreferences(userId),
     userActiveHours: engagementTracker.getUserActiveHours(userId),
-    trendingCards: engagementTracker.getTrendingCards()
+    trendingCards: engagementTracker.getTrendingCards(),
   };
 }

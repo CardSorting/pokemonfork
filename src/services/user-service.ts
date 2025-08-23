@@ -1,11 +1,10 @@
 import { db } from '../db';
-import { users } from '../db/schema/users';
 import { creditTransactions } from '../db/schema/credit-transactions';
 import { userQueries } from '../db/queries';
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { WELCOME_CREDITS } from '../constants';
 import { notificationService } from './notification-service';
-import type { User, NewUser } from '../db/schema/users';
+import type { NewUser, User } from '../db/schema/users';
 
 interface UserCreationResult {
   user: User;
@@ -24,8 +23,11 @@ export const userService = {
       const result = await userService.atomicUpsertWithWelcomeCredits(userData);
       return result;
     } catch (error) {
-      console.warn('[userService.ensureUserExists] Atomic operation failed, falling back to safe method:', error);
-      
+      console.warn(
+        '[userService.ensureUserExists] Atomic operation failed, falling back to safe method:',
+        error,
+      );
+
       // Fallback: Check if user exists first, then create if needed
       return await userService.safeUserCreation(userData);
     }
@@ -34,17 +36,24 @@ export const userService = {
   /**
    * Atomic upsert with welcome credits - preferred method
    */
-  atomicUpsertWithWelcomeCredits: async (userData: NewUser): Promise<UserCreationResult> => {
+  atomicUpsertWithWelcomeCredits: async (
+    userData: NewUser,
+  ): Promise<UserCreationResult> => {
     // Ensure undefined values are converted to null for SQL
     const email = userData.email ?? null;
     const username = userData.username ?? null;
-    
+
     // First check if email exists with different user_id to avoid conflict
     if (email) {
       const existingUserByEmail = await userQueries.getByEmail(email);
-      if (existingUserByEmail && existingUserByEmail.userId !== userData.userId) {
+      if (
+        existingUserByEmail &&
+        existingUserByEmail.userId !== userData.userId
+      ) {
         // Email exists with different user_id, just return existing user
-        console.log(`[userService.atomicUpsert] Email ${email} exists with different user_id. Using existing user.`);
+        console.log(
+          `[userService.atomicUpsert] Email ${email} exists with different user_id. Using existing user.`,
+        );
         return {
           user: existingUserByEmail,
           isNewUser: false,
@@ -95,9 +104,13 @@ export const userService = {
 
     // Create welcome notification for new users
     if (isNewUser) {
-      notificationService.createWelcomeNotification(userData.userId, WELCOME_CREDITS, {
-        logToConsole: true,
-      });
+      notificationService.createWelcomeNotification(
+        userData.userId,
+        WELCOME_CREDITS,
+        {
+          logToConsole: true,
+        },
+      );
     }
 
     return {
@@ -113,14 +126,14 @@ export const userService = {
   safeUserCreation: async (userData: NewUser): Promise<UserCreationResult> => {
     // Check if user already exists by user_id
     const existingUser = await userQueries.getByUserId(userData.userId);
-    
+
     if (existingUser) {
       // User exists, just update non-critical fields
       const updatedUser = await userQueries.update(userData.userId, {
         email: userData.email,
         username: userData.username,
       });
-      
+
       return {
         user: updatedUser || existingUser,
         isNewUser: false,
@@ -133,13 +146,21 @@ export const userService = {
       if (existingUserByEmail) {
         // User exists with same email but different user_id
         // Don't update user_id due to foreign key constraints - just return existing user
-        console.log(`[userService] User exists with email ${userData.email} but different user_id. Using existing user_id ${existingUserByEmail.userId} instead of ${userData.userId}`);
-        
+        console.log(
+          `[userService] User exists with email ${userData.email} but different user_id. Using existing user_id ${existingUserByEmail.userId} instead of ${userData.userId}`,
+        );
+
         // Just update the username if provided
-        if (userData.username && userData.username !== existingUserByEmail.username) {
-          const updatedUser = await userQueries.update(existingUserByEmail.userId, {
-            username: userData.username,
-          });
+        if (
+          userData.username &&
+          userData.username !== existingUserByEmail.username
+        ) {
+          const updatedUser = await userQueries.update(
+            existingUserByEmail.userId,
+            {
+              username: userData.username,
+            },
+          );
           if (updatedUser) {
             return {
               user: updatedUser,
@@ -164,9 +185,9 @@ export const userService = {
         username: userData.username,
         credits: WELCOME_CREDITS,
       };
-      
+
       const newUser = await userQueries.create(newUserData);
-      
+
       // Record welcome credit transaction
       await db.insert(creditTransactions).values({
         userId: userData.userId,
@@ -174,9 +195,13 @@ export const userService = {
         reason: 'welcome_bonus',
       });
 
-      notificationService.createWelcomeNotification(userData.userId, WELCOME_CREDITS, {
-        logToConsole: true,
-      });
+      notificationService.createWelcomeNotification(
+        userData.userId,
+        WELCOME_CREDITS,
+        {
+          logToConsole: true,
+        },
+      );
 
       return {
         user: newUser,
@@ -185,7 +210,7 @@ export const userService = {
       };
     } catch (error) {
       console.error('[userService] Failed to create new user:', error);
-      
+
       // Last resort: create user with default credits (0)
       const basicUserData = {
         userId: userData.userId,
@@ -194,7 +219,7 @@ export const userService = {
         // Don't set credits, let database default to 0
       };
       const basicUser = await userQueries.create(basicUserData);
-      
+
       return {
         user: basicUser,
         isNewUser: true,

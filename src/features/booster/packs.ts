@@ -67,7 +67,5 @@ export const PACKS: BoosterPack[] = [
 
 export function getPackBySlug(slug?: string | null): BoosterPack {
   if (!slug) return PACKS[0];
-  return PACKS.find((p) => p.slug === slug) || PACKS[0];
+  return PACKS.find(p => p.slug === slug) || PACKS[0];
 }
-
-

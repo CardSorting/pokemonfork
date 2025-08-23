@@ -11,7 +11,12 @@ interface PayPalButtonProps {
   onError?: (error: any) => void;
 }
 
-export default function PayPalButton({ amount, listingId, onSuccess, onError }: PayPalButtonProps) {
+export default function PayPalButton({
+  amount,
+  listingId,
+  onSuccess,
+  onError,
+}: PayPalButtonProps) {
   const [error, setError] = useState<string | null>(null);
 
   return (
@@ -26,7 +31,7 @@ export default function PayPalButton({ amount, listingId, onSuccess, onError }: 
           shape: 'rect',
           layout: 'vertical',
           color: 'gold',
-          label: 'paypal'
+          label: 'paypal',
         }}
         createOrder={async () => {
           try {
@@ -38,7 +43,7 @@ export default function PayPalButton({ amount, listingId, onSuccess, onError }: 
               body: JSON.stringify({
                 amount,
                 listingId,
-                currency: 'USD'
+                currency: 'USD',
               }),
             });
 
@@ -51,11 +56,13 @@ export default function PayPalButton({ amount, listingId, onSuccess, onError }: 
             return data.id;
           } catch (error) {
             console.error('Error creating PayPal order:', error);
-            setError(error instanceof Error ? error.message : 'Failed to create order');
+            setError(
+              error instanceof Error ? error.message : 'Failed to create order',
+            );
             throw error;
           }
         }}
-        onApprove={async (data) => {
+        onApprove={async data => {
           try {
             const response = await fetch('/api/paypal/capture-order', {
               method: 'POST',
@@ -78,12 +85,13 @@ export default function PayPalButton({ amount, listingId, onSuccess, onError }: 
             onSuccess?.();
           } catch (error) {
             console.error('Error capturing PayPal payment:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Payment failed';
+            const errorMessage =
+              error instanceof Error ? error.message : 'Payment failed';
             setError(errorMessage);
             onError?.(error);
           }
         }}
-        onError={(err) => {
+        onError={err => {
           console.error('PayPal button error:', err);
           setError('Payment failed. Please try again.');
           onError?.(err);

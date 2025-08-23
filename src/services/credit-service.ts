@@ -26,12 +26,14 @@ export class CreditService {
    * Atomically deduct credits from user account with strict validation
    * Prevents race conditions and ensures transaction integrity
    */
-  static async deductCredits(operation: CreditOperation): Promise<CreditOperationResult> {
+  static async deductCredits(
+    operation: CreditOperation,
+  ): Promise<CreditOperationResult> {
     if (operation.amount <= 0) {
       return {
         success: false,
         newBalance: 0,
-        error: 'Amount must be positive'
+        error: 'Amount must be positive',
       };
     }
 
@@ -39,7 +41,7 @@ export class CreditService {
       return {
         success: false,
         newBalance: 0,
-        error: 'User ID is required'
+        error: 'User ID is required',
       };
     }
 
@@ -47,7 +49,7 @@ export class CreditService {
       return {
         success: false,
         newBalance: 0,
-        error: 'Reason is required'
+        error: 'Reason is required',
       };
     }
 
@@ -97,7 +99,7 @@ export class CreditService {
           return {
             success: false,
             newBalance: 0,
-            error: 'User not found'
+            error: 'User not found',
           };
         }
 
@@ -105,7 +107,7 @@ export class CreditService {
           return {
             success: false,
             newBalance: user.credits,
-            error: 'Account is inactive'
+            error: 'Account is inactive',
           };
         }
 
@@ -113,28 +115,28 @@ export class CreditService {
           return {
             success: false,
             newBalance: user.credits,
-            error: 'Insufficient credits'
+            error: 'Insufficient credits',
           };
         }
 
         return {
           success: false,
           newBalance: user.credits,
-          error: 'Credit deduction failed'
+          error: 'Credit deduction failed',
         };
       }
 
       return {
         success: true,
         newBalance: Number(row.new_balance),
-        transactionId: Number(row.transaction_id)
+        transactionId: Number(row.transaction_id),
       };
     } catch (error) {
       console.error('[CreditService.deductCredits] Error:', error);
       return {
         success: false,
         newBalance: 0,
-        error: 'Database operation failed'
+        error: 'Database operation failed',
       };
     }
   }
@@ -143,12 +145,14 @@ export class CreditService {
    * Atomically add credits to user account
    * Used for refunds, bonuses, and credit purchases
    */
-  static async addCredits(operation: CreditOperation): Promise<CreditOperationResult> {
+  static async addCredits(
+    operation: CreditOperation,
+  ): Promise<CreditOperationResult> {
     if (operation.amount <= 0) {
       return {
         success: false,
         newBalance: 0,
-        error: 'Amount must be positive'
+        error: 'Amount must be positive',
       };
     }
 
@@ -156,7 +160,7 @@ export class CreditService {
       return {
         success: false,
         newBalance: 0,
-        error: 'User ID is required'
+        error: 'User ID is required',
       };
     }
 
@@ -164,7 +168,7 @@ export class CreditService {
       return {
         success: false,
         newBalance: 0,
-        error: 'Reason is required'
+        error: 'Reason is required',
       };
     }
 
@@ -213,7 +217,7 @@ export class CreditService {
           return {
             success: false,
             newBalance: 0,
-            error: 'User not found'
+            error: 'User not found',
           };
         }
 
@@ -221,28 +225,28 @@ export class CreditService {
           return {
             success: false,
             newBalance: user.credits,
-            error: 'Account is inactive'
+            error: 'Account is inactive',
           };
         }
 
         return {
           success: false,
           newBalance: user.credits,
-          error: 'Credit addition failed'
+          error: 'Credit addition failed',
         };
       }
 
       return {
         success: true,
         newBalance: Number(row.new_balance),
-        transactionId: Number(row.transaction_id)
+        transactionId: Number(row.transaction_id),
       };
     } catch (error) {
       console.error('[CreditService.addCredits] Error:', error);
       return {
         success: false,
         newBalance: 0,
-        error: 'Database operation failed'
+        error: 'Database operation failed',
       };
     }
   }
@@ -250,16 +254,18 @@ export class CreditService {
   /**
    * Get user's current credit balance with validation
    */
-  static async getBalance(userId: string): Promise<{ balance: number; isActive: boolean } | null> {
+  static async getBalance(
+    userId: string,
+  ): Promise<{ balance: number; isActive: boolean } | null> {
     if (!userId?.trim()) {
       return null;
     }
 
     try {
       const result = await db
-        .select({ 
-          credits: users.credits, 
-          isActive: users.isActive 
+        .select({
+          credits: users.credits,
+          isActive: users.isActive,
         })
         .from(users)
         .where(eq(users.userId, userId))
@@ -272,7 +278,7 @@ export class CreditService {
 
       return {
         balance: user.credits,
-        isActive: user.isActive ?? false
+        isActive: user.isActive ?? false,
       };
     } catch (error) {
       console.error('[CreditService.getBalance] Error:', error);
@@ -284,7 +290,10 @@ export class CreditService {
    * Validate if user has sufficient credits for an operation
    * Should be used before attempting credit deduction
    */
-  static async hasEnoughCredits(userId: string, amount: number): Promise<boolean> {
+  static async hasEnoughCredits(
+    userId: string,
+    amount: number,
+  ): Promise<boolean> {
     if (!userId?.trim() || amount <= 0) {
       return false;
     }
@@ -302,12 +311,16 @@ export class CreditService {
    * Refund credits for a specific transaction
    * Used when operations fail or need to be reversed
    */
-  static async refundTransaction(userId: string, originalTransactionId: number, reason: string): Promise<CreditOperationResult> {
+  static async refundTransaction(
+    userId: string,
+    originalTransactionId: number,
+    reason: string,
+  ): Promise<CreditOperationResult> {
     if (!userId?.trim() || !reason?.trim()) {
       return {
         success: false,
         newBalance: 0,
-        error: 'Invalid parameters'
+        error: 'Invalid parameters',
       };
     }
 
@@ -323,24 +336,24 @@ export class CreditService {
         return {
           success: false,
           newBalance: 0,
-          error: 'Original transaction not found'
+          error: 'Original transaction not found',
         };
       }
 
       const refundAmount = Math.abs(originalTx[0].delta);
-      
+
       return await this.addCredits({
         userId,
         amount: refundAmount,
         reason: `refund_${reason}`,
-        metadata: { originalTransactionId }
+        metadata: { originalTransactionId },
       });
     } catch (error) {
       console.error('[CreditService.refundTransaction] Error:', error);
       return {
         success: false,
         newBalance: 0,
-        error: 'Refund operation failed'
+        error: 'Refund operation failed',
       };
     }
   }

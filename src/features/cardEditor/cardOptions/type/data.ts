@@ -133,7 +133,6 @@ export const colorless: Type = {
   rarities: [],
 };
 
-
 export const types: Type[] = [
   grass,
   fire,
