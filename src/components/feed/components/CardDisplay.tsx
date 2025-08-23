@@ -22,12 +22,7 @@ import {
   Share as ShareIcon,
   Favorite as FavoriteIcon,
   Bolt as BoltIcon,
-  Star as StarIcon,
-  PlayArrow as PlayIcon,
-  Pause as PauseIcon,
-  VolumeUp as VolumeIcon,
-  VolumeOff as MuteIcon,
-  Fullscreen as FullscreenIcon
+  Star as StarIcon
 } from '@mui/icons-material';
 
 interface AnimatedCard extends CardData {
@@ -75,12 +70,9 @@ const CardDisplay: FC<CardDisplayProps> = ({
   const [isPressed, setIsPressed] = useState(false);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
   const [intersectionRatio, setIntersectionRatio] = useState(0);
 
   const cardRef = useRef<HTMLDivElement>(null);
-  const animationRef = useRef<HTMLVideoElement>(null);
 
   // Intersection Observer for performance
   useEffect(() => {
@@ -101,35 +93,6 @@ const CardDisplay: FC<CardDisplayProps> = ({
   const handleImageLoad = useCallback(() => {
     setIsImageLoaded(true);
     setImageError(false);
-  }, []);
-
-  // Animation controls
-  const handlePlayPause = useCallback(() => {
-    if (animationRef.current) {
-      if (isPlaying) {
-        animationRef.current.pause();
-      } else {
-        animationRef.current.play();
-      }
-      setIsPlaying(!isPlaying);
-    }
-  }, [isPlaying]);
-
-  const handleMuteToggle = useCallback(() => {
-    if (animationRef.current) {
-      animationRef.current.muted = !isMuted;
-      setIsMuted(!isMuted);
-    }
-  }, [isMuted]);
-
-  const handleFullscreen = useCallback(() => {
-    if (animationRef.current) {
-      if (document.fullscreenElement) {
-        document.exitFullscreen();
-      } else {
-        animationRef.current.requestFullscreen();
-      }
-    }
   }, []);
 
   // Accessibility handlers
@@ -450,80 +413,6 @@ const CardDisplay: FC<CardDisplayProps> = ({
               )}
             </Box>
           </Box>
-
-          {/* Animation Controls for Video Cards */}
-          {card.animationUrl && (
-            <Box
-              sx={{
-                position: 'absolute',
-                bottom: 8,
-                left: 8,
-                zIndex: 3,
-                display: 'flex',
-                gap: 0.5
-              }}
-            >
-              <Tooltip title={isPlaying ? "Pause" : "Play"} arrow>
-                <IconButton
-                  size="small"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlePlayPause();
-                  }}
-                  sx={{
-                    bgcolor: alpha(theme.palette.common.black, 0.7),
-                    color: 'white',
-                    '&:hover': {
-                      bgcolor: alpha(theme.palette.common.black, 0.9)
-                    }
-                  }}
-                  aria-label={isPlaying ? "Pause animation" : "Play animation"}
-                >
-                  {isPlaying ? <PauseIcon /> : <PlayIcon />}
-                </IconButton>
-              </Tooltip>
-
-              <Tooltip title={isMuted ? "Unmute" : "Mute"} arrow>
-                <IconButton
-                  size="small"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleMuteToggle();
-                  }}
-                  sx={{
-                    bgcolor: alpha(theme.palette.common.black, 0.7),
-                    color: 'white',
-                    '&:hover': {
-                      bgcolor: alpha(theme.palette.common.black, 0.9)
-                    }
-                  }}
-                  aria-label={isMuted ? "Unmute animation" : "Mute animation"}
-                >
-                  {isMuted ? <MuteIcon /> : <VolumeIcon />}
-                </IconButton>
-              </Tooltip>
-
-              <Tooltip title="Fullscreen" arrow>
-                <IconButton
-                  size="small"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleFullscreen();
-                  }}
-                  sx={{
-                    bgcolor: alpha(theme.palette.common.black, 0.7),
-                    color: 'white',
-                    '&:hover': {
-                      bgcolor: alpha(theme.palette.common.black, 0.9)
-                    }
-                  }}
-                  aria-label="View in fullscreen"
-                >
-                  <FullscreenIcon />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          )}
         </Box>
 
         {/* Floating Action Indicator */}

@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useState } from 'react';
+import { FC, useState, useMemo } from 'react';
 import { 
   Box, 
   Typography,
@@ -17,11 +17,13 @@ import {
 interface Move {
   name: string;
   damage?: string;
+  damageAmount?: string | number;
   description?: string;
+  energyCost?: Array<{ amount: number; typeId: number }>;
 }
 
 interface CardMovesProps {
-  moves?: Move[];
+  moves?: any;
 }
 
 const CardMoves: FC<CardMovesProps> = ({ moves }) => {
@@ -29,7 +31,48 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [isExpanded, setIsExpanded] = useState(false);
 
-  if (!moves || moves.length === 0) return null;
+  // Normalize moves data to handle different structures
+  const normalizedMoves = useMemo(() => {
+    if (!moves) return [];
+    
+    // If moves is an array, use it directly
+    if (Array.isArray(moves)) {
+      return moves.filter(move => move && move.name);
+    }
+    
+    // If moves is an object with move1/move2 structure
+    if (typeof moves === 'object') {
+      const moveArray: Move[] = [];
+      
+      // Check for move1
+      if (moves.move1 && moves.move1.name) {
+        moveArray.push({
+          name: moves.move1.name,
+          damage: moves.move1.damage,
+          damageAmount: moves.move1.damageAmount,
+          description: moves.move1.description,
+          energyCost: moves.move1.energyCost
+        });
+      }
+      
+      // Check for move2
+      if (moves.move2 && moves.move2.name) {
+        moveArray.push({
+          name: moves.move2.name,
+          damage: moves.move2.damage,
+          damageAmount: moves.move2.damageAmount,
+          description: moves.move2.description,
+          energyCost: moves.move2.energyCost
+        });
+      }
+      
+      return moveArray;
+    }
+    
+    return [];
+  }, [moves]);
+
+  if (normalizedMoves.length === 0) return null;
 
   const handleToggle = () => {
     setIsExpanded(!isExpanded);
@@ -73,7 +116,7 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
             color: theme.palette.text.primary
           }}
         >
-          Moves ({moves.length})
+          Moves ({normalizedMoves.length})
         </Typography>
         <IconButton
           size="small"
@@ -98,11 +141,11 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
             border: `1px solid ${theme.palette.grey[200]}`
           }}
         >
-          {moves.map((move, index) => (
+          {normalizedMoves.map((move, index) => (
             <Box
               key={index}
               sx={{
-                mb: index < moves.length - 1 ? 2 : 0,
+                mb: index < normalizedMoves.length - 1 ? 2 : 0,
                 p: { xs: 1.5, sm: 2 },
                 bgcolor: 'white',
                 borderRadius: 1,
@@ -132,7 +175,7 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
                 >
                   {move.name}
                 </Typography>
-                {move.damage && (
+                {(move.damage || move.damageAmount) && (
                   <Typography
                     variant="caption"
                     sx={{
@@ -145,7 +188,7 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
                       fontWeight: 600
                     }}
                   >
-                    {move.damage}
+                    {move.damage || move.damageAmount}
                   </Typography>
                 )}
               </Box>
