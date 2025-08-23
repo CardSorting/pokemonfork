@@ -682,6 +682,7 @@ const ClientGalleryPage: FC = () => {
                     >
                       🎨 Create New Card
                     </Button>
+                    {/* Temporarily hidden - Create Booster Pack functionality is broken
                     <Button 
                       component={Link} 
                       href="/gallery/create-pack" 
@@ -703,6 +704,7 @@ const ClientGalleryPage: FC = () => {
                     >
                       📦 Create Booster Pack
                     </Button>
+                    */}
                   </Stack>
                 </Box>
               )}
