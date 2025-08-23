@@ -236,7 +236,7 @@ const ClientGalleryPage: FC = () => {
           const file = new File([blob], `${card.name || 'Card'}.png`, { type: 'image/png' });
           navigator.share({
             title: `Check out my ${card.name} card!`,
-            text: `I created this ${card.name} Pokemon card using PlayMore TCG`,
+            text: `I created this ${card.name} tradingcard using PlayMore TCG`,
             files: [file],
           });
         })
@@ -246,7 +246,7 @@ const ClientGalleryPage: FC = () => {
         });
     } else {
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(`Check out my ${card.name} Pokemon card created with PlayMore TCG!`);
+        navigator.clipboard.writeText(`Check out my ${card.name} trading card created with PlayMore TCG!`);
         alert('Card description copied to clipboard!');
       } else {
         alert('Sharing is not supported on this device');
@@ -263,7 +263,7 @@ const ClientGalleryPage: FC = () => {
       <>
         <SEO
           title="My Colelction - Login Required"
-          description="View and manage your custom Pokemon card collection"
+          description="View and manage your trading card collection"
         />
         <Container maxWidth="md" sx={{ py: 8, textAlign: 'center' }}>
           <Typography variant="h4" component="h1" gutterBottom>
@@ -289,7 +289,7 @@ const ClientGalleryPage: FC = () => {
     <>
       <SEO
         title="My Gallery"
-        description="View and manage your custom Pokemon card collection with proper card frames and styling"
+        description="View and manage your trading card collection with proper card frames and styling"
       />
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <Box sx={{ mb: 4 }}>
@@ -302,17 +302,11 @@ const ClientGalleryPage: FC = () => {
                 <Button component={Link} href="/gallery/create-pack" variant="contained">
                   Create Booster Pack
                 </Button>
-                <Button component={Link} href="/marketplace/manage/create" variant="outlined">
-                  Create Listings
-                </Button>
-                <Button component={Link} href="/marketplace/manage/listings" variant="outlined" size="small">
-                  Manage Listings
-                </Button>
               </Stack>
             )}
           </Stack>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            Your collection of custom Pokemon cards with complete styling and frames
+            Your collection of trading cards with complete styling and frames
           </Typography>
           {cards.length > 0 && (
             <Fade in={!loading}>

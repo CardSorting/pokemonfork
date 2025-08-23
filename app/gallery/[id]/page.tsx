@@ -855,27 +855,29 @@ const CardDetailPage: FC = () => {
                   </Button>
 
                   <Stack spacing={1}>
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      size="large"
-                      startIcon={animating ? <CircularProgress size={20} /> : <PlayArrowIcon />}
-                      onClick={handleAnimate}
-                      disabled={animating || !getPrimaryImageUrl() || (userCredits !== null && userCredits < 4)}
-                      sx={{
-                        borderColor: getCardTypeColor(card.type),
-                        color: getCardTypeColor(card.type),
-                        '&:hover': {
+                    {!card.animationUrl && isOwner && (
+                      <Button
+                        fullWidth
+                        variant="outlined"
+                        size="large"
+                        startIcon={animating ? <CircularProgress size={20} /> : <PlayArrowIcon />}
+                        onClick={handleAnimate}
+                        disabled={animating || !getPrimaryImageUrl() || (userCredits !== null && userCredits < 4)}
+                        sx={{
                           borderColor: getCardTypeColor(card.type),
-                          backgroundColor: `${getCardTypeColor(card.type)}10`
+                          color: getCardTypeColor(card.type),
+                          '&:hover': {
+                            borderColor: getCardTypeColor(card.type),
+                            backgroundColor: `${getCardTypeColor(card.type)}10`
+                          }
+                        }}
+                      >
+                        {animating 
+                          ? (animationJobId ? 'Processing...' : 'Queuing...') 
+                          : 'Animate (4 credits)'
                         }
-                      }}
-                    >
-                      {animating 
-                        ? (animationJobId ? 'Processing...' : 'Queuing...') 
-                        : 'Animate (4 credits)'
-                      }
-                    </Button>
+                      </Button>
+                    )}
                     
                     {/* Credit status and error display */}
                     {user && (

@@ -117,15 +117,11 @@ const HomePage: FC = () => {
           },
           { 
             q: 'Is the AI-generated art truly original and safe to use?', 
-            a: '100% original and copyright-safe! Our AI creates completely unique artwork based on your specifications. No stock images or copyrighted content—every piece is generated fresh for your project. We also provide licensing certificates for commercial use.' 
+            a: '100% original and copyright-safe! Our AI creates completely unique artwork based on your specifications. No stock images or copyrighted content—every piece is generated fresh for your project.' 
           },
           { 
             q: 'What support and resources do you provide creators?', 
             a: 'Full creator support ecosystem: 24/7 help desk, video tutorials, creator workshops, community challenges, and one-on-one mentoring. Plus, access to our exclusive creator network with 50,000+ active members for collaboration and growth.' 
-          },
-          { 
-            q: 'Can I use my cards for commercial projects and branding?', 
-            a: 'Absolutely! You own full commercial rights to your creations. Use them for merchandise, branding, content creation, or resale. We provide licensing tools, trademark protection, and even help you establish your own card brand or business.' 
           },
         ]}
       />
