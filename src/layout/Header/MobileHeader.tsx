@@ -1,3 +1,5 @@
+'use client';
+
 import { FC, useEffect, useMemo, useState } from 'react';
 import HamburgerIcon from '@mui/icons-material/Menu';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
@@ -8,6 +10,7 @@ import PaymentIcon from '@mui/icons-material/Payment';
 import EditIcon from '@mui/icons-material/Edit';
 import HomeIcon from '@mui/icons-material/Home';
 import ExploreIcon from '@mui/icons-material/Explore';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import {
   AppBar,
   Box,
@@ -170,6 +173,12 @@ const AuthenticatedMobileHeader: FC = () => {
       icon: <CollectionsIcon />,
       text: 'My Collection',
       href: Routes.Gallery,
+      primary: false,
+    },
+    {
+      icon: <AutoAwesomeIcon />,
+      text: '✨ Feed',
+      href: Routes.Feed,
       primary: false,
     },
     {

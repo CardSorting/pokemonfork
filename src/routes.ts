@@ -18,6 +18,7 @@ const Routes = {
   Booster: '/booster',
     BoosterPacks: '/booster/packs',
   Gallery: '/gallery',
+  Feed: '/feed',
   Profile: (username: string) => `/u/${urlFriendlyUsername(username)}`,
   Admin: '/admin',
   Notifications: '/notifications',

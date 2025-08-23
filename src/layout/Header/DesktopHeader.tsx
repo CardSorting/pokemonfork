@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, Avatar, Menu, MenuItem, Typography, Chip, Stack } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
@@ -83,6 +85,17 @@ const AuthenticatedDesktopHeader: FC = () => {
           }}
         >
           My Collection
+        </Button>
+        <Button
+          component={NextLink}
+          href={Routes.Feed}
+          color="inherit"
+          sx={{
+            textTransform: 'none',
+            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+          }}
+        >
+          ✨ Feed
         </Button>
         <Button
           component={NextLink}

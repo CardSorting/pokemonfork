@@ -53,6 +53,7 @@ export const cards = pgTable(
       table.createdAt,
     ),
     idxCreatedAt: index('cards_created_at_idx').on(table.createdAt),
+    idxAnimatedAt: index('cards_animated_at_idx').on(table.animatedAt),
   }),
 );
 

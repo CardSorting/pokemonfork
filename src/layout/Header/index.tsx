@@ -1,3 +1,5 @@
+'use client';
+
 import { Link, Typography, styled, useTheme } from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
