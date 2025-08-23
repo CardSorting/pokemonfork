@@ -3,7 +3,7 @@ import { backblazeStorage } from '../../utils/storage/backblaze';
 import { generateImagePrompt as generatePrompt } from '../prompts/image-prompts';
 
 export async function generateImagePrompt(pokemonName: string, typeId: number, rarity: 'common' | 'uncommon' | 'rare'): Promise<string> {
-  return generatePrompt(pokemonName, rarity, { typeId });
+  return generatePrompt(pokemonName, typeId, rarity);
 }
 
 export async function generateAndStoreImages(prompt: string, numberOfImages = 1, model?: string, enforceStorage = true): Promise<{ images: string[]; thumbs: string[]; stored: boolean; model: string; }> {
@@ -32,9 +32,9 @@ export async function generateAndStoreImages(prompt: string, numberOfImages = 1,
       const output = await replicate.run(modelName, {
         input: {
           prompt: prompt.trim(),
-          num_inference_steps: 30,
+          num_inference_steps: 50,
           aspect_ratio: "1:1", // Square for Pokemon cards
-          guidance: 3.5,
+          guidance: 5,
           output_format: "webp",
           output_quality: 90,
           enhance_prompt: false,
