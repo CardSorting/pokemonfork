@@ -12,7 +12,13 @@ export default function FeedPage() {
         title="Animated Cards Feed"
         description="Discover the latest animated trading cards from our community - see what's trending and get inspired!"
       />
-      <Container maxWidth="md" sx={{ py: 4 }}>
+      <Container 
+        maxWidth="md" 
+        sx={{ 
+          py: { xs: 2, sm: 3, md: 4 },
+          px: { xs: 1, sm: 2, md: 3 }
+        }}
+      >
         <SimpleFeed limit={20} />
       </Container>
     </>

@@ -8,7 +8,9 @@ import {
   ToggleButtonGroup,
   ToggleButton,
   Chip,
-  Tooltip
+  Tooltip,
+  useTheme,
+  useMediaQuery
 } from '@mui/material';
 import { 
   AutoAwesome as AutoAwesomeIcon,
@@ -41,34 +43,44 @@ const FeedHeader: FC<FeedHeaderProps> = ({
   cacheHitRate
 }) => {
   const { data: session } = useSession();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isTablet = useMediaQuery(theme.breakpoints.down('md'));
 
   return (
-    <Box sx={{ mb: { xs: 3, md: 4 } }}>
+    <Box sx={{ mb: { xs: 2, sm: 3, md: 4 } }}>
       {/* Feed Title */}
-      <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 3 }}>
+      <Stack 
+        direction={{ xs: 'column', sm: 'row' }} 
+        alignItems={{ xs: 'flex-start', sm: 'center' }} 
+        spacing={{ xs: 1.5, sm: 2 }} 
+        sx={{ mb: { xs: 2, sm: 3 } }}
+      >
         <Box
           sx={{
-            width: 48,
-            height: 48,
-            borderRadius: 3,
+            width: { xs: 40, sm: 48 },
+            height: { xs: 40, sm: 48 },
+            borderRadius: { xs: 2, sm: 3 },
             background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 8px 32px rgba(102, 126, 234, 0.3)'
+            boxShadow: '0 8px 32px rgba(102, 126, 234, 0.3)',
+            flexShrink: 0
           }}
         >
-          <Typography sx={{ fontSize: '1.5rem' }}>✨</Typography>
+          <Typography sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>✨</Typography>
         </Box>
-        <Box>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography 
             variant="h4" 
             component="h1"
             sx={{ 
               fontWeight: 800,
-              fontSize: { xs: '1.75rem', md: '2.125rem' },
+              fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2.125rem' },
               letterSpacing: '-0.02em',
-              mb: 0.5
+              mb: { xs: 0.25, sm: 0.5 },
+              lineHeight: { xs: 1.2, sm: 1.3 }
             }}
           >
             Social Feed
@@ -77,9 +89,10 @@ const FeedHeader: FC<FeedHeaderProps> = ({
             variant="body1" 
             color="text.secondary"
             sx={{ 
-              fontSize: '1rem',
+              fontSize: { xs: '0.875rem', sm: '1rem' },
               fontWeight: 400,
-              opacity: 0.8
+              opacity: 0.8,
+              lineHeight: 1.4
             }}
           >
             Latest animated cards from the community
@@ -88,21 +101,25 @@ const FeedHeader: FC<FeedHeaderProps> = ({
       </Stack>
 
       {/* Sorting Controls */}
-      <Box sx={{ mb: 3 }}>
+      <Box sx={{ mb: { xs: 2, sm: 3 } }}>
         <ToggleButtonGroup
           value={sortBy}
           exclusive
           onChange={(_, newSort) => newSort && onSortChange(newSort)}
           aria-label="feed sorting"
           sx={{
+            width: '100%',
             '& .MuiToggleButton-root': {
               textTransform: 'none',
               fontWeight: 600,
-              px: 3,
-              py: 1.5,
-              borderRadius: 2,
+              px: { xs: 1.5, sm: 2, md: 3 },
+              py: { xs: 1, sm: 1.25, md: 1.5 },
+              borderRadius: { xs: 1.5, sm: 2 },
               border: '1px solid',
               borderColor: 'grey.300',
+              fontSize: { xs: '0.75rem', sm: '0.875rem' },
+              minHeight: { xs: 44, sm: 48 }, // Better touch targets
+              flex: { xs: 1, sm: 'none' },
               '&.Mui-selected': {
                 bgcolor: 'primary.main',
                 color: 'white',
@@ -118,21 +135,25 @@ const FeedHeader: FC<FeedHeaderProps> = ({
           }}
         >
           <ToggleButton value="ranked" aria-label="ranked">
-            <AutoAwesomeIcon sx={{ mr: 1, fontSize: 18 }} />
-            For You
+            <AutoAwesomeIcon sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }} />
+            {!isMobile && 'For You'}
+            {isMobile && 'For You'}
           </ToggleButton>
           <ToggleButton value="latest" aria-label="latest">
-            <ScheduleIcon sx={{ mr: 1, fontSize: 18 }} />
-            Latest
+            <ScheduleIcon sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }} />
+            {!isMobile && 'Latest'}
+            {isMobile && 'Latest'}
           </ToggleButton>
           <ToggleButton value="trending" aria-label="trending">
-            <TrendingUpIcon sx={{ mr: 1, fontSize: 18 }} />
-            Trending
+            <TrendingUpIcon sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }} />
+            {!isMobile && 'Trending'}
+            {isMobile && 'Trending'}
           </ToggleButton>
           {session?.user && (
             <ToggleButton value="following" aria-label="following">
-              <PeopleIcon sx={{ mr: 1, fontSize: 18 }} />
-              Following
+              <PeopleIcon sx={{ mr: { xs: 0.5, sm: 1 }, fontSize: { xs: 16, sm: 18 } }} />
+              {!isMobile && 'Following'}
+              {isMobile && 'Following'}
             </ToggleButton>
           )}
         </ToggleButtonGroup>
@@ -141,82 +162,156 @@ const FeedHeader: FC<FeedHeaderProps> = ({
       {/* Stats Bar */}
       <Box
         sx={{
-          p: 2.5,
-          borderRadius: 2,
+          p: { xs: 2, sm: 2.5 },
+          borderRadius: { xs: 1.5, sm: 2 },
           bgcolor: 'grey.50',
           border: '1px solid',
           borderColor: 'grey.200',
-          mb: 4
+          mb: { xs: 3, sm: 4 }
         }}
       >
         <Stack 
           direction={{ xs: 'column', sm: 'row' }} 
-          spacing={3}
+          spacing={{ xs: 2, sm: 3 }}
           alignItems={{ xs: 'stretch', sm: 'center' }}
           justifyContent="space-between"
         >
-          <Stack direction="row" alignItems="center" spacing={2}>
+          <Stack 
+            direction={{ xs: 'column', sm: 'row' }} 
+            alignItems={{ xs: 'flex-start', sm: 'center' }} 
+            spacing={{ xs: 1, sm: 2 }}
+          >
             <Typography 
               variant="body2" 
               color="text.secondary"
-              sx={{ fontWeight: 500 }}
+              sx={{ 
+                fontWeight: 500,
+                fontSize: { xs: '0.875rem', sm: '1rem' }
+              }}
             >
               {cardsCount > 0 ? `${cardsCount} animated cards` : 'Loading feed...'}
             </Typography>
             
-            {sortBy === 'ranked' && (
-              <Chip 
-                label="AI Ranked" 
-                size="small" 
-                color="primary" 
-                variant="outlined"
-                icon={<AutoAwesomeIcon />}
-              />
-            )}
-            
-            {cacheHitRate && (
-              <Tooltip title="Engagement Analytics">
+            <Stack 
+              direction="row" 
+              spacing={1}
+              sx={{ 
+                flexWrap: 'wrap',
+                gap: { xs: 0.5, sm: 1 }
+              }}
+            >
+              {sortBy === 'ranked' && (
                 <Chip 
-                  label={<AnalyticsIcon sx={{ fontSize: 16 }} />}
+                  label="AI Ranked" 
                   size="small" 
-                  color="secondary" 
+                  color="primary" 
                   variant="outlined"
+                  icon={<AutoAwesomeIcon />}
+                  sx={{ 
+                    fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                    height: { xs: 24, sm: 28 }
+                  }}
                 />
-              </Tooltip>
-            )}
+              )}
+              
+              {cacheHitRate && (
+                <Tooltip title="Engagement Analytics">
+                  <Chip 
+                    label={<AnalyticsIcon sx={{ fontSize: { xs: 14, sm: 16 } }} />}
+                    size="small" 
+                    color="secondary" 
+                    variant="outlined"
+                    sx={{ 
+                      height: { xs: 24, sm: 28 }
+                    }}
+                  />
+                </Tooltip>
+              )}
+            </Stack>
           </Stack>
           
-          <Stack direction="row" spacing={2}>
-            <Box sx={{ textAlign: 'center' }}>
-              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', mb: -0.5 }}>
+          <Stack 
+            direction="row" 
+            spacing={{ xs: 1.5, sm: 2 }}
+            sx={{
+              justifyContent: { xs: 'space-between', sm: 'flex-end' },
+              width: { xs: '100%', sm: 'auto' }
+            }}
+          >
+            <Box sx={{ textAlign: 'center', flex: 1 }}>
+              <Typography 
+                variant="h6" 
+                sx={{ 
+                  fontWeight: 700, 
+                  fontSize: { xs: '0.875rem', sm: '1rem' }, 
+                  mb: -0.5 
+                }}
+              >
                 {animatedCount}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography 
+                variant="caption" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
                 Animated
               </Typography>
             </Box>
-            <Box sx={{ textAlign: 'center' }}>
-              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', mb: -0.5 }}>
+            <Box sx={{ textAlign: 'center', flex: 1 }}>
+              <Typography 
+                variant="h6" 
+                sx={{ 
+                  fontWeight: 700, 
+                  fontSize: { xs: '0.875rem', sm: '1rem' }, 
+                  mb: -0.5 
+                }}
+              >
                 {creatorsCount}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography 
+                variant="caption" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
                 Creators
               </Typography>
             </Box>
-            <Box sx={{ textAlign: 'center' }}>
-              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', mb: -0.5 }}>
+            <Box sx={{ textAlign: 'center', flex: 1 }}>
+              <Typography 
+                variant="h6" 
+                sx={{ 
+                  fontWeight: 700, 
+                  fontSize: { xs: '0.875rem', sm: '1rem' }, 
+                  mb: -0.5 
+                }}
+              >
                 {totalLikes}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography 
+                variant="caption" 
+                color="text.secondary"
+                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+              >
                 Total Likes
               </Typography>
             </Box>
             {cacheHitRate && (
-              <Box sx={{ textAlign: 'center' }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', mb: -0.5 }}>
+              <Box sx={{ textAlign: 'center', flex: 1 }}>
+                <Typography 
+                  variant="h6" 
+                  sx={{ 
+                    fontWeight: 700, 
+                    fontSize: { xs: '0.875rem', sm: '1rem' }, 
+                    mb: -0.5 
+                  }}
+                >
                   {cacheHitRate}
                 </Typography>
-                <Typography variant="caption" color="text.secondary">
+                <Typography 
+                  variant="caption" 
+                  color="text.secondary"
+                  sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                >
                   Cache Hit Rate
                 </Typography>
               </Box>

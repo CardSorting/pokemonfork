@@ -1,7 +1,7 @@
 'use client';
 
 import { FC, useEffect, useState, useRef } from 'react';
-import { Card } from '@mui/material';
+import { Card, useTheme, useMediaQuery } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { trackCardView, trackCardLike, trackCardShare } from '../../utils/engagement-tracker';
@@ -58,6 +58,8 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   
   const [likesCount, setLikesCount] = useState<number>(card.likesCount || 0);
   const [isLiked, setIsLiked] = useState<boolean>(card.isLiked || false);
@@ -72,17 +74,17 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
       trackCardView(card.id, user?.id, {
         source: 'feed',
         position,
-        deviceType: 'desktop'
+        deviceType: isMobile ? 'mobile' : 'desktop'
       });
       viewTracked.current = true;
     }
-  }, [card.id, user?.id, position]);
+  }, [card.id, user?.id, position, isMobile]);
 
   const handleCardClick = () => {
     trackCardView(card.id, user?.id, {
       source: 'feed-click',
       position,
-      deviceType: 'desktop'
+      deviceType: isMobile ? 'mobile' : 'desktop'
     });
     router.push(`/gallery/${card.id}`);
   };
@@ -102,7 +104,7 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
     trackCardLike(card.id, user.id, {
       source: 'feed',
       position,
-      deviceType: 'desktop'
+      deviceType: isMobile ? 'mobile' : 'desktop'
     });
     
     try {
@@ -140,7 +142,7 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
     trackCardShare(card.id, user?.id, {
       source: 'feed',
       position,
-      deviceType: 'desktop'
+      deviceType: isMobile ? 'mobile' : 'desktop'
     });
     
     // Implement share functionality
@@ -195,17 +197,24 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
     <Card 
       elevation={0} 
       sx={{ 
-        mb: { xs: 3, md: 4 },
+        mb: { xs: 2, sm: 3, md: 4 },
         border: '1px solid',
         borderColor: 'grey.200',
-        borderRadius: 4,
+        borderRadius: { xs: 2, sm: 3, md: 4 },
         overflow: 'hidden',
         bgcolor: 'background.paper',
         transition: 'all 0.2s ease-in-out',
         '&:hover': {
           borderColor: 'grey.300',
           boxShadow: '0 4px 24px rgba(0,0,0,0.06)'
-        }
+        },
+        // Mobile-specific optimizations
+        ...(isMobile && {
+          mx: 1, // Add small horizontal margin on mobile
+          '&:first-of-type': {
+            mt: 1
+          }
+        })
       }}
     >
       <PostHeader

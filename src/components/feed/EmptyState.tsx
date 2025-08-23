@@ -3,7 +3,9 @@
 import { FC } from 'react';
 import { 
   Box, 
-  Typography
+  Typography,
+  useTheme,
+  useMediaQuery
 } from '@mui/material';
 
 interface EmptyStateProps {
@@ -11,41 +13,47 @@ interface EmptyStateProps {
 }
 
 const EmptyState: FC<EmptyStateProps> = ({ sortBy }) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   return (
     <Box
       sx={{
         textAlign: 'center',
-        py: 8,
-        px: 3,
-        borderRadius: 4,
+        py: { xs: 6, sm: 8 },
+        px: { xs: 2, sm: 3 },
+        borderRadius: { xs: 2, sm: 4 },
         border: '2px dashed',
         borderColor: 'grey.300',
-        bgcolor: 'grey.50'
+        bgcolor: 'grey.50',
+        mx: { xs: 1, sm: 0 }
       }}
     >
       <Box
         sx={{
-          width: 80,
-          height: 80,
+          width: { xs: 60, sm: 80 },
+          height: { xs: 60, sm: 80 },
           borderRadius: '50%',
           bgcolor: 'primary.main',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           mx: 'auto',
-          mb: 3,
+          mb: { xs: 2, sm: 3 },
           opacity: 0.1
         }}
       >
-        <Typography sx={{ fontSize: '2rem' }}>✨</Typography>
+        <Typography sx={{ fontSize: { xs: '1.5rem', sm: '2rem' } }}>✨</Typography>
       </Box>
       <Typography 
         variant="h5" 
         gutterBottom 
         sx={{ 
           fontWeight: 700,
-          mb: 1,
-          color: 'text.primary'
+          mb: { xs: 0.5, sm: 1 },
+          color: 'text.primary',
+          fontSize: { xs: '1.25rem', sm: '1.5rem' },
+          lineHeight: { xs: 1.3, sm: 1.4 }
         }}
       >
         {sortBy === 'following' ? 'No content from followed creators' : 'No animated cards yet'}
@@ -54,10 +62,10 @@ const EmptyState: FC<EmptyStateProps> = ({ sortBy }) => {
         variant="body1" 
         color="text.secondary"
         sx={{ 
-          fontSize: '1.1rem',
-          maxWidth: 400,
+          fontSize: { xs: '0.875rem', sm: '1.1rem' },
+          maxWidth: { xs: 300, sm: 400 },
           mx: 'auto',
-          lineHeight: 1.6
+          lineHeight: { xs: 1.5, sm: 1.6 }
         }}
       >
         {sortBy === 'following' 

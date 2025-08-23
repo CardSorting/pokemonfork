@@ -4,7 +4,9 @@ import { FC } from 'react';
 import { 
   Box, 
   Typography, 
-  Stack
+  Stack,
+  useTheme,
+  useMediaQuery
 } from '@mui/material';
 import { 
   CardDisplayWrapper, 
@@ -36,6 +38,10 @@ interface PostContentProps {
 }
 
 const PostContent: FC<PostContentProps> = ({ card, onCardClick }) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isTablet = useMediaQuery(theme.breakpoints.down('md'));
+
   return (
     <>
       {/* Card Display Area */}
@@ -47,7 +53,7 @@ const PostContent: FC<PostContentProps> = ({ card, onCardClick }) => {
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          py: { xs: 3, md: 4 },
+          py: { xs: 2, sm: 3, md: 4 },
           cursor: 'pointer',
           transition: 'all 0.3s ease',
           '&:hover': {
@@ -56,6 +62,13 @@ const PostContent: FC<PostContentProps> = ({ card, onCardClick }) => {
               transform: 'translateY(-2px)',
               boxShadow: '0 12px 40px rgba(0,0,0,0.15)'
             }
+          },
+          '&:active': {
+            backgroundColor: 'grey.100',
+            '& .card-wrapper': {
+              transform: 'translateY(0px)',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }
           }
         }}
         onClick={onCardClick}
@@ -63,45 +76,73 @@ const PostContent: FC<PostContentProps> = ({ card, onCardClick }) => {
         <Box
           className="card-wrapper"
           sx={{
-            width: { xs: '85%', sm: '350px' },
-            maxWidth: 400,
+            width: { 
+              xs: '90%', 
+              sm: '85%', 
+              md: '350px' 
+            },
+            maxWidth: { xs: 320, sm: 350, md: 400 },
             aspectRatio: '747/1038',
             position: 'relative',
             mx: 'auto',
             transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-            borderRadius: 3,
+            borderRadius: { xs: 2, sm: 3 },
             overflow: 'hidden',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.12)'
+            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+            touchAction: 'manipulation' // Better touch performance
           }}
         >
           <CardDisplayWrapper 
             card={card} 
             showFrame={true} 
-            disableParallax={false}
+            disableParallax={isMobile} // Disable parallax on mobile for better performance
             width="responsive"
           />
         </Box>
       </Box>
 
       {/* Post Content */}
-      <Box sx={{ px: 3, py: 2 }}>
-        <Typography variant="body2" sx={{ mb: 1.5, lineHeight: 1.5 }}>
-          <Typography component="span" sx={{ fontWeight: 600, mr: 1 }}>
+      <Box sx={{ px: { xs: 2, sm: 3 }, py: { xs: 1.5, sm: 2 } }}>
+        <Typography 
+          variant="body2" 
+          sx={{ 
+            mb: { xs: 1, sm: 1.5 }, 
+            lineHeight: { xs: 1.4, sm: 1.5 },
+            fontSize: { xs: '0.875rem', sm: '1rem' }
+          }}
+        >
+          <Typography 
+            component="span" 
+            sx={{ 
+              fontWeight: 600, 
+              mr: { xs: 0.5, sm: 1 },
+              fontSize: { xs: '0.875rem', sm: '1rem' }
+            }}
+          >
             {card.username || 'Anonymous'}
           </Typography>
           Just animated this amazing <strong>{card.name}</strong> {card.type} card! The details are incredible ✨
         </Typography>
 
         {/* Compact Card Stats */}
-        <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}>
+        <Stack 
+          direction="row" 
+          spacing={{ xs: 0.5, sm: 1 }} 
+          flexWrap="wrap" 
+          sx={{ 
+            mb: { xs: 1.5, sm: 2 },
+            gap: { xs: 0.5, sm: 1 }
+          }}
+        >
           <Box sx={{ 
             bgcolor: 'primary.main', 
             color: 'white', 
-            px: 1.5, 
-            py: 0.5, 
-            borderRadius: 2,
-            fontSize: '0.75rem',
-            fontWeight: 600
+            px: { xs: 1, sm: 1.5 }, 
+            py: { xs: 0.25, sm: 0.5 }, 
+            borderRadius: { xs: 1.5, sm: 2 },
+            fontSize: { xs: '0.7rem', sm: '0.75rem' },
+            fontWeight: 600,
+            lineHeight: 1.2
           }}>
             {card.type}
           </Box>
@@ -109,11 +150,12 @@ const PostContent: FC<PostContentProps> = ({ card, onCardClick }) => {
             <Box sx={{ 
               bgcolor: 'warning.main', 
               color: 'white', 
-              px: 1.5, 
-              py: 0.5, 
-              borderRadius: 2,
-              fontSize: '0.75rem',
-              fontWeight: 600
+              px: { xs: 1, sm: 1.5 }, 
+              py: { xs: 0.25, sm: 0.5 }, 
+              borderRadius: { xs: 1.5, sm: 2 },
+              fontSize: { xs: '0.7rem', sm: '0.75rem' },
+              fontWeight: 600,
+              lineHeight: 1.2
             }}>
               {card.rarity}
             </Box>
@@ -122,11 +164,12 @@ const PostContent: FC<PostContentProps> = ({ card, onCardClick }) => {
             <Box sx={{ 
               bgcolor: 'error.main', 
               color: 'white', 
-              px: 1.5, 
-              py: 0.5, 
-              borderRadius: 2,
-              fontSize: '0.75rem',
-              fontWeight: 600
+              px: { xs: 1, sm: 1.5 }, 
+              py: { xs: 0.25, sm: 0.5 }, 
+              borderRadius: { xs: 1.5, sm: 2 },
+              fontSize: { xs: '0.7rem', sm: '0.75rem' },
+              fontWeight: 600,
+              lineHeight: 1.2
             }}>
               {card.hitpoints} HP
             </Box>
@@ -135,28 +178,56 @@ const PostContent: FC<PostContentProps> = ({ card, onCardClick }) => {
 
         {/* Moves Preview */}
         {card.moves && Object.values(card.moves).filter(Boolean).length > 0 && (
-          <Box sx={{ mb: 2 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1, fontSize: '0.85rem' }}>
+          <Box sx={{ mb: { xs: 1.5, sm: 2 } }}>
+            <Typography 
+              variant="body2" 
+              color="text.secondary" 
+              sx={{ 
+                mb: { xs: 0.5, sm: 1 }, 
+                fontSize: { xs: '0.8rem', sm: '0.85rem' },
+                fontWeight: 500
+              }}
+            >
               Signature moves:
             </Typography>
-            <Stack direction="row" spacing={1} flexWrap="wrap">
+            <Stack 
+              direction="row" 
+              spacing={{ xs: 0.5, sm: 1 }} 
+              flexWrap="wrap"
+              sx={{ gap: { xs: 0.5, sm: 1 } }}
+            >
               {Object.values(card.moves).filter(Boolean).slice(0, 2).map((move: any, index) => (
                 <Box
                   key={index}
                   sx={{
                     bgcolor: 'grey.100',
-                    px: 2,
-                    py: 1,
-                    borderRadius: 2,
+                    px: { xs: 1.5, sm: 2 },
+                    py: { xs: 0.5, sm: 1 },
+                    borderRadius: { xs: 1.5, sm: 2 },
                     border: '1px solid',
-                    borderColor: 'grey.200'
+                    borderColor: 'grey.200',
+                    minWidth: { xs: 'auto', sm: 'fit-content' }
                   }}
                 >
-                  <Typography variant="caption" sx={{ fontWeight: 600, fontSize: '0.8rem' }}>
+                  <Typography 
+                    variant="caption" 
+                    sx={{ 
+                      fontWeight: 600, 
+                      fontSize: { xs: '0.75rem', sm: '0.8rem' },
+                      lineHeight: 1.2
+                    }}
+                  >
                     {move.name}
                   </Typography>
                   {move.damageAmount && (
-                    <Typography variant="caption" color="text.secondary" sx={{ ml: 1, fontSize: '0.75rem' }}>
+                    <Typography 
+                      variant="caption" 
+                      color="text.secondary" 
+                      sx={{ 
+                        ml: { xs: 0.5, sm: 1 }, 
+                        fontSize: { xs: '0.7rem', sm: '0.75rem' } 
+                      }}
+                    >
                       {move.damageAmount} dmg
                     </Typography>
                   )}
@@ -167,8 +238,17 @@ const PostContent: FC<PostContentProps> = ({ card, onCardClick }) => {
         )}
         
         {card.animationPrompt && (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1, fontSize: '0.8rem', fontStyle: 'italic' }}>
-            Animation: "{card.animationPrompt.slice(0, 100)}{card.animationPrompt.length > 100 ? '...' : ''}"
+          <Typography 
+            variant="body2" 
+            color="text.secondary" 
+            sx={{ 
+              mt: { xs: 0.5, sm: 1 }, 
+              fontSize: { xs: '0.75rem', sm: '0.8rem' }, 
+              fontStyle: 'italic',
+              lineHeight: 1.4
+            }}
+          >
+            Animation: "{card.animationPrompt.slice(0, isMobile ? 80 : 100)}{card.animationPrompt.length > (isMobile ? 80 : 100) ? '...' : ''}"
           </Typography>
         )}
       </Box>
