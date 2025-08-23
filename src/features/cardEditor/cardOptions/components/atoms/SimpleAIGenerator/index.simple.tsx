@@ -472,15 +472,27 @@ const SimpleAIGenerator: FC = () => {
               Insufficient Credits 💳
             </Typography>
             <Typography variant="body2" sx={{ mb: 1 }}>
-              You need at least 25 credits to generate a card.
+              You need <strong>25 credits</strong> to generate a card with AI. 
+              {credits !== null && (
+                <> You currently have <strong>{credits} credits</strong>.</>
+              )}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Get credits to unlock AI card generation, booster packs, and card animations.
             </Typography>
             <Button 
               variant="contained"
               size="small" 
               onClick={() => window.open('/credits', '_blank')}
-              sx={{ borderRadius: 2 }}
+              sx={{ 
+                borderRadius: 2,
+                background: 'linear-gradient(45deg, #4CAF50 30%, #45a049 90%)',
+                '&:hover': {
+                  background: 'linear-gradient(45deg, #45a049 30%, #4CAF50 90%)',
+                }
+              }}
             >
-              Buy Credits
+              Purchase Credits
             </Button>
           </Alert>
         </Fade>

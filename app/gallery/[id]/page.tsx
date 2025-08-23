@@ -67,6 +67,7 @@ import {
 } from '@components/CardDisplayWrapper';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import PrintOrderForm from '@components/PrintOrderForm';
+import { InsufficientCreditsDialog } from '@components/InsufficientCreditsDialog';
 
 const Transition = React.forwardRef(function Transition(
   props: any,
@@ -107,6 +108,8 @@ const CardDetailPage: FC = () => {
   const [animationJobId, setAnimationJobId] = useState<number | null>(null);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [creditError, setCreditError] = useState<string | null>(null);
+  const [showInsufficientCreditsDialog, setShowInsufficientCreditsDialog] = useState(false);
+  const [insufficientCreditsInfo, setInsufficientCreditsInfo] = useState<{required: number, available: number} | null>(null);
   const [animationCompleted, setAnimationCompleted] = useState(false);
   const [showAnimationSuccess, setShowAnimationSuccess] = useState(false);
 
@@ -338,8 +341,16 @@ const CardDetailPage: FC = () => {
       
       if (!response.ok) {
         if (response.status === 402) {
-          // Credit-related error
-          setCreditError(result.error || 'Insufficient credits for animation generation');
+          // Credit-related error - show the insufficient credits dialog
+          if (result.required && result.available !== undefined) {
+            setInsufficientCreditsInfo({
+              required: result.required,
+              available: result.available
+            });
+            setShowInsufficientCreditsDialog(true);
+          } else {
+            setCreditError(result.message || result.error || 'Insufficient credits for animation generation');
+          }
           setAnimating(false);
           return;
         } else if (response.status === 401) {
@@ -1159,6 +1170,21 @@ const CardDetailPage: FC = () => {
           cardId={parseInt(cardId)}
           cardName={card.name}
           onSuccess={handlePrintOrderSuccess}
+        />
+      )}
+
+      {/* Insufficient Credits Dialog */}
+      {insufficientCreditsInfo && (
+        <InsufficientCreditsDialog
+          open={showInsufficientCreditsDialog}
+          onClose={() => {
+            setShowInsufficientCreditsDialog(false);
+            setInsufficientCreditsInfo(null);
+          }}
+          required={insufficientCreditsInfo.required}
+          available={insufficientCreditsInfo.available}
+          feature="card animation"
+          action="animate"
         />
       )}
     </>

@@ -86,9 +86,11 @@ export async function POST(
       const totalCost = listing.priceCredits * quantity;
       if (buyer.credits < totalCost) {
         return NextResponse.json({
-          error: `Insufficient credits. ${totalCost} credits required for purchase.`,
+          error: 'Insufficient credits for marketplace purchase.',
           required: totalCost,
-          available: buyer.credits
+          available: buyer.credits,
+          message: `${totalCost} credits are required for this purchase. You currently have ${buyer.credits} credits.`,
+          suggestedAction: 'purchase_credits'
         }, { status: 402 });
       }
 

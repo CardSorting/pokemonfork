@@ -188,14 +188,15 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
       if (!res.ok) {
         const data = await res.json().catch(() => ({} as any));
         if (res.status === 402) {
-          // Credit-specific error
-          const creditError = data?.error || 'Insufficient credits for booster pack opening';
+          // Credit-specific error - use the enhanced message from API
+          const message = data?.message || data?.error || 'Insufficient credits for booster pack opening';
           const required = data?.required;
           const available = data?.available;
-          if (required && available !== undefined) {
-            throw new Error(`${creditError} (Need ${required}, have ${available})`);
-          }
-          throw new Error(creditError);
+          
+          // Create detailed error for better UX
+          const error = new Error(message);
+          (error as any).creditInfo = { required, available, suggestedAction: data?.suggestedAction };
+          throw error;
         }
         throw new Error((data as any)?.error || `Failed to open card: ${res.status}`);
       }

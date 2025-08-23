@@ -40,7 +40,12 @@ export async function POST(request: NextRequest) {
     const hasEnoughCredits = await CreditService.hasEnoughCredits(session.user.id, 25);
     if (!hasEnoughCredits) {
       return NextResponse.json(
-        { error: 'Insufficient credits. 25 credits are required for animation generation.' },
+        { 
+          error: 'Insufficient credits for animation generation.', 
+          required: 25,
+          message: '25 credits are required to animate your card. Purchase credits to continue.',
+          suggestedAction: 'purchase_credits'
+        },
         { status: 402 }
       );
     }

@@ -49,9 +49,11 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Account not found' }, { status: 404 });
       }
       return NextResponse.json({ 
-        error: `Insufficient credits. ${BOOSTER_COST_CREDITS} credits required for booster pack opening.`,
+        error: 'Insufficient credits for booster pack opening.',
         required: BOOSTER_COST_CREDITS,
-        available: balance.balance
+        available: balance.balance,
+        message: `${BOOSTER_COST_CREDITS} credits are required to open a booster pack. You currently have ${balance.balance} credits.`,
+        suggestedAction: 'purchase_credits'
       }, { status: 402 });
     }
 
@@ -106,9 +108,11 @@ export async function POST(request: NextRequest) {
         }
         if (balance.balance < BOOSTER_COST_CREDITS) {
           return NextResponse.json({ 
-            error: `Insufficient credits. ${BOOSTER_COST_CREDITS} credits required for booster pack opening.`,
+            error: 'Insufficient credits for booster pack opening.',
             required: BOOSTER_COST_CREDITS,
-            available: balance.balance
+            available: balance.balance,
+            message: `${BOOSTER_COST_CREDITS} credits are required to open a booster pack. You currently have ${balance.balance} credits.`,
+            suggestedAction: 'purchase_credits'
           }, { status: 402 });
         }
         return NextResponse.json({ error: 'Transaction failed' }, { status: 500 });

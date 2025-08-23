@@ -61,15 +61,9 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
 
       if (!response.ok) {
         if (response.status === 402) {
-          // Credit-specific error
-          const creditMsg = errorData.error || 'Insufficient credits for AI card generation';
-          const required = errorData.required;
-          const available = errorData.available;
-          if (required && available !== undefined) {
-            setCreditError(`${creditMsg} (Need ${required}, have ${available})`);
-          } else {
-            setCreditError(creditMsg);
-          }
+          // Credit-specific error - use enhanced message from API
+          const message = errorData.message || errorData.error || 'Insufficient credits for AI card generation';
+          setCreditError(message);
           setIsGenerating(false);
           return;
         } else if (response.status === 401) {
