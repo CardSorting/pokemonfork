@@ -34,17 +34,24 @@ export type GeneratedCardData = {
 
 // Emergency fallback card data generators
 function generateFallbackCardData(pokemonName: string): GeneratedCardData {
-  console.log(`[generateFallbackCardData] Creating fallback card for: ${pokemonName}`);
-  
-  const safeName = (typeof pokemonName === 'string' && pokemonName.trim()) ? pokemonName.trim() : 'MysteryMon';
-  
+  console.log(
+    `[generateFallbackCardData] Creating fallback card for: ${pokemonName}`,
+  );
+
+  const safeName =
+    typeof pokemonName === 'string' && pokemonName.trim()
+      ? pokemonName.trim()
+      : 'MysteryMon';
+
   // Generate pseudo-random but consistent data based on name
-  const nameHash = safeName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const nameHash = safeName
+    .split('')
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
   const seed = nameHash % 1000;
-  
+
   // Type determination based on name characteristics
   const typeId = determineTypeFromName(safeName);
-  
+
   return {
     name: safeName,
     subname: null,
@@ -73,28 +80,75 @@ function generateFallbackCardData(pokemonName: string): GeneratedCardData {
 
 function determineTypeFromName(name: string): number {
   const nameLower = name.toLowerCase();
-  
+
   // Simple heuristic type determination
-  if (nameLower.includes('fire') || nameLower.includes('flame') || nameLower.includes('burn')) return 2; // Fire
-  if (nameLower.includes('water') || nameLower.includes('aqua') || nameLower.includes('sea')) return 3; // Water
-  if (nameLower.includes('grass') || nameLower.includes('leaf') || nameLower.includes('plant')) return 1; // Grass
-  if (nameLower.includes('electric') || nameLower.includes('shock') || nameLower.includes('bolt')) return 4; // Lightning
-  if (nameLower.includes('psychic') || nameLower.includes('mind') || nameLower.includes('psy')) return 5; // Psychic
-  if (nameLower.includes('fight') || nameLower.includes('punch') || nameLower.includes('kick')) return 6; // Fighting
-  if (nameLower.includes('dark') || nameLower.includes('shadow') || nameLower.includes('night')) return 7; // Dark
-  if (nameLower.includes('metal') || nameLower.includes('steel') || nameLower.includes('iron')) return 8; // Metal
+  if (
+    nameLower.includes('fire') ||
+    nameLower.includes('flame') ||
+    nameLower.includes('burn')
+  )
+    return 2; // Fire
+  if (
+    nameLower.includes('water') ||
+    nameLower.includes('aqua') ||
+    nameLower.includes('sea')
+  )
+    return 3; // Water
+  if (
+    nameLower.includes('grass') ||
+    nameLower.includes('leaf') ||
+    nameLower.includes('plant')
+  )
+    return 1; // Grass
+  if (
+    nameLower.includes('electric') ||
+    nameLower.includes('shock') ||
+    nameLower.includes('bolt')
+  )
+    return 4; // Lightning
+  if (
+    nameLower.includes('psychic') ||
+    nameLower.includes('mind') ||
+    nameLower.includes('psy')
+  )
+    return 5; // Psychic
+  if (
+    nameLower.includes('fight') ||
+    nameLower.includes('punch') ||
+    nameLower.includes('kick')
+  )
+    return 6; // Fighting
+  if (
+    nameLower.includes('dark') ||
+    nameLower.includes('shadow') ||
+    nameLower.includes('night')
+  )
+    return 7; // Dark
+  if (
+    nameLower.includes('metal') ||
+    nameLower.includes('steel') ||
+    nameLower.includes('iron')
+  )
+    return 8; // Metal
   if (nameLower.includes('dragon') || nameLower.includes('draco')) return 9; // Dragon
-  if (nameLower.includes('fairy') || nameLower.includes('magic') || nameLower.includes('pixie')) return 10; // Fairy
-  
+  if (
+    nameLower.includes('fairy') ||
+    nameLower.includes('magic') ||
+    nameLower.includes('pixie')
+  )
+    return 10; // Fairy
+
   // Default based on name hash
-  const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const hash = name
+    .split('')
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return (hash % 11) + 1; // 1-11
 }
 
 function getWeaknessType(typeId: number): number {
   const weaknessMap: Record<number, number> = {
     1: 2, // Grass -> Fire
-    2: 3, // Fire -> Water  
+    2: 3, // Fire -> Water
     3: 4, // Water -> Lightning
     4: 6, // Lightning -> Fighting
     5: 7, // Psychic -> Dark
@@ -123,54 +177,99 @@ function getResistanceType(typeId: number): number | null {
 function generateFallbackDexStats(name: string, seed: number): string {
   const heights = ['1\'08"', '2\'04"', '3\'03"', '4\'07"', '5\'11"', '6\'08"'];
   const weights = ['15.4', '32.6', '68.3', '125.7', '198.4', '285.1'];
-  
+
   const heightIndex = seed % heights.length;
   const weightIndex = (seed + 3) % weights.length;
-  
+
   return `Height: ${heights[heightIndex]} Weight: ${weights[weightIndex]} lbs`;
 }
 
 function generateFallbackDexEntry(name: string, typeId: number): string {
-  const typeNames = ['', 'Grass', 'Fire', 'Water', 'Lightning', 'Psychic', 'Fighting', 'Dark', 'Metal', 'Dragon', 'Fairy', 'Normal'];
+  const typeNames = [
+    '',
+    'Grass',
+    'Fire',
+    'Water',
+    'Lightning',
+    'Psychic',
+    'Fighting',
+    'Dark',
+    'Metal',
+    'Dragon',
+    'Fairy',
+    'Normal',
+  ];
   const typeName = typeNames[typeId] || 'Normal';
-  
+
   const templates = [
     `${name} is a ${typeName}-type Pokemon known for its mysterious abilities and gentle nature.`,
     `This ${typeName} Pokemon, ${name}, has adapted to thrive in various environments.`,
     `${name} possesses unique ${typeName}-type powers that set it apart from other Pokemon.`,
     `The ${typeName} Pokemon ${name} is recognized for its distinctive appearance and loyal personality.`,
-    `${name} uses its ${typeName}-type energy to protect its territory and allies.`
+    `${name} uses its ${typeName}-type energy to protect its territory and allies.`,
   ];
-  
-  const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+
+  const hash = name
+    .split('')
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return templates[hash % templates.length];
 }
 
-function generateFallbackMove(name: string, typeId: number, moveNumber: number, seed: number) {
-  const typeNames = ['', 'Grass', 'Fire', 'Water', 'Lightning', 'Psychic', 'Fighting', 'Dark', 'Metal', 'Dragon', 'Fairy', 'Normal'];
+function generateFallbackMove(
+  name: string,
+  typeId: number,
+  moveNumber: number,
+  seed: number,
+) {
+  const typeNames = [
+    '',
+    'Grass',
+    'Fire',
+    'Water',
+    'Lightning',
+    'Psychic',
+    'Fighting',
+    'Dark',
+    'Metal',
+    'Dragon',
+    'Fairy',
+    'Normal',
+  ];
   const typeName = typeNames[typeId] || 'Normal';
-  
-  const move1Names = ['Quick Strike', 'Energy Burst', 'Swift Attack', 'Power Jab', 'Rapid Assault'];
-  const move2Names = ['Mega Blast', 'Ultimate Strike', 'Power Beam', 'Final Impact', 'Super Charge'];
-  
+
+  const move1Names = [
+    'Quick Strike',
+    'Energy Burst',
+    'Swift Attack',
+    'Power Jab',
+    'Rapid Assault',
+  ];
+  const move2Names = [
+    'Mega Blast',
+    'Ultimate Strike',
+    'Power Beam',
+    'Final Impact',
+    'Super Charge',
+  ];
+
   const move1Descriptions = [
     'A quick and precise attack.',
     'Strikes with focused energy.',
     'A swift offensive move.',
     'Delivers a fast strike.',
-    'Attacks with great speed.'
+    'Attacks with great speed.',
   ];
-  
+
   const move2Descriptions = [
     `Unleashes the full power of ${typeName} energy.`,
     `A devastating ${typeName}-type attack.`,
     `Channels all energy into one powerful strike.`,
     `The ultimate expression of ${typeName} power.`,
-    `A finale attack using concentrated ${typeName} force.`
+    `A finale attack using concentrated ${typeName} force.`,
   ];
-  
+
   const moveIndex = (seed + moveNumber) % 5;
-  
+
   if (moveNumber === 1) {
     return {
       name: move1Names[moveIndex],
@@ -194,9 +293,13 @@ function generateFallbackMove(name: string, typeId: number, moveNumber: number, 
 }
 
 // Alternative simple fallback for critical failures
-function generateMinimalFallbackCardData(pokemonName: string): GeneratedCardData {
-  console.log(`[generateMinimalFallbackCardData] Creating minimal fallback for: ${pokemonName}`);
-  
+function generateMinimalFallbackCardData(
+  pokemonName: string,
+): GeneratedCardData {
+  console.log(
+    `[generateMinimalFallbackCardData] Creating minimal fallback for: ${pokemonName}`,
+  );
+
   return {
     name: pokemonName || 'UnknownMon',
     subname: null,
@@ -213,7 +316,9 @@ function generateMinimalFallbackCardData(pokemonName: string): GeneratedCardData
     cardNumber: '001',
     totalInSet: '150',
     dexStats: 'Height: 3\'03" Weight: 65.0 lbs',
-    dexEntry: `${pokemonName || 'This Pokemon'} is a mysterious creature with unknown origins.`,
+    dexEntry: `${
+      pokemonName || 'This Pokemon'
+    } is a mysterious creature with unknown origins.`,
     description: 'A unique Pokemon created by AI generation.',
     hasAbility: false,
     ability: null,
@@ -240,19 +345,19 @@ function generateCompleteCardPrompt(pokemonName: string): string {
   if (!pokemonName || typeof pokemonName !== 'string') {
     throw new Error('Pokemon name must be a non-empty string');
   }
-  
+
   const safePokemonName = pokemonName.trim();
   if (safePokemonName.length === 0) {
     throw new Error('Pokemon name cannot be empty');
   }
-  
+
   if (safePokemonName.length > 50) {
     throw new Error('Pokemon name is too long (max 50 characters)');
   }
-  
+
   // Sanitize the name to prevent injection
   const sanitizedName = safePokemonName.replace(/["'`\\]/g, '');
-  
+
   return `
 Generate a complete Pokemon TCG card for "${sanitizedName}". Use your knowledge of this Pokemon to create authentic data.
 
@@ -329,41 +434,55 @@ export async function generateSimpleCardData(
   pokemonName: string,
 ): Promise<GeneratedCardData> {
   const startTime = Date.now();
-  console.log(`[generateSimpleCardData] Starting generation for: ${pokemonName}`);
-  
+  console.log(
+    `[generateSimpleCardData] Starting generation for: ${pokemonName}`,
+  );
+
   // First, try the robust AI generation with comprehensive fallbacks
   try {
-    return await robustAsync(
-      () => generateCardDataWithAI(pokemonName),
-      {
-        maxRetries: 2,
-        timeoutMs: 90000, // 90 seconds
-        backoffMs: 3000,
-        maxBackoffMs: 10000,
-        fallback: async () => {
-          console.warn(`[generateSimpleCardData] AI generation failed, using smart fallback for: ${pokemonName}`);
-          return generateFallbackCardData(pokemonName);
-        },
-        onAttempt: (attempt) => {
-          console.log(`[generateSimpleCardData] Attempt ${attempt} for: ${pokemonName}`);
-        },
-        onError: (error, attempt) => {
-          console.warn(`[generateSimpleCardData] Attempt ${attempt} failed for ${pokemonName}:`, error.message);
-        },
-        onTimeout: () => {
-          console.warn(`[generateSimpleCardData] Timeout reached for: ${pokemonName}`);
-        }
-      }
-    );
+    return await robustAsync(() => generateCardDataWithAI(pokemonName), {
+      maxRetries: 2,
+      timeoutMs: 90000, // 90 seconds
+      backoffMs: 3000,
+      maxBackoffMs: 10000,
+      fallback: async () => {
+        console.warn(
+          `[generateSimpleCardData] AI generation failed, using smart fallback for: ${pokemonName}`,
+        );
+        return generateFallbackCardData(pokemonName);
+      },
+      onAttempt: attempt => {
+        console.log(
+          `[generateSimpleCardData] Attempt ${attempt} for: ${pokemonName}`,
+        );
+      },
+      onError: (error, attempt) => {
+        console.warn(
+          `[generateSimpleCardData] Attempt ${attempt} failed for ${pokemonName}:`,
+          error.message,
+        );
+      },
+      onTimeout: () => {
+        console.warn(
+          `[generateSimpleCardData] Timeout reached for: ${pokemonName}`,
+        );
+      },
+    });
   } catch (error) {
     const duration = Date.now() - startTime;
-    console.error(`[generateSimpleCardData] All attempts failed after ${duration}ms for ${pokemonName}:`, error);
-    
+    console.error(
+      `[generateSimpleCardData] All attempts failed after ${duration}ms for ${pokemonName}:`,
+      error,
+    );
+
     // Final fallback - should never fail
     try {
       return generateMinimalFallbackCardData(pokemonName);
     } catch (fallbackError) {
-      console.error(`[generateSimpleCardData] Even minimal fallback failed for ${pokemonName}:`, fallbackError);
+      console.error(
+        `[generateSimpleCardData] Even minimal fallback failed for ${pokemonName}:`,
+        fallbackError,
+      );
       // Absolute last resort
       return {
         name: 'ErrorMon',
@@ -400,30 +519,39 @@ export async function generateSimpleCardData(
 }
 
 // Separate function for AI generation to enable better error handling
-async function generateCardDataWithAI(pokemonName: string): Promise<GeneratedCardData> {
+async function generateCardDataWithAI(
+  pokemonName: string,
+): Promise<GeneratedCardData> {
   try {
-    console.log(`[generateCardDataWithAI] Starting AI generation for: ${pokemonName}`);
-    
+    console.log(
+      `[generateCardDataWithAI] Starting AI generation for: ${pokemonName}`,
+    );
+
     // Comprehensive input validation
     if (!pokemonName || typeof pokemonName !== 'string') {
       throw new Error('Pokemon name must be a non-empty string');
     }
-    
+
     const safePokemonName = pokemonName.trim();
     if (!safePokemonName) {
       throw new Error('Pokemon name cannot be empty after trimming');
     }
-    
+
     if (safePokemonName.length > 50) {
-      throw new Error(`Pokemon name is too long: ${safePokemonName.length} characters (max 50)`);
+      throw new Error(
+        `Pokemon name is too long: ${safePokemonName.length} characters (max 50)`,
+      );
     }
-    
+
     // Validate characters (allow letters, spaces, hyphens, apostrophes)
     if (!/^[a-zA-Z0-9\s\-']+$/.test(safePokemonName)) {
       throw new Error('Pokemon name contains invalid characters');
     }
 
-    if (!process.env.GOOGLE_AI_API_KEY || !process.env.GOOGLE_AI_API_KEY.trim()) {
+    if (
+      !process.env.GOOGLE_AI_API_KEY ||
+      !process.env.GOOGLE_AI_API_KEY.trim()
+    ) {
       throw new Error('Google AI API key not configured or empty');
     }
 
@@ -431,28 +559,44 @@ async function generateCardDataWithAI(pokemonName: string): Promise<GeneratedCar
     try {
       ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY });
     } catch (error) {
-      throw new Error(`Failed to initialize Google AI client: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to initialize Google AI client: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
     }
-    
+
     let prompt: string;
     try {
       prompt = generateCompleteCardPrompt(safePokemonName);
     } catch (error) {
-      throw new Error(`Failed to generate prompt: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to generate prompt: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
     }
-    
+
     let response: any;
     try {
-      console.log(`[generateCardDataWithAI] Calling Google AI for: ${safePokemonName}`);
+      console.log(
+        `[generateCardDataWithAI] Calling Google AI for: ${safePokemonName}`,
+      );
       response = await Promise.race([
         ai.models.generateContent({
           model: 'gemini-2.5-flash',
           contents: prompt,
         } as { model: string; contents: string }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Google AI API timeout')), 60000))
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Google AI API timeout')), 60000),
+        ),
       ]);
     } catch (error) {
-      throw new Error(`Google AI API call failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Google AI API call failed: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
     }
 
     let responseText: string;
@@ -466,32 +610,49 @@ async function generateCardDataWithAI(pokemonName: string): Promise<GeneratedCar
         throw new Error('Empty response text from Gemini AI');
       }
     } catch (error) {
-      throw new Error(`Failed to extract response text: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to extract response text: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
     }
 
     let cleanText: string;
     try {
       const jsonStart = responseText.indexOf('{');
       const jsonEnd = responseText.lastIndexOf('}') + 1;
-      
+
       if (jsonStart === -1 || jsonEnd === 0 || jsonStart >= jsonEnd) {
-        throw new Error(`No valid JSON structure found in AI response. Response: ${responseText.substring(0, 200)}...`);
+        throw new Error(
+          `No valid JSON structure found in AI response. Response: ${responseText.substring(
+            0,
+            200,
+          )}...`,
+        );
       }
-      
+
       cleanText = responseText.substring(jsonStart, jsonEnd);
-      
+
       if (!cleanText || cleanText.length < 10) {
         throw new Error('Extracted JSON is too short or empty');
       }
     } catch (error) {
-      throw new Error(`Failed to extract JSON from response: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to extract JSON from response: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
     }
 
     let cardData: GeneratedCardData;
     try {
       cardData = JSON.parse(cleanText) as GeneratedCardData;
     } catch (error) {
-      throw new Error(`Failed to parse JSON response: ${error instanceof Error ? error.message : 'Unknown error'}. JSON: ${cleanText.substring(0, 200)}...`);
+      throw new Error(
+        `Failed to parse JSON response: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }. JSON: ${cleanText.substring(0, 200)}...`,
+      );
     }
 
     // Comprehensive data validation
@@ -499,48 +660,81 @@ async function generateCardDataWithAI(pokemonName: string): Promise<GeneratedCar
       if (!cardData || typeof cardData !== 'object') {
         throw new Error('Parsed data is not a valid object');
       }
-      
+
       // Validate required string fields
-      if (!cardData.name || typeof cardData.name !== 'string' || !cardData.name.trim()) {
+      if (
+        !cardData.name ||
+        typeof cardData.name !== 'string' ||
+        !cardData.name.trim()
+      ) {
         throw new Error('Missing or invalid name field');
       }
-      
+
       // Validate required numeric fields
-      if (typeof cardData.hitpoints !== 'number' || cardData.hitpoints <= 0 || cardData.hitpoints > 1000) {
-        throw new Error(`Invalid hitpoints: ${cardData.hitpoints} (must be 1-1000)`);
+      if (
+        typeof cardData.hitpoints !== 'number' ||
+        cardData.hitpoints <= 0 ||
+        cardData.hitpoints > 1000
+      ) {
+        throw new Error(
+          `Invalid hitpoints: ${cardData.hitpoints} (must be 1-1000)`,
+        );
       }
-      
-      if (typeof cardData.supertypeId !== 'number' || cardData.supertypeId < 1 || cardData.supertypeId > 10) {
+
+      if (
+        typeof cardData.supertypeId !== 'number' ||
+        cardData.supertypeId < 1 ||
+        cardData.supertypeId > 10
+      ) {
         throw new Error(`Invalid supertypeId: ${cardData.supertypeId}`);
       }
-      
-      if (typeof cardData.typeId !== 'number' || cardData.typeId < 1 || cardData.typeId > 11) {
+
+      if (
+        typeof cardData.typeId !== 'number' ||
+        cardData.typeId < 1 ||
+        cardData.typeId > 11
+      ) {
         throw new Error(`Invalid typeId: ${cardData.typeId} (must be 1-11)`);
       }
-      
+
       // Validate moves structure
       if (cardData.move1) {
         if (!cardData.move1.name || typeof cardData.move1.name !== 'string') {
           throw new Error('Invalid move1 name');
         }
-        if (!cardData.move1.description || typeof cardData.move1.description !== 'string') {
+        if (
+          !cardData.move1.description ||
+          typeof cardData.move1.description !== 'string'
+        ) {
           throw new Error('Invalid move1 description');
         }
-        if (!Array.isArray(cardData.move1.energyCost) || cardData.move1.energyCost.length === 0) {
+        if (
+          !Array.isArray(cardData.move1.energyCost) ||
+          cardData.move1.energyCost.length === 0
+        ) {
           throw new Error('Invalid move1 energyCost');
         }
       }
-      
-      console.log(`[generateCardDataWithAI] Data validation passed for: ${safePokemonName}`);
+
+      console.log(
+        `[generateCardDataWithAI] Data validation passed for: ${safePokemonName}`,
+      );
     } catch (error) {
-      throw new Error(`Data validation failed: ${error instanceof Error ? error.message : 'Unknown validation error'}`);
+      throw new Error(
+        `Data validation failed: ${
+          error instanceof Error ? error.message : 'Unknown validation error'
+        }`,
+      );
     }
 
     // Check if AI returned template/example data instead of generating new content
     const templateChecks = [
-      cardData.dexEntry === 'When several of these gather, their electricity can build and cause lightning storms.',
-      cardData.dexEntry === 'This creature n is known for its incredible strength and determination in battle.',
-      cardData.dexEntry === 'This Pokemon is known for its incredible strength and determination in battle.',
+      cardData.dexEntry ===
+        'When several of these gather, their electricity can build and cause lightning storms.',
+      cardData.dexEntry ===
+        'This creature n is known for its incredible strength and determination in battle.',
+      cardData.dexEntry ===
+        'This Pokemon is known for its incredible strength and determination in battle.',
       cardData.dexStats === `Height: 1'04" Weight: 13.2 lbs`,
       cardData.dexStats === `Height: 3'07" Weight: 64.0 lbs`,
       cardData.cardNumber === '001',
@@ -553,7 +747,9 @@ async function generateCardDataWithAI(pokemonName: string): Promise<GeneratedCar
     ];
 
     if (templateChecks.some(Boolean)) {
-      console.warn(`[generateCardDataWithAI] AI returned template data for ${safePokemonName}, this indicates the AI didn't generate unique content`);
+      console.warn(
+        `[generateCardDataWithAI] AI returned template data for ${safePokemonName}, this indicates the AI didn't generate unique content`,
+      );
       // Don't throw an error, but log it for monitoring
       // throw new Error(`AI returned template data instead of generating unique content for ${safePokemonName}`);
     }
@@ -569,11 +765,11 @@ async function generateCardDataWithAI(pokemonName: string): Promise<GeneratedCar
     try {
       cardData.supertypeId = 1;
       cardData.rarityId = 8; // Character Rare
-      
+
       // Enforce no abilities - always disable abilities
       cardData.hasAbility = false;
       cardData.ability = null;
-      
+
       // Sanitize string fields
       cardData.name = cardData.name.trim();
       if (cardData.dexEntry) {
@@ -582,26 +778,45 @@ async function generateCardDataWithAI(pokemonName: string): Promise<GeneratedCar
       if (cardData.dexStats) {
         cardData.dexStats = cardData.dexStats.trim();
       }
-      
+
       // Ensure numeric fields are within reasonable bounds
-      cardData.hitpoints = Math.max(30, Math.min(1000, Math.floor(cardData.hitpoints)));
-      
-      if (cardData.retreatCost !== null && typeof cardData.retreatCost === 'number') {
-        cardData.retreatCost = Math.max(0, Math.min(5, Math.floor(cardData.retreatCost)));
+      cardData.hitpoints = Math.max(
+        30,
+        Math.min(1000, Math.floor(cardData.hitpoints)),
+      );
+
+      if (
+        cardData.retreatCost !== null &&
+        typeof cardData.retreatCost === 'number'
+      ) {
+        cardData.retreatCost = Math.max(
+          0,
+          Math.min(5, Math.floor(cardData.retreatCost)),
+        );
       }
-      
-      console.log(`[generateCardDataWithAI] Successfully generated card data for: ${safePokemonName}`);
+
+      console.log(
+        `[generateCardDataWithAI] Successfully generated card data for: ${safePokemonName}`,
+      );
       return cardData;
-      
     } catch (error) {
-      throw new Error(`Failed to sanitize card data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to sanitize card data: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
     }
-    
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-    console.error(`[generateCardDataWithAI] Critical error for ${pokemonName}:`, errorMessage);
-    
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error occurred';
+    console.error(
+      `[generateCardDataWithAI] Critical error for ${pokemonName}:`,
+      errorMessage,
+    );
+
     // Re-throw for robustAsync to handle
-    throw new Error(`AI card generation failed for ${pokemonName}: ${errorMessage}`);
+    throw new Error(
+      `AI card generation failed for ${pokemonName}: ${errorMessage}`,
+    );
   }
 }

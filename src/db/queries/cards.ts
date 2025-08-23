@@ -144,7 +144,9 @@ export const cardQueries = {
         dexStats: sql<string | null>`${cards.dexStats}`,
         dexEntry: sql<string | null>`${cards.dexEntry}`,
         ability: sql<CardAbility | null>`${cards.ability}`,
-        moves: sql<CardMove[] | { move1?: CardMove; move2?: CardMove } | null>`${cards.moves}`,
+        moves: sql<
+          CardMove[] | { move1?: CardMove; move2?: CardMove } | null
+        >`${cards.moves}`,
       })
       .from(cards);
 
@@ -258,7 +260,9 @@ export const cardQueries = {
         dexStats: sql<string | null>`${cards.dexStats}`,
         dexEntry: sql<string | null>`${cards.dexEntry}`,
         ability: sql<CardAbility | null>`${cards.ability}`,
-        moves: sql<CardMove[] | { move1?: CardMove; move2?: CardMove } | null>`${cards.moves}`,
+        moves: sql<
+          CardMove[] | { move1?: CardMove; move2?: CardMove } | null
+        >`${cards.moves}`,
       })
       .from(cards)
       .where(

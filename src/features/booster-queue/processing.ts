@@ -243,16 +243,23 @@ export async function generateCard(
   console.log(`[generateCard] Card data generated for job ${jobId}`);
 
   // Generate proper image prompt using original Pokemon name for visual accuracy
-  console.log(`[generateCard] Building image prompt for job ${jobId}: originalName=${originalName}, typeId=${cardJson.typeId}, slot=${slot}`);
-  
+  console.log(
+    `[generateCard] Building image prompt for job ${jobId}: originalName=${originalName}, typeId=${cardJson.typeId}, slot=${slot}`,
+  );
+
   let promptResult;
   try {
     promptResult = buildImagePrompt(originalName, cardJson.typeId, slot, {
       packSlug: undefined,
     });
-    console.log(`[generateCard] Image prompt generated successfully for job ${jobId}`);
+    console.log(
+      `[generateCard] Image prompt generated successfully for job ${jobId}`,
+    );
   } catch (error) {
-    console.error(`[generateCard] Image prompt generation failed for job ${jobId}:`, error);
+    console.error(
+      `[generateCard] Image prompt generation failed for job ${jobId}:`,
+      error,
+    );
     // Fallback prompt generation with safer defaults
     promptResult = buildImagePrompt('Pikachu', 11, 'common', {
       packSlug: undefined,
@@ -310,24 +317,48 @@ export async function generateCard(
   let cardEditorState: any;
   try {
     console.log(`[generateCard] Creating card editor state for job ${jobId}`);
-    
+
     // Validate cardJson structure
     if (!cardJson || typeof cardJson !== 'object') {
       throw new Error('Invalid cardJson structure');
     }
-    
+
     // Sanitize and validate required fields
-    const safeName = (typeof cardJson.name === 'string' && cardJson.name.trim()) ? cardJson.name.trim() : 'Unknown Pokemon';
-    const safeCardNumber = (typeof cardJson.cardNumber === 'string' && cardJson.cardNumber.trim()) ? cardJson.cardNumber.trim() : String(Math.floor(Math.random() * 900) + 100);
-    const safeTotalInSet = (typeof cardJson.totalInSet === 'string' && cardJson.totalInSet.trim()) ? cardJson.totalInSet.trim() : String(Math.floor(Math.random() * 50) + 151);
-    const safeHitpoints = (typeof cardJson.hitpoints === 'number' && cardJson.hitpoints > 0) ? cardJson.hitpoints : 70;
-    const safeIllustrator = (typeof cardJson.illustrator === 'string' && cardJson.illustrator.trim()) ? cardJson.illustrator.trim() : 'PlayMore TCG';
-    const safeRetreatCost = (typeof cardJson.retreatCost === 'number' && cardJson.retreatCost >= 0) ? cardJson.retreatCost : 1;
-    const safeTypeId = (typeof cardJson.typeId === 'number' && cardJson.typeId >= 1 && cardJson.typeId <= 11) ? cardJson.typeId : 11;
-    
+    const safeName =
+      typeof cardJson.name === 'string' && cardJson.name.trim()
+        ? cardJson.name.trim()
+        : 'Unknown Pokemon';
+    const safeCardNumber =
+      typeof cardJson.cardNumber === 'string' && cardJson.cardNumber.trim()
+        ? cardJson.cardNumber.trim()
+        : String(Math.floor(Math.random() * 900) + 100);
+    const safeTotalInSet =
+      typeof cardJson.totalInSet === 'string' && cardJson.totalInSet.trim()
+        ? cardJson.totalInSet.trim()
+        : String(Math.floor(Math.random() * 50) + 151);
+    const safeHitpoints =
+      typeof cardJson.hitpoints === 'number' && cardJson.hitpoints > 0
+        ? cardJson.hitpoints
+        : 70;
+    const safeIllustrator =
+      typeof cardJson.illustrator === 'string' && cardJson.illustrator.trim()
+        ? cardJson.illustrator.trim()
+        : 'PlayMore TCG';
+    const safeRetreatCost =
+      typeof cardJson.retreatCost === 'number' && cardJson.retreatCost >= 0
+        ? cardJson.retreatCost
+        : 1;
+    const safeTypeId =
+      typeof cardJson.typeId === 'number' &&
+      cardJson.typeId >= 1 &&
+      cardJson.typeId <= 11
+        ? cardJson.typeId
+        : 11;
+
     // Validate image URL
-    const safeImageUrl = (typeof imageUrl === 'string' && imageUrl.trim()) ? imageUrl.trim() : null;
-    
+    const safeImageUrl =
+      typeof imageUrl === 'string' && imageUrl.trim() ? imageUrl.trim() : null;
+
     cardEditorState = {
       name: safeName,
       subname: '',
@@ -346,42 +377,68 @@ export async function generateCard(
       resistanceAmount: 30,
       retreatCost: safeRetreatCost,
       prevolveName: undefined,
-      dexStats: (typeof cardJson.dexStats === 'string') ? cardJson.dexStats.trim() : '',
-      dexEntry: (typeof cardJson.dexEntry === 'string') ? cardJson.dexEntry.trim() : '',
-      description: (typeof cardJson.description === 'string' && cardJson.description.trim()) ? cardJson.description.trim() : 'Opened from Booster (single draw)',
+      dexStats:
+        typeof cardJson.dexStats === 'string' ? cardJson.dexStats.trim() : '',
+      dexEntry:
+        typeof cardJson.dexEntry === 'string' ? cardJson.dexEntry.trim() : '',
+      description:
+        typeof cardJson.description === 'string' && cardJson.description.trim()
+          ? cardJson.description.trim()
+          : 'Opened from Booster (single draw)',
       hasAbility: !!cardJson.ability,
-      ability: (cardJson.ability && typeof cardJson.ability === 'object') ? cardJson.ability : { name: '', description: '' },
-      move1: (cardJson.move1 && typeof cardJson.move1 === 'object') ? cardJson.move1 : {
-        name: 'Tackle',
-        description: 'A basic physical attack.',
-        damageAmount: '20',
-        damageModifier: undefined,
-        energyCost: [{ typeId: safeTypeId, amount: 1 }],
-      },
+      ability:
+        cardJson.ability && typeof cardJson.ability === 'object'
+          ? cardJson.ability
+          : { name: '', description: '' },
+      move1:
+        cardJson.move1 && typeof cardJson.move1 === 'object'
+          ? cardJson.move1
+          : {
+              name: 'Tackle',
+              description: 'A basic physical attack.',
+              damageAmount: '20',
+              damageModifier: undefined,
+              energyCost: [{ typeId: safeTypeId, amount: 1 }],
+            },
       hasMove2: !!cardJson.move2,
-      move2: (cardJson.move2 && typeof cardJson.move2 === 'object') ? cardJson.move2 : {
-        name: 'Quick Attack',
-        description: 'A swift attack that may strike first.',
-        damageAmount: '30',
-        damageModifier: undefined,
-        energyCost: [{ typeId: safeTypeId, amount: 2 }],
-      },
+      move2:
+        cardJson.move2 && typeof cardJson.move2 === 'object'
+          ? cardJson.move2
+          : {
+              name: 'Quick Attack',
+              description: 'A swift attack that may strike first.',
+              damageAmount: '30',
+              damageModifier: undefined,
+              energyCost: [{ typeId: safeTypeId, amount: 2 }],
+            },
       baseSetId: 1,
-      supertypeId: (typeof cardJson.supertypeId === 'number') ? cardJson.supertypeId : 1,
+      supertypeId:
+        typeof cardJson.supertypeId === 'number' ? cardJson.supertypeId : 1,
       typeId: safeTypeId,
-      subtypeId: (typeof cardJson.subtypeId === 'number') ? cardJson.subtypeId : 1,
-      rarityId: (typeof cardJson.rarityId === 'number') ? cardJson.rarityId : 8, // Character Rare
-      variationId: (typeof cardJson.variationId === 'number') ? cardJson.variationId : 1,
-      weaknessTypeId: (typeof cardJson.weaknessTypeId === 'number') ? cardJson.weaknessTypeId : 3,
-      resistanceTypeId: (typeof cardJson.resistanceTypeId === 'number') ? cardJson.resistanceTypeId : undefined,
+      subtypeId:
+        typeof cardJson.subtypeId === 'number' ? cardJson.subtypeId : 1,
+      rarityId: typeof cardJson.rarityId === 'number' ? cardJson.rarityId : 8, // Character Rare
+      variationId:
+        typeof cardJson.variationId === 'number' ? cardJson.variationId : 1,
+      weaknessTypeId:
+        typeof cardJson.weaknessTypeId === 'number'
+          ? cardJson.weaknessTypeId
+          : 3,
+      resistanceTypeId:
+        typeof cardJson.resistanceTypeId === 'number'
+          ? cardJson.resistanceTypeId
+          : undefined,
       setIconId: 1,
       rotationIconId: 1,
-      rarityIconId: (typeof cardJson.rarityId === 'number') ? cardJson.rarityId : 8, // Character Rare
+      rarityIconId:
+        typeof cardJson.rarityId === 'number' ? cardJson.rarityId : 8, // Character Rare
       typeImgId: safeTypeId,
     };
-    
   } catch (error) {
-    console.error(`[generateCard] Error creating card editor state for job ${jobId}:`, error);
+    console.error(
+      `[generateCard] Error creating card editor state for job ${jobId}:`,
+      error,
+    );
     // Use emergency fallback state
     cardEditorState = {
       name: pokemonName || 'Unknown Pokemon',
@@ -431,7 +488,7 @@ export async function generateCard(
 
   // Prepare database insertion with comprehensive validation
   console.log(`[generateCard] Preparing database insertion for job ${jobId}`);
-  
+
   const TYPE_DISPLAY: Record<number, string> = {
     1: 'Grass',
     2: 'Fire',
@@ -445,74 +502,121 @@ export async function generateCard(
     10: 'Fairy',
     11: 'Colorless',
   };
-  
+
   // Safe type resolution
-  const safeCardTypeId = (typeof cardJson.typeId === 'number' && cardJson.typeId >= 1 && cardJson.typeId <= 11) 
-    ? cardJson.typeId 
-    : 11;
+  const safeCardTypeId =
+    typeof cardJson.typeId === 'number' &&
+    cardJson.typeId >= 1 &&
+    cardJson.typeId <= 11
+      ? cardJson.typeId
+      : 11;
   const typeString = TYPE_DISPLAY[safeCardTypeId] || 'Colorless';
-  
+
   // Validate and sanitize all database values
   const dbValues = {
-    name: (typeof cardJson.name === 'string' && cardJson.name.trim()) ? cardJson.name.trim() : pokemonName || 'Unknown Pokemon',
+    name:
+      typeof cardJson.name === 'string' && cardJson.name.trim()
+        ? cardJson.name.trim()
+        : pokemonName || 'Unknown Pokemon',
     type: typeString,
     supertype: 'Pokémon',
     rarity: 'Character Rare',
-    hitpoints: (typeof cardJson.hitpoints === 'number' && cardJson.hitpoints > 0) ? cardJson.hitpoints : 70,
-    illustrator: (typeof cardJson.illustrator === 'string' && cardJson.illustrator.trim()) ? cardJson.illustrator.trim() : 'PlayMore TCG',
-    dexEntry: (typeof cardJson.dexEntry === 'string') ? cardJson.dexEntry.trim() || null : null,
-    description: (typeof cardJson.description === 'string' && cardJson.description.trim()) 
-      ? cardJson.description.trim() 
-      : 'Opened from Booster (single draw)',
-    dexStats: (typeof cardJson.dexStats === 'string' && cardJson.dexStats.trim()) ? cardJson.dexStats.trim() : null,
+    hitpoints:
+      typeof cardJson.hitpoints === 'number' && cardJson.hitpoints > 0
+        ? cardJson.hitpoints
+        : 70,
+    illustrator:
+      typeof cardJson.illustrator === 'string' && cardJson.illustrator.trim()
+        ? cardJson.illustrator.trim()
+        : 'PlayMore TCG',
+    dexEntry:
+      typeof cardJson.dexEntry === 'string'
+        ? cardJson.dexEntry.trim() || null
+        : null,
+    description:
+      typeof cardJson.description === 'string' && cardJson.description.trim()
+        ? cardJson.description.trim()
+        : 'Opened from Booster (single draw)',
+    dexStats:
+      typeof cardJson.dexStats === 'string' && cardJson.dexStats.trim()
+        ? cardJson.dexStats.trim()
+        : null,
     moves: {
-      move1: (cardJson.move1 && typeof cardJson.move1 === 'object') ? cardJson.move1 : null,
-      move2: (cardJson.hasMove2 && cardJson.move2 && typeof cardJson.move2 === 'object') ? cardJson.move2 : null,
+      move1:
+        cardJson.move1 && typeof cardJson.move1 === 'object'
+          ? cardJson.move1
+          : null,
+      move2:
+        cardJson.hasMove2 &&
+        cardJson.move2 &&
+        typeof cardJson.move2 === 'object'
+          ? cardJson.move2
+          : null,
     },
-    ability: (cardJson.hasAbility && cardJson.ability && typeof cardJson.ability === 'object') ? cardJson.ability : null,
-    retreatCost: (typeof cardJson.retreatCost === 'number' && cardJson.retreatCost >= 0) ? cardJson.retreatCost : null,
-    weakness: (typeof cardJson.weaknessTypeId === 'number' && cardJson.weaknessTypeId > 0) 
-      ? { typeId: cardJson.weaknessTypeId } 
-      : null,
-    resistance: (typeof cardJson.resistanceTypeId === 'number' && cardJson.resistanceTypeId > 0) 
-      ? { typeId: cardJson.resistanceTypeId } 
-      : null,
-    imageData: (Array.isArray(generatedImages) && generatedImages.length > 0)
-      ? { generated: generatedImages.filter(Boolean), thumbs: generatedThumbs.filter(Boolean) }
-      : null,
+    ability:
+      cardJson.hasAbility &&
+      cardJson.ability &&
+      typeof cardJson.ability === 'object'
+        ? cardJson.ability
+        : null,
+    retreatCost:
+      typeof cardJson.retreatCost === 'number' && cardJson.retreatCost >= 0
+        ? cardJson.retreatCost
+        : null,
+    weakness:
+      typeof cardJson.weaknessTypeId === 'number' && cardJson.weaknessTypeId > 0
+        ? { typeId: cardJson.weaknessTypeId }
+        : null,
+    resistance:
+      typeof cardJson.resistanceTypeId === 'number' &&
+      cardJson.resistanceTypeId > 0
+        ? { typeId: cardJson.resistanceTypeId }
+        : null,
+    imageData:
+      Array.isArray(generatedImages) && generatedImages.length > 0
+        ? {
+            generated: generatedImages.filter(Boolean),
+            thumbs: generatedThumbs.filter(Boolean),
+          }
+        : null,
     cardEditorState: cardEditorState,
     isPublic: true,
-    userId: (typeof userId === 'string' && userId.trim()) ? userId : null,
+    userId: typeof userId === 'string' && userId.trim() ? userId : null,
   };
-  
+
   // Validate userId
   if (!dbValues.userId) {
     throw new Error(`Invalid userId for job ${jobId}`);
   }
-  
+
   let created;
   try {
     console.log(`[generateCard] Inserting card into database for job ${jobId}`);
-    const result = await db
-      .insert(cards)
-      .values(dbValues)
-      .returning();
-      
+    const result = await db.insert(cards).values(dbValues).returning();
+
     if (!result || !Array.isArray(result) || result.length === 0) {
       throw new Error('Database insert returned no results');
     }
-    
+
     created = result[0];
-    
+
     if (!created || !created.id) {
       throw new Error('Database insert returned invalid result');
     }
-    
-    console.log(`[generateCard] Successfully created card with ID ${created.id} for job ${jobId}`);
-    
+
+    console.log(
+      `[generateCard] Successfully created card with ID ${created.id} for job ${jobId}`,
+    );
   } catch (error) {
-    console.error(`[generateCard] Database insertion failed for job ${jobId}:`, error);
-    throw new Error(`Failed to save card to database: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    console.error(
+      `[generateCard] Database insertion failed for job ${jobId}:`,
+      error,
+    );
+    throw new Error(
+      `Failed to save card to database: ${
+        error instanceof Error ? error.message : 'Unknown error'
+      }`,
+    );
   }
 
   // Update booster user state with error handling
@@ -522,10 +626,15 @@ export async function generateCard(
       .update(boosterUserState)
       .set({ queueIndex: nextIndex, updatedAt: new Date() })
       .where(eq(boosterUserState.userId, userId));
-    
-    console.log(`[generateCard] Successfully updated booster state to index ${nextIndex} for job ${jobId}`);
+
+    console.log(
+      `[generateCard] Successfully updated booster state to index ${nextIndex} for job ${jobId}`,
+    );
   } catch (error) {
-    console.error(`[generateCard] Failed to update booster user state for job ${jobId}:`, error);
+    console.error(
+      `[generateCard] Failed to update booster user state for job ${jobId}:`,
+      error,
+    );
     // Don't throw here as the card was already created successfully
     // Log the error but continue
   }
@@ -541,12 +650,16 @@ export async function generateCard(
       createdCardId: created?.id || null,
       cardEditorState: cardEditorState || {},
     };
-    
-    console.log(`[generateCard] Successfully completed job ${jobId} with card ID ${result.createdCardId}`);
+
+    console.log(
+      `[generateCard] Successfully completed job ${jobId} with card ID ${result.createdCardId}`,
+    );
     return result;
-    
   } catch (error) {
-    console.error(`[generateCard] Error preparing return result for job ${jobId}:`, error);
+    console.error(
+      `[generateCard] Error preparing return result for job ${jobId}:`,
+      error,
+    );
     // Return minimal valid result
     return {
       rarity: slot || 'common',

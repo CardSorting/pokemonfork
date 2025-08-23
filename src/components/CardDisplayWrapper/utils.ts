@@ -1,4 +1,4 @@
-import { CardData, ResponsiveWidth, CardAbility, CardMove } from './types';
+import { CardAbility, CardData, CardMove, ResponsiveWidth } from './types';
 import { CardInterface } from '@features/cardEditor/types';
 
 /**

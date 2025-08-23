@@ -9,29 +9,49 @@ export async function generateImagePrompt(
 ): Promise<{ prompt: string; negativePrompt: string }> {
   try {
     // Input validation
-    const safePokemonName = typeof pokemonName === 'string' && pokemonName.trim() ? pokemonName.trim() : 'MysteryMon';
-    const safeTypeId = typeof typeId === 'number' && !isNaN(typeId) && typeId >= 0 && typeId <= 11 ? Math.floor(typeId) : 11;
-    const safeRarity = (['common', 'uncommon', 'rare'] as const).includes(rarity) ? rarity : 'common';
-    
-    console.log(`[generateImagePrompt] Input validation: ${safePokemonName}, typeId: ${safeTypeId}, rarity: ${safeRarity}`);
-    
+    const safePokemonName =
+      typeof pokemonName === 'string' && pokemonName.trim()
+        ? pokemonName.trim()
+        : 'MysteryMon';
+    const safeTypeId =
+      typeof typeId === 'number' &&
+      !isNaN(typeId) &&
+      typeId >= 0 &&
+      typeId <= 11
+        ? Math.floor(typeId)
+        : 11;
+    const safeRarity = (['common', 'uncommon', 'rare'] as const).includes(
+      rarity,
+    )
+      ? rarity
+      : 'common';
+
+    console.log(
+      `[generateImagePrompt] Input validation: ${safePokemonName}, typeId: ${safeTypeId}, rarity: ${safeRarity}`,
+    );
+
     const result = generatePrompt(safePokemonName, safeTypeId, safeRarity);
-    
+
     // Validate output
     if (!result || typeof result.prompt !== 'string' || !result.prompt.trim()) {
       throw new Error('Generated prompt is invalid');
     }
-    
+
     return {
       prompt: result.prompt.trim(),
-      negativePrompt: typeof result.negativePrompt === 'string' ? result.negativePrompt.trim() : ''
+      negativePrompt:
+        typeof result.negativePrompt === 'string'
+          ? result.negativePrompt.trim()
+          : '',
     };
   } catch (error) {
     console.error('[generateImagePrompt] Error generating prompt:', error);
     // Emergency fallback
     return {
-      prompt: `${pokemonName || 'MysteryMon'} Pokemon, standing proudly, mystical atmosphere, natural lighting, balanced colors`,
-      negativePrompt: 'blurry, low quality, distorted'
+      prompt: `${
+        pokemonName || 'MysteryMon'
+      } Pokemon, standing proudly, mystical atmosphere, natural lighting, balanced colors`,
+      negativePrompt: 'blurry, low quality, distorted',
     };
   }
 }
@@ -54,22 +74,42 @@ export async function generateAndStoreImages(
       throw new Error('Prompt is required and must be a non-empty string');
     }
 
-    if (!process.env.REPLICATE_API_TOKEN || !process.env.REPLICATE_API_TOKEN.trim()) {
+    if (
+      !process.env.REPLICATE_API_TOKEN ||
+      !process.env.REPLICATE_API_TOKEN.trim()
+    ) {
       throw new Error('Replicate API token not configured or empty');
     }
-    
+
     const safePrompt = prompt.trim();
-    const safeNegativePrompt = typeof negativePrompt === 'string' ? negativePrompt.trim() : undefined;
-    const safeNumberOfImages = typeof numberOfImages === 'number' && !isNaN(numberOfImages) ? Math.max(1, Math.min(4, Math.floor(numberOfImages))) : 1;
-    const safeModel = typeof model === 'string' && model.trim() ? model.trim() : 'qwen/qwen-image';
-    
-    console.log(`[generateAndStoreImages] Starting generation: ${safeNumberOfImages} images with model ${safeModel}`);
-    
+    const safeNegativePrompt =
+      typeof negativePrompt === 'string' ? negativePrompt.trim() : undefined;
+    const safeNumberOfImages =
+      typeof numberOfImages === 'number' && !isNaN(numberOfImages)
+        ? Math.max(1, Math.min(4, Math.floor(numberOfImages)))
+        : 1;
+    const safeModel =
+      typeof model === 'string' && model.trim()
+        ? model.trim()
+        : 'qwen/qwen-image';
+
+    console.log(
+      `[generateAndStoreImages] Starting generation: ${safeNumberOfImages} images with model ${safeModel}`,
+    );
+
     // Validate prompt length (avoid extremely long prompts)
     if (safePrompt.length > 2000) {
-      console.warn(`[generateAndStoreImages] Prompt is very long (${safePrompt.length} chars), truncating`);
+      console.warn(
+        `[generateAndStoreImages] Prompt is very long (${safePrompt.length} chars), truncating`,
+      );
       const truncatedPrompt = safePrompt.substring(0, 1900) + '...';
-      return generateAndStoreImages(truncatedPrompt, safeNegativePrompt, safeNumberOfImages, safeModel, enforceStorage);
+      return generateAndStoreImages(
+        truncatedPrompt,
+        safeNegativePrompt,
+        safeNumberOfImages,
+        safeModel,
+        enforceStorage,
+      );
     }
 
     let replicate: Replicate;
@@ -78,7 +118,11 @@ export async function generateAndStoreImages(
         auth: process.env.REPLICATE_API_TOKEN,
       });
     } catch (error) {
-      throw new Error(`Failed to initialize Replicate client: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to initialize Replicate client: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
     }
 
     // Validate and normalize model name
@@ -87,9 +131,13 @@ export async function generateAndStoreImages(
       if (!safeModel.includes('/')) {
         throw new Error('Invalid model format');
       }
-      modelName = safeModel as `${string}/${string}` | `${string}/${string}:${string}`;
+      modelName = safeModel as
+        | `${string}/${string}`
+        | `${string}/${string}:${string}`;
     } catch (error) {
-      console.warn(`[generateAndStoreImages] Invalid model "${safeModel}", using fallback`);
+      console.warn(
+        `[generateAndStoreImages] Invalid model "${safeModel}", using fallback`,
+      );
       modelName = 'qwen/qwen-image';
     }
 
@@ -99,7 +147,11 @@ export async function generateAndStoreImages(
 
     for (let i = 0; i < safeNumberOfImages; i++) {
       try {
-        console.log(`[generateAndStoreImages] Generating image ${i + 1}/${safeNumberOfImages}`);
+        console.log(
+          `[generateAndStoreImages] Generating image ${
+            i + 1
+          }/${safeNumberOfImages}`,
+        );
         const input: {
           prompt: string;
           num_inference_steps: number;
@@ -132,45 +184,78 @@ export async function generateAndStoreImages(
         try {
           output = await Promise.race([
             replicate.run(modelName, { input }),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('Replicate API timeout')), 120000)) // 2 minute timeout
+            new Promise((_, reject) =>
+              setTimeout(
+                () => reject(new Error('Replicate API timeout')),
+                120000,
+              ),
+            ), // 2 minute timeout
           ]);
         } catch (error) {
-          throw new Error(`Replicate API call failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          throw new Error(
+            `Replicate API call failed: ${
+              error instanceof Error ? error.message : 'Unknown error'
+            }`,
+          );
         }
 
-        // Validate output structure
+        // Validate output structure - Qwen-Image returns array of URL strings or FileOutput objects
         if (!output || !Array.isArray(output) || output.length === 0) {
           throw new Error('Invalid or empty output from Replicate API');
         }
 
-        const imageResult = output[0];
-        if (!imageResult || typeof imageResult.url !== 'function') {
-          throw new Error('Invalid image result structure from API');
+        let imageUrl: string;
+        const firstOutput = output[0];
+        
+        // Handle different output formats: string URL or FileOutput object
+        if (typeof firstOutput === 'string') {
+          imageUrl = firstOutput;
+        } else if (firstOutput && typeof firstOutput === 'object' && 'url' in firstOutput) {
+          // Handle FileOutput object format
+          if (typeof firstOutput.url === 'function') {
+            const urlResult = firstOutput.url();
+            // Handle different return types from url() function
+            if (typeof urlResult === 'string') {
+              imageUrl = urlResult;
+            } else if (urlResult && urlResult.toString && typeof urlResult.toString === 'function') {
+              imageUrl = urlResult.toString();
+            } else {
+              throw new Error(`url() function returned invalid type: ${typeof urlResult}`);
+            }
+          } else if (typeof firstOutput.url === 'string') {
+            imageUrl = firstOutput.url;
+          } else {
+            throw new Error(`Invalid url property type: ${typeof firstOutput.url}`);
+          }
+        } else {
+          throw new Error(`Invalid image URL format from API - got type ${typeof firstOutput}: ${JSON.stringify(firstOutput)}`);
         }
 
-        // Fetch the image from the URL and convert to data URL
-        let imageUrl: string;
+        // Validate URL format
         try {
-          imageUrl = imageResult.url();
-          if (!imageUrl || typeof imageUrl !== 'string') {
-            throw new Error('Invalid image URL from API');
-          }
+          new URL(imageUrl);
         } catch (error) {
-          throw new Error(`Failed to get image URL: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          throw new Error(`Invalid image URL from API: ${imageUrl}`);
         }
 
         let response: Response;
         try {
           response = await Promise.race([
             fetch(imageUrl),
-            new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Image fetch timeout')), 30000))
+            new Promise<never>((_, reject) =>
+              setTimeout(() => reject(new Error('Image fetch timeout')), 30000),
+            ),
           ]);
-          
+
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}: ${response.statusText}`);
           }
         } catch (error) {
-          throw new Error(`Failed to fetch generated image: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          throw new Error(
+            `Failed to fetch generated image: ${
+              error instanceof Error ? error.message : 'Unknown error'
+            }`,
+          );
         }
 
         let arrayBuffer: ArrayBuffer;
@@ -180,7 +265,11 @@ export async function generateAndStoreImages(
             throw new Error('Empty image data received');
           }
         } catch (error) {
-          throw new Error(`Failed to read image data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          throw new Error(
+            `Failed to read image data: ${
+              error instanceof Error ? error.message : 'Unknown error'
+            }`,
+          );
         }
 
         try {
@@ -190,13 +279,22 @@ export async function generateAndStoreImages(
             throw new Error('Failed to convert image to base64');
           }
           imagesDataUrl.push(`data:image/webp;base64,${base64}`);
-          console.log(`[generateAndStoreImages] Successfully generated image ${i + 1}`);
+          console.log(
+            `[generateAndStoreImages] Successfully generated image ${i + 1}`,
+          );
         } catch (error) {
-          throw new Error(`Failed to process image data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          throw new Error(
+            `Failed to process image data: ${
+              error instanceof Error ? error.message : 'Unknown error'
+            }`,
+          );
         }
-        
       } catch (error) {
-        const errorMsg = `Failed to generate image ${i + 1}/${safeNumberOfImages}: ${error instanceof Error ? error.message : 'Unknown error'}`;
+        const errorMsg = `Failed to generate image ${
+          i + 1
+        }/${safeNumberOfImages}: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`;
         console.error(`[generateAndStoreImages] ${errorMsg}`);
         errors.push(errorMsg);
         // Continue with other images if one fails
@@ -204,22 +302,31 @@ export async function generateAndStoreImages(
     }
 
     if (imagesDataUrl.length === 0) {
-      const errorSummary = errors.length > 0 ? ` Errors: ${errors.join('; ')}` : '';
+      const errorSummary =
+        errors.length > 0 ? ` Errors: ${errors.join('; ')}` : '';
       throw new Error(`No images were generated successfully.${errorSummary}`);
     }
-    
+
     if (errors.length > 0) {
-      console.warn(`[generateAndStoreImages] Generated ${imagesDataUrl.length}/${safeNumberOfImages} images. Errors: ${errors.join('; ')}`);
+      console.warn(
+        `[generateAndStoreImages] Generated ${
+          imagesDataUrl.length
+        }/${safeNumberOfImages} images. Errors: ${errors.join('; ')}`,
+      );
     } else {
-      console.log(`[generateAndStoreImages] Successfully generated all ${imagesDataUrl.length} images`);
+      console.log(
+        `[generateAndStoreImages] Successfully generated all ${imagesDataUrl.length} images`,
+      );
     }
 
     if (backblazeStorage.isConfigured()) {
-      console.log(`[generateAndStoreImages] Uploading ${imagesDataUrl.length} images to Backblaze`);
+      console.log(
+        `[generateAndStoreImages] Uploading ${imagesDataUrl.length} images to Backblaze`,
+      );
       const uploadedUrls: string[] = [];
       const uploadedThumbUrls: string[] = [];
       const uploadErrors: string[] = [];
-      
+
       for (let index = 0; index < imagesDataUrl.length; index += 1) {
         const dataUrl = imagesDataUrl[index];
         try {
@@ -227,20 +334,23 @@ export async function generateAndStoreImages(
           if (!dataUrl || !dataUrl.startsWith('data:image/')) {
             throw new Error('Invalid data URL format');
           }
-          
-          console.log(`[generateAndStoreImages] Uploading image ${index + 1}/${imagesDataUrl.length}`);
+
+          console.log(
+            `[generateAndStoreImages] Uploading image ${index + 1}/${
+              imagesDataUrl.length
+            }`,
+          );
           const result = await Promise.race([
-            backblazeStorage.uploadImageVariantsFromDataUrl(
-              dataUrl,
-              {
-                keyPrefix: 'generated',
-                webpQuality: 82,
-                thumbWidth: 480,
-              },
+            backblazeStorage.uploadImageVariantsFromDataUrl(dataUrl, {
+              keyPrefix: 'generated',
+              webpQuality: 82,
+              thumbWidth: 480,
+            }),
+            new Promise<never>((_, reject) =>
+              setTimeout(() => reject(new Error('Upload timeout')), 60000),
             ),
-            new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Upload timeout')), 60000))
           ]);
-          
+
           if (result && typeof result === 'object') {
             if (result.url && typeof result.url === 'string') {
               uploadedUrls.push(result.url);
@@ -249,20 +359,26 @@ export async function generateAndStoreImages(
               uploadedThumbUrls.push(result.thumbUrl);
             }
           }
-          
-          console.log(`[generateAndStoreImages] Successfully uploaded image ${index + 1}`);
+
+          console.log(
+            `[generateAndStoreImages] Successfully uploaded image ${index + 1}`,
+          );
         } catch (error) {
-          const uploadError = `Failed to upload image ${index + 1}: ${error instanceof Error ? error.message : 'Unknown error'}`;
+          const uploadError = `Failed to upload image ${index + 1}: ${
+            error instanceof Error ? error.message : 'Unknown error'
+          }`;
           console.error(`[generateAndStoreImages] ${uploadError}`);
           uploadErrors.push(uploadError);
           // Continue best-effort
         }
       }
-      
+
       if (uploadErrors.length > 0) {
-        console.warn(`[generateAndStoreImages] Upload errors: ${uploadErrors.join('; ')}`);
+        console.warn(
+          `[generateAndStoreImages] Upload errors: ${uploadErrors.join('; ')}`,
+        );
       }
-      
+
       return {
         images: uploadedUrls.filter(Boolean),
         thumbs: uploadedThumbUrls.filter(Boolean),
@@ -272,21 +388,33 @@ export async function generateAndStoreImages(
     }
 
     if (enforceStorage) {
-      throw new Error('Object storage is not configured but enforceStorage is true');
+      throw new Error(
+        'Object storage is not configured but enforceStorage is true',
+      );
     }
 
-    console.log(`[generateAndStoreImages] Returning ${imagesDataUrl.length} images without storage`);
-    return { images: imagesDataUrl, thumbs: [], stored: false, model: modelName };
-    
+    console.log(
+      `[generateAndStoreImages] Returning ${imagesDataUrl.length} images without storage`,
+    );
+    return {
+      images: imagesDataUrl,
+      thumbs: [],
+      stored: false,
+      model: modelName,
+    };
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error occurred';
     console.error('[generateAndStoreImages] Critical error:', errorMessage);
-    
+
     // If this is a configuration or validation error, don't retry
-    if (errorMessage.includes('not configured') || errorMessage.includes('required')) {
+    if (
+      errorMessage.includes('not configured') ||
+      errorMessage.includes('required')
+    ) {
       throw error;
     }
-    
+
     // For other errors, provide more context
     throw new Error(`Image generation failed: ${errorMessage}`);
   }
