@@ -450,6 +450,15 @@ function selectCoherentElements(
     }
   }
 
+  // Ensure all required properties exist with fallbacks
+  typeSet = {
+    env: typeSet.env || ['in a neutral environment'],
+    action: typeSet.action || ['standing calmly'], 
+    atmospheres: typeSet.atmospheres || ['calm and balanced'],
+    energy: typeSet.energy || ['peaceful energy'],
+    personality: typeSet.personality || ['serene and noble']
+  };
+
   // Type-specific generic elements that complement the type descriptors
   const typeSpecificGeneric: Record<
     number,
@@ -997,19 +1006,30 @@ export const generateImagePrompt = (
           `mood:${seedBase}`,
         )
       : chooseRandom(['epic', 'serene', 'mysterious', 'dynamic']));
-  const moodMods = moodModifiers[mood] || moodModifiers['serene']; // Safe fallback
+  const moodMods = moodModifiers[mood] || moodModifiers['serene'] || {
+    intensity: ['calmly', 'peacefully'],
+    atmospheres: ['calm and balanced', 'peaceful and harmonious'],
+    energy: ['gentle energy', 'peaceful force'],
+    focus: ['peaceful presence', 'calm demeanor']
+  }; // Enhanced fallback
+  
+  // Debug logging to identify the issue
+  if (!moodMods || !moodMods.atmospheres) {
+    console.error(`[generateImagePrompt] Invalid moodMods structure:`, { mood, moodMods, available: Object.keys(moodModifiers) });
+  }
+  
   const moodIntensity = useSeeded
-    ? seededPick(moodMods.intensity, `moodInt:${seedBase}`)
-    : chooseRandom(moodMods.intensity);
+    ? seededPick(moodMods.intensity || ['calmly'], `moodInt:${seedBase}`)
+    : chooseRandom(moodMods.intensity || ['calmly']);
   const moodAtmosphere = useSeeded
-    ? seededPick(moodMods.atmospheres, `moodAtm:${seedBase}`)
-    : chooseRandom(moodMods.atmospheres);
+    ? seededPick(moodMods.atmospheres || ['calm and balanced'], `moodAtm:${seedBase}`)
+    : chooseRandom(moodMods.atmospheres || ['calm and balanced']);
   const moodEnergy = useSeeded
-    ? seededPick(moodMods.energy, `moodEng:${seedBase}`)
-    : chooseRandom(moodMods.energy);
+    ? seededPick(moodMods.energy || ['gentle energy'], `moodEng:${seedBase}`)
+    : chooseRandom(moodMods.energy || ['gentle energy']);
   const moodFocus = useSeeded
-    ? seededPick(moodMods.focus, `moodFocus:${seedBase}`)
-    : chooseRandom(moodMods.focus);
+    ? seededPick(moodMods.focus || ['peaceful presence'], `moodFocus:${seedBase}`)
+    : chooseRandom(moodMods.focus || ['peaceful presence']);
 
   // Enhanced prompt with personality and energy integration
   const prompt = [
