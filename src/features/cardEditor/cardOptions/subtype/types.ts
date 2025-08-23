@@ -1,4 +1,4 @@
-import { CardTypeHelpers, IdentifierInfo } from '../types';
+import { CardTypeHelpers, IdentifierInfo } from '../base-types';
 
 // Basic/Stage1/V/VMax
 export interface Subtype extends IdentifierInfo, CardTypeHelpers {

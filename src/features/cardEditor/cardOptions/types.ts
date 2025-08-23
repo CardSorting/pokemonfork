@@ -1,6 +1,4 @@
 import { BaseSet } from './baseSet';
-import { CardLogic } from '../cardLogic';
-import { CardStyles } from '../cardStyles';
 import { Rarity } from './rarity';
 import { RarityIcon } from './rarityIcon';
 import { RotationIcon } from './rotationIcon';
@@ -10,25 +8,7 @@ import { Supertype } from './supertype';
 import { Type } from './type';
 import { Variation } from './variation';
 
-export interface CardTypeHelpers {
-  styles?: Partial<CardStyles>;
-  logic?: Partial<CardLogic>;
-}
-
-export interface IdentifierInfo {
-  /**
-   * Used for finding and identifying objects
-   */
-  id: number;
-  /**
-   * Used for React keys and dynamic image retrieval
-   */
-  slug: string;
-  /**
-   * Used to display to the user
-   */
-  displayName: string;
-}
+export { CardTypeHelpers, IdentifierInfo } from './base-types';
 
 export interface CardOptions {
   baseSets: BaseSet[];

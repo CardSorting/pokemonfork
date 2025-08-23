@@ -1,4 +1,4 @@
-import { CardTypeHelpers, IdentifierInfo } from '../types';
+import { CardTypeHelpers, IdentifierInfo } from '../base-types';
 
 // Grass/Water/Item/Supporter/Base/Special
 export interface Type extends IdentifierInfo, CardTypeHelpers {

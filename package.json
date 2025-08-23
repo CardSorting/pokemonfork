@@ -29,7 +29,6 @@
     "seed:drops:wipe": "tsx scripts/wipe-all-drops.ts",
     "test:unique-names": "tsx scripts/test-unique-names.ts"
   },
-
   "browserslist": {
     "production": [
       ">0.2%",
@@ -101,6 +100,7 @@
     "eslint-plugin-react": "^7.22.0",
     "eslint-plugin-react-hooks": "^4.2.0",
     "eslint-plugin-unused-imports": "^1.1.1",
+    "madge": "^8.0.0",
     "postcss": "^8.5.6",
     "prettier": "^2.5.0",
     "tailwindcss": "^4.1.11",

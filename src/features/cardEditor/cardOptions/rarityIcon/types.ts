@@ -1,3 +1,3 @@
-import { IdentifierInfo } from '../types';
+import { IdentifierInfo } from '../base-types';
 
 export type RarityIcon = IdentifierInfo;

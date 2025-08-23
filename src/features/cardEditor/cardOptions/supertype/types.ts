@@ -1,4 +1,4 @@
-import { CardTypeHelpers, IdentifierInfo } from '../types';
+import { CardTypeHelpers, IdentifierInfo } from '../base-types';
 
 // Pokémon/Trainer/Energy
 export type Supertype = IdentifierInfo & CardTypeHelpers;

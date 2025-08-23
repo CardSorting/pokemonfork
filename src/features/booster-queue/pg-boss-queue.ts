@@ -3,25 +3,9 @@ import PgBoss from 'pg-boss';
 // Import shared instance from worker
 import { getSharedBossInstance } from './pg-boss-worker';
 
-export type Job = {
-  id: number;
-  userId: string;
-  baseUrl: string;
-  priority?: number;
-  type?:
-    | 'full_job'
-    | 'subtask_name'
-    | 'subtask_card'
-    | 'subtask_image'
-    | 'custom_booster_pack';
-  metadata?: Record<string, any>;
-  timestamp?: Date;
-  retries?: number;
-  // Custom booster pack specific fields
-  packId?: number;
-  quantity?: number;
-  purchaseId?: number;
-};
+import type { Job } from './types';
+
+export type { Job };
 
 export type QueueStats = {
   isHealthy: boolean;

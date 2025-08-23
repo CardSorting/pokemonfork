@@ -1,4 +1,4 @@
-import { IdentifierInfo } from '../types';
+import { IdentifierInfo } from '../base-types';
 
 export interface SetIcon extends IdentifierInfo {
   /**

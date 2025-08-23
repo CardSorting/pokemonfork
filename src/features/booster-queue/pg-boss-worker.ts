@@ -3,7 +3,7 @@ import { generateCard } from './processing';
 import { db } from '../../db';
 import { boosterJobs } from '../../db/schema/booster-jobs';
 import { eq } from 'drizzle-orm';
-import type { Job } from './pg-boss-queue';
+import type { Job } from './types';
 import { CustomBoosterService } from '@services/CustomBoosterService';
 
 // Shared PgBoss instance

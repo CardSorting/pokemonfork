@@ -1,4 +1,4 @@
-import { CardTypeHelpers, IdentifierInfo } from '../types';
+import { CardTypeHelpers, IdentifierInfo } from '../base-types';
 
 // Sword & Shield
 export type BaseSet = IdentifierInfo & CardTypeHelpers;

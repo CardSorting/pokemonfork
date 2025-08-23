@@ -451,10 +451,13 @@ function selectCoherentElements(
   }
 
   // Ensure all required properties exist with fallbacks
+  // Handle backward compatibility for the atmosphere -> atmospheres property rename
+  const atmospheres = typeSet.atmospheres || (typeSet as any).atmosphere || ['calm and balanced'];
+  
   typeSet = {
     env: typeSet.env || ['in a neutral environment'],
     action: typeSet.action || ['standing calmly'], 
-    atmospheres: typeSet.atmospheres || ['calm and balanced'],
+    atmospheres: atmospheres,
     energy: typeSet.energy || ['peaceful energy'],
     personality: typeSet.personality || ['serene and noble']
   };
@@ -1006,16 +1009,24 @@ export const generateImagePrompt = (
           `mood:${seedBase}`,
         )
       : chooseRandom(['epic', 'serene', 'mysterious', 'dynamic']));
-  const moodMods = moodModifiers[mood] || moodModifiers['serene'] || {
+  let moodMods = moodModifiers[mood] || moodModifiers['serene'] || {
     intensity: ['calmly', 'peacefully'],
     atmospheres: ['calm and balanced', 'peaceful and harmonious'],
     energy: ['gentle energy', 'peaceful force'],
     focus: ['peaceful presence', 'calm demeanor']
   }; // Enhanced fallback
   
+  // Handle backward compatibility for atmosphere -> atmospheres property rename
+  if (!moodMods.atmospheres && (moodMods as any).atmosphere) {
+    moodMods = {
+      ...moodMods,
+      atmospheres: (moodMods as any).atmosphere
+    };
+  }
+  
   // Debug logging to identify the issue
   if (!moodMods || !moodMods.atmospheres) {
-    console.error(`[generateImagePrompt] Invalid moodMods structure:`, { mood, moodMods, available: Object.keys(moodModifiers) });
+    console.error(`[generateImagePrompt] Invalid moodMods structure:`, { mood, moodMods, available: Object.keys(moodModifiers), hasOldProp: !!(moodMods as any)?.atmosphere });
   }
   
   const moodIntensity = useSeeded
