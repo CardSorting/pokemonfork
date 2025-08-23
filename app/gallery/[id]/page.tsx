@@ -107,6 +107,8 @@ const CardDetailPage: FC = () => {
   const [animationJobId, setAnimationJobId] = useState<number | null>(null);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [creditError, setCreditError] = useState<string | null>(null);
+  const [animationCompleted, setAnimationCompleted] = useState(false);
+  const [showAnimationSuccess, setShowAnimationSuccess] = useState(false);
 
 
   // Fetch user credits when component mounts
@@ -310,6 +312,8 @@ const CardDetailPage: FC = () => {
     
     setCreditError(null);
     setAnimating(true);
+    setAnimationCompleted(false);
+    setShowAnimationSuccess(false);
     
     try {
       const response = await fetch('/api/animate-card', {
@@ -406,6 +410,15 @@ const CardDetailPage: FC = () => {
                 animatedAt: cardData.data.animatedAt
               };
               setCard(normalizedCard);
+              
+              // Show success message and mark as completed
+              setAnimationCompleted(true);
+              setShowAnimationSuccess(true);
+              
+              // Auto-hide success message after 5 seconds
+              setTimeout(() => {
+                setShowAnimationSuccess(false);
+              }, 5000);
             }
             
             return;
@@ -878,6 +891,7 @@ const CardDetailPage: FC = () => {
                         }
                       </Button>
                     )}
+
                     
                     {/* Credit status and error display */}
                     {user && (
@@ -906,6 +920,20 @@ const CardDetailPage: FC = () => {
                           </Alert>
                         )}
                       </Box>
+                    )}
+
+                    {/* Animation completion success message */}
+                    {showAnimationSuccess && (
+                      <Alert 
+                        severity="success" 
+                        sx={{ 
+                          mt: 1,
+                          animation: 'fadeIn 0.5s ease-in'
+                        }}
+                        onClose={() => setShowAnimationSuccess(false)}
+                      >
+                        🎉 Animation completed successfully! Your card is now animated.
+                      </Alert>
                     )}
                   </Stack>
 
