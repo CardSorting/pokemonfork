@@ -3,7 +3,7 @@ export const fetchCache = 'force-no-store';
 
 import { Container, Box } from '@mui/material';
 import { SEO } from '@layout';
-import SimpleFeed from '../../src/components/SimpleFeed';
+import SimpleFeed from '../../src/components/feed/SimpleFeed';
 
 export default function FeedPage() {
   return (
