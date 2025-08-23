@@ -74,12 +74,14 @@ export async function fetchSpeciesListFromSource(
   const data = await res.json();
   // Accept either our cache format { names: string[] } or PokeAPI format { results: [{name}] }
   let names: string[] = [];
-  if (Array.isArray((data as any).names)) {
-    names = (data as any).names as string[];
-  } else if (Array.isArray((data as any).results)) {
-    names = (data as any).results.map((r: any) =>
-      normalizePokemonDisplayName(r.name),
-    );
+  const dataTyped = data as {
+    names?: string[];
+    results?: Array<{ name: string }>;
+  };
+  if (Array.isArray(dataTyped.names)) {
+    names = dataTyped.names;
+  } else if (Array.isArray(dataTyped.results)) {
+    names = dataTyped.results.map(r => normalizePokemonDisplayName(r.name));
   } else {
     throw new Error('Unexpected species response shape');
   }

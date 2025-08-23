@@ -257,7 +257,7 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
           {!hasMore && cards.length > 0 && (
             <Box sx={{ py: 4, textAlign: 'center' }}>
               <Typography variant="body2" color="text.secondary">
-                🎉 You've seen all the animated cards! Check back later for
+                🎉 You&apos;ve seen all the animated cards! Check back later for
                 more.
               </Typography>
             </Box>

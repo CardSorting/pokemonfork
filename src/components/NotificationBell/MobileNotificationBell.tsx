@@ -89,7 +89,7 @@ export const MobileNotificationBell: React.FC = () => {
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
-  const _theme = useTheme();
+  // const _theme = useTheme(); // Unused for now
 
   // Fetch unread count
   const fetchUnreadCount = async (retryCount = 0) => {
@@ -141,7 +141,7 @@ export const MobileNotificationBell: React.FC = () => {
     } else {
       setIsVisible(false);
     }
-  }, [user?.id]);
+  }, [user?.id, fetchUnreadCount]);
 
   // Refresh count periodically (every 30 seconds)
   useEffect(() => {
@@ -149,7 +149,7 @@ export const MobileNotificationBell: React.FC = () => {
 
     const interval = setInterval(fetchUnreadCount, 30000);
     return () => clearInterval(interval);
-  }, [user?.id]);
+  }, [user?.id, fetchUnreadCount]);
 
   const handleClick = () => {
     router.push(Routes.Notifications);

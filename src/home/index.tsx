@@ -48,7 +48,9 @@ function track(event: string, payload?: Record<string, unknown>) {
           ...payload,
           ts: new Date().toISOString(),
         }),
-      }).catch(() => {});
+      }).catch(() => {
+        // Intentionally ignore errors in analytics
+      });
     } catch (e) {
       // no-op
     }
@@ -1494,7 +1496,7 @@ export const Hero: FC<{
               </Box>
 
               {/* Enhanced Card Cycling Animations */}
-              <style jsx>{`
+              <style>{`
                 @keyframes cardCycle1 {
                   0%,
                   30% {
@@ -2078,7 +2080,7 @@ export const CreatorSpotlights: FC<{
                       },
                     }}
                   >
-                    "{s.quote}"
+                    &ldquo;{s.quote}&rdquo;
                   </Typography>
                   {s.metric && (
                     <Typography

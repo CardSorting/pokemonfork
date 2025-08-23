@@ -17,8 +17,8 @@ interface CacheConfig {
   version: string;
 }
 
-class FeedCache {
-  private cache = new Map<string, CacheEntry<any>>();
+class FeedCache<T = unknown> {
+  private cache = new Map<string, CacheEntry<T>>();
   private config: CacheConfig;
   private hitCount = 0;
   private missCount = 0;
@@ -51,7 +51,7 @@ class FeedCache {
     limit: number;
     cursor?: string;
     userId?: string;
-  }): any | null {
+  }): T | null {
     const key = this.generateKey(params);
     const entry = this.cache.get(key);
 
@@ -79,7 +79,7 @@ class FeedCache {
       cursor?: string;
       userId?: string;
     },
-    data: any,
+    data: T,
     ttl?: number,
   ): void {
     const key = this.generateKey(params);
@@ -168,12 +168,13 @@ class FeedCache {
 
     // This would typically fetch data and cache it
     // For now, we'll just log the warmup
+    // eslint-disable-next-line no-console
     console.log('🔥 Warming up feed cache with popular queries...');
   }
 }
 
 // Global cache instance
-export const feedCache = new FeedCache({
+export const feedCache = new FeedCache<unknown>({
   defaultTTL: 3 * 60 * 1000, // 3 minutes for feed data
   maxSize: 500,
   version: 'enhanced-v2',
@@ -190,7 +191,7 @@ export function withFeedCache<T>(
   },
 ): Promise<T> {
   // Check cache first
-  const cached = feedCache.get(params);
+  const cached = feedCache.get(params) as T | null;
   if (cached) {
     return Promise.resolve(cached);
   }
@@ -199,13 +200,14 @@ export function withFeedCache<T>(
   return fn().then(result => {
     // Determine TTL based on sort type
     const ttl = params.sortBy === 'latest' ? 60 * 1000 : 3 * 60 * 1000; // 1 min for latest, 3 min for others
-    feedCache.set(params, result, ttl);
+    feedCache.set(params, result as unknown, ttl);
     return result;
   });
 }
 
 // Cache invalidation helpers
 export function invalidateFeedCache(reason: string, userId?: string): void {
+  // eslint-disable-next-line no-console
   console.log(
     `🗑️ Invalidating feed cache: ${reason}${
       userId ? ` for user ${userId}` : ''

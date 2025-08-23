@@ -125,7 +125,7 @@ export async function generateCard(
   const pokemonNamePromise = parallelTasks[0]();
   const genericPromptPromise = parallelTasks[1]();
 
-  const [pokemonNameResult, _genericPromptResult] = await Promise.allSettled([
+  const [pokemonNameResult] = await Promise.allSettled([
     pokemonNamePromise,
     genericPromptPromise,
   ]);

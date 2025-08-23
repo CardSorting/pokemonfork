@@ -14,10 +14,10 @@ export interface RetryOptions {
   exponential?: boolean;
 }
 
-export interface RobustAsyncOptions
+export interface RobustAsyncOptions<T = unknown>
   extends Partial<TimeoutOptions>,
     Partial<RetryOptions> {
-  fallback?: () => Promise<any>;
+  fallback?: () => Promise<T>;
   onAttempt?: (attempt: number) => void;
   onTimeout?: () => void;
   onError?: (error: Error, attempt: number) => void;
@@ -89,7 +89,7 @@ export async function withRetry<T>(
  */
 export async function robustAsync<T>(
   fn: () => Promise<T>,
-  options: RobustAsyncOptions = {},
+  options: RobustAsyncOptions<T> = {},
 ): Promise<T> {
   const {
     timeoutMs = 30000,
@@ -135,7 +135,7 @@ export async function robustAsync<T>(
  */
 export async function parallelRobust<T>(
   tasks: Array<() => Promise<T>>,
-  options: RobustAsyncOptions = {},
+  options: RobustAsyncOptions<T> = {},
 ): Promise<T[]> {
   const promises = tasks.map(task => robustAsync(task, options));
   return Promise.all(promises);
@@ -146,7 +146,7 @@ export async function parallelRobust<T>(
  */
 export async function parallelSettled<T>(
   tasks: Array<() => Promise<T>>,
-  options: RobustAsyncOptions = {},
+  options: RobustAsyncOptions<T> = {},
 ): Promise<
   Array<{ status: 'fulfilled' | 'rejected'; value?: T; reason?: Error }>
 > {

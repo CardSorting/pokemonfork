@@ -196,7 +196,7 @@ export const TransparentGlass = styled('div')<{
     left: 6px;
     right: 85%;
     bottom: 85%;
-    background: ${({ $tiltX, $tiltY, $isHovering }) =>
+    background: ${({ $tiltY, $isHovering }) =>
       $isHovering
         ? `linear-gradient(
             ${135 + $tiltY * 2}deg,
@@ -305,7 +305,7 @@ export const CardContent = styled('div')<{
     left: 0;
     right: 0;
     bottom: 0;
-    background: ${({ $isHovering, $tiltX = 0, $tiltY = 0 }) =>
+    background: ${({ $isHovering, $tiltY = 0 }) =>
       $isHovering
         ? `linear-gradient(
             ${135 + $tiltY * 1.5}deg, 

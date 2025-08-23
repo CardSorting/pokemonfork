@@ -269,45 +269,7 @@ const CreditsLabel: FC = () => {
   );
 };
 
-const _SimpleDesktopHeader: FC = () => {
-  return (
-    <>
-      <NavItems>
-        <Button
-          component={NextLink}
-          href={Routes.BoosterPacks}
-          variant="contained"
-          color="secondary"
-          sx={{
-            textTransform: 'none',
-            borderRadius: 999,
-            px: 2,
-            fontWeight: 600,
-            boxShadow: 3,
-            '&:hover': { boxShadow: 6 },
-          }}
-        >
-          Browse Packs
-        </Button>
-        <Button
-          component={NextLink}
-          href={Routes.Login}
-          color="inherit"
-          variant="outlined"
-          sx={{
-            borderColor: 'white',
-            '&:hover': {
-              borderColor: 'white',
-              backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            },
-          }}
-        >
-          Sign in
-        </Button>
-      </NavItems>
-    </>
-  );
-};
+// Removed unused SimpleDesktopHeader component
 
 const DesktopHeader: FC = () => {
   return <AuthenticatedDesktopHeader />;

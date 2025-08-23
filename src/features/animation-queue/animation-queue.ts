@@ -212,6 +212,7 @@ class AnimationPgBossQueue {
 
 // Global singleton instance
 declare global {
+  // eslint-disable-next-line no-var
   var __animationPgBossQueueInstance: AnimationPgBossQueue | null;
 }
 

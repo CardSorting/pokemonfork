@@ -19,19 +19,9 @@ interface BackblazeUploadUrlResponse {
   authorizationToken: string;
 }
 
-interface BackblazeUploadResponse {
-  fileId: string;
-  fileName: string;
-  contentLength: number;
-  contentSha1: string;
-  fileInfo: Record<string, string>;
-}
+// Removed unused interface BackblazeUploadResponse
 
-interface BackblazeBucket {
-  bucketId: string;
-  bucketName: string;
-  bucketType: string;
-}
+// Removed unused interface BackblazeBucket
 
 class BackblazeStorage {
   private config: BackblazeConfig;
@@ -143,7 +133,8 @@ class BackblazeStorage {
       throw new Error(`File upload failed: ${response.statusText}`);
     }
 
-    const _uploadResponse: BackblazeUploadResponse = await response.json();
+    // Upload response is not used, but we need to await it to ensure upload completes
+    await response.json();
 
     // Return the public download URL using configured public URL or fallback to API URL
     const publicUrl =

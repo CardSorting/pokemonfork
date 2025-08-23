@@ -424,7 +424,7 @@ function selectCoherentElements(
   seedBase: string,
   useSeeded: boolean,
   typeId: number,
-  rarity: Rarity,
+  _rarity: Rarity,
 ) {
   const pick = <T>(arr: T[], key: string, fallback: T) =>
     useSeeded ? seededPick(arr, key, fallback) : chooseRandom(arr);
@@ -873,9 +873,7 @@ export const generateImagePrompt = (
   };
 
   const modifiers = rarityModifiers[rarity];
-  const _intensity = useSeeded
-    ? seededPick(modifiers.intensity.split(', '), `int:${seedBase}`)
-    : chooseRandom(modifiers.intensity.split(', '));
+  // intensity modifier calculation removed as it's not currently used
   const presence = useSeeded
     ? seededPick(modifiers.presence.split(', '), `pre:${seedBase}`)
     : chooseRandom(modifiers.presence.split(', '));

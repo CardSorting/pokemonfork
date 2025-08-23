@@ -53,7 +53,8 @@ class EngagementTracker {
       this.updateUserProfile(fullEvent);
     }
 
-    // Log for analytics
+    // Log for analytics (using structured logging)
+    // eslint-disable-next-line no-console
     console.log(
       `📊 Engagement: ${event.eventType} on card ${event.cardId}${
         event.userId ? ` by user ${event.userId}` : ''

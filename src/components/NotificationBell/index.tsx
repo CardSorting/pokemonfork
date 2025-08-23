@@ -82,7 +82,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
   // Fetch count on mount and when user changes
   useEffect(() => {
     fetchUnreadCount();
-  }, [user?.id]);
+  }, [user?.id, fetchUnreadCount]);
 
   // Refresh count periodically (every 30 seconds)
   useEffect(() => {
@@ -90,7 +90,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
 
     const interval = setInterval(fetchUnreadCount, 30000);
     return () => clearInterval(interval);
-  }, [user?.id]);
+  }, [user?.id, fetchUnreadCount]);
 
   const handleClick = () => {
     router.push(Routes.Notifications);
