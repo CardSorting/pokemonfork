@@ -9,6 +9,15 @@ export const Background = styled('div')`
   flex-direction: column;
   min-height: 100vh;
   background: ${({ theme }) => theme.custom.backgroundGradient};
+
+  @keyframes shimmer {
+    0% {
+      left: -100%;
+    }
+    100% {
+      left: 100%;
+    }
+  }
 `;
 
 export const MainContainer = styled(Container)`
