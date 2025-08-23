@@ -243,9 +243,22 @@ export async function generateCard(
   console.log(`[generateCard] Card data generated for job ${jobId}`);
 
   // Generate proper image prompt using original Pokemon name for visual accuracy
-  const promptResult = buildImagePrompt(originalName, cardJson.typeId, slot, {
-    packSlug: undefined,
-  });
+  console.log(`[generateCard] Building image prompt for job ${jobId}: originalName=${originalName}, typeId=${cardJson.typeId}, slot=${slot}`);
+  
+  let promptResult;
+  try {
+    promptResult = buildImagePrompt(originalName, cardJson.typeId, slot, {
+      packSlug: undefined,
+    });
+    console.log(`[generateCard] Image prompt generated successfully for job ${jobId}`);
+  } catch (error) {
+    console.error(`[generateCard] Image prompt generation failed for job ${jobId}:`, error);
+    // Fallback prompt generation with safer defaults
+    promptResult = buildImagePrompt('Pikachu', 11, 'common', {
+      packSlug: undefined,
+    });
+    console.log(`[generateCard] Using fallback image prompt for job ${jobId}`);
+  }
 
   // Generate and upload images with timeout and fallback
   let generatedImages: string[] = [];

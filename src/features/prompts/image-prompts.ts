@@ -429,7 +429,26 @@ function selectCoherentElements(
   const pick = <T>(arr: T[], key: string, fallback: T) =>
     useSeeded ? seededPick(arr, key, fallback) : chooseRandom(arr);
 
-  const typeSet = typeDescriptors[typeId] || typeDescriptors[0];
+  // Defensive lookup with comprehensive fallback chain
+  let typeSet = typeDescriptors[typeId];
+  
+  if (!typeSet) {
+    console.warn(`[selectCoherentElements] Invalid typeId ${typeId}, attempting fallbacks`);
+    // Try common fallbacks: Colorless (11), then default (0)
+    typeSet = typeDescriptors[11] || typeDescriptors[0];
+    
+    if (!typeSet) {
+      console.error(`[selectCoherentElements] No valid typeDescriptors found for typeId ${typeId}`);
+      // Create emergency fallback
+      typeSet = {
+        env: ['in a mystical realm'],
+        action: ['standing proudly'],
+        atmosphere: ['mysterious and captivating'],
+        energy: ['ancient power'],
+        personality: ['wise and noble']
+      };
+    }
+  }
 
   // Type-specific generic elements that complement the type descriptors
   const typeSpecificGeneric: Record<
@@ -751,36 +770,87 @@ function selectCoherentElements(
     },
   };
 
-  const generic = typeSpecificGeneric[typeId] || typeSpecificGeneric[11]; // Default to Colorless
+  // Defensive lookup for generic elements with fallback chain
+  let generic = typeSpecificGeneric[typeId] || typeSpecificGeneric[11] || typeSpecificGeneric[0];
+  
+  if (!generic) {
+    console.warn(`[selectCoherentElements] No generic elements found for typeId ${typeId}, using emergency fallback`);
+    // Emergency fallback generic elements
+    generic = {
+      camera: ['portrait perspective'],
+      lighting: ['natural lighting'],
+      weather: ['clear conditions'],
+      colorTone: ['balanced colors'],
+      composition: ['centered composition'],
+      texture: ['smooth details'],
+      background: ['neutral backdrop']
+    };
+  }
+
+  // Defensive property access with graceful fallbacks
+  const safeGet = <T>(arr: T[] | undefined, fallback: T): T[] => 
+    Array.isArray(arr) && arr.length > 0 ? arr : [fallback];
 
   return {
-    environment: pick(typeSet.env, `env:${seedBase}`, typeSet.env[0]),
-    action: pick(typeSet.action, `act:${seedBase}`, typeSet.action[0]),
+    environment: pick(
+      safeGet(typeSet.env, 'in a neutral environment'),
+      `env:${seedBase}`,
+      safeGet(typeSet.env, 'in a neutral environment')[0]
+    ),
+    action: pick(
+      safeGet(typeSet.action, 'standing calmly'),
+      `act:${seedBase}`,
+      safeGet(typeSet.action, 'standing calmly')[0]
+    ),
     atmosphere: pick(
-      typeSet.atmosphere,
+      safeGet(typeSet.atmosphere, 'calm and balanced'),
       `atm:${seedBase}`,
-      typeSet.atmosphere[0],
+      safeGet(typeSet.atmosphere, 'calm and balanced')[0]
     ),
-    energy: pick(typeSet.energy, `eng:${seedBase}`, typeSet.energy[0]),
+    energy: pick(
+      safeGet(typeSet.energy, 'peaceful energy'),
+      `eng:${seedBase}`,
+      safeGet(typeSet.energy, 'peaceful energy')[0]
+    ),
     personality: pick(
-      typeSet.personality,
+      safeGet(typeSet.personality, 'serene and noble'),
       `per:${seedBase}`,
-      typeSet.personality[0],
+      safeGet(typeSet.personality, 'serene and noble')[0]
     ),
-    camera: pick(generic.camera, `cam:${seedBase}`, generic.camera[0]),
-    lighting: pick(generic.lighting, `lit:${seedBase}`, generic.lighting[0]),
-    weather: pick(generic.weather, `wth:${seedBase}`, generic.weather[0]),
-    colorTone: pick(generic.colorTone, `col:${seedBase}`, generic.colorTone[0]),
+    camera: pick(
+      safeGet(generic.camera, 'portrait perspective'),
+      `cam:${seedBase}`,
+      safeGet(generic.camera, 'portrait perspective')[0]
+    ),
+    lighting: pick(
+      safeGet(generic.lighting, 'natural lighting'),
+      `lit:${seedBase}`,
+      safeGet(generic.lighting, 'natural lighting')[0]
+    ),
+    weather: pick(
+      safeGet(generic.weather, 'clear conditions'),
+      `wth:${seedBase}`,
+      safeGet(generic.weather, 'clear conditions')[0]
+    ),
+    colorTone: pick(
+      safeGet(generic.colorTone, 'balanced colors'),
+      `col:${seedBase}`,
+      safeGet(generic.colorTone, 'balanced colors')[0]
+    ),
     composition: pick(
-      generic.composition,
+      safeGet(generic.composition, 'centered composition'),
       `cmp:${seedBase}`,
-      generic.composition[0],
+      safeGet(generic.composition, 'centered composition')[0]
     ),
-    texture: pick(generic.texture, `tex:${seedBase}`, generic.texture[0]),
+    texture: pick(
+      safeGet(generic.texture, 'smooth details'),
+      `tex:${seedBase}`,
+      safeGet(generic.texture, 'smooth details')[0]
+    ),
     background: pick(
-      generic.background,
+      safeGet(generic.background, 'neutral backdrop'),
       `bg:${seedBase}`,
-      generic.background[0],
+      safeGet(generic.background, 'neutral backdrop')[0]
     ),
   };
 }
@@ -792,18 +862,47 @@ export const generateImagePrompt = (
   rarity: Rarity,
   options?: PromptOptions,
 ): { prompt: string; negativePrompt: string } => {
-  const rarityFinish =
-    rarity === 'rare'
-      ? 'legendary collectible card showcase with radiant holographic foil finish, shimmering with prismatic light'
-      : rarity === 'uncommon'
-      ? 'premium glossy finish, subtle aura effects highlighting its presence'
-      : 'classic matte collectible finish with timeless colors';
+  try {
+    // Input validation and sanitization
+    const safePokemonName = pokemonName || 'MysteryMon';
+    const safeTypeId = (typeof typeId === 'number' && typeId >= 0 && typeId <= 11) ? typeId : 11; // Default to Colorless
+    const safeRarity = (['common', 'uncommon', 'rare'] as const).includes(rarity) ? rarity : 'common';
+    
+    console.log(`[generateImagePrompt] Processing: ${safePokemonName}, typeId: ${safeTypeId}, rarity: ${safeRarity}`);
+    
+    const rarityFinish =
+      safeRarity === 'rare'
+        ? 'legendary collectible card showcase with radiant holographic foil finish, shimmering with prismatic light'
+        : safeRarity === 'uncommon'
+        ? 'premium glossy finish, subtle aura effects highlighting its presence'
+        : 'classic matte collectible finish with timeless colors';
 
-  const seedBase = `${
-    options?.packSlug || ''
-  }|${pokemonName}|${typeId}|${rarity}`;
-  const useSeeded = Boolean(options?.packSlug);
-  const el = selectCoherentElements(seedBase, useSeeded, typeId, rarity);
+    const seedBase = `${
+      options?.packSlug || ''
+    }|${safePokemonName}|${safeTypeId}|${safeRarity}`;
+    const useSeeded = Boolean(options?.packSlug);
+    
+    let el;
+    try {
+      el = selectCoherentElements(seedBase, useSeeded, safeTypeId, safeRarity);
+    } catch (error) {
+      console.error('[generateImagePrompt] Error in selectCoherentElements:', error);
+      // Emergency fallback elements
+      el = {
+        environment: 'in a mystical realm',
+        action: 'standing proudly',
+        atmosphere: 'mysterious and captivating',
+        energy: 'ancient power',
+        personality: 'wise and noble',
+        camera: 'portrait perspective',
+        lighting: 'natural lighting',
+        weather: 'clear conditions',
+        colorTone: 'balanced colors',
+        composition: 'centered composition',
+        texture: 'smooth details',
+        background: 'neutral backdrop'
+      };
+    }
 
   // Artist blending
   let artistStatement: string;
@@ -831,20 +930,28 @@ export const generateImagePrompt = (
   }
 
   // Create a more coherent and type-specific prompt
-  const typeName =
-    [
-      'Grass',
-      'Fire',
-      'Water',
-      'Lightning',
-      'Psychic',
-      'Fighting',
-      'Dark',
-      'Metal',
-      'Dragon',
-      'Fairy',
-      'Colorless',
-    ][typeId - 1] || 'Colorless';
+  const typeNames = [
+      'Grass',      // 1
+      'Fire',       // 2
+      'Water',      // 3
+      'Lightning',  // 4
+      'Psychic',    // 5
+      'Fighting',   // 6
+      'Dark',       // 7
+      'Metal',      // 8
+      'Dragon',     // 9
+      'Fairy',      // 10
+      'Colorless',  // 11
+    ];
+  
+  // Use safe index lookup (typeId 0 maps to index 0, typeId 1 maps to index 0, etc.)
+  const getTypeName = (id: number): string => {
+    if (id === 0) return typeNames[0] || 'Colorless'; // Map 0 to Grass
+    if (id >= 1 && id <= 11) return typeNames[id - 1] || 'Colorless';
+    return 'Colorless'; // Fallback for invalid IDs
+  };
+  
+  const typeName = getTypeName(safeTypeId);
 
   // Enhanced rarity-specific modifiers for better coherence
   const rarityModifiers: Record<
@@ -872,7 +979,7 @@ export const generateImagePrompt = (
     },
   };
 
-  const modifiers = rarityModifiers[rarity];
+  const modifiers = rarityModifiers[safeRarity] || rarityModifiers['common'];
   // intensity modifier calculation removed as it's not currently used
   const presence = useSeeded
     ? seededPick(modifiers.presence.split(', '), `pre:${seedBase}`)
@@ -890,7 +997,7 @@ export const generateImagePrompt = (
           `mood:${seedBase}`,
         )
       : chooseRandom(['epic', 'serene', 'mysterious', 'dynamic']));
-  const moodMods = moodModifiers[mood];
+  const moodMods = moodModifiers[mood] || moodModifiers['serene']; // Safe fallback
   const moodIntensity = useSeeded
     ? seededPick(moodMods.intensity, `moodInt:${seedBase}`)
     : chooseRandom(moodMods.intensity);
@@ -907,28 +1014,38 @@ export const generateImagePrompt = (
   // Enhanced prompt with personality and energy integration
   const prompt = [
     // Main subject and action - clear and direct with enhanced personality
-    `A ${rarity} ${typeName.toLowerCase()} Pokemon card illustration featuring ${pokemonName}, ${moodIntensity} ${
+    `A ${safeRarity} ${typeName.toLowerCase()} Pokemon card illustration featuring ${safePokemonName}, ${moodIntensity} ${
       el.action
     } ${el.environment} ${el.weather}, embodying ${el.personality}.`,
 
     // Visual details - focused on the Pokemon's appearance and positioning with energy
-    `${pokemonName} displays ${el.texture} with ${el.colorTone}, radiating ${el.energy}, positioned in ${el.composition} and captured from ${el.camera} perspective, illuminated by ${el.lighting}.`,
+    `${safePokemonName} displays ${el.texture} with ${el.colorTone}, radiating ${el.energy}, positioned in ${el.composition} and captured from ${el.camera} perspective, illuminated by ${el.lighting}.`,
 
     // Atmosphere and background - setting the mood and context with enhanced focus
     `The ${moodAtmosphere} scene is enhanced by ${
       el.background
-    }, creating a ${typeName.toLowerCase()} elemental environment where ${pokemonName} is ${moodFocus} with ${moodEnergy}.`,
+    }, creating a ${typeName.toLowerCase()} elemental environment where ${safePokemonName} is ${moodFocus} with ${moodEnergy}.`,
 
     // Artistic style and finish - professional card quality with enhanced presence
     `Rendered ${artistStatement} with ${artStyleDirectives.join(
       ', ',
-    )}, finished with ${rarityFinish} and ${effect}, showcasing ${pokemonName}'s ${presence}.`,
+    )}, finished with ${rarityFinish} and ${effect}, showcasing ${safePokemonName}'s ${presence}.`,
   ].join(' ');
 
   return {
     prompt,
     negativePrompt: negativePrompts,
   };
+  } catch (error) {
+    console.error('[generateImagePrompt] Critical error, using emergency fallback:', error);
+    // Emergency fallback prompt
+    const emergencyPrompt = `${pokemonName || 'MysteryMon'} Pokemon, standing proudly in a mystical realm, mysterious and captivating atmosphere, ancient power energy, wise and noble personality, portrait perspective, natural lighting, clear conditions, balanced colors, centered composition, smooth details, neutral backdrop, rendered in the style of Ken Sugimori with highly detailed yet stylized rendering, classic matte collectible finish with timeless colors, showcasing the Pokemon's friendly presence.`;
+    
+    return {
+      prompt: emergencyPrompt,
+      negativePrompt: negativePrompts,
+    };
+  }
 };
 
 export function getRarityPrompt(_rarity: string): string {
