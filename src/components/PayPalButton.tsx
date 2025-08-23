@@ -8,7 +8,7 @@ interface PayPalButtonProps {
   amount: string;
   listingId: number;
   onSuccess?: () => void;
-  onError?: (error: any) => void;
+  onError?: (error: unknown) => void;
 }
 
 export default function PayPalButton({

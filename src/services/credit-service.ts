@@ -8,7 +8,7 @@ export interface CreditOperation {
   amount: number;
   reason: string;
   jobId?: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface CreditOperationResult {

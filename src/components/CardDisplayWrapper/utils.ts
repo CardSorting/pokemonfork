@@ -1,4 +1,5 @@
-import { CardData, ResponsiveWidth } from './types';
+import { CardData, ResponsiveWidth, CardAbility, CardMove } from './types';
+import { CardInterface } from '@features/cardEditor/types';
 
 /**
  * Gets responsive widths for common card display scenarios
@@ -121,12 +122,12 @@ export const generateCardState = (card: CardData) => {
       rarityId: getRarityIdFromName(normalizedCard.rarity),
       rarityIconId: getRarityIdFromName(normalizedCard.rarity),
       baseSetId: 1, // Sword & Shield
-      totalInSet: 100,
+      totalInSet: '100',
       cardNumber: '1',
       illustrator: normalizedCard.illustrator || 'Unknown',
       dexEntry: normalizedCard.dexEntry || '',
       dexStats: normalizedCard.dexStats || '',
-      ability: normalizedCard.ability || null,
+      ability: normalizedCard.ability || undefined,
       moves: normalizedCard.moves || [],
       weakness: null,
       resistance: null,
@@ -219,44 +220,50 @@ export const getRarityIdFromName = (rarityName?: string): number => {
  * Normalize card data from different API responses
  * This handles the different field naming conventions across different endpoints
  */
-export const normalizeCardData = (rawCard: any): CardData => {
+export const normalizeCardData = (rawCard: Record<string, unknown>): CardData => {
   return {
-    id: rawCard.cardId || rawCard.id,
-    name: rawCard.cardName || rawCard.name || '',
-    type: rawCard.cardType || rawCard.type || '',
-    subtype: rawCard.cardSubtype || rawCard.subtype,
-    supertype: rawCard.cardSupertype || rawCard.supertype || '',
-    rarity: rawCard.cardRarity || rawCard.rarity,
-    hitpoints: rawCard.hitpoints,
-    isPublic: rawCard.isPublic,
-    cardEditorState: rawCard.cardEditorState,
-    imageData: rawCard.imageData,
-    illustrator: rawCard.illustrator,
-    description: rawCard.description,
-    dexStats: rawCard.dexStats,
-    dexEntry: rawCard.dexEntry,
-    ability: rawCard.ability,
-    moves: rawCard.moves,
-    createdAt: rawCard.createdAt,
+    id: (rawCard.cardId || rawCard.id) as number,
+    name: (rawCard.cardName || rawCard.name || '') as string,
+    type: (rawCard.cardType || rawCard.type || '') as string,
+    subtype: (rawCard.cardSubtype || rawCard.subtype) as string | undefined,
+    supertype: (rawCard.cardSupertype || rawCard.supertype || '') as string,
+    rarity: (rawCard.cardRarity || rawCard.rarity) as string | undefined,
+    hitpoints: rawCard.hitpoints as number | undefined,
+    isPublic: rawCard.isPublic as boolean | undefined,
+    cardEditorState: rawCard.cardEditorState as CardInterface | undefined,
+    imageData: rawCard.imageData as {
+      dataUrl?: string;
+      width?: number;
+      height?: number;
+      generated?: string[];
+      thumbs?: string[];
+    } | undefined,
+    illustrator: rawCard.illustrator as string | undefined,
+    description: rawCard.description as string | undefined,
+    dexStats: rawCard.dexStats as string | undefined,
+    dexEntry: rawCard.dexEntry as string | undefined,
+    ability: rawCard.ability as CardAbility | undefined,
+    moves: rawCard.moves as CardMove[] | { move1?: CardMove; move2?: CardMove } | undefined,
+    createdAt: rawCard.createdAt as string | undefined,
     // Animation fields
-    animationUrl: rawCard.animationUrl,
-    animationKey: rawCard.animationKey,
-    animationPrompt: rawCard.animationPrompt,
-    animatedAt: rawCard.animatedAt,
+    animationUrl: rawCard.animationUrl as string | undefined,
+    animationKey: rawCard.animationKey as string | undefined,
+    animationPrompt: rawCard.animationPrompt as string | undefined,
+    animatedAt: rawCard.animatedAt as string | undefined,
     // Keep original field names for compatibility
-    cardName: rawCard.cardName,
-    cardType: rawCard.cardType,
-    cardSubtype: rawCard.cardSubtype,
-    cardSupertype: rawCard.cardSupertype,
-    cardRarity: rawCard.cardRarity,
-    primaryImage: rawCard.primaryImage,
-    primaryThumb: rawCard.primaryThumb,
+    cardName: rawCard.cardName as string | undefined,
+    cardType: rawCard.cardType as string | undefined,
+    cardSubtype: rawCard.cardSubtype as string | undefined,
+    cardSupertype: rawCard.cardSupertype as string | undefined,
+    cardRarity: rawCard.cardRarity as string | undefined,
+    primaryImage: rawCard.primaryImage as string | undefined,
+    primaryThumb: rawCard.primaryThumb as string | undefined,
     // Preserve marketplace listing fields
-    priceUsd: rawCard.priceUsd,
-    priceCredits: rawCard.priceCredits,
-    status: rawCard.status,
-    sellerUserId: rawCard.sellerUserId,
-    buyerUserId: rawCard.buyerUserId,
-    soldAt: rawCard.soldAt,
+    priceUsd: rawCard.priceUsd as string | undefined,
+    priceCredits: rawCard.priceCredits as number | undefined,
+    status: rawCard.status as string | undefined,
+    sellerUserId: rawCard.sellerUserId as string | undefined,
+    buyerUserId: rawCard.buyerUserId as string | undefined,
+    soldAt: rawCard.soldAt as string | null | undefined,
   };
 };

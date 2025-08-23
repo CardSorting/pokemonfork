@@ -8,7 +8,7 @@ import { CreditPackage } from '../utils/credit-packages';
 interface PayPalCreditButtonProps {
   creditPackage: CreditPackage;
   onSuccess?: (creditsAdded: number, newBalance: number) => void;
-  onError?: (error: any) => void;
+  onError?: (error: unknown) => void;
 }
 
 export default function PayPalCreditButton({

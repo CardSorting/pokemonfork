@@ -39,7 +39,7 @@ export default function OpenPackButton({ label, ...props }: Props) {
     () =>
       Boolean(
         typeof window !== 'undefined' &&
-          (window as any).__STACK_CLIENT_APP__ &&
+          (window as { __STACK_CLIENT_APP__?: unknown }).__STACK_CLIENT_APP__ &&
           process.env.NEXT_PUBLIC_STACK_PROJECT_ID &&
           process.env.NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY,
       ),

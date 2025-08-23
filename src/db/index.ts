@@ -7,9 +7,9 @@ import * as schema from './schema';
 if (
   typeof neonConfig !== 'undefined' &&
   neonConfig &&
-  'pipeline' in (neonConfig as any)
+  'pipeline' in (neonConfig as { pipeline?: boolean })
 ) {
-  (neonConfig as any).pipeline = true;
+  (neonConfig as { pipeline?: boolean }).pipeline = true;
 }
 
 // Get the database URL from environment variables

@@ -54,7 +54,7 @@ export class CustomBoosterService {
   /**
    * Process a custom booster pack opening job
    */
-  static async processCustomPackOpening(job: Job): Promise<any[]> {
+  static async processCustomPackOpening(job: Job): Promise<unknown[]> {
     if (!job.packId || !job.quantity) {
       throw new Error('Invalid custom pack job: missing packId or quantity');
     }
@@ -127,11 +127,11 @@ export class CustomBoosterService {
    * Select random cards from a pack based on weights
    */
   private static selectRandomCards(
-    packCards: Array<{ cardId: number; weight: number; card: any }>,
+    packCards: Array<{ cardId: number; weight: number; card: unknown }>,
     packSize: number,
-  ): Array<{ cardId: number; card: any }> {
+  ): Array<{ cardId: number; card: unknown }> {
     // Create a weighted array
-    const weightedCards: Array<{ cardId: number; card: any }> = [];
+    const weightedCards: Array<{ cardId: number; card: unknown }> = [];
 
     for (const packCard of packCards) {
       for (let i = 0; i < packCard.weight; i++) {
@@ -143,7 +143,7 @@ export class CustomBoosterService {
     }
 
     // Select random cards without replacement
-    const selected: Array<{ cardId: number; card: any }> = [];
+    const selected: Array<{ cardId: number; card: unknown }> = [];
     const availableCards = [...weightedCards];
 
     for (let i = 0; i < Math.min(packSize, packCards.length); i++) {

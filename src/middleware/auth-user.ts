@@ -12,7 +12,7 @@ interface AuthenticatedUser {
 
 export interface UserContext {
   user: AuthenticatedUser;
-  localUser: any; // The database user record
+  localUser: unknown; // The database user record
   isNewUser: boolean;
   creditsAwarded?: number;
 }
@@ -21,7 +21,7 @@ export interface UserContext {
  * Middleware to handle user authentication and automatic local user creation
  * This gracefully handles user creation with welcome credits
  */
-export async function withAuthenticatedUser<T = any>(
+export async function withAuthenticatedUser<T = unknown>(
   handler: (
     request: NextRequest,
     context: UserContext & T,
@@ -104,7 +104,7 @@ export async function withAuthenticatedUser<T = any>(
 /**
  * Simplified helper for common use case: require authenticated user with local DB record
  */
-export function requireAuthenticatedUser<T = any>(
+export function requireAuthenticatedUser<T = unknown>(
   handler: (
     request: NextRequest,
     context: UserContext & T,

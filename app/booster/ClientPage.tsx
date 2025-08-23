@@ -105,8 +105,14 @@ const BoosterClientPage: FC = () => {
       description: generated.description || undefined,
       dexStats: generated.dexStats,
       dexEntry: generated.dexEntry,
-      ability: generated.ability,
-      moves: generated.move1 || generated.move2 ? [generated.move1, generated.move2].filter(Boolean) : undefined,
+      ability: generated.ability || undefined,
+      moves: generated.move1 || generated.move2 ? [generated.move1, generated.move2].filter(Boolean).map(move => ({
+        name: move!.name,
+        description: move!.description,
+        damageAmount: move!.damageAmount,
+        damageModifier: move!.damageModifier || undefined,
+        energyCost: move!.energyCost,
+      })) : undefined,
       cardEditorState: cardEditorState || {
         name: generated.name || '',
         subname: generated.subname || '',

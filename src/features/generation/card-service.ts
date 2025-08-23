@@ -119,9 +119,9 @@ export async function generateSimpleCardData(
   const response = await ai.models.generateContent({
     model: 'gemini-2.5-flash',
     contents: generateCompleteCardPrompt(pokemonName.trim()),
-  } as any);
+  } as { model: string; contents: string });
 
-  const responseText: string | undefined = (response as any).text;
+  const responseText: string | undefined = (response as { text?: string }).text;
   if (!responseText) {
     throw new Error('No response from Gemini AI');
   }

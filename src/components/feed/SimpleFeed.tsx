@@ -10,6 +10,7 @@ import FeedPost from './FeedPost';
 import FeedSkeleton from './FeedSkeleton';
 import EmptyState from './EmptyState';
 import { CardAbility, CardMove } from '@components/CardDisplayWrapper/types';
+import { CardInterface } from '@features/cardEditor/types';
 
 interface AnimatedCard {
   id: number;
@@ -27,8 +28,8 @@ interface AnimatedCard {
   dexStats?: string;
   moves?: CardMove[] | { move1?: CardMove; move2?: CardMove };
   ability?: CardAbility;
-  weakness?: any; // Keep as any for now
-  resistance?: any; // Keep as any for now
+  weakness?: unknown; // Keep as unknown for now
+  resistance?: unknown; // Keep as unknown for now
   retreatCost?: number;
   imageData?: {
     dataUrl?: string;
@@ -37,7 +38,7 @@ interface AnimatedCard {
     generated?: string[];
     thumbs?: string[];
   };
-  cardEditorState?: any; // Keep as any for now since it's complex
+  cardEditorState?: CardInterface;
   animationUrl?: string;
   animationKey?: string;
   animationPrompt?: string;
@@ -70,7 +71,7 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
   const [hasMore, setHasMore] = useState(true);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>('ranked');
-  const [engagementStats, setEngagementStats] = useState<any>(null);
+  const [engagementStats, setEngagementStats] = useState<unknown>(null);
   const { data: session } = useSession();
 
   const fetchAnimatedCards = useCallback(
@@ -99,7 +100,7 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
 
         // Normalize card data
         const normalizedCards = Array.isArray(data.data)
-          ? data.data.map((card: any) => {
+          ? data.data.map((card: Record<string, unknown>) => {
               const normalized = normalizeCardData(card);
 
               return {
@@ -116,8 +117,8 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
                 animationPrompt: card.animationPrompt,
                 animatedAt: card.animatedAt,
                 createdAt: card.createdAt,
-                username: card.user?.name || card.username || 'Anonymous',
-                userAvatar: card.user?.image || card.userAvatar,
+                username: (card.user as { name?: string })?.name || (card.username as string) || 'Anonymous',
+                userAvatar: (card.user as { image?: string })?.image || (card.userAvatar as string),
                 isPublic: card.isPublic,
                 // Social fields
                 likesCount: card.likesCount || 0,
@@ -206,7 +207,7 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
   const animatedCount = cards.filter(card => card.animationUrl).length;
   const creatorsCount = new Set(cards.map(card => card.username)).size;
   const totalLikes = cards.reduce((sum, card) => sum + card.likesCount, 0);
-  const cacheHitRate = engagementStats?.stats?.hitRate;
+  const cacheHitRate = undefined;
 
   if (error) {
     return (

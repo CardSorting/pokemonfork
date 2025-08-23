@@ -30,6 +30,7 @@ import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
 import { useSession } from 'next-auth/react';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { CardAbility, CardMove } from '@components/CardDisplayWrapper/types';
+import { CardInterface } from '@features/cardEditor/types';
 
 interface UserCard {
   id: number;
@@ -47,7 +48,7 @@ interface UserCard {
     generated?: string[];
     thumbs?: string[];
   };
-  cardEditorState?: any; // Keep as any for now since it's complex
+  cardEditorState?: CardInterface;
   createdAt: string;
   // Additional optional properties that may exist in database
   illustrator?: string;
@@ -77,7 +78,7 @@ const GalleryCard: FC<GalleryCardProps> = ({
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
-  const [cardState, setCardState] = useState<any>(null);
+  const [cardState, setCardState] = useState<CardInterface | null>(null);
   const [likesCount, setLikesCount] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [commentsOpen, setCommentsOpen] = useState<boolean>(false);
@@ -189,7 +190,7 @@ const GalleryCard: FC<GalleryCardProps> = ({
         typeImgAmount: 1,
         cardNumber: '001',
         totalInSet: '150',
-        hitpoints: card.hitpoints?.toString() || '100',
+        hitpoints: card.hitpoints || 100,
         illustrator: card.illustrator || 'PlayMore TCG',
         weaknessAmount: 2,
         resistanceAmount: 30,
@@ -207,12 +208,13 @@ const GalleryCard: FC<GalleryCardProps> = ({
           name: (card.moves as { move1?: CardMove })?.move1?.name || '',
           description:
             (card.moves as { move1?: CardMove })?.move1?.description || '',
-          damageAmount:
-            (card.moves as { move1?: CardMove })?.move1?.damageAmount ||
-            (card.moves as { move1?: CardMove })?.move1?.damage ||
-            '',
+          damageAmount: (() => {
+            const damage = (card.moves as { move1?: CardMove })?.move1?.damageAmount ||
+              (card.moves as { move1?: CardMove })?.move1?.damage;
+            return typeof damage === 'number' ? damage : '';
+          })() as number | '',
           damageModifier:
-            (card.moves as { move1?: CardMove })?.move1?.damageModifier ||
+            ((card.moves as { move1?: CardMove })?.move1?.damageModifier as '×' | '+' | undefined) ||
             undefined,
           energyCost:
             (card.moves as { move1?: CardMove })?.move1?.energyCost || [],
@@ -222,12 +224,13 @@ const GalleryCard: FC<GalleryCardProps> = ({
           name: (card.moves as { move2?: CardMove })?.move2?.name || '',
           description:
             (card.moves as { move2?: CardMove })?.move2?.description || '',
-          damageAmount:
-            (card.moves as { move2?: CardMove })?.move2?.damageAmount ||
-            (card.moves as { move2?: CardMove })?.move2?.damage ||
-            '',
+          damageAmount: (() => {
+            const damage = (card.moves as { move2?: CardMove })?.move2?.damageAmount ||
+              (card.moves as { move2?: CardMove })?.move2?.damage;
+            return typeof damage === 'number' ? damage : '';
+          })() as number | '',
           damageModifier:
-            (card.moves as { move2?: CardMove })?.move2?.damageModifier ||
+            ((card.moves as { move2?: CardMove })?.move2?.damageModifier as '×' | '+' | undefined) ||
             undefined,
           energyCost:
             (card.moves as { move2?: CardMove })?.move2?.energyCost || [],

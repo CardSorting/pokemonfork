@@ -77,9 +77,9 @@ export class PokemonNameGeneratorService {
             maxOutputTokens: 50,
             topP: 0.9,
           },
-        } as any);
+        } as { model: string; contents: string; generationConfig: { temperature: number; maxOutputTokens: number; topP: number } });
 
-        const responseText = (response as any).text;
+        const responseText = (response as { text?: string }).text;
         if (!responseText) {
           throw new Error('No response from Gemini AI');
         }
