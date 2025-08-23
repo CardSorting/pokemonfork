@@ -8,7 +8,7 @@ import { Supertype } from './supertype';
 import { Type } from './type';
 import { Variation } from './variation';
 
-export { CardTypeHelpers, IdentifierInfo } from './base-types';
+export type { CardTypeHelpers, IdentifierInfo } from './base-types';
 
 export interface CardOptions {
   baseSets: BaseSet[];
