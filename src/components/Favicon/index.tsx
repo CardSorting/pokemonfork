@@ -1,8 +1,8 @@
-import { useTheme } from '@mui/material';
 import { FC } from 'react';
 
 const Favicon: FC = () => {
-  const theme = useTheme();
+  // Using static primary color since this component runs on the server
+  const primaryColor = '#007AFF'; // Apple Blue from theme
 
   return (
     <>
@@ -28,15 +28,15 @@ const Favicon: FC = () => {
       <link
         rel="mask-icon"
         href="/favicon/safari-pinned-tab.svg"
-        color={theme.palette.primary.main}
+        color={primaryColor}
       />
       <link rel="shortcut icon" href="/favicon/favicon.ico" />
       <meta
         name="msapplication-TileColor"
-        content={theme.palette.primary.main}
+        content={primaryColor}
       />
       <meta name="msapplication-config" content="/favicon/browserconfig.xml" />
-      <meta name="theme-color" content={theme.palette.primary.main} />
+      <meta name="theme-color" content={primaryColor} />
     </>
   );
 };

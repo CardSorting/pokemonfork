@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useEffect, useState, useCallback } from 'react';
+import { FC, useEffect, useState, useCallback, useRef } from 'react';
 import { 
   Box, 
   Container, 
@@ -11,7 +11,11 @@ import {
   Card,
   CardContent,
   IconButton,
-  Skeleton
+  Skeleton,
+  ToggleButtonGroup,
+  ToggleButton,
+  Chip,
+  Tooltip
 } from '@mui/material';
 import { 
   FavoriteBorder as FavoriteBorderIcon, 
@@ -21,7 +25,12 @@ import {
   ChatBubbleOutline as CommentIcon,
   Bookmark as BookmarkIcon,
   BookmarkBorder as BookmarkBorderIcon,
-  Send as SendIcon
+  Send as SendIcon,
+  TrendingUp as TrendingUpIcon,
+  Schedule as ScheduleIcon,
+  People as PeopleIcon,
+  AutoAwesome as AutoAwesomeIcon,
+  Analytics as AnalyticsIcon
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -30,6 +39,7 @@ import {
   normalizeCardData,
   CardData 
 } from '@components/CardDisplayWrapper';
+import { trackCardView, trackCardLike, trackCardShare, getEngagementInsights } from '../utils/engagement-tracker';
 
 interface AnimatedCard extends CardData {
   animationUrl?: string;
@@ -43,12 +53,17 @@ interface AnimatedCard extends CardData {
   likesCount: number;
   isLiked: boolean;
   isFollowedUser: boolean;
+  rankingScore?: number;
+  engagementVelocity?: number;
+  contentFreshness?: number;
+  creatorAuthority?: number;
 }
 
-// Simple post component without CardDisplayWrapper
-const SimplePostComponent = ({ card, onUpdate }: { 
+// Enhanced post component with engagement tracking
+const SimplePostComponent = ({ card, onUpdate, position }: { 
   card: AnimatedCard, 
-  onUpdate: (cardId: number, updates: Partial<AnimatedCard>) => void 
+  onUpdate: (cardId: number, updates: Partial<AnimatedCard>) => void,
+  position: number
 }) => {
   const router = useRouter();
   const { data: session } = useSession();
@@ -58,8 +73,26 @@ const SimplePostComponent = ({ card, onUpdate }: {
   const [isFollowing, setIsFollowing] = useState<boolean>(card.isFollowedUser || false);
   const [isLikeLoading, setIsLikeLoading] = useState<boolean>(false);
   const [isFollowLoading, setIsFollowLoading] = useState<boolean>(false);
+  const viewTracked = useRef(false);
+
+  // Track card view when component mounts
+  useEffect(() => {
+    if (!viewTracked.current) {
+      trackCardView(card.id, user?.id, {
+        source: 'feed',
+        position,
+        deviceType: 'desktop'
+      });
+      viewTracked.current = true;
+    }
+  }, [card.id, user?.id, position]);
 
   const handleCardClick = () => {
+    trackCardView(card.id, user?.id, {
+      source: 'feed-click',
+      position,
+      deviceType: 'desktop'
+    });
     router.push(`/gallery/${card.id}`);
   };
 
@@ -73,6 +106,13 @@ const SimplePostComponent = ({ card, onUpdate }: {
     // Optimistic update
     setIsLiked(!isLiked);
     setLikesCount(isLiked ? likesCount - 1 : likesCount + 1);
+    
+    // Track engagement
+    trackCardLike(card.id, user.id, {
+      source: 'feed',
+      position,
+      deviceType: 'desktop'
+    });
     
     try {
       const method = isLiked ? 'DELETE' : 'POST';
@@ -102,6 +142,26 @@ const SimplePostComponent = ({ card, onUpdate }: {
       setLikesCount(previousCount);
     } finally {
       setIsLikeLoading(false);
+    }
+  };
+
+  const handleShare = () => {
+    trackCardShare(card.id, user?.id, {
+      source: 'feed',
+      position,
+      deviceType: 'desktop'
+    });
+    
+    // Implement share functionality
+    if (navigator.share) {
+      navigator.share({
+        title: `${card.name} - Animated Card`,
+        text: `Check out this amazing animated ${card.name} card!`,
+        url: `${window.location.origin}/gallery/${card.id}`
+      });
+    } else {
+      // Fallback to copying URL
+      navigator.clipboard.writeText(`${window.location.origin}/gallery/${card.id}`);
     }
   };
 
@@ -170,7 +230,7 @@ const SimplePostComponent = ({ card, onUpdate }: {
         }
       }}
     >
-      {/* Modern Post Header */}
+      {/* Enhanced Post Header with Analytics */}
       <Box sx={{ px: 3, py: 2.5, borderBottom: '1px solid', borderColor: 'grey.100' }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Stack direction="row" alignItems="center" spacing={2.5}>
@@ -200,6 +260,19 @@ const SimplePostComponent = ({ card, onUpdate }: {
                 >
                   {card.username || 'Anonymous'}
                 </Typography>
+                {card.creatorAuthority && card.creatorAuthority > 10 && (
+                  <Tooltip title="High Authority Creator">
+                    <Chip 
+                      label="⭐" 
+                      size="small" 
+                      sx={{ 
+                        bgcolor: 'warning.main', 
+                        color: 'white',
+                        fontSize: '0.7rem'
+                      }} 
+                    />
+                  </Tooltip>
+                )}
                 {user?.id && user.id !== card.userId && (
                   <Box 
                     component="button"
@@ -246,6 +319,21 @@ const SimplePostComponent = ({ card, onUpdate }: {
                       }}
                     >
                       Animated
+                    </Typography>
+                  </>
+                )}
+                {card.engagementVelocity && card.engagementVelocity > 2 && (
+                  <>
+                    <Box sx={{ width: 2, height: 2, borderRadius: '50%', bgcolor: 'grey.400' }} />
+                    <Typography 
+                      variant="caption" 
+                      sx={{ 
+                        color: 'success.main',
+                        fontWeight: 500,
+                        fontSize: '0.75rem'
+                      }}
+                    >
+                      Trending
                     </Typography>
                   </>
                 )}
@@ -312,7 +400,7 @@ const SimplePostComponent = ({ card, onUpdate }: {
         </Box>
       </Box>
 
-      {/* Modern Action Bar */}
+      {/* Enhanced Action Bar with Share */}
       <Box sx={{ px: 3, py: 2 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
           <Stack direction="row" alignItems="center" spacing={1}>
@@ -352,6 +440,7 @@ const SimplePostComponent = ({ card, onUpdate }: {
             </IconButton>
             
             <IconButton 
+              onClick={handleShare}
               sx={{ 
                 p: 1.5,
                 color: 'grey.600',
@@ -572,6 +661,8 @@ interface SimpleFeedProps {
   limit?: number;
 }
 
+type SortOption = 'ranked' | 'latest' | 'trending' | 'following';
+
 const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
   const [cards, setCards] = useState<AnimatedCard[]>([]);
   const [loading, setLoading] = useState(true);
@@ -579,8 +670,11 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
   const [error, setError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<SortOption>('ranked');
+  const [engagementStats, setEngagementStats] = useState<any>(null);
+  const { data: session } = useSession();
 
-  const fetchAnimatedCards = useCallback(async (cursor: string | null = null, append = false) => {
+  const fetchAnimatedCards = useCallback(async (cursor: string | null = null, append = false, sortOption: SortOption = sortBy) => {
     if (append) {
       setLoadingMore(true);
     } else {
@@ -590,8 +684,8 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
     
     try {
       const url = cursor 
-        ? `/api/cards/feed/animated?limit=${limit}&cursor=${cursor}`
-        : `/api/cards/feed/animated?limit=${limit}`;
+        ? `/api/cards/feed/animated?limit=${limit}&cursor=${cursor}&sort=${sortOption}`
+        : `/api/cards/feed/animated?limit=${limit}&sort=${sortOption}`;
         
       const response = await fetch(url);
       if (!response.ok) {
@@ -624,7 +718,11 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
               // Social fields
               likesCount: card.likesCount || 0,
               isLiked: card.isLiked || false,
-              isFollowedUser: card.isFollowedUser || false
+              isFollowedUser: card.isFollowedUser || false,
+              rankingScore: card.rankingScore || 0,
+              engagementVelocity: card.engagementVelocity || 0,
+              contentFreshness: card.contentFreshness || 0,
+              creatorAuthority: card.creatorAuthority || 0
             };
           })
         : [];
@@ -645,7 +743,7 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, [limit]);
+  }, [limit, sortBy]);
 
   const loadMore = useCallback(() => {
     if (!loadingMore && hasMore && nextCursor) {
@@ -658,6 +756,19 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
       card.id === cardId ? { ...card, ...updates } : card
     ));
   }, []);
+
+  const handleSortChange = useCallback((newSort: SortOption) => {
+    setSortBy(newSort);
+    setNextCursor(null);
+    setHasMore(true);
+    fetchAnimatedCards(null, false, newSort);
+  }, [fetchAnimatedCards]);
+
+  // Load engagement insights
+  useEffect(() => {
+    const insights = getEngagementInsights(session?.user?.id);
+    setEngagementStats(insights);
+  }, [session?.user?.id]);
 
   useEffect(() => {
     fetchAnimatedCards();
@@ -731,8 +842,59 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
             </Typography>
           </Box>
         </Stack>
+
+        {/* Enhanced Sorting Controls */}
+        <Box sx={{ mb: 3 }}>
+          <ToggleButtonGroup
+            value={sortBy}
+            exclusive
+            onChange={(_, newSort) => newSort && handleSortChange(newSort)}
+            aria-label="feed sorting"
+            sx={{
+              '& .MuiToggleButton-root': {
+                textTransform: 'none',
+                fontWeight: 600,
+                px: 3,
+                py: 1.5,
+                borderRadius: 2,
+                border: '1px solid',
+                borderColor: 'grey.300',
+                '&.Mui-selected': {
+                  bgcolor: 'primary.main',
+                  color: 'white',
+                  borderColor: 'primary.main',
+                  '&:hover': {
+                    bgcolor: 'primary.dark',
+                  }
+                },
+                '&:hover': {
+                  bgcolor: 'grey.100',
+                }
+              }
+            }}
+          >
+            <ToggleButton value="ranked" aria-label="ranked">
+              <AutoAwesomeIcon sx={{ mr: 1, fontSize: 18 }} />
+              For You
+            </ToggleButton>
+            <ToggleButton value="latest" aria-label="latest">
+              <ScheduleIcon sx={{ mr: 1, fontSize: 18 }} />
+              Latest
+            </ToggleButton>
+            <ToggleButton value="trending" aria-label="trending">
+              <TrendingUpIcon sx={{ mr: 1, fontSize: 18 }} />
+              Trending
+            </ToggleButton>
+            {session?.user && (
+              <ToggleButton value="following" aria-label="following">
+                <PeopleIcon sx={{ mr: 1, fontSize: 18 }} />
+                Following
+              </ToggleButton>
+            )}
+          </ToggleButtonGroup>
+        </Box>
         
-        {/* Stats Bar */}
+        {/* Enhanced Stats Bar with Analytics */}
         <Box
           sx={{
             p: 2.5,
@@ -749,13 +911,36 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
             alignItems={{ xs: 'stretch', sm: 'center' }}
             justifyContent="space-between"
           >
-            <Typography 
-              variant="body2" 
-              color="text.secondary"
-              sx={{ fontWeight: 500 }}
-            >
-              {cards.length > 0 ? `${cards.length} animated cards` : 'Loading feed...'}
-            </Typography>
+            <Stack direction="row" alignItems="center" spacing={2}>
+              <Typography 
+                variant="body2" 
+                color="text.secondary"
+                sx={{ fontWeight: 500 }}
+              >
+                {cards.length > 0 ? `${cards.length} animated cards` : 'Loading feed...'}
+              </Typography>
+              
+              {sortBy === 'ranked' && (
+                <Chip 
+                  label="AI Ranked" 
+                  size="small" 
+                  color="primary" 
+                  variant="outlined"
+                  icon={<AutoAwesomeIcon />}
+                />
+              )}
+              
+              {engagementStats?.stats && (
+                <Tooltip title="Engagement Analytics">
+                  <Chip 
+                    label={<AnalyticsIcon sx={{ fontSize: 16 }} />}
+                    size="small" 
+                    color="secondary" 
+                    variant="outlined"
+                  />
+                </Tooltip>
+              )}
+            </Stack>
             
             <Stack direction="row" spacing={2}>
               <Box sx={{ textAlign: 'center' }}>
@@ -774,6 +959,24 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
                   Creators
                 </Typography>
               </Box>
+              <Box sx={{ textAlign: 'center' }}>
+                <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', mb: -0.5 }}>
+                  {cards.reduce((sum, card) => sum + card.likesCount, 0)}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Total Likes
+                </Typography>
+              </Box>
+              {engagementStats?.stats && (
+                <Box sx={{ textAlign: 'center' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', mb: -0.5 }}>
+                    {engagementStats.stats.hitRate}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Cache Hit Rate
+                  </Typography>
+                </Box>
+              )}
             </Stack>
           </Stack>
         </Box>
@@ -826,7 +1029,7 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
               color: 'text.primary'
             }}
           >
-            No animated cards yet
+            {sortBy === 'following' ? 'No content from followed creators' : 'No animated cards yet'}
           </Typography>
           <Typography 
             variant="body1" 
@@ -838,7 +1041,10 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
               lineHeight: 1.6
             }}
           >
-            Be the first to animate a card and see it featured in the community feed!
+            {sortBy === 'following' 
+              ? 'Follow some creators to see their latest animated cards here!'
+              : 'Be the first to animate a card and see it featured in the community feed!'
+            }
           </Typography>
         </Box>
       )}
@@ -846,11 +1052,12 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
       {/* Feed Content */}
       {cards.length > 0 && (
         <Box>
-          {cards.map((card) => (
+          {cards.map((card, index) => (
             <SimplePostComponent 
               key={card.id} 
               card={card} 
               onUpdate={handleCardUpdate}
+              position={index + 1}
             />
           ))}
           
