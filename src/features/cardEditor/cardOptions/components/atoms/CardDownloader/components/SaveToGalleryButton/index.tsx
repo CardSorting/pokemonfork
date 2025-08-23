@@ -118,6 +118,11 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
       const subtype = cardOptions.subtypeId ? findById(subtypes, cardOptions.subtypeId) : null;
       const rarity = cardOptions.rarityId ? findById(rarities, cardOptions.rarityId) : null;
 
+      // Build imageData structure that gallery expects
+      const imageDataGenerated: string[] = [];
+      if (backgroundImageUrl) imageDataGenerated.push(backgroundImageUrl);
+      if (layerImageUrl) imageDataGenerated.push(layerImageUrl);
+
       const cardData = {
         name: cardOptions.name || 'Untitled Card',
         description: cardOptions.description || null,
@@ -145,6 +150,10 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ cardId, ...props })
           amount: cardOptions.resistanceAmount
         } : null,
         retreatCost: cardOptions.retreatCost || null,
+        // Store image data in format gallery expects for animation
+        imageData: imageDataGenerated.length > 0 ? {
+          generated: imageDataGenerated
+        } : null,
         // Store the card editor state with Backblaze URLs instead of base64 data
         cardEditorState: {
           ...cardOptions,
