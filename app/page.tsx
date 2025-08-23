@@ -116,10 +116,6 @@ const HomePage: FC = () => {
             a: 'Our top creators earn $500-2000+ monthly! Sell individual cards ($2-15 each) or complete packs ($10-50). We handle all payments, licensing, and distribution while you keep 85% of sales. Plus, earn from community engagement and brand partnerships.' 
           },
           { 
-            q: 'Is the AI-generated art truly original and safe to use?', 
-            a: '100% original and copyright-safe! Our AI creates completely unique artwork based on your specifications. No stock images or copyrighted content—every piece is generated fresh for your project.' 
-          },
-          { 
             q: 'What support and resources do you provide creators?', 
             a: 'Full creator support ecosystem: 24/7 help desk, video tutorials, creator workshops, community challenges, and one-on-one mentoring. Plus, access to our exclusive creator network with 50,000+ active members for collaboration and growth.' 
           },
