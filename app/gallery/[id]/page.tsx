@@ -867,6 +867,7 @@ const CardDetailPage: FC = () => {
                     Order Physical Print
                   </Button>
 
+
                   <Stack spacing={1}>
                     {!card.animationUrl && isOwner && (
                       <Button
