@@ -32,7 +32,6 @@ const artistStyles: string[] = [
 ];
 
 const artStyleDirectives: string[] = [
-  'official Pokémon TCG art style',
   'highly detailed yet stylized rendering',
   'dynamic energy effects and elemental emphasis',
   'dramatic color harmony and depth',
@@ -139,7 +138,7 @@ export const generateImagePrompt = (
   }
 
   return [
-    `Cinematic full-body illustration of the Pokémon ${pokemonName}, ${el.action}, ${el.environment} ${el.weather}.`,
+    `Cinematic full-body illustration of the ${pokemonName}, ${el.action}, ${el.environment} ${el.weather}.`,
     `${pokemonName} is the clear focus — ${el.texture}, enhanced with ${el.colorTone}, framed in ${el.composition}, captured as a ${el.camera}, bathed in ${el.lighting}.`,
     `The scene feels ${el.atmosphere}, with ${el.background} amplifying its elemental presence.`,
     `Art direction ${artistStatement}, ${artStyleDirectives.join(', ')}.`,
