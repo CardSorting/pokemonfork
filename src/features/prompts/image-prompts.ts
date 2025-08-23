@@ -58,14 +58,14 @@ const moodModifiers: Record<
   string,
   {
     intensity: string[];
-    atmosphere: string[];
+    atmospheres: string[];
     energy: string[];
     focus: string[];
   }
 > = {
   epic: {
     intensity: ['epically', 'heroically', 'legendarily', 'majestically'],
-    atmosphere: [
+    atmospheres: [
       'grand and awe-inspiring',
       'legendary and monumental',
       'epic and dramatic',
@@ -75,7 +75,7 @@ const moodModifiers: Record<
   },
   serene: {
     intensity: ['peacefully', 'tranquilly', 'serenely', 'calmly'],
-    atmosphere: [
+    atmospheres: [
       'peaceful and harmonious',
       'tranquil and serene',
       'calm and balanced',
@@ -85,7 +85,7 @@ const moodModifiers: Record<
   },
   mysterious: {
     intensity: ['mysteriously', 'enigmaticly', 'cryptically', 'secretively'],
-    atmosphere: [
+    atmospheres: [
       'mysterious and enigmatic',
       'cryptic and secretive',
       'mystical and unknown',
@@ -95,7 +95,7 @@ const moodModifiers: Record<
   },
   dynamic: {
     intensity: ['dynamically', 'energetically', 'vigorously', 'powerfully'],
-    atmosphere: [
+    atmospheres: [
       'dynamic and energetic',
       'vigorous and powerful',
       'active and intense',
@@ -1002,8 +1002,8 @@ export const generateImagePrompt = (
     ? seededPick(moodMods.intensity, `moodInt:${seedBase}`)
     : chooseRandom(moodMods.intensity);
   const moodAtmosphere = useSeeded
-    ? seededPick(moodMods.atmosphere, `moodAtm:${seedBase}`)
-    : chooseRandom(moodMods.atmosphere);
+    ? seededPick(moodMods.atmospheres, `moodAtm:${seedBase}`)
+    : chooseRandom(moodMods.atmospheres);
   const moodEnergy = useSeeded
     ? seededPick(moodMods.energy, `moodEng:${seedBase}`)
     : chooseRandom(moodMods.energy);
