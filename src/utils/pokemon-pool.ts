@@ -116,43 +116,99 @@ export async function getRandomUniquePokemonName(
 export async function getOriginalPokemonPool(
   _baseUrl: string,
 ): Promise<string[]> {
-  const sourceUrl =
-    process.env.POKEDEX_UPSTREAM_URL ||
-    'https://pokeapi.co/api/v2/pokemon-species?limit=2000';
-  const cachePath =
-    process.env.POKEDEX_CACHE_PATH ||
-    `${process.cwd()}/.cache/pokedex-species.json`;
-
   try {
-    const { names } = await getInProcessSpecies({
-      cachePath,
-      ttlMs: DEFAULT_SPECIES_CACHE_TTL_MS,
-      sourceUrl,
-      inProcessTtlMs: 2 * 60 * 1000,
-    });
+    console.log('[getOriginalPokemonPool] Fetching original Pokemon names');
+    
+    const sourceUrl = process.env.POKEDEX_UPSTREAM_URL || 'https://pokeapi.co/api/v2/pokemon-species?limit=2000';
+    const cachePath = process.env.POKEDEX_CACHE_PATH || `${process.cwd()}/.cache/pokedex-species.json`;
 
-    if (Array.isArray(names) && names.length > 0) {
-      return names;
+    // Validate environment variables
+    if (!sourceUrl || typeof sourceUrl !== 'string') {
+      throw new Error('Invalid or missing POKEDEX_UPSTREAM_URL');
     }
-  } catch (error) {
-    console.error('Failed to fetch original Pokemon names:', error);
-  }
+    
+    if (!cachePath || typeof cachePath !== 'string') {
+      throw new Error('Invalid cache path');
+    }
 
-  // Fallback names if everything fails
-  return [
-    'Pikachu',
-    'Charmander',
-    'Bulbasaur',
-    'Squirtle',
-    'Eevee',
-    'Gengar',
-    'Mewtwo',
-  ];
+    let speciesResult;
+    try {
+      speciesResult = await Promise.race([
+        getInProcessSpecies({
+          cachePath,
+          ttlMs: DEFAULT_SPECIES_CACHE_TTL_MS,
+          sourceUrl,
+          inProcessTtlMs: 2 * 60 * 1000,
+        }),
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Species fetch timeout')), 20000)
+        )
+      ]);
+    } catch (error) {
+      throw new Error(`Failed to fetch species data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+
+    if (!speciesResult || typeof speciesResult !== 'object') {
+      throw new Error('Invalid species result structure');
+    }
+    
+    const { names } = speciesResult as { names: unknown };
+    
+    if (!Array.isArray(names)) {
+      throw new Error('Species names is not an array');
+    }
+    
+    if (names.length === 0) {
+      throw new Error('Species names array is empty');
+    }
+    
+    // Validate and filter names
+    const validNames = names
+      .filter(name => name && typeof name === 'string' && name.trim().length > 0)
+      .map(name => (name as string).trim())
+      .slice(0, 500); // Limit to reasonable number
+    
+    if (validNames.length === 0) {
+      throw new Error('No valid names found in species data');
+    }
+    
+    console.log(`[getOriginalPokemonPool] Successfully fetched ${validNames.length} Pokemon names`);
+    return validNames;
+    
+  } catch (error) {
+    console.error(
+      '[getOriginalPokemonPool] Failed to fetch original Pokemon names:',
+      error instanceof Error ? error.message : 'Unknown error'
+    );
+
+    // Fallback names if everything fails
+    console.log('[getOriginalPokemonPool] Using fallback Pokemon names');
+    return [
+      'Pikachu', 'Charmander', 'Bulbasaur', 'Squirtle', 'Eevee',
+      'Gengar', 'Mewtwo', 'Lucario', 'Garchomp', 'Dragonite',
+      'Charizard', 'Blastoise', 'Venusaur', 'Alakazam', 'Machamp'
+    ];
+  }
 }
 
 /**
  * Choose a random item from an array
  */
 export function chooseRandom<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+  if (!Array.isArray(arr)) {
+    throw new Error('Input must be an array');
+  }
+  
+  if (arr.length === 0) {
+    throw new Error('Array cannot be empty');
+  }
+  
+  const index = Math.floor(Math.random() * arr.length);
+  const result = arr[index];
+  
+  if (result === undefined) {
+    throw new Error('Selected item is undefined');
+  }
+  
+  return result;
 }
