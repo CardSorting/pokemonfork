@@ -10,7 +10,6 @@ import BoltIcon from '@mui/icons-material/Bolt';
 import LockIcon from '@mui/icons-material/Lock';
 import ShareIcon from '@mui/icons-material/Share';
 import CloseIcon from '@mui/icons-material/Close';
-import Head from 'next/head';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import Routes from '@routes';
@@ -141,29 +140,40 @@ export default function ListingDetailPage() {
   const sellerAvatarLetter = (sellerUsername?.[0] || sellerUserId?.[0] || '?').toUpperCase();
   const sellerLinkHandle = sellerUsername || sellerUserId || '';
 
+  // Add structured data for SEO
+  useEffect(() => {
+    if (!listing) return;
+
+    const structuredData = {
+      '@context': 'https://schema.org/',
+      '@type': 'Product',
+      name: listing.name,
+      sku: String(listing.id),
+      category: 'Collectible Card',
+      image: listing.imageData?.dataUrl || (Array.isArray(listing.imageData?.generated) && listing.imageData.generated[0]) || listing.primaryImage || undefined,
+      brand: { '@type': 'Brand', name: 'PlayMore TCG' },
+      description: `Custom ${listing.type} trading card on PlayMore TCG`,
+    };
+
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(structuredData);
+    script.id = 'listing-structured-data';
+
+    document.head.appendChild(script);
+
+    return () => {
+      const existingScript = document.getElementById('listing-structured-data');
+      if (existingScript) {
+        document.head.removeChild(existingScript);
+      }
+    };
+  }, [listing]);
+
 
   return (
     <PayPalProvider>
     <Container maxWidth="lg" sx={{ py: 4 }}>
-      {listing && (
-        <Head>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                '@context': 'https://schema.org/',
-                '@type': 'Product',
-                name: listing.name,
-                sku: String(listing.id),
-                category: 'Collectible Card',
-                image: listing.imageData?.dataUrl || (Array.isArray(listing.imageData?.generated) && listing.imageData.generated[0]) || listing.primaryImage || undefined,
-                brand: { '@type': 'Brand', name: 'PlayMore TCG' },
-                description: `Custom ${listing.type} trading card on PlayMore TCG`,
-              }),
-            }}
-          />
-        </Head>
-      )}
       <Stack spacing={1} sx={{ mb: 2 }}>
         <Breadcrumbs aria-label="breadcrumb">
           <MUILink component={Link} href="/">Home</MUILink>
