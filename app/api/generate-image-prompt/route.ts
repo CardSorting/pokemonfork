@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing required parameters' }, { status: 400 });
     }
 
-    const prompt = generateImagePrompt(pokemonName, rarity, { packSlug });
+    const prompt = generateImagePrompt(pokemonName, rarity, { packSlug, typeId });
 
     return NextResponse.json({ prompt });
   } catch (error) {

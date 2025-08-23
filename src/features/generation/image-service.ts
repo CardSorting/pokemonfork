@@ -3,7 +3,7 @@ import { backblazeStorage } from '../../utils/storage/backblaze';
 import { generateImagePrompt as generatePrompt } from '../prompts/image-prompts';
 
 export async function generateImagePrompt(pokemonName: string, typeId: number, rarity: 'common' | 'uncommon' | 'rare'): Promise<string> {
-  return generatePrompt(pokemonName, rarity);
+  return generatePrompt(pokemonName, rarity, { typeId });
 }
 
 export async function generateAndStoreImages(prompt: string, numberOfImages = 1, model?: string, enforceStorage = true): Promise<{ images: string[]; thumbs: string[]; stored: boolean; model: string; }> {

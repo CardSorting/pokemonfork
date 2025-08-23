@@ -1,6 +1,98 @@
 // --- Types ---
 type Rarity = 'common' | 'uncommon' | 'rare';
-type PromptOptions = { packSlug?: string };
+type PromptOptions = { packSlug?: string; typeId?: number };
+
+// --- Creature Descriptions ---
+function getCreatureDescription(creatureName: string, typeId?: number): string {
+  // Analyze the creature name to determine characteristics
+  const name = creatureName.toLowerCase();
+  
+  // Determine size based on name patterns and length
+  let size = 'medium';
+  if (name.includes('mini') || name.includes('tiny') || name.length <= 4) {
+    size = 'small';
+  } else if (name.includes('mega') || name.includes('giant') || name.includes('king') || name.includes('queen') || name.length >= 10) {
+    size = 'large';
+  }
+  
+  // Determine creature type based on name patterns
+  let creatureType = 'creature';
+  let color = 'unique';
+  let features = 'distinctive features';
+  
+  // Analyze name for type hints
+  if (name.includes('eon') || name.includes('fox') || name.includes('wolf')) {
+    creatureType = 'fox-like';
+    features = 'pointed ears, sleek body, and elegant features';
+  } else if (name.includes('dragon') || name.includes('draco') || name.includes('saur')) {
+    creatureType = 'dragon';
+    features = 'scaly body, sharp features, and dragon-like appearance';
+  } else if (name.includes('bird') || name.includes('wing') || name.includes('hawk') || name.includes('eagle')) {
+    creatureType = 'bird';
+    features = 'wings, sharp beak, and avian features';
+  } else if (name.includes('cat') || name.includes('feline') || name.includes('lion') || name.includes('tiger')) {
+    creatureType = 'feline';
+    features = 'pointed ears, whiskers, and cat-like features';
+  } else if (name.includes('dog') || name.includes('canine') || name.includes('wolf')) {
+    creatureType = 'canine';
+    features = 'pointed ears, snout, and dog-like features';
+  } else if (name.includes('fish') || name.includes('shark') || name.includes('whale')) {
+    creatureType = 'aquatic';
+    features = 'fins, streamlined body, and aquatic features';
+  } else if (name.includes('snake') || name.includes('serpent') || name.includes('viper')) {
+    creatureType = 'serpentine';
+    features = 'long body, scales, and snake-like features';
+  } else if (name.includes('bear') || name.includes('ursa')) {
+    creatureType = 'bear-like';
+    features = 'large body, powerful build, and bear-like features';
+  } else if (name.includes('rabbit') || name.includes('hare') || name.includes('bunny')) {
+    creatureType = 'rabbit-like';
+    features = 'long ears, small body, and rabbit-like features';
+  } else if (name.includes('mouse') || name.includes('rat')) {
+    creatureType = 'rodent';
+    features = 'small body, whiskers, and rodent-like features';
+  }
+  
+  // Determine color based on type (if available) or name hints
+  if (typeId) {
+    const typeColors: Record<number, string> = {
+      1: 'green', // Grass
+      2: 'red', // Fire
+      3: 'blue', // Water
+      4: 'yellow', // Lightning
+      5: 'purple', // Psychic
+      6: 'brown', // Fighting
+      7: 'black', // Dark
+      8: 'gray', // Metal
+      9: 'orange', // Dragon
+      10: 'pink', // Fairy
+      11: 'white' // Colorless
+    };
+    color = typeColors[typeId] || 'unique';
+  } else {
+    // Try to determine color from name
+    if (name.includes('fire') || name.includes('flame') || name.includes('blaze')) {
+      color = 'red';
+    } else if (name.includes('water') || name.includes('aqua') || name.includes('ocean')) {
+      color = 'blue';
+    } else if (name.includes('grass') || name.includes('leaf') || name.includes('forest')) {
+      color = 'green';
+    } else if (name.includes('electric') || name.includes('thunder') || name.includes('volt')) {
+      color = 'yellow';
+    } else if (name.includes('psychic') || name.includes('mind') || name.includes('spirit')) {
+      color = 'purple';
+    } else if (name.includes('dark') || name.includes('shadow') || name.includes('night')) {
+      color = 'black';
+    } else if (name.includes('steel') || name.includes('metal') || name.includes('iron')) {
+      color = 'gray';
+    } else if (name.includes('fairy') || name.includes('magic') || name.includes('mystic')) {
+      color = 'pink';
+    }
+  }
+  
+  // Build the description
+  return `${size} ${color} ${creatureType} with ${features}`;
+}
 
 // --- Utilities ---
 const chooseRandom = <T>(arr: T[]): T => {
@@ -155,6 +247,9 @@ export const generateImagePrompt = (
   const seedBase = `${options?.packSlug || ''}|${subject}|${rarity}`;
   const useSeeded = Boolean(options?.packSlug);
 
+  // Get creature description based on the subject name and type
+  const creatureDescription = getCreatureDescription(subject, options?.typeId);
+
   const pick = <T>(arr: T[], key: string, fallback: T) => {
     if (!arr || !Array.isArray(arr) || arr.length === 0) {
       return fallback;
@@ -172,7 +267,7 @@ export const generateImagePrompt = (
   const act = pick(actions || [], `act:${seedBase}`, actions?.[0] || 'standing in a confident battle-ready pose, clear silhouette');
 
   // Build the prompt with specific creature focus
-  const mainDescription = `${subject} ${act} ${env}, ${effect}`;
+  const mainDescription = `${creatureDescription} ${act} ${env}, ${effect}`;
   const styleDescription = `${coreStyle}, ${atmosphere}, ${background}, ${lighting}`;
   const qualityBoost = 'official trading card game illustration, Ken Sugimori art style influence, professional card artwork quality, detailed creature design, unique character design, specific creature features, smooth vector art, clean digital illustration, high quality digital painting, original creature design';
   const negativePrompt = 'no text, no words, no watermarks, blurry, soft lines, weak outlines, washed out colors, no humans, no borders, ugly, deformed, disfigured, low quality, pixelated, sketchy, unfinished, photorealistic, 3D render, generic pokemon, pikachu, charizard, mewtwo, mew, jigglypuff, squirtle, bulbasaur, charmander, generic creature, generic monster, pixel art, 8-bit, 16-bit, retro pixel style, blocky pixels, pixelated art style, pokemon style, pokemon art, pokemon design, pokemon creature, pokemon monster, pokemon character, low resolution, jagged edges, digital noise, copycat design, derivative art';
@@ -190,6 +285,6 @@ export const generateImagePrompt = (
   } catch (error) {
     console.error('[generateImagePrompt] Error generating prompt:', error);
     // Return a fallback prompt if something goes wrong
-    return `${subject} in trading card game style, official card artwork, clean illustration, detailed creature design, unique character, smooth vector art, no text, no watermarks, no generic pokemon, no generic creature, no pixel art, no pokemon style`;
+    return `${creatureDescription} in trading card game style, official card artwork, clean illustration, detailed creature design, unique character, smooth vector art, no text, no watermarks, no generic pokemon, no generic creature, no pixel art, no pokemon style`;
   }
 };
