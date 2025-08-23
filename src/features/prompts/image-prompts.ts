@@ -124,7 +124,7 @@ const typeDescriptors: Record<
   {
     env: string[];
     action: string[];
-    atmosphere: string[];
+    atmospheres: string[];
     energy: string[];
     personality: string[];
   }
@@ -141,7 +141,7 @@ const typeDescriptors: Record<
       'summoning vines and growth',
       "harnessing earth's power",
     ],
-    atmosphere: [
+    atmospheres: [
       'natural and harmonious',
       'vibrant with life',
       'connected to the earth',
@@ -169,7 +169,7 @@ const typeDescriptors: Record<
       'summoning pillars of fire',
       'charging through burning embers',
     ],
-    atmosphere: [
+    atmospheres: [
       'fiery and destructive',
       'volatile and intense',
       'apocalyptic and fierce',
@@ -193,7 +193,7 @@ const typeDescriptors: Record<
       'weaving streams of water',
       'diving with elegance',
     ],
-    atmosphere: [
+    atmospheres: [
       'flowing and tranquil',
       'mysterious depths',
       'calm yet powerful',
@@ -217,7 +217,7 @@ const typeDescriptors: Record<
       'radiating sparks',
       'launching thunderous blasts',
     ],
-    atmosphere: [
+    atmospheres: [
       'charged and explosive',
       'electric tension',
       'high-energy intensity',
@@ -241,7 +241,7 @@ const typeDescriptors: Record<
       'manipulating reality',
       'floating with telekinetic power',
     ],
-    atmosphere: [
+    atmospheres: [
       'mystical and otherworldly',
       'dreamlike and surreal',
       'psychically charged',
@@ -265,7 +265,7 @@ const typeDescriptors: Record<
       'charging with fighting spirit',
       'delivering powerful strikes',
     ],
-    atmosphere: [
+    atmospheres: [
       'intense and focused',
       'disciplined and strong',
       'battle-ready and determined',
@@ -289,7 +289,7 @@ const typeDescriptors: Record<
       'corrupting with dark energy',
       'emerging from the void',
     ],
-    atmosphere: [
+    atmospheres: [
       'sinister and mysterious',
       'corrupted and malevolent',
       'dark and foreboding',
@@ -313,7 +313,7 @@ const typeDescriptors: Record<
       'forging with steel strength',
       'resonating with metal energy',
     ],
-    atmosphere: [
+    atmospheres: [
       'industrial and powerful',
       'metallic and unyielding',
       'strong and resilient',
@@ -337,7 +337,7 @@ const typeDescriptors: Record<
       'soaring with majestic wings',
       'commanding ancient power',
     ],
-    atmosphere: [
+    atmospheres: [
       'legendary and majestic',
       'ancient and powerful',
       'dragon-like and awe-inspiring',
@@ -361,7 +361,7 @@ const typeDescriptors: Record<
       'dancing with ethereal grace',
       'spreading magical energy',
     ],
-    atmosphere: [
+    atmospheres: [
       'magical and enchanting',
       'ethereal and graceful',
       'whimsical and pure',
@@ -385,7 +385,7 @@ const typeDescriptors: Record<
       'balancing all elements',
       'manifesting universal energy',
     ],
-    atmosphere: [
+    atmospheres: [
       'balanced and pure',
       'universal and harmonious',
       'neutral and adaptable',
@@ -409,7 +409,7 @@ const typeDescriptors: Record<
       'interacting peacefully',
       'showcasing natural grace',
     ],
-    atmosphere: ['calm and balanced', 'serene', 'majestic and timeless'],
+    atmospheres: ['calm and balanced', 'serene', 'majestic and timeless'],
     energy: ['natural force', 'peaceful power', 'timeless energy'],
     personality: [
       'natural and peaceful',
@@ -443,7 +443,7 @@ function selectCoherentElements(
       typeSet = {
         env: ['in a mystical realm'],
         action: ['standing proudly'],
-        atmosphere: ['mysterious and captivating'],
+        atmospheres: ['mysterious and captivating'],
         energy: ['ancient power'],
         personality: ['wise and noble']
       };
@@ -803,9 +803,9 @@ function selectCoherentElements(
       safeGet(typeSet.action, 'standing calmly')[0]
     ),
     atmosphere: pick(
-      safeGet(typeSet.atmosphere, 'calm and balanced'),
+      safeGet(typeSet.atmospheres, 'calm and balanced'),
       `atm:${seedBase}`,
-      safeGet(typeSet.atmosphere, 'calm and balanced')[0]
+      safeGet(typeSet.atmospheres, 'calm and balanced')[0]
     ),
     energy: pick(
       safeGet(typeSet.energy, 'peaceful energy'),
