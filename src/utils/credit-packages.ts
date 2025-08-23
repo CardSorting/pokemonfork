@@ -12,31 +12,31 @@ export const CREDIT_PACKAGES: CreditPackage[] = [
   {
     id: 'starter',
     name: 'Starter Pack',
-    credits: 100,
-    priceUsd: 0.99,
+    credits: 800,
+    priceUsd: 8.00,
     bonus: 0,
   },
   {
     id: 'value',
     name: 'Value Pack',
-    credits: 250,
-    priceUsd: 2.25,
-    bonus: 25, // 275 total credits
+    credits: 2000,
+    priceUsd: 18.00,
+    bonus: 200, // 2200 total credits
     popular: true,
   },
   {
     id: 'premium',
     name: 'Premium Pack',
-    credits: 500,
-    priceUsd: 4.25,
-    bonus: 75, // 575 total credits
+    credits: 4000,
+    priceUsd: 32.00,
+    bonus: 600, // 4600 total credits
   },
   {
     id: 'mega',
     name: 'Mega Pack',
-    credits: 1000,
-    priceUsd: 7.99,
-    bonus: 200, // 1200 total credits
+    credits: 8000,
+    priceUsd: 60.00,
+    bonus: 1600, // 9600 total credits
   },
 ];
 

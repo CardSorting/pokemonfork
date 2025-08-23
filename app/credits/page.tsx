@@ -25,6 +25,7 @@ import Link from 'next/link';
 import PayPalProvider from '../../src/components/PayPalProvider';
 import PayPalCreditButton from '../../src/components/PayPalCreditButton';
 import { CREDIT_PACKAGES, CreditPackage, getTotalCredits } from '../../src/utils/credit-packages';
+import { BOOSTER_COST_CREDITS } from '../../src/constants';
 
 export default function CreditsPage() {
   const { data: session } = useSession();
@@ -158,7 +159,7 @@ export default function CreditsPage() {
                       Total: {getTotalCredits(pkg)} credits
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {Math.floor(getTotalCredits(pkg) / 6)} booster packs
+                      {Math.floor(getTotalCredits(pkg) / BOOSTER_COST_CREDITS)} booster packs
                     </Typography>
                   </CardContent>
                   <CardActions sx={{ p: 2, justifyContent: 'center' }}>

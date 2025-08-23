@@ -59,13 +59,14 @@ NEXT_PUBLIC_ADMIN_USER_ID="eba02976-5458-4ca9-843d-8a5d4a9ad8d0"
 
 ## Credit Pricing Structure
 
-- **Conversion Rate**: 6 credits = $0.06 (1 credit = $0.01)
-- **Booster Packs**: Cost 6 credits each (6 cents)
+- **Conversion Rate**: 1 credit = $0.01 (100 credits = $1.00)
+- **Booster Packs**: Cost 38 credits each (38 cents)
+- **AI Generation**: Cost 25 credits each (25 cents)
 - **Credit Packages**:
-  - Starter Pack: 100 credits + 0 bonus = $0.99
-  - Value Pack: 250 credits + 25 bonus = $2.25 (most popular)
-  - Premium Pack: 500 credits + 75 bonus = $4.25 
-  - Mega Pack: 1000 credits + 200 bonus = $7.99
+  - Starter Pack: 800 credits + 0 bonus = $8.00
+  - Value Pack: 2000 credits + 200 bonus = $18.00 (most popular)
+  - Premium Pack: 4000 credits + 600 bonus = $32.00 
+  - Mega Pack: 8000 credits + 1600 bonus = $60.00
 
 ## API Endpoints
 

@@ -29,6 +29,7 @@ import PayPalProvider from '../../../src/components/PayPalProvider';
 import PayPalCreditButton from '../../../src/components/PayPalCreditButton';
 import { getCreditPackageById, getTotalCredits } from '../../../src/utils/credit-packages';
 import { formatUsd } from '../../../src/utils/currency';
+import { BOOSTER_COST_CREDITS } from '../../../src/constants';
 
 export default function CreditPackagePage() {
   const params = useParams();
@@ -199,10 +200,10 @@ export default function CreditPackagePage() {
                         What you can do:
                       </Typography>
                       <Typography variant="body1">
-                        📦 Open {Math.floor(getTotalCredits(creditPackage) / 38)} booster packs
+                        📦 Open {Math.floor(getTotalCredits(creditPackage) / BOOSTER_COST_CREDITS)} booster packs
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        (38 credits = 38¢ per pack)
+                        ({BOOSTER_COST_CREDITS} credits = {BOOSTER_COST_CREDITS}¢ per pack)
                       </Typography>
                     </Paper>
 
@@ -250,7 +251,7 @@ export default function CreditPackagePage() {
 
           <Box textAlign="center" sx={{ mt: 4 }}>
             <Typography variant="body2" color="text.secondary">
-              Credits are used to open booster packs (38 credits = 38¢ each) and will be used for future features.
+              Credits are used to open booster packs ({BOOSTER_COST_CREDITS} credits = {BOOSTER_COST_CREDITS}¢ each) and will be used for future features.
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Payments are securely processed by PayPal.
