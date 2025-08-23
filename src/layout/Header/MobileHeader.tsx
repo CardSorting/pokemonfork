@@ -67,7 +67,7 @@ const MenuHeader = styled(Box)(({ theme }) => ({
 }));
 
 const EnhancedListItemButton = styled(ListItemButton)<{
-  component?: any;
+  component?: React.ElementType;
   href?: string;
 }>(({ theme }) => ({
   margin: theme.spacing(0.5, 1),
@@ -92,7 +92,7 @@ const EnhancedListItemButton = styled(ListItemButton)<{
 }));
 
 const PrimaryActionButton = styled(ListItemButton)<{
-  component?: any;
+  component?: React.ElementType;
   href?: string;
 }>(({ theme }) => ({
   margin: theme.spacing(0.5, 1),

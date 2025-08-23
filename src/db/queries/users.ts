@@ -72,7 +72,7 @@ export const userQueries = {
     updates: Partial<NewUser>,
   ): Promise<User | null> => {
     // Build update query dynamically based on provided fields
-    const updateData: any = {};
+    const updateData: Record<string, unknown> = {};
 
     if (updates.email !== undefined) {
       updateData.email = updates.email;

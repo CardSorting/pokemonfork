@@ -165,7 +165,7 @@ export const Hero: FC<{
                   label={primary.label}
                   variant="contained"
                   size="large"
-                  onClick={onPrimary as any}
+                  onClick={onPrimary}
                   sx={{
                     bgcolor: 'white',
                     color: theme.palette.primary.main,
@@ -183,7 +183,7 @@ export const Hero: FC<{
               )}
               <Button
                 component={secondary.href ? Link : 'button'}
-                href={secondary.href as any}
+                href={secondary.href}
                 onClick={!secondary.href ? onSecondary : undefined}
                 variant="text"
                 size="large"
@@ -2429,7 +2429,7 @@ export const CommunityFeed: FC<{
               {items.map(it => (
                 <Grid item xs={12} sm={6} md={4} key={it.id}>
                   <Card
-                    component={Link as any}
+                    component={Link}
                     href={it.href}
                     onClick={() =>
                       track('community_item_click', {

@@ -1,6 +1,8 @@
 import { and, desc, eq, like, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { type Card, type NewCard, cards } from '../schema';
+import { CardAbility, CardMove } from '@components/CardDisplayWrapper/types';
+import { CardInterface } from '@features/cardEditor/types';
 
 export const cardQueries = {
   // Create a new card
@@ -16,7 +18,7 @@ export const cardQueries = {
     limit?: number;
     offset?: number;
   }): Promise<Card[]> => {
-    const conditions: any[] = [];
+    const conditions: ReturnType<typeof eq>[] = [];
     if (filters?.isPublic !== undefined) {
       conditions.push(eq(cards.isPublic, filters.isPublic));
     }
@@ -90,17 +92,23 @@ export const cardQueries = {
       createdAt: Date | null;
       primaryImage: string | null;
       primaryThumb: string | null;
-      cardEditorState: any;
-      imageData: any;
+      cardEditorState: CardInterface | null;
+      imageData: {
+        dataUrl?: string;
+        width?: number;
+        height?: number;
+        generated?: string[];
+        thumbs?: string[];
+      } | null;
       illustrator: string | null;
       description: string | null;
       dexStats: string | null;
       dexEntry: string | null;
-      ability: any;
-      moves: any;
+      ability: CardAbility | null;
+      moves: CardMove[] | { move1?: CardMove; move2?: CardMove } | null;
     }>
   > => {
-    const conditions: any[] = [];
+    const conditions: ReturnType<typeof eq>[] = [];
     if (filters?.isPublic !== undefined) {
       conditions.push(eq(cards.isPublic, filters.isPublic));
     }
@@ -123,14 +131,20 @@ export const cardQueries = {
         primaryImage: sql<string>`null`,
         primaryThumb: sql<string>`null`,
         // Include fields needed for card rendering
-        cardEditorState: sql<any>`${cards.cardEditorState}`,
-        imageData: sql<any>`${cards.imageData}`,
+        cardEditorState: sql<CardInterface | null>`${cards.cardEditorState}`,
+        imageData: sql<{
+          dataUrl?: string;
+          width?: number;
+          height?: number;
+          generated?: string[];
+          thumbs?: string[];
+        } | null>`${cards.imageData}`,
         illustrator: sql<string | null>`${cards.illustrator}`,
         description: sql<string | null>`${cards.description}`,
         dexStats: sql<string | null>`${cards.dexStats}`,
         dexEntry: sql<string | null>`${cards.dexEntry}`,
-        ability: sql<any>`${cards.ability}`,
-        moves: sql<any>`${cards.moves}`,
+        ability: sql<CardAbility | null>`${cards.ability}`,
+        moves: sql<CardMove[] | { move1?: CardMove; move2?: CardMove } | null>`${cards.moves}`,
       })
       .from(cards);
 
@@ -200,14 +214,20 @@ export const cardQueries = {
       isPublic: boolean | null;
       createdAt: Date | null;
       primaryImage: string | null;
-      cardEditorState: any;
-      imageData: any;
+      cardEditorState: CardInterface | null;
+      imageData: {
+        dataUrl?: string;
+        width?: number;
+        height?: number;
+        generated?: string[];
+        thumbs?: string[];
+      } | null;
       illustrator: string | null;
       description: string | null;
       dexStats: string | null;
       dexEntry: string | null;
-      ability: any;
-      moves: any;
+      ability: CardAbility | null;
+      moves: CardMove[] | { move1?: CardMove; move2?: CardMove } | null;
     }>
   > => {
     const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
@@ -225,14 +245,20 @@ export const cardQueries = {
         createdAt: cards.createdAt,
         primaryImage: sql<string>`null`,
         // Include fields needed for card rendering
-        cardEditorState: sql<any>`${cards.cardEditorState}`,
-        imageData: sql<any>`${cards.imageData}`,
+        cardEditorState: sql<CardInterface | null>`${cards.cardEditorState}`,
+        imageData: sql<{
+          dataUrl?: string;
+          width?: number;
+          height?: number;
+          generated?: string[];
+          thumbs?: string[];
+        } | null>`${cards.imageData}`,
         illustrator: sql<string | null>`${cards.illustrator}`,
         description: sql<string | null>`${cards.description}`,
         dexStats: sql<string | null>`${cards.dexStats}`,
         dexEntry: sql<string | null>`${cards.dexEntry}`,
-        ability: sql<any>`${cards.ability}`,
-        moves: sql<any>`${cards.moves}`,
+        ability: sql<CardAbility | null>`${cards.ability}`,
+        moves: sql<CardMove[] | { move1?: CardMove; move2?: CardMove } | null>`${cards.moves}`,
       })
       .from(cards)
       .where(

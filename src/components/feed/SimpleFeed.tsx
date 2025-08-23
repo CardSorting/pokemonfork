@@ -71,7 +71,7 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
   const [hasMore, setHasMore] = useState(true);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>('ranked');
-  const [engagementStats, setEngagementStats] = useState<unknown>(null);
+  const [_engagementStats, setEngagementStats] = useState<unknown>(null);
   const { data: session } = useSession();
 
   const fetchAnimatedCards = useCallback(

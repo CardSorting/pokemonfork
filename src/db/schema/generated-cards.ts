@@ -76,7 +76,7 @@ export const generatedCards = pgTable('generated_cards', {
   generationTime: integer('generation_time_ms'), // Time taken to generate in milliseconds
 
   // Full AI response for debugging/analysis
-  rawAiResponse: json('raw_ai_response').$type<Record<string, any>>(),
+  rawAiResponse: json('raw_ai_response').$type<Record<string, unknown>>(),
 
   // Timestamps
   createdAt: timestamp('created_at').defaultNow().notNull(),
