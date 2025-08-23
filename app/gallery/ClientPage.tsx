@@ -531,11 +531,11 @@ const ClientGalleryPage: FC = () => {
               <Stack 
                 direction={{ xs: "column", md: "row" }} 
                 spacing={2} 
-                alignItems={{ xs: "stretch", md: "flex-end" }}
+                alignItems={{ xs: "stretch", md: "flex-start" }}
               >
                 {/* Search Box */}
                 <Box sx={{ flex: 1, maxWidth: { md: 400 } }}>
-                  <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary' }}>
+                  <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
                     Search Cards
                   </Typography>
                   <TextField
@@ -545,7 +545,9 @@ const ClientGalleryPage: FC = () => {
                     fullWidth
                     size="small"
                     sx={{
+                      height: 40,
                       '& .MuiOutlinedInput-root': {
+                        height: 40,
                         borderRadius: 2,
                         bgcolor: 'grey.50'
                       }
@@ -555,11 +557,11 @@ const ClientGalleryPage: FC = () => {
                 
                 {/* Control Buttons */}
                 <Stack direction="row" spacing={2} sx={{ minWidth: 'fit-content' }}>
-                  <Box>
-                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary' }}>
+                  <Box sx={{ minWidth: 160 }}>
+                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
                       Sort
                     </Typography>
-                    <FormControl size="small" sx={{ minWidth: 160 }}>
+                    <FormControl size="small" fullWidth>
                       <Select
                         value={`${sortBy}-${sortOrder}`}
                         onChange={(e) => {
@@ -567,9 +569,16 @@ const ClientGalleryPage: FC = () => {
                           setSortBy(sort as any);
                           setSortOrder(order as any);
                         }}
+                        displayEmpty
                         sx={{
+                          height: 40,
                           borderRadius: 2,
-                          bgcolor: 'grey.50'
+                          bgcolor: 'grey.50',
+                          '& .MuiSelect-select': {
+                            padding: '8px 14px',
+                            display: 'flex',
+                            alignItems: 'center'
+                          }
                         }}
                       >
                         <MenuItem value="date-desc">Newest First</MenuItem>
@@ -582,8 +591,8 @@ const ClientGalleryPage: FC = () => {
                     </FormControl>
                   </Box>
 
-                  <Box>
-                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary' }}>
+                  <Box sx={{ minWidth: 130 }}>
+                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
                       View
                     </Typography>
                     <Stack direction="row" spacing={0.5}>
@@ -593,6 +602,7 @@ const ClientGalleryPage: FC = () => {
                         size="small"
                         sx={{ 
                           minWidth: 60,
+                          height: 40,
                           borderRadius: 2,
                           textTransform: 'none',
                           fontWeight: 600
@@ -606,6 +616,7 @@ const ClientGalleryPage: FC = () => {
                         size="small"
                         sx={{ 
                           minWidth: 60,
+                          height: 40,
                           borderRadius: 2,
                           textTransform: 'none',
                           fontWeight: 600
@@ -616,8 +627,8 @@ const ClientGalleryPage: FC = () => {
                     </Stack>
                   </Box>
 
-                  <Box>
-                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary' }}>
+                  <Box sx={{ minWidth: 80 }}>
+                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
                       Filters
                     </Typography>
                     <Button
@@ -626,6 +637,7 @@ const ClientGalleryPage: FC = () => {
                       size="small"
                       sx={{ 
                         minWidth: 80,
+                        height: 40,
                         borderRadius: 2,
                         textTransform: 'none',
                         fontWeight: 600,
@@ -701,9 +713,9 @@ const ClientGalleryPage: FC = () => {
                   <Typography variant="body2" sx={{ mb: 2, fontWeight: 600, color: 'text.secondary' }}>
                     Advanced Filters
                   </Typography>
-                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-end">
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-start">
                     <Box sx={{ minWidth: 200 }}>
-                      <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary' }}>
+                      <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
                         Card Type
                       </Typography>
                       <FormControl fullWidth size="small">
@@ -711,8 +723,14 @@ const ClientGalleryPage: FC = () => {
                           value={filterType}
                           onChange={(e) => setFilterType(e.target.value)}
                           sx={{
+                            height: 40,
                             borderRadius: 2,
-                            bgcolor: 'grey.50'
+                            bgcolor: 'grey.50',
+                            '& .MuiSelect-select': {
+                              padding: '8px 14px',
+                              display: 'flex',
+                              alignItems: 'center'
+                            }
                           }}
                         >
                           <MenuItem value="all">All Types</MenuItem>
@@ -726,7 +744,7 @@ const ClientGalleryPage: FC = () => {
                     </Box>
                     
                     <Box sx={{ minWidth: 200 }}>
-                      <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary' }}>
+                      <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
                         Rarity
                       </Typography>
                       <FormControl fullWidth size="small">
@@ -734,8 +752,14 @@ const ClientGalleryPage: FC = () => {
                           value={filterRarity}
                           onChange={(e) => setFilterRarity(e.target.value)}
                           sx={{
+                            height: 40,
                             borderRadius: 2,
-                            bgcolor: 'grey.50'
+                            bgcolor: 'grey.50',
+                            '& .MuiSelect-select': {
+                              padding: '8px 14px',
+                              display: 'flex',
+                              alignItems: 'center'
+                            }
                           }}
                         >
                           <MenuItem value="all">All Rarities</MenuItem>
@@ -749,22 +773,26 @@ const ClientGalleryPage: FC = () => {
                     </Box>
 
                     {(filterType !== 'all' || filterRarity !== 'all' || searchQuery) && (
-                      <Button
-                        variant="outlined"
-                        onClick={() => {
-                          setFilterType('all');
-                          setFilterRarity('all');
-                          setSearchQuery('');
-                        }}
-                        sx={{ 
-                          whiteSpace: 'nowrap',
-                          borderRadius: 2,
-                          textTransform: 'none',
-                          fontWeight: 600
-                        }}
-                      >
-                        Clear All
-                      </Button>
+                      <Box sx={{ pt: { xs: 0, sm: 3 } }}>
+                        <Button
+                          variant="outlined"
+                          onClick={() => {
+                            setFilterType('all');
+                            setFilterRarity('all');
+                            setSearchQuery('');
+                          }}
+                          sx={{ 
+                            whiteSpace: 'nowrap',
+                            height: 40,
+                            borderRadius: 2,
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            px: 3
+                          }}
+                        >
+                          Clear All
+                        </Button>
+                      </Box>
                     )}
                   </Stack>
                 </Box>
