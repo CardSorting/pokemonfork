@@ -86,7 +86,8 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     // Task 2: Pre-generate image prompt (this doesn't depend on Pokemon name yet)
     async () => {
       // We'll generate a generic prompt first, then customize it later
-      return buildImagePrompt('placeholder', 11, slot, { packSlug: undefined });
+      const result = buildImagePrompt('placeholder', 11, slot, { packSlug: undefined });
+      return result.prompt; // Return just the prompt string for this placeholder
     }
   ];
 
@@ -184,7 +185,7 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
   console.log(`[generateCard] Card data generated for job ${jobId}`);
 
   // Generate proper image prompt using original Pokemon name for visual accuracy
-  const prompt = buildImagePrompt(originalName, cardJson.typeId, slot, { packSlug: undefined });
+  const promptResult = buildImagePrompt(originalName, cardJson.typeId, slot, { packSlug: undefined });
 
   // Generate and upload images with timeout and fallback
   let generatedImages: string[] = [];
@@ -193,7 +194,7 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
   
   try {
     const imageResult = await robustAsync(
-      () => generateAndStoreImages(prompt, 1, undefined, true),
+      () => generateAndStoreImages(promptResult.prompt, promptResult.negativePrompt, 1, undefined, true),
       {
         timeoutMs: 60000, // Longer timeout for image generation
         maxRetries: 1,

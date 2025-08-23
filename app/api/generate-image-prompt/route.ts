@@ -16,9 +16,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing required parameters' }, { status: 400 });
     }
 
-    const prompt = generateImagePrompt(pokemonName, rarity, { packSlug, typeId });
+    const promptResult = generateImagePrompt(pokemonName, typeId, rarity, { packSlug });
 
-    return NextResponse.json({ prompt });
+    return NextResponse.json({ 
+      prompt: promptResult.prompt,
+      negativePrompt: promptResult.negativePrompt 
+    });
   } catch (error) {
     console.error('Error generating image prompt:', error);
     return NextResponse.json({ error: 'Failed to generate image prompt' }, { status: 500 });

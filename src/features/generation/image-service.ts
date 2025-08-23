@@ -2,11 +2,17 @@ import Replicate from 'replicate';
 import { backblazeStorage } from '../../utils/storage/backblaze';
 import { generateImagePrompt as generatePrompt } from '../prompts/image-prompts';
 
-export async function generateImagePrompt(pokemonName: string, typeId: number, rarity: 'common' | 'uncommon' | 'rare'): Promise<string> {
+export async function generateImagePrompt(pokemonName: string, typeId: number, rarity: 'common' | 'uncommon' | 'rare'): Promise<{ prompt: string; negativePrompt: string }> {
   return generatePrompt(pokemonName, typeId, rarity);
 }
 
-export async function generateAndStoreImages(prompt: string, numberOfImages = 1, model?: string, enforceStorage = true): Promise<{ images: string[]; thumbs: string[]; stored: boolean; model: string; }> {
+export async function generateAndStoreImages(
+  prompt: string, 
+  negativePrompt?: string,
+  numberOfImages = 1, 
+  model?: string, 
+  enforceStorage = true
+): Promise<{ images: string[]; thumbs: string[]; stored: boolean; model: string; }> {
   if (!prompt?.trim()) {
     throw new Error('Prompt is required');
   }
@@ -29,19 +35,24 @@ export async function generateAndStoreImages(prompt: string, numberOfImages = 1,
   
   for (let i = 0; i < imageCount; i++) {
     try {
-      const output = await replicate.run(modelName, {
-        input: {
-          prompt: prompt.trim(),
-          num_inference_steps: 50,
-          aspect_ratio: "1:1", // Square for Pokemon cards
-          guidance: 5,
-          output_format: "webp",
-          output_quality: 90,
-          enhance_prompt: false,
-          go_fast: true,
-          image_size: "optimize_for_quality"
-        }
-      }) as Array<{ url: () => string }>;
+      const input: any = {
+        prompt: prompt.trim(),
+        num_inference_steps: 50,
+        aspect_ratio: "4:3", // Square for Pokemon cards
+        guidance: 5,
+        output_format: "webp",
+        output_quality: 90,
+        enhance_prompt: false,
+        go_fast: true,
+        image_size: "optimize_for_quality"
+      };
+
+      // Add negative prompt if provided
+      if (negativePrompt?.trim()) {
+        input.negative_prompt = negativePrompt.trim();
+      }
+
+      const output = await replicate.run(modelName, { input }) as Array<{ url: () => string }>;
 
       if (output && output.length > 0) {
         // Fetch the image from the URL and convert to data URL

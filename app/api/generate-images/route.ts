@@ -3,6 +3,7 @@ import { generateAndStoreImages } from '../../../src/features/generation/image-s
 
 type GenerateImagesRequest = {
   prompt: string;
+  negativePrompt?: string;
   numberOfImages?: number;
   model?: string;
   enforceStorage?: boolean;
@@ -10,7 +11,7 @@ type GenerateImagesRequest = {
 
 export async function POST(request: NextRequest) {
   try {
-    const { prompt, numberOfImages, model, enforceStorage }: GenerateImagesRequest =
+    const { prompt, negativePrompt, numberOfImages, model, enforceStorage }: GenerateImagesRequest =
       await request.json();
 
     const trimmedPrompt = (prompt || '').trim();
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      const res = await generateAndStoreImages(trimmedPrompt, numberOfImages, model, enforceStorage);
+      const res = await generateAndStoreImages(trimmedPrompt, negativePrompt, numberOfImages, model, enforceStorage);
       return NextResponse.json({ success: true, count: res.images.length, images: res.images, thumbs: res.thumbs, model: res.model, stored: res.stored });
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Failed to generate images';
