@@ -220,7 +220,9 @@ export const getRarityIdFromName = (rarityName?: string): number => {
  * Normalize card data from different API responses
  * This handles the different field naming conventions across different endpoints
  */
-export const normalizeCardData = (rawCard: Record<string, unknown>): CardData => {
+export const normalizeCardData = (
+  rawCard: Record<string, unknown>,
+): CardData => {
   return {
     id: (rawCard.cardId || rawCard.id) as number,
     name: (rawCard.cardName || rawCard.name || '') as string,
@@ -231,19 +233,24 @@ export const normalizeCardData = (rawCard: Record<string, unknown>): CardData =>
     hitpoints: rawCard.hitpoints as number | undefined,
     isPublic: rawCard.isPublic as boolean | undefined,
     cardEditorState: rawCard.cardEditorState as CardInterface | undefined,
-    imageData: rawCard.imageData as {
-      dataUrl?: string;
-      width?: number;
-      height?: number;
-      generated?: string[];
-      thumbs?: string[];
-    } | undefined,
+    imageData: rawCard.imageData as
+      | {
+          dataUrl?: string;
+          width?: number;
+          height?: number;
+          generated?: string[];
+          thumbs?: string[];
+        }
+      | undefined,
     illustrator: rawCard.illustrator as string | undefined,
     description: rawCard.description as string | undefined,
     dexStats: rawCard.dexStats as string | undefined,
     dexEntry: rawCard.dexEntry as string | undefined,
     ability: rawCard.ability as CardAbility | undefined,
-    moves: rawCard.moves as CardMove[] | { move1?: CardMove; move2?: CardMove } | undefined,
+    moves: rawCard.moves as
+      | CardMove[]
+      | { move1?: CardMove; move2?: CardMove }
+      | undefined,
     createdAt: rawCard.createdAt as string | undefined,
     // Animation fields
     animationUrl: rawCard.animationUrl as string | undefined,

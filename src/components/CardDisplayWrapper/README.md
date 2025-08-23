@@ -16,42 +16,43 @@ The main wrapper component that renders a card preview with proper styling and p
 import { CardDisplayWrapper, getResponsiveCardWidths } from '@components/CardDisplayWrapper';
 
 // Recommended: Fully responsive (default) - fits container
-<CardDisplayWrapper 
+<CardDisplayWrapper
   card={cardData}
   width="responsive"
 />
 
 // Responsive with max-width constraints for readability
-<CardDisplayWrapper 
+<CardDisplayWrapper
   card={cardData}
   width="constrained"
 />
 
 // Using preset configurations
-<CardDisplayWrapper 
+<CardDisplayWrapper
   card={cardData}
   width={getResponsiveCardWidths.gallery} // 'constrained'
 />
 
 // Custom responsive breakpoints
-<CardDisplayWrapper 
+<CardDisplayWrapper
   card={cardData}
   width={{ xs: 120, sm: 150, md: 180, lg: 200 }}
 />
 
 // Fixed width (legacy support)
-<CardDisplayWrapper 
+<CardDisplayWrapper
   card={cardData}
   width={200}
 />
 ```
 
 **Props:**
+
 - `card` (CardData): The card data to render
 - `showFrame` (boolean): Whether to show the card frame (default: true)
 - `disableParallax` (boolean): Whether to disable parallax effects (default: true)
 - `width` (WidthOption): Card width behavior:
-  - `'responsive'` (default): Takes full width of container 
+  - `'responsive'` (default): Takes full width of container
   - `'constrained'`: Responsive with sensible max-widths
   - `'fluid'`: Alias for responsive
   - `number`: Fixed width in pixels
@@ -77,10 +78,11 @@ import { LazyCardRenderer } from '@components/CardDisplayWrapper';
   skeletonHeight={300}
 >
   <YourCardComponent />
-</LazyCardRenderer>
+</LazyCardRenderer>;
 ```
 
 **Props:**
+
 - `card` (CardData): The card data
 - `isLoaded` (boolean): Whether the card has been loaded
 - `onLoad` (function): Callback when card enters viewport
@@ -98,10 +100,12 @@ Manages loading state for multiple cards.
 ```tsx
 import { useCardLoadingState } from '@components/CardDisplayWrapper';
 
-const { handleCardLoad, isCardLoaded, resetLoadingState } = useCardLoadingState();
+const { handleCardLoad, isCardLoaded, resetLoadingState } =
+  useCardLoadingState();
 ```
 
 **Returns:**
+
 - `cardsLoaded` (Set<number>): Set of loaded card IDs
 - `handleCardLoad` (function): Mark a card as loaded
 - `isCardLoaded` (function): Check if a card is loaded
@@ -114,15 +118,8 @@ Provides pagination logic and state management.
 ```tsx
 import { usePagination } from '@components/CardDisplayWrapper';
 
-const { 
-  page, 
-  setPage, 
-  total, 
-  setTotal, 
-  totalPages, 
-  offset, 
-  itemsPerPage 
-} = usePagination(24);
+const { page, setPage, total, setTotal, totalPages, offset, itemsPerPage } =
+  usePagination(24);
 ```
 
 ## Utilities
@@ -221,14 +218,18 @@ interface CardData {
 ### Simple Card Gallery
 
 ```tsx
-import { CardDisplayWrapper, LazyCardRenderer, useCardLoadingState } from '@components/CardDisplayWrapper';
+import {
+  CardDisplayWrapper,
+  LazyCardRenderer,
+  useCardLoadingState,
+} from '@components/CardDisplayWrapper';
 
 function CardGallery({ cards }) {
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
 
   return (
     <Grid container spacing={3}>
-      {cards.map((card) => (
+      {cards.map(card => (
         <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
           <LazyCardRenderer
             card={card}
@@ -236,12 +237,21 @@ function CardGallery({ cards }) {
             onLoad={() => handleCardLoad(card.id)}
           >
             <Card>
-              <Box sx={{ p: 1, backgroundColor: '#f8f9fa', display: 'flex', justifyContent: 'center' }}>
+              <Box
+                sx={{
+                  p: 1,
+                  backgroundColor: '#f8f9fa',
+                  display: 'flex',
+                  justifyContent: 'center',
+                }}
+              >
                 <CardDisplayWrapper card={card} />
               </Box>
               <CardContent>
                 <Typography variant="h6">{card.name}</Typography>
-                <Typography variant="body2">{card.type} • {card.rarity}</Typography>
+                <Typography variant="body2">
+                  {card.type} • {card.rarity}
+                </Typography>
               </CardContent>
             </Card>
           </LazyCardRenderer>
@@ -265,7 +275,14 @@ function MarketplaceListing({ listing, onEdit, onCancel }) {
       onLoad={() => handleCardLoad(listing.id)}
     >
       <Card>
-        <Box sx={{ p: 1, backgroundColor: '#f8f9fa', display: 'flex', justifyContent: 'center' }}>
+        <Box
+          sx={{
+            p: 1,
+            backgroundColor: '#f8f9fa',
+            display: 'flex',
+            justifyContent: 'center',
+          }}
+        >
           <CardDisplayWrapper card={listing} />
         </Box>
         <CardContent>
@@ -276,7 +293,9 @@ function MarketplaceListing({ listing, onEdit, onCancel }) {
           </Stack>
           <Stack direction="row" spacing={1}>
             <Button onClick={() => onEdit(listing.id)}>Edit</Button>
-            <Button onClick={() => onCancel(listing.id)} color="error">Cancel</Button>
+            <Button onClick={() => onCancel(listing.id)} color="error">
+              Cancel
+            </Button>
           </Stack>
         </CardContent>
       </Card>
@@ -290,18 +309,18 @@ function MarketplaceListing({ listing, onEdit, onCancel }) {
 ```tsx
 function CardCollection({ cards, size = 'medium' }) {
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
-  
+
   const sizeConfig = {
     small: { width: 120, gridSize: { xs: 6, sm: 4, md: 3, lg: 2 } },
     medium: { width: 160, gridSize: { xs: 12, sm: 6, md: 4, lg: 3 } },
-    large: { width: 200, gridSize: { xs: 12, sm: 6, md: 4, lg: 3 } }
+    large: { width: 200, gridSize: { xs: 12, sm: 6, md: 4, lg: 3 } },
   };
 
   const config = sizeConfig[size];
 
   return (
     <Grid container spacing={2}>
-      {cards.map((card) => (
+      {cards.map(card => (
         <Grid item {...config.gridSize} key={card.id}>
           <LazyCardRenderer
             card={card}
@@ -324,30 +343,38 @@ function CardCollection({ cards, size = 'medium' }) {
 To migrate from existing card display implementations:
 
 1. **Import the new components:**
+
    ```tsx
-   import { CardDisplayWrapper, LazyCardRenderer, useCardLoadingState } from '@components/CardDisplayWrapper';
+   import {
+     CardDisplayWrapper,
+     LazyCardRenderer,
+     useCardLoadingState,
+   } from '@components/CardDisplayWrapper';
    ```
 
 2. **Replace custom card state generation:**
+
    ```tsx
    // Old way
    const generateCardState = useCallback((card) => { ... }, []);
-   
+
    // New way - handled automatically by CardDisplayWrapper
    <CardDisplayWrapper card={card} />
    ```
 
 3. **Replace custom lazy loading:**
+
    ```tsx
    // Old way
    const [cardsLoaded, setCardsLoaded] = useState(new Set());
    const handleCardLoad = useCallback((cardId) => { ... }, []);
-   
+
    // New way
    const { handleCardLoad, isCardLoaded } = useCardLoadingState();
    ```
 
 4. **Update card rendering:**
+
    ```tsx
    // Old way
    <LazyCardRenderer card={card} generateCardState={generateCardState} ...>
@@ -359,7 +386,7 @@ To migrate from existing card display implementations:
        </CardOptionsProvider>
      </Box>
    </LazyCardRenderer>
-   
+
    // New way
    <LazyCardRenderer card={card} isLoaded={isCardLoaded(card.id)} onLoad={() => handleCardLoad(card.id)}>
      <Box>

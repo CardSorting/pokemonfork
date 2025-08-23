@@ -5,7 +5,11 @@ import { SpecialCharacter, Text } from './styles';
 
 const parseOptions: HTMLReactParserOptions = {
   replace: (domNode: any) => {
-    const node = domNode as { type?: string; name?: string; children?: unknown[] };
+    const node = domNode as {
+      type?: string;
+      name?: string;
+      children?: unknown[];
+    };
     if (node && node.type === 'tag') {
       const children = domToReact(node.children, parseOptions);
       switch (node.name) {

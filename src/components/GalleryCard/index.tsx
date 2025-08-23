@@ -209,13 +209,16 @@ const GalleryCard: FC<GalleryCardProps> = ({
           description:
             (card.moves as { move1?: CardMove })?.move1?.description || '',
           damageAmount: (() => {
-            const damage = (card.moves as { move1?: CardMove })?.move1?.damageAmount ||
+            const damage =
+              (card.moves as { move1?: CardMove })?.move1?.damageAmount ||
               (card.moves as { move1?: CardMove })?.move1?.damage;
             return typeof damage === 'number' ? damage : '';
           })() as number | '',
           damageModifier:
-            ((card.moves as { move1?: CardMove })?.move1?.damageModifier as '×' | '+' | undefined) ||
-            undefined,
+            ((card.moves as { move1?: CardMove })?.move1?.damageModifier as
+              | '×'
+              | '+'
+              | undefined) || undefined,
           energyCost:
             (card.moves as { move1?: CardMove })?.move1?.energyCost || [],
         },
@@ -225,13 +228,16 @@ const GalleryCard: FC<GalleryCardProps> = ({
           description:
             (card.moves as { move2?: CardMove })?.move2?.description || '',
           damageAmount: (() => {
-            const damage = (card.moves as { move2?: CardMove })?.move2?.damageAmount ||
+            const damage =
+              (card.moves as { move2?: CardMove })?.move2?.damageAmount ||
               (card.moves as { move2?: CardMove })?.move2?.damage;
             return typeof damage === 'number' ? damage : '';
           })() as number | '',
           damageModifier:
-            ((card.moves as { move2?: CardMove })?.move2?.damageModifier as '×' | '+' | undefined) ||
-            undefined,
+            ((card.moves as { move2?: CardMove })?.move2?.damageModifier as
+              | '×'
+              | '+'
+              | undefined) || undefined,
           energyCost:
             (card.moves as { move2?: CardMove })?.move2?.energyCost || [],
         },

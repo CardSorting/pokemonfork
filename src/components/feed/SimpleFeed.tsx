@@ -117,8 +117,13 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
                 animationPrompt: card.animationPrompt,
                 animatedAt: card.animatedAt,
                 createdAt: card.createdAt,
-                username: (card.user as { name?: string })?.name || (card.username as string) || 'Anonymous',
-                userAvatar: (card.user as { image?: string })?.image || (card.userAvatar as string),
+                username:
+                  (card.user as { name?: string })?.name ||
+                  (card.username as string) ||
+                  'Anonymous',
+                userAvatar:
+                  (card.user as { image?: string })?.image ||
+                  (card.userAvatar as string),
                 isPublic: card.isPublic,
                 // Social fields
                 likesCount: card.likesCount || 0,
