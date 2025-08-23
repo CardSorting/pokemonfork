@@ -86,7 +86,7 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
     // Task 2: Pre-generate image prompt (this doesn't depend on Pokemon name yet)
     async () => {
       // We'll generate a generic prompt first, then customize it later
-      return buildImagePrompt('placeholder', slot, { packSlug: undefined, typeId: undefined });
+      return buildImagePrompt('placeholder', 11, slot, { packSlug: undefined });
     }
   ];
 
@@ -184,7 +184,7 @@ export async function generateCard(jobId: number, userId: string, baseUrl: strin
   console.log(`[generateCard] Card data generated for job ${jobId}`);
 
   // Generate proper image prompt using original Pokemon name for visual accuracy
-  const prompt = buildImagePrompt(originalName, slot, { packSlug: undefined, typeId: cardJson.typeId });
+  const prompt = buildImagePrompt(originalName, cardJson.typeId, slot, { packSlug: undefined });
 
   // Generate and upload images with timeout and fallback
   let generatedImages: string[] = [];
