@@ -32,10 +32,10 @@ function seededPick<T>(items: T[], seedKey: string, fallback?: T): T {
 
 // --- Core Style Elements ---
 const coreStyles = [
-  'strong bold black outlines, thick clean linework, vibrant saturated colors, cel-shaded anime style, trading card game art',
-  'heavy black ink lines, solid color fills, dynamic manga-style illustration, professional card artwork',
-  'crisp vector-style lines, bold defined edges, bright flat colors, official card illustration aesthetic',
-  'thick confident strokes, clean sharp borders, vivid color palette, polished digital anime art style'
+  'strong bold black outlines, thick clean linework, vibrant saturated colors, cel-shaded anime style, trading card game art, smooth digital illustration',
+  'heavy black ink lines, solid color fills, dynamic manga-style illustration, professional card artwork, clean vector art',
+  'crisp vector-style lines, bold defined edges, bright flat colors, official card illustration aesthetic, smooth digital painting',
+  'thick confident strokes, clean sharp borders, vivid color palette, polished digital anime art style, professional digital art'
 ];
 
 const atmospheres = [
@@ -163,7 +163,7 @@ export const generateImagePrompt = (
   };
 
   // Pick random elements for variety with defensive programming
-  const coreStyle = pick(coreStyles || [], `style:${seedBase}`, coreStyles?.[0] || 'strong bold black outlines, thick clean linework, vibrant saturated colors, cel-shaded anime style, trading card game art');
+  const coreStyle = pick(coreStyles || [], `style:${seedBase}`, coreStyles?.[0] || 'strong bold black outlines, thick clean linework, vibrant saturated colors, cel-shaded anime style, trading card game art, smooth digital illustration');
   const atmosphere = pick(atmospheres || [], `atm:${seedBase}`, atmospheres?.[0] || 'bright and energetic, playful charm with sparkle effects');
   const background = pick(backgrounds || [], `bg:${seedBase}`, backgrounds?.[0] || 'clean gradient background with trading card style elements');
   const lighting = pick(lightings || [], `lit:${seedBase}`, lightings?.[0] || 'bright even lighting, perfect for card illustration visibility');
@@ -174,8 +174,8 @@ export const generateImagePrompt = (
   // Build the prompt with specific creature focus
   const mainDescription = `${subject} ${act} ${env}, ${effect}`;
   const styleDescription = `${coreStyle}, ${atmosphere}, ${background}, ${lighting}`;
-  const qualityBoost = 'official trading card game illustration, Ken Sugimori art style influence, professional card artwork quality, detailed creature design, unique character design, specific creature features';
-  const negativePrompt = 'no text, no words, no watermarks, blurry, soft lines, weak outlines, washed out colors, no humans, no borders, ugly, deformed, disfigured, low quality, pixelated, sketchy, unfinished, photorealistic, 3D render, generic pokemon, pikachu, charizard, mewtwo, mew, jigglypuff, squirtle, bulbasaur, charmander, generic creature, generic monster';
+  const qualityBoost = 'official trading card game illustration, Ken Sugimori art style influence, professional card artwork quality, detailed creature design, unique character design, specific creature features, smooth vector art, clean digital illustration, high quality digital painting, original creature design';
+  const negativePrompt = 'no text, no words, no watermarks, blurry, soft lines, weak outlines, washed out colors, no humans, no borders, ugly, deformed, disfigured, low quality, pixelated, sketchy, unfinished, photorealistic, 3D render, generic pokemon, pikachu, charizard, mewtwo, mew, jigglypuff, squirtle, bulbasaur, charmander, generic creature, generic monster, pixel art, 8-bit, 16-bit, retro pixel style, blocky pixels, pixelated art style, pokemon style, pokemon art, pokemon design, pokemon creature, pokemon monster, pokemon character, low resolution, jagged edges, digital noise, copycat design, derivative art';
 
   try {
     const result = [
@@ -190,6 +190,6 @@ export const generateImagePrompt = (
   } catch (error) {
     console.error('[generateImagePrompt] Error generating prompt:', error);
     // Return a fallback prompt if something goes wrong
-    return `${subject} in trading card game style, official card artwork, clean illustration, detailed creature design, unique character, no text, no watermarks, no generic pokemon, no generic creature`;
+    return `${subject} in trading card game style, official card artwork, clean illustration, detailed creature design, unique character, smooth vector art, no text, no watermarks, no generic pokemon, no generic creature, no pixel art, no pokemon style`;
   }
 };
