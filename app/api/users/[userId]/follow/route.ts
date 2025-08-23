@@ -7,7 +7,7 @@ import { auth } from '../../../../../auth';
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
     const session = await auth();
@@ -20,7 +20,8 @@ export async function POST(
       );
     }
 
-    const targetUserId = params.userId;
+    const { userId } = await params;
+    const targetUserId = userId;
 
     if (currentUserId === targetUserId) {
       return NextResponse.json(
@@ -84,7 +85,7 @@ export async function POST(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
     const session = await auth();
@@ -97,7 +98,8 @@ export async function DELETE(
       );
     }
 
-    const targetUserId = params.userId;
+    const { userId } = await params;
+    const targetUserId = userId;
 
     // Remove follow
     const result = await db

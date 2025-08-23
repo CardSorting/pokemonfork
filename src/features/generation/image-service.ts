@@ -35,10 +35,21 @@ export async function generateAndStoreImages(
   
   for (let i = 0; i < imageCount; i++) {
     try {
-      const input: any = {
+      const input: {
+        prompt: string;
+        num_inference_steps: number;
+        aspect_ratio: string;
+        guidance: number;
+        output_format: string;
+        output_quality: number;
+        enhance_prompt: boolean;
+        go_fast: boolean;
+        image_size: string;
+        negative_prompt?: string;
+      } = {
         prompt: prompt.trim(),
         num_inference_steps: 50,
-        aspect_ratio: "4:3", // Square for Pokemon cards
+        aspect_ratio: "9:16", // Square for Pokemon cards
         guidance: 5,
         output_format: "webp",
         output_quality: 90,
@@ -79,7 +90,7 @@ export async function generateAndStoreImages(
     for (let index = 0; index < imagesDataUrl.length; index += 1) {
       const dataUrl = imagesDataUrl[index];
       try {
-        const result = await (backblazeStorage as any).uploadImageVariantsFromDataUrl(dataUrl, {
+        const result = await backblazeStorage.uploadImageVariantsFromDataUrl(dataUrl, {
           keyPrefix: 'generated',
           webpQuality: 82,
           thumbWidth: 480,

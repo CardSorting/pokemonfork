@@ -7,7 +7,7 @@ import { auth } from '../../../../../auth';
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -20,7 +20,8 @@ export async function POST(
       );
     }
 
-    const cardId = parseInt(params.id);
+    const { id } = await params;
+    const cardId = parseInt(id);
     if (isNaN(cardId)) {
       return NextResponse.json(
         { error: 'Invalid card ID' },
@@ -92,7 +93,7 @@ export async function POST(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await auth();
@@ -105,7 +106,8 @@ export async function DELETE(
       );
     }
 
-    const cardId = parseInt(params.id);
+    const { id } = await params;
+    const cardId = parseInt(id);
     if (isNaN(cardId)) {
       return NextResponse.json(
         { error: 'Invalid card ID' },

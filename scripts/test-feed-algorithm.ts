@@ -59,7 +59,7 @@ async function testFeedAlgorithm() {
 
     // Test 3: Trending algorithm (last 7 days)
     console.log('\n3. Testing trending algorithm...');
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const trendingCards = await db
       .select({
         id: cards.id,
@@ -91,26 +91,28 @@ async function testFeedAlgorithm() {
     console.log('\n5. Testing ranking score calculation...');
     if (animatedCards.length > 0) {
       const testCard = animatedCards[0];
-      const hoursSinceAnimation = (Date.now() - new Date(testCard.animatedAt).getTime()) / (1000 * 60 * 60);
-      const timeDecay = Math.max(0.1, 1 - (hoursSinceAnimation / 168));
-      
-      console.log(`   - Test card: ${testCard.name}`);
-      console.log(`   - Hours since animation: ${hoursSinceAnimation.toFixed(1)}`);
-      console.log(`   - Time decay factor: ${timeDecay.toFixed(3)}`);
-      
-      // Simulate different engagement levels
-      const engagementLevels = [0, 5, 10, 25, 50];
-      engagementLevels.forEach(likes => {
-        const engagementScore = Math.log10(likes + 1) * 10;
-        const hasAnimation = 20; // Bonus for having animation
-        const hasPrompt = 10; // Bonus for having prompt
-        const rarityBonus = 10; // Assume rare card
-        const creatorBonus = likes > 10 ? 25 : likes > 5 ? 15 : 0;
+      if (testCard.animatedAt) {
+        const hoursSinceAnimation = (Date.now() - testCard.animatedAt.getTime()) / (1000 * 60 * 60);
+        const timeDecay = Math.max(0.1, 1 - (hoursSinceAnimation / 168));
         
-        const totalScore = (engagementScore + hasAnimation + hasPrompt + rarityBonus + creatorBonus) * timeDecay;
+        console.log(`   - Test card: ${testCard.name}`);
+        console.log(`   - Hours since animation: ${hoursSinceAnimation.toFixed(1)}`);
+        console.log(`   - Time decay factor: ${timeDecay.toFixed(3)}`);
         
-        console.log(`   - ${likes} likes: ${totalScore.toFixed(1)} points`);
-      });
+        // Simulate different engagement levels
+        const engagementLevels = [0, 5, 10, 25, 50];
+        engagementLevels.forEach(likes => {
+          const engagementScore = Math.log10(likes + 1) * 10;
+          const hasAnimation = 20; // Bonus for having animation
+          const hasPrompt = 10; // Bonus for having prompt
+          const rarityBonus = 10; // Assume rare card
+          const creatorBonus = likes > 10 ? 25 : likes > 5 ? 15 : 0;
+          
+          const totalScore = (engagementScore + hasAnimation + hasPrompt + rarityBonus + creatorBonus) * timeDecay;
+          
+          console.log(`   - ${likes} likes: ${totalScore.toFixed(1)} points`);
+        });
+      }
     }
 
     console.log('\n✅ Feed algorithm test completed successfully!');
