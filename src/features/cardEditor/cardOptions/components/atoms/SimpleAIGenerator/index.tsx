@@ -83,9 +83,9 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
 
       const cardData = errorData;
 
-      // Update user credits after successful generation (assuming 2 credits cost)
+      // Update user credits after successful generation (assuming 5 credits cost)
       if (userCredits !== null) {
-        setUserCredits(userCredits - 2);
+        setUserCredits(userCredits - 5);
       }
 
       // Populate ALL card fields at once
@@ -132,9 +132,9 @@ const SimpleAIGenerator: FC<SimpleAIGeneratorProps> = ({ onGenerated }) => {
       >
         {isGenerating
           ? 'Generating Complete Card...'
-          : userCredits !== null && userCredits < 2
-            ? 'Need 2 Credits'
-            : 'Generate Complete Card (2 credits)'}
+          : userCredits !== null && userCredits < 5
+            ? 'Need 5 Credits'
+            : 'Generate Complete Card (5 credits)'}
       </LoadingButton>
       
       {/* Credit status */}

@@ -888,7 +888,7 @@ const CardDetailPage: FC = () => {
                       >
                         {animating 
                           ? (animationJobId ? 'Processing...' : 'Queuing...') 
-                          : 'Animate (4 credits)'
+                          : 'Animate (10 credits)'
                         }
                       </Button>
                     )}

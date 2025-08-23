@@ -36,19 +36,19 @@ export async function POST(request: NextRequest) {
 
     console.log(`[AnimateAPI] Creating animation job for card ${cardId} by user ${session.user.id}`);
 
-    // Check if user has enough credits (4 credits required for animation)
-    const hasEnoughCredits = await CreditService.hasEnoughCredits(session.user.id, 4);
+    // Check if user has enough credits (10 credits required for animation)
+    const hasEnoughCredits = await CreditService.hasEnoughCredits(session.user.id, 10);
     if (!hasEnoughCredits) {
       return NextResponse.json(
-        { error: 'Insufficient credits. 4 credits are required for animation generation.' },
+        { error: 'Insufficient credits. 10 credits are required for animation generation.' },
         { status: 402 }
       );
     }
 
-    // Deduct 4 credits for animation generation
+    // Deduct 10 credits for animation generation
     const creditResult = await CreditService.deductCredits({
       userId: session.user.id,
-      amount: 4,
+      amount: 10,
       reason: 'card_animation',
       metadata: { cardId: parseInt(cardId) }
     });
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log(`[AnimateAPI] Deducted 4 credits from user ${session.user.id}, new balance: ${creditResult.newBalance}`);
+    console.log(`[AnimateAPI] Deducted 10 credits from user ${session.user.id}, new balance: ${creditResult.newBalance}`);
 
     // Create animation job record in database
     const [animationJobRecord] = await db.insert(animationJobs).values({
@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
           creditResult.transactionId, 
           'animation_job_queue_failed'
         );
-        console.log(`[AnimateAPI] Refunded 4 credits to user ${session.user.id} due to queue failure`);
+        console.log(`[AnimateAPI] Refunded 10 credits to user ${session.user.id} due to queue failure`);
       }
 
       return NextResponse.json(
