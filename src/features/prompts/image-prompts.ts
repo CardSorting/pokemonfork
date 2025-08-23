@@ -120,7 +120,7 @@ export const generateImagePrompt = (
   const act = pick(actions, `act:${seedBase}`, actions[0]);
 
   // Style picks influenced by rarity
-  const rareSet = rarityFlavors[rarity];
+  const rareSet = rarityFlavors[rarity] || rarityFlavors.common; // Fallback to common if invalid rarity
   const atmosphere = pick(rareSet.atmospheres, `atm:${seedBase}`, rareSet.atmospheres[0]);
   const background = pick(rareSet.backgrounds, `bg:${seedBase}`, rareSet.backgrounds[0]);
   const lighting = pick(rareSet.lightings, `lit:${seedBase}`, rareSet.lightings[0]);
