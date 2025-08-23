@@ -21,86 +21,85 @@ function seededPick<T>(items: T[], seedKey: string, fallback?: T): T {
   return items[idx];
 }
 
-// --- Core Style (always injected) ---
-const coreStyle = `clean sharp linework, bold saturated colors, expressive personality, dynamic posing, polished painterly digital rendering`;
+// --- Core Style Elements ---
+const coreStyles = [
+  'strong bold black outlines, thick clean linework, vibrant saturated colors, cel-shaded anime style, Pokemon TCG official art style',
+  'heavy black ink lines, solid color fills, dynamic manga-style illustration, professional trading card game artwork',
+  'crisp vector-style lines, bold defined edges, bright flat colors, official Pokemon card illustration aesthetic',
+  'thick confident strokes, clean sharp borders, vivid color palette, polished digital anime art style'
+];
 
-// --- Style Flavors by Rarity ---
-const rarityFlavors = {
-  common: {
-    atmospheres: [
-      'bright and energetic, playful charm with sparkle accents',
-      'simple and lively, warm and inviting'
-    ],
-    backgrounds: [
-      'subtle gradients with natural elements',
-      'painterly landscapes with flowing brushstrokes'
-    ],
-    lightings: [
-      'soft natural light',
-      'gentle ambient glow'
-    ],
-    effects: [
-      'subtle glimmer in the eyes',
-      'soft shimmering outline around the creature'
-    ]
-  },
-  uncommon: {
-    atmospheres: [
-      'mystical and dreamlike, glowing effects, magical aura',
-      'enigmatic and surreal, otherworldly presence'
-    ],
-    backgrounds: [
-      'cosmic skies with auroras and starlight',
-      'swirling elemental vortex'
-    ],
-    lightings: [
-      'ethereal shimmer lighting',
-      'radiant glow illuminating the subject'
-    ],
-    effects: [
-      'mystical aura surrounding the body',
-      'glowing elemental energy radiating from markings'
-    ]
-  },
-  rare: {
-    atmospheres: [
-      'tense and dramatic, cinematic shadows and highlights',
-      'legendary and majestic, grand sweeping scale'
-    ],
-    backgrounds: [
-      'shattered cosmic horizon',
-      'epic landscapes painted with grandeur'
-    ],
-    lightings: [
-      'dramatic high-contrast shadows',
-      'prismatic refracted highlights'
-    ],
-    effects: [
-      'divine radiant aura bursting outward',
-      'legendary energy storm swirling around the creature'
-    ]
-  }
-};
+const atmospheres = [
+  'bright and energetic, playful Pokemon charm with sparkle effects',
+  'mystical and magical, glowing aura, otherworldly Pokemon presence',
+  'dynamic and action-packed, battle-ready intensity, powerful energy',
+  'cheerful and friendly, approachable Pokemon personality, warm vibes',
+  'epic and legendary, majestic creature presence, grand scale',
+  'focused and determined, competitive spirit, ready for adventure'
+];
 
-// --- Scene Elements (neutral pools) ---
+const backgrounds = [
+  'clean gradient background with Pokemon TCG style elements',
+  'dynamic energy swirls and elemental effects, card-appropriate design',
+  'stylized natural landscape, simplified for card illustration',
+  'abstract geometric patterns with bold colors, trading card aesthetic',
+  'minimalist background with focus on character, official Pokemon style',
+  'vibrant elemental environment, clean and uncluttered composition',
+  'simple atmospheric effects, perfect for Pokemon card layout',
+  'bold color blocks and shapes, professional TCG background design'
+];
+
+const lightings = [
+  'bright even lighting, perfect for card illustration visibility',
+  'dramatic Pokemon battle lighting with strong contrast',
+  'soft ambient glow highlighting the creature features',
+  'dynamic action lighting with bold shadows and highlights',
+  'clean studio lighting, professional TCG artwork standard',
+  'magical energy illumination, vibrant and eye-catching',
+  'heroic character lighting, emphasizing Pokemon personality',
+  'balanced lighting for optimal card readability and impact'
+];
+
+const effects = [
+  'subtle Pokemon energy sparkles, clean and not overwhelming',
+  'bold elemental power effects, clearly defined and vibrant',
+  'dynamic action lines and speed effects, manga-style',
+  'glowing type-energy aura, appropriate for Pokemon abilities',
+  'crisp magical particles, well-defined and colorful',
+  'powerful battle effects, dramatic but card-appropriate',
+  'clean energy emanations, professional TCG illustration style',
+  'focused special attack effects, bold and impactful'
+];
+
+// --- Scene Elements ---
 const environments = [
-  'in a tranquil forest clearing',
-  'at the edge of a roaring waterfall',
-  'on jagged volcanic cliffs',
-  'soaring above desert ruins',
-  'beneath glowing auroras in the night sky',
-  'inside a crystalline cavern',
-  'emerging from temple gates',
-  'rising above stormy seas',
-  'in a meadow under falling stars'
+  'in a stylized forest clearing, simplified for card illustration',
+  'near a dynamic waterfall with bold water effects',
+  'on dramatic rocky cliffs, clean geometric shapes',
+  'above ancient ruins with clear architectural lines',
+  'under a starry sky with defined celestial elements',
+  'within a crystal cavern, sharp faceted surfaces',
+  'at mystical temple gates with bold structural design',
+  'above churning seas with stylized wave patterns',
+  'in a magical meadow with simplified floral elements',
+  'atop a mountain peak with clean horizon lines',
+  'within an enchanted grove, organized natural elements',
+  'floating above a mirror lake with perfect reflections',
+  'surrounded by glowing flowers, clear botanical shapes',
+  'on a floating island with defined edge boundaries'
 ];
 
 const actions = [
-  'standing ready in a battle stance',
-  'charging forward with energy',
-  'unleashing a powerful attack',
-  'radiating calm but unstoppable focus',
-  'poised in a majestic pose'
+  'standing in a confident battle-ready pose, clear silhouette',
+  'mid-action with dynamic movement lines, bold gesture',
+  'unleashing a signature attack, dramatic but controlled',
+  'displaying calm determination, heroic stance',
+  'posed majestically with perfect Pokemon proportions',
+  'soaring with graceful form, streamlined composition',
+  'emerging with powerful presence, strong focal point',
+  'channeling elemental energy, clean effect visualization',
+  'in a protective defensive stance, clear body language',
+  'gathering power with visible energy concentration'
 ];
 
 // --- Generator ---
@@ -115,21 +114,25 @@ export const generateImagePrompt = (
   const pick = <T>(arr: T[], key: string, fallback: T) =>
     useSeeded ? seededPick(arr, key, fallback) : chooseRandom(arr);
 
-  // Scene picks
+  // Pick random elements for variety
+  const coreStyle = pick(coreStyles, `style:${seedBase}`, coreStyles[0]);
+  const atmosphere = pick(atmospheres, `atm:${seedBase}`, atmospheres[0]);
+  const background = pick(backgrounds, `bg:${seedBase}`, backgrounds[0]);
+  const lighting = pick(lightings, `lit:${seedBase}`, lightings[0]);
+  const effect = pick(effects, `fx:${seedBase}`, effects[0]);
   const env = pick(environments, `env:${seedBase}`, environments[0]);
   const act = pick(actions, `act:${seedBase}`, actions[0]);
 
-  // Style picks influenced by rarity
-  const rareSet = rarityFlavors[rarity] || rarityFlavors.common; // Fallback to common if invalid rarity
-  const atmosphere = pick(rareSet.atmospheres, `atm:${seedBase}`, rareSet.atmospheres[0]);
-  const background = pick(rareSet.backgrounds, `bg:${seedBase}`, rareSet.backgrounds[0]);
-  const lighting = pick(rareSet.lightings, `lit:${seedBase}`, rareSet.lightings[0]);
-  const effect = pick(rareSet.effects, `fx:${seedBase}`, rareSet.effects[0]);
+  // Build the prompt with Pokemon TCG focus
+  const mainDescription = `${subject} ${act} ${env}, ${effect}`;
+  const styleDescription = `${coreStyle}, ${atmosphere}, ${background}, ${lighting}`;
+  const qualityBoost = 'official Pokemon trading card game illustration, Ken Sugimori art style influence, professional card artwork quality';
+  const negativePrompt = 'no text, no words, no watermarks, blurry, soft lines, weak outlines, washed out colors, no humans, no borders, ugly, deformed, disfigured, low quality, pixelated, sketchy, unfinished, photorealistic, 3D render';
 
   return [
-    `${subject} ${act} ${env}, ${effect}.`,
-    `${coreStyle}.`,
-    `${atmosphere}, ${background}, ${lighting}.`,
-    `Negative prompt: no text, no words, no watermarks, not blurry, no humans, no borders, ugly, deformed, disfigured.`
-  ].join(' ');
+    mainDescription,
+    styleDescription,
+    qualityBoost,
+    `Negative prompt: ${negativePrompt}`
+  ].join('. ');
 };
