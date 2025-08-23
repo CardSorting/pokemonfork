@@ -6,7 +6,10 @@ import useIsMobile from '@hooks/useIsMobile';
 import LoadingButton from '../../atoms/LoadingButton';
 import { DownloadButtonProps } from './types';
 
-const DownloadButton: FC<DownloadButtonProps> = ({ _cardId }) => {
+const DownloadButton: FC<DownloadButtonProps> = ({
+  cardId: _cardId,
+  ...buttonProps
+}) => {
   const { isMobile } = useIsMobile();
   const { trackCardCreatorEvent } = useAnalytics();
   const cardOptions = useCardOptions();
@@ -52,7 +55,7 @@ const DownloadButton: FC<DownloadButtonProps> = ({ _cardId }) => {
 
   return (
     <LoadingButton
-      {...props}
+      {...buttonProps}
       sx={
         isMobile
           ? { paddingLeft: [null, 15], paddingRight: [null, 8], minWidth: 150 }

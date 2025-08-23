@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Badge, Fade, IconButton, Slide, alpha, styled } from '@mui/material';
 import {
   Notifications as NotificationsIcon,
@@ -75,55 +75,58 @@ const StyledNotificationNoneIcon = styled(NotificationsNoneIcon)(
 );
 
 export const MobileNotificationBell: React.FC = () => {
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isVisible, setIsVisible] = useState<boolean>(false);
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
   // const _theme = useTheme(); // Unused for now
 
   // Fetch unread count
-  const fetchUnreadCount = async (retryCount = 0) => {
-    if (!user) return;
+  const fetchUnreadCount = useCallback(
+    async (retryCount = 0) => {
+      if (!user) return;
 
-    try {
-      setIsLoading(true);
+      try {
+        setIsLoading(true);
 
-      const response = await fetch('/api/notifications/count', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
+        const response = await fetch('/api/notifications/count', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+        });
 
-      if (response.ok) {
-        const data = await response.json();
-        // Ensure we always get a valid number
-        const count = data?.data?.unreadCount;
-        const safeCount =
-          typeof count === 'number' && !isNaN(count)
-            ? Math.max(0, Math.floor(count))
-            : 0;
-        setUnreadCount(safeCount);
-      } else {
-        console.error(
-          'Failed to fetch notification count: HTTP',
-          response.status,
-        );
+        if (response.ok) {
+          const data = await response.json();
+          // Ensure we always get a valid number
+          const count = data?.data?.unreadCount;
+          const safeCount =
+            typeof count === 'number' && !isNaN(count)
+              ? Math.max(0, Math.floor(count))
+              : 0;
+          setUnreadCount(safeCount);
+        } else {
+          console.error(
+            'Failed to fetch notification count: HTTP',
+            response.status,
+          );
+        }
+      } catch (error) {
+        console.error('Failed to fetch notification count:', error);
+
+        // Retry once after a delay if it's the first attempt
+        if (retryCount === 0) {
+          setTimeout(() => fetchUnreadCount(1), 2000);
+        }
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      console.error('Failed to fetch notification count:', error);
-
-      // Retry once after a delay if it's the first attempt
-      if (retryCount === 0) {
-        setTimeout(() => fetchUnreadCount(1), 2000);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+    [user],
+  );
 
   // Fetch count on mount and when user changes
   useEffect(() => {
@@ -133,7 +136,7 @@ export const MobileNotificationBell: React.FC = () => {
     } else {
       setIsVisible(false);
     }
-  }, [user?.id, fetchUnreadCount]);
+  }, [user, fetchUnreadCount]);
 
   // Refresh count periodically (every 30 seconds)
   useEffect(() => {
@@ -141,7 +144,7 @@ export const MobileNotificationBell: React.FC = () => {
 
     const interval = setInterval(fetchUnreadCount, 30000);
     return () => clearInterval(interval);
-  }, [user?.id, fetchUnreadCount]);
+  }, [user, fetchUnreadCount]);
 
   const handleClick = () => {
     router.push(Routes.Notifications);

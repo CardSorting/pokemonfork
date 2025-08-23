@@ -20,7 +20,10 @@ interface PostHeaderProps {
   isFollowing: boolean;
   isFollowLoading: boolean;
   onFollow: () => void;
+  animatedAt?: string;
   createdAt: string;
+  hasAnimation?: boolean;
+  engagementVelocity?: number;
   creatorAuthority?: number;
 }
 

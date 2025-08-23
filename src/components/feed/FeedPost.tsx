@@ -12,6 +12,7 @@ import {
 import PostHeader from './PostHeader';
 import PostContent from './PostContent';
 import PostActions from './PostActions';
+import { CardAbility, CardMove } from '@components/CardDisplayWrapper/types';
 
 interface AnimatedCard {
   id: number;
@@ -26,14 +27,20 @@ interface AnimatedCard {
   totalInSet: number;
   illustrator: string;
   dexEntry: string;
-  dexStats: any;
-  moves: any;
-  ability: any;
-  weakness: any;
-  resistance: any;
-  retreatCost: any;
-  imageData: any;
-  cardEditorState: any;
+  dexStats?: string;
+  moves?: CardMove[] | { move1?: CardMove; move2?: CardMove };
+  ability?: CardAbility;
+  weakness?: any; // Keep as any for now
+  resistance?: any; // Keep as any for now
+  retreatCost?: number;
+  imageData?: {
+    dataUrl?: string;
+    width?: number;
+    height?: number;
+    generated?: string[];
+    thumbs?: string[];
+  };
+  cardEditorState?: any; // Keep as any for now since it's complex
   animationUrl?: string;
   animationKey?: string;
   animationPrompt?: string;

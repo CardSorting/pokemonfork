@@ -31,7 +31,9 @@ interface PostContentProps {
   onCardClick?: () => void;
   onLike?: () => void;
   onShare?: () => void;
+  onBookmark?: () => void;
   isLiked?: boolean;
+  isBookmarked?: boolean;
 }
 
 const PostContent: FC<PostContentProps> = ({

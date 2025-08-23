@@ -1,4 +1,4 @@
-// Database-related types and interfaces
+import { CardInterface } from '@features/cardEditor/types';
 
 export interface CardMove {
   name: string;
@@ -29,15 +29,25 @@ export interface DexStats {
   category?: string;
 }
 
+export interface CropData {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  rotation?: number;
+  scaleX?: number;
+  scaleY?: number;
+}
+
 export interface CardImageData {
   backgroundImg?: string;
   imgLayer1?: string;
   imgLayer2?: string;
   prevolveImg?: string;
   cropData?: {
-    backgroundImg?: any;
-    imgLayer1?: any;
-    imgLayer2?: any;
+    backgroundImg?: CropData;
+    imgLayer1?: CropData;
+    imgLayer2?: CropData;
   };
 }
 
@@ -61,7 +71,7 @@ export interface CreateCardRequest {
   resistance?: CardResistance;
   retreatCost?: number;
   imageData?: CardImageData; // Keep for backward compatibility
-  cardEditorState?: any; // New field for storing complete card editor state
+  cardEditorState?: CardInterface; // New field for storing complete card editor state
   backgroundImageUrl?: string; // Backblaze URL for background image
   layerImageUrl?: string; // Backblaze URL for layer image
   isPublic?: boolean;
@@ -70,7 +80,7 @@ export interface CreateCardRequest {
 
 export interface UpdateCardRequest extends Partial<CreateCardRequest> {
   id: number;
-  cardEditorState?: any; // Full card editor state for complete reconstruction
+  cardEditorState?: CardInterface; // Full card editor state for complete reconstruction
 }
 
 export interface CardFilters {

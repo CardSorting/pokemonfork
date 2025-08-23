@@ -29,6 +29,7 @@ import { CardOptionsProvider } from '@cardEditor/cardOptions';
 import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
 import { useSession } from 'next-auth/react';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
+import { CardAbility, CardMove } from '@components/CardDisplayWrapper/types';
 
 interface UserCard {
   id: number;
@@ -46,15 +47,15 @@ interface UserCard {
     generated?: string[];
     thumbs?: string[];
   };
-  cardEditorState?: any;
+  cardEditorState?: any; // Keep as any for now since it's complex
   createdAt: string;
   // Additional optional properties that may exist in database
   illustrator?: string;
   description?: string;
   dexStats?: string;
   dexEntry?: string;
-  ability?: any;
-  moves?: any;
+  ability?: CardAbility;
+  moves?: CardMove[] | { move1?: CardMove; move2?: CardMove };
 }
 
 interface GalleryCardProps {
@@ -203,27 +204,33 @@ const GalleryCard: FC<GalleryCardProps> = ({
           description: card.ability?.description || '',
         },
         move1: {
-          name: (card.moves as any)?.move1?.name || '',
-          description: (card.moves as any)?.move1?.description || '',
+          name: (card.moves as { move1?: CardMove })?.move1?.name || '',
+          description:
+            (card.moves as { move1?: CardMove })?.move1?.description || '',
           damageAmount:
-            (card.moves as any)?.move1?.damageAmount ||
-            (card.moves as any)?.move1?.damage ||
+            (card.moves as { move1?: CardMove })?.move1?.damageAmount ||
+            (card.moves as { move1?: CardMove })?.move1?.damage ||
             '',
           damageModifier:
-            (card.moves as any)?.move1?.damageModifier || undefined,
-          energyCost: (card.moves as any)?.move1?.energyCost || [],
+            (card.moves as { move1?: CardMove })?.move1?.damageModifier ||
+            undefined,
+          energyCost:
+            (card.moves as { move1?: CardMove })?.move1?.energyCost || [],
         },
-        hasMove2: !!(card.moves as any)?.move2,
+        hasMove2: !!(card.moves as { move2?: CardMove })?.move2,
         move2: {
-          name: (card.moves as any)?.move2?.name || '',
-          description: (card.moves as any)?.move2?.description || '',
+          name: (card.moves as { move2?: CardMove })?.move2?.name || '',
+          description:
+            (card.moves as { move2?: CardMove })?.move2?.description || '',
           damageAmount:
-            (card.moves as any)?.move2?.damageAmount ||
-            (card.moves as any)?.move2?.damage ||
+            (card.moves as { move2?: CardMove })?.move2?.damageAmount ||
+            (card.moves as { move2?: CardMove })?.move2?.damage ||
             '',
           damageModifier:
-            (card.moves as any)?.move2?.damageModifier || undefined,
-          energyCost: (card.moves as any)?.move2?.energyCost || [],
+            (card.moves as { move2?: CardMove })?.move2?.damageModifier ||
+            undefined,
+          energyCost:
+            (card.moves as { move2?: CardMove })?.move2?.energyCost || [],
         },
         // Map actual card data to IDs - ensure compatibility
         baseSetId: 1,

@@ -6,7 +6,10 @@ import useIsMobile from '@hooks/useIsMobile';
 import LoadingButton from '../../atoms/LoadingButton';
 import { ShareButtonProps } from './types';
 
-const ShareButton: FC<ShareButtonProps> = ({ _cardId }) => {
+const ShareButton: FC<ShareButtonProps> = ({
+  cardId: _cardId,
+  ...buttonProps
+}) => {
   const { isMobile } = useIsMobile();
   const { trackCardCreatorEvent } = useAnalytics();
   const cardOptions = useCardOptions();
@@ -66,7 +69,7 @@ const ShareButton: FC<ShareButtonProps> = ({ _cardId }) => {
 
   return (
     <LoadingButton
-      {...props}
+      {...buttonProps}
       fullWidth
       variant="contained"
       onClick={handleShare}

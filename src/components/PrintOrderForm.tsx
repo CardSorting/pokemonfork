@@ -37,6 +37,7 @@ interface PrintOrderFormProps {
   onClose: () => void;
   cardId: number;
   cardName: string;
+  onSuccess?: (orderId: string) => void;
 }
 
 interface CustomerInfo {
@@ -74,6 +75,7 @@ export default function PrintOrderForm({
   onClose,
   cardId,
   cardName,
+  onSuccess,
 }: PrintOrderFormProps) {
   const [customerInfo, setCustomerInfo] = useState<CustomerInfo>({
     name: '',
@@ -181,6 +183,11 @@ export default function PrintOrderForm({
         throw new Error(createData.error || 'Failed to create order');
       }
 
+      // Call onSuccess callback if provided
+      if (onSuccess && createData.orderId) {
+        onSuccess(createData.orderId);
+      }
+
       // Redirect to PayPal for payment
       const approvalUrl = `https://www.paypal.com/checkoutnow?token=${createData.id}`;
       window.location.href = approvalUrl;
@@ -188,7 +195,7 @@ export default function PrintOrderForm({
       setError(err instanceof Error ? err.message : 'Failed to process order');
       setLoading(false);
     }
-  }, [cardId, customerInfo, shippingAddress, validateForm]);
+  }, [cardId, customerInfo, shippingAddress, validateForm, onSuccess]);
 
   const handleClose = useCallback(() => {
     if (!loading) {

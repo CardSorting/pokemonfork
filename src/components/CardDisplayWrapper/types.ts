@@ -1,3 +1,19 @@
+import { CardInterface } from '@features/cardEditor/types';
+
+export interface CardAbility {
+  name: string;
+  description: string;
+}
+
+export interface CardMove {
+  name: string;
+  description: string;
+  damageAmount?: number | string;
+  damage?: number | string; // Legacy property
+  damageModifier?: string;
+  energyCost?: Array<{ amount: number; typeId: number }>;
+}
+
 export interface CardData {
   id: number;
   name: string;
@@ -7,7 +23,7 @@ export interface CardData {
   rarity?: string;
   hitpoints?: number;
   isPublic?: boolean;
-  cardEditorState?: any;
+  cardEditorState?: CardInterface;
   imageData?: {
     dataUrl?: string;
     width?: number;
@@ -19,8 +35,8 @@ export interface CardData {
   description?: string;
   dexStats?: string;
   dexEntry?: string;
-  ability?: any;
-  moves?: any;
+  ability?: CardAbility;
+  moves?: CardMove[] | { move1?: CardMove; move2?: CardMove };
   createdAt?: string;
   // Animation fields
   animationUrl?: string;

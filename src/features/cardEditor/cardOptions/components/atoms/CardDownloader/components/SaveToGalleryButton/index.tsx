@@ -16,7 +16,10 @@ import findById from '@utils/findById';
 import LoadingButton from '../../atoms/LoadingButton';
 import { SaveToGalleryButtonProps } from './types';
 
-const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ _cardId }) => {
+const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({
+  cardId: _cardId,
+  ...buttonProps
+}) => {
   const { isMobile } = useIsMobile();
   const { trackCardCreatorEvent } = useAnalytics();
   const { data: session } = useSession();
@@ -285,7 +288,7 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({ _cardId }) => {
   return (
     <>
       <LoadingButton
-        {...props}
+        {...buttonProps}
         sx={
           isMobile
             ? {

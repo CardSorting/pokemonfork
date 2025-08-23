@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Card, CardContent, Skeleton, Stack } from '@mui/material';
 import { LazyCardRendererProps } from './types';
 
@@ -8,8 +8,8 @@ import { LazyCardRendererProps } from './types';
  * Reusable lazy loading card component with intersection observer
  * Can be used across multiple pages for consistent performance optimization
  */
-export const LazyCardRenderer: FC<LazyCardRendererProps> = ({
-  _card,
+export const LazyCardRenderer: React.FC<LazyCardRendererProps> = ({
+  card: _card,
   isLoaded,
   onLoad,
   children,

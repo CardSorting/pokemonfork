@@ -2,17 +2,10 @@
 
 import { FC, useMemo } from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
-
-interface Move {
-  name: string;
-  damage?: string;
-  damageAmount?: string | number;
-  description?: string;
-  energyCost?: Array<{ amount: number; typeId: number }>;
-}
+import { CardMove } from '@components/CardDisplayWrapper/types';
 
 interface CardMovesProps {
-  moves?: any;
+  moves?: CardMove[] | { move1?: CardMove; move2?: CardMove };
 }
 
 const CardMoves: FC<CardMovesProps> = ({ moves }) => {
@@ -29,28 +22,16 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
 
     // If moves is an object with move1/move2 structure
     if (typeof moves === 'object') {
-      const moveArray: Move[] = [];
+      const moveArray: CardMove[] = [];
 
       // Check for move1
       if (moves.move1 && moves.move1.name) {
-        moveArray.push({
-          name: moves.move1.name,
-          damage: moves.move1.damage,
-          damageAmount: moves.move1.damageAmount,
-          description: moves.move1.description,
-          energyCost: moves.move1.energyCost,
-        });
+        moveArray.push(moves.move1);
       }
 
       // Check for move2
       if (moves.move2 && moves.move2.name) {
-        moveArray.push({
-          name: moves.move2.name,
-          damage: moves.move2.damage,
-          damageAmount: moves.move2.damageAmount,
-          description: moves.move2.description,
-          energyCost: moves.move2.energyCost,
-        });
+        moveArray.push(moves.move2);
       }
 
       return moveArray;
