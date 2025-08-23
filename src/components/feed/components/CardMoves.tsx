@@ -1,18 +1,12 @@
 'use client';
 
-import { FC, useState, useMemo } from 'react';
+import { FC, useMemo } from 'react';
 import { 
   Box, 
   Typography,
-  Collapse,
-  IconButton,
   useTheme,
   useMediaQuery
 } from '@mui/material';
-import {
-  ExpandMore as ExpandMoreIcon,
-  ExpandLess as ExpandLessIcon
-} from '@mui/icons-material';
 
 interface Move {
   name: string;
@@ -29,7 +23,6 @@ interface CardMovesProps {
 const CardMoves: FC<CardMovesProps> = ({ moves }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const [isExpanded, setIsExpanded] = useState(false);
 
   // Normalize moves data to handle different structures
   const normalizedMoves = useMemo(() => {
@@ -74,140 +67,95 @@ const CardMoves: FC<CardMovesProps> = ({ moves }) => {
 
   if (normalizedMoves.length === 0) return null;
 
-  const handleToggle = () => {
-    setIsExpanded(!isExpanded);
-  };
-
   return (
     <Box sx={{ mb: { xs: 2, sm: 2.5 } }}>
-      <Box
+      {/* Moves Header */}
+      <Typography
+        variant="subtitle2"
         sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          cursor: 'pointer',
-          p: { xs: 1.5, sm: 2 },
-          borderRadius: 1,
-          bgcolor: theme.palette.grey[50],
-          border: `1px solid ${theme.palette.grey[200]}`,
-          transition: 'all 0.2s ease',
-          '&:hover': {
-            bgcolor: theme.palette.grey[100],
-            borderColor: theme.palette.grey[300]
-          }
-        }}
-        onClick={handleToggle}
-        role="button"
-        tabIndex={0}
-        aria-expanded={isExpanded}
-        aria-label={`${isExpanded ? 'Hide' : 'Show'} card moves`}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleToggle();
-          }
+          fontWeight: 600,
+          fontSize: { xs: '0.85rem', sm: '0.9rem' },
+          color: theme.palette.text.primary,
+          mb: { xs: 1.5, sm: 2 }
         }}
       >
-        <Typography
-          variant="subtitle2"
-          sx={{
-            fontWeight: 600,
-            fontSize: { xs: '0.85rem', sm: '0.9rem' },
-            color: theme.palette.text.primary
-          }}
-        >
-          Moves ({normalizedMoves.length})
-        </Typography>
-        <IconButton
-          size="small"
-          sx={{
-            transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-            transition: 'transform 0.2s ease',
-            color: theme.palette.text.secondary
-          }}
-          aria-label={isExpanded ? 'Hide moves' : 'Show moves'}
-        >
-          <ExpandMoreIcon />
-        </IconButton>
-      </Box>
+        Moves ({normalizedMoves.length})
+      </Typography>
 
-      <Collapse in={isExpanded} timeout="auto">
-        <Box
-          sx={{
-            mt: 1,
-            p: { xs: 1.5, sm: 2 },
-            bgcolor: theme.palette.grey[50],
-            borderRadius: 1,
-            border: `1px solid ${theme.palette.grey[200]}`
-          }}
-        >
-          {normalizedMoves.map((move, index) => (
+      {/* Moves List */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fit, minmax(200px, 1fr))' },
+          gap: { xs: 1.5, sm: 2 }
+        }}
+      >
+        {normalizedMoves.map((move, index) => (
+          <Box
+            key={index}
+            sx={{
+              p: { xs: 1.5, sm: 2 },
+              bgcolor: theme.palette.grey[50],
+              borderRadius: 1,
+              border: `1px solid ${theme.palette.grey[200]}`,
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                borderColor: theme.palette.primary.main,
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                bgcolor: theme.palette.grey[100]
+              }
+            }}
+          >
             <Box
-              key={index}
               sx={{
-                mb: index < normalizedMoves.length - 1 ? 2 : 0,
-                p: { xs: 1.5, sm: 2 },
-                bgcolor: 'white',
-                borderRadius: 1,
-                border: `1px solid ${theme.palette.grey[200]}`,
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  borderColor: theme.palette.primary.main,
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-                }
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                mb: 1
               }}
             >
-              <Box
+              <Typography
+                variant="body2"
                 sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  mb: 1
+                  fontWeight: 600,
+                  fontSize: { xs: '0.8rem', sm: '0.85rem' },
+                  color: theme.palette.text.primary
                 }}
               >
+                {move.name}
+              </Typography>
+              {(move.damage || move.damageAmount) && (
                 <Typography
-                  variant="body2"
+                  variant="caption"
                   sx={{
-                    fontWeight: 600,
-                    fontSize: { xs: '0.8rem', sm: '0.85rem' },
-                    color: theme.palette.text.primary
+                    bgcolor: theme.palette.error.main,
+                    color: 'white',
+                    px: 1,
+                    py: 0.5,
+                    borderRadius: 1,
+                    fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                    fontWeight: 600
                   }}
                 >
-                  {move.name}
-                </Typography>
-                {(move.damage || move.damageAmount) && (
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      bgcolor: theme.palette.error.main,
-                      color: 'white',
-                      px: 1,
-                      py: 0.5,
-                      borderRadius: 1,
-                      fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                      fontWeight: 600
-                    }}
-                  >
-                    {move.damage || move.damageAmount}
-                  </Typography>
-                )}
-              </Box>
-              {move.description && (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    fontSize: { xs: '0.75rem', sm: '0.8rem' },
-                    color: theme.palette.text.secondary,
-                    lineHeight: 1.4
-                  }}
-                >
-                  {move.description}
+                  {move.damage || move.damageAmount}
                 </Typography>
               )}
             </Box>
-          ))}
-        </Box>
-      </Collapse>
+            {move.description && (
+              <Typography
+                variant="body2"
+                sx={{
+                  fontSize: { xs: '0.75rem', sm: '0.8rem' },
+                  color: theme.palette.text.secondary,
+                  lineHeight: 1.4
+                }}
+              >
+                {move.description}
+              </Typography>
+            )}
+          </Box>
+        ))}
+      </Box>
     </Box>
   );
 };

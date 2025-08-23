@@ -11,7 +11,6 @@ import CardDisplay from './components/CardDisplay';
 import CardDescription from './components/CardDescription';
 import CardStats from './components/CardStats';
 import CardMoves from './components/CardMoves';
-import AnimationPrompt from './components/AnimationPrompt';
 
 interface AnimatedCard extends CardData {
   animationUrl?: string;
@@ -104,9 +103,6 @@ const PostContent: FC<PostContentProps> = ({
 
         {/* Card Moves */}
         <CardMoves moves={card.moves} />
-
-        {/* Animation Prompt */}
-        <AnimationPrompt prompt={card.animationPrompt} />
       </Box>
     </Box>
   );
