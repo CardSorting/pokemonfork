@@ -1,9 +1,9 @@
 export const fetchCache = 'force-no-store';
 
-import BoosterClientPage from '../ClientPage';
+import BoosterPackPage from '../components/BoosterPackPage';
 
 export default function BoosterPackSlugPage() {
-  return <BoosterClientPage />;
+  return <BoosterPackPage />;
 }
 
 

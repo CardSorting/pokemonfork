@@ -82,7 +82,7 @@ const BoosterPackCard: FC<BoosterPackCardProps> = ({ pack, onClick, index = 0 })
             fullWidth
             sx={cardStyles.button(cardTypeColor)}
           >
-            Open Pack
+            Browse Packs
           </Button>
         </Box>
       </CardContent>
