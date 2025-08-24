@@ -2,9 +2,9 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { GoogleGenAI } from '@google/genai';
 
 const generateCompleteCardPrompt = (pokemonName: string) => `
-You are a Pokemon Trading Card Game expert. Create a COMPLETE Pokemon card for "${pokemonName}".
+You are a Trading Card Game expert. Create a COMPLETE creature card for "${pokemonName}".
 
-Use your knowledge of this Pokemon to generate authentic stats, attacks, and details that match its canonical abilities and characteristics.
+Use your knowledge of this creature to generate authentic stats, attacks, and details that match its canonical abilities and characteristics.
 
 Return this exact JSON structure (IMPORTANT: Return ONLY the JSON, no other text):
 
@@ -40,7 +40,7 @@ Return this exact JSON structure (IMPORTANT: Return ONLY the JSON, no other text
   "hasMove2": true,
   "move2": {
     "name": "Thunderbolt",
-    "description": "Discard an Energy card attached to this Pokémon.",
+    "description": "Discard an Energy card attached to this creature.",
     "damageAmount": 90,
     "damageModifier": null,
     "energyCost": [
@@ -55,20 +55,20 @@ Types: 1=Grass, 2=Fire, 3=Water, 4=Lightning, 5=Psychic, 6=Fighting, 7=Dark, 8=M
 Subtypes: 1=Basic, 2=Stage1, 3=Stage2, 4=V, 5=VMAX, 6=VSTAR
 
 GENERATION RULES:
-1. Use canonical Pokemon data (type, evolution stage, size, abilities)
-2. Create 1-2 thematic attacks based on the Pokemon's known moves
+1. Use canonical creature data (type, evolution stage, size, abilities)
+2. Create 1-2 thematic attacks based on the creature's known moves
 3. Set appropriate HP (Basic: 60-120, Stage1: 80-140, Stage2: 100-180)
-4. Choose logical weakness/resistance based on Pokemon type matchups
-5. Set retreat cost based on Pokemon size/weight (small=0-1, medium=1-2, large=2-4)
-6. Generate authentic Pokedex entry and stats
+4. Choose logical weakness/resistance based on creature type matchups
+5. Set retreat cost based on creature size/weight (small=0-1, medium=1-2, large=2-4)
+6. Generate authentic creature encyclopedia entry and stats that do NOT contain the word "pokemon"
 7. Make energy costs balanced (total 1-4 energy per attack)
-8. Include interesting attack effects that match the Pokemon's personality
+8. Include interesting attack effects that match the creature's personality
 9. Use "damageModifier": "×" for multiplication, "+" for addition, null for none
-10. Set hasMove2 to false if Pokemon should only have 1 attack
-11. Set hasAbility to true and include ability if Pokemon has a signature ability
+10. Set hasMove2 to false if creature should only have 1 attack
+11. Set hasAbility to true and include ability if creature has a signature ability
 12. Make card number sequential and set size appropriate (usually 150-200 cards per set)
 
-Create an authentic, balanced, and fun-to-play Pokemon card!
+Create an authentic, balanced, and fun-to-play creature card!
 `;
 
 export default async function handler(
@@ -82,7 +82,7 @@ export default async function handler(
   const { pokemonName } = req.body;
 
   if (!pokemonName?.trim()) {
-    return res.status(400).json({ error: 'Pokemon name is required' });
+    return res.status(400).json({ error: 'Creature name is required' });
   }
 
   if (!process.env.GOOGLE_AI_API_KEY) {
