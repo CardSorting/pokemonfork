@@ -45,6 +45,10 @@ export default function SignInPage() {
     getProviders().then(providers => {
       setProviders(providers);
       setLoading(false);
+    }).catch(err => {
+      console.error('Error getting providers:', err);
+      setError('Unable to load sign-in options. Please refresh the page.');
+      setLoading(false);
     });
 
     // Handle error parameter
@@ -69,8 +73,17 @@ export default function SignInPage() {
         case 'SessionRequired':
           setError('Please sign in to access this page.');
           break;
+        case 'Configuration':
+          setError('There is a problem with the server configuration. Please contact support.');
+          break;
+        case 'AccessDenied':
+          setError('Access denied. Please try signing in again.');
+          break;
+        case 'Verification':
+          setError('The verification token has expired or has already been used.');
+          break;
         default:
-          setError('An error occurred during sign in.');
+          setError('An error occurred during sign in. Please try again.');
       }
     }
   }, [router, callbackUrl, errorParam]);
@@ -80,7 +93,22 @@ export default function SignInPage() {
       setSignInLoading(providerId);
       setError(null);
       
-      await signIn(providerId, { callbackUrl });
+      const result = await signIn(providerId, { 
+        callbackUrl,
+        redirect: false 
+      });
+      
+      if (result?.error) {
+        console.error('Sign in error:', result.error);
+        if (result.error === 'OAuthSignin' || result.error === 'OAuthCallback') {
+          setError('Authentication service error. Please try again.');
+        } else {
+          setError('Sign in failed. Please try again.');
+        }
+      } else if (result?.url) {
+        // Redirect to the callback URL
+        window.location.href = result.url;
+      }
     } catch (error) {
       console.error('Sign in error:', error);
       setError('An error occurred during sign in. Please try again.');
