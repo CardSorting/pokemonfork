@@ -42,6 +42,7 @@ export async function GET(request: NextRequest) {
     const limit = searchParams.get('limit') || '20';
     const offset = searchParams.get('offset') || '0';
     const search = searchParams.get('search');
+    const excludeCustom = searchParams.get('excludeCustom');
     // Default to summary to reduce payload unless explicitly requested
     const view = (searchParams.get('view') || 'summary').toLowerCase();
 
@@ -69,6 +70,7 @@ export async function GET(request: NextRequest) {
       const filters: CardFilters = {
         limit: Math.max(1, Math.min(50, parseInt(limit, 10) || 20)),
         offset: Math.max(0, parseInt(offset, 10) || 0),
+        excludeCustom: excludeCustom === 'true',
       };
 
       // For owner requests, include private cards unless explicitly excluded

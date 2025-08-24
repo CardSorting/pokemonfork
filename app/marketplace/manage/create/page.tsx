@@ -149,7 +149,8 @@ export default function CreateListingPage() {
         userId: user.id,
         limit: String(itemsPerPage),
         offset: String((page - 1) * itemsPerPage),
-        view: 'full' // Get full card data for proper rendering
+        view: 'full', // Get full card data for proper rendering
+        excludeCustom: 'true' // Exclude custom cards from marketplace listing
       });
       
       // Include both public and private cards for owner

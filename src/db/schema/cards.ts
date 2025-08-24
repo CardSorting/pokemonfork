@@ -41,6 +41,7 @@ export const cards = pgTable(
     updatedAt: timestamp('updated_at').defaultNow(),
     isPublic: boolean('is_public').default(false),
     userId: varchar('user_id', { length: 255 }),
+    source: varchar('source', { length: 20 }).default('booster'),
   },
   table => ({
     // Speed up common filters and sorting; reduces scanned rows → fewer bytes sent

@@ -91,6 +91,7 @@ export interface CardFilters {
   rarity?: string;
   limit?: number;
   offset?: number;
+  excludeCustom?: boolean;
 }
 
 export interface PaginatedResponse<T> {

@@ -217,6 +217,7 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({
       layerImageUrl,
       isPublic: true, // Default to public
       userId: user.id,
+      source: 'custom', // Mark cards created from creator as custom
     };
 
     const response = await fetch('/api/cards', {

@@ -17,6 +17,7 @@ export const cardQueries = {
     userId?: string;
     limit?: number;
     offset?: number;
+    excludeCustom?: boolean;
   }): Promise<Card[]> => {
     const conditions: ReturnType<typeof eq>[] = [];
     if (filters?.isPublic !== undefined) {
@@ -24,6 +25,9 @@ export const cardQueries = {
     }
     if (filters?.userId) {
       conditions.push(eq(cards.userId, filters.userId));
+    }
+    if (filters?.excludeCustom) {
+      conditions.push(eq(cards.source, 'booster'));
     }
 
     const baseQuery = db
@@ -56,6 +60,7 @@ export const cardQueries = {
         updatedAt: cards.updatedAt,
         isPublic: cards.isPublic,
         userId: cards.userId,
+        source: cards.source,
       })
       .from(cards);
 
@@ -79,6 +84,7 @@ export const cardQueries = {
     userId?: string;
     limit?: number;
     offset?: number;
+    excludeCustom?: boolean;
   }): Promise<
     Array<{
       id: number;
@@ -114,6 +120,9 @@ export const cardQueries = {
     }
     if (filters?.userId) {
       conditions.push(eq(cards.userId, filters.userId));
+    }
+    if (filters?.excludeCustom) {
+      conditions.push(eq(cards.source, 'booster'));
     }
 
     const baseQuery = db
