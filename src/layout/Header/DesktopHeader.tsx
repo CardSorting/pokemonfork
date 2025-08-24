@@ -111,6 +111,17 @@ const AuthenticatedDesktopHeader: FC = () => {
         </Button>
         <Button
           component={NextLink}
+          href={Routes.Creator}
+          color="inherit"
+          sx={{
+            textTransform: 'none',
+            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+          }}
+        >
+          Create Card
+        </Button>
+        <Button
+          component={NextLink}
           href={'/marketplace'}
           color="inherit"
           sx={{
