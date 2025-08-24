@@ -43,10 +43,31 @@ export default function BoosterPacksPage() {
       <Grid container spacing={3}>
         {PACKS.map((pack) => (
           <Grid item key={pack.slug} xs={12} sm={6} md={4} lg={3}>
-            <Card sx={{ overflow: 'hidden', borderRadius: 2, boxShadow: 4 }}>
-              <CardActionArea onClick={() => router.push(`/booster/${pack.slug}`)}>
-                <Box sx={{ position: 'relative', height: 160, background: pack.gradient }}>
-                  <Box sx={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Card sx={{ 
+              overflow: 'hidden', 
+              borderRadius: 2, 
+              boxShadow: 4,
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              <CardActionArea 
+                onClick={() => router.push(`/booster/${pack.slug}`)}
+                sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
+              >
+                <Box sx={{ 
+                  position: 'relative', 
+                  height: 160, 
+                  background: pack.gradient,
+                  flexShrink: 0
+                }}>
+                  <Box sx={{ 
+                    position: 'absolute', 
+                    inset: 0, 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center' 
+                  }}>
                     <Box sx={{ fontSize: 42 }}>{pack.emoji || '🎴'}</Box>
                   </Box>
                   {/* Card Type Badge */}
@@ -64,15 +85,61 @@ export default function BoosterPacksPage() {
                   </Box>
                 </Box>
               </CardActionArea>
-              <CardContent>
-                <Typography variant="h6" sx={{ fontWeight: 800 }}>{pack.name}</Typography>
-                {pack.description && (
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{pack.description}</Typography>
-                )}
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-                  Generates {getCardTypeLabel(pack.cardType)}
+              <CardContent sx={{ 
+                flex: 1, 
+                display: 'flex', 
+                flexDirection: 'column',
+                p: 2,
+                '&:last-child': { pb: 2 }
+              }}>
+                <Typography 
+                  variant="h6" 
+                  sx={{ 
+                    fontWeight: 800,
+                    mb: 1,
+                    minHeight: '2.5rem',
+                    display: 'flex',
+                    alignItems: 'center'
+                  }}
+                >
+                  {pack.name}
                 </Typography>
-                <Box sx={{ mt: 1.5 }}>
+                
+                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  {pack.description && (
+                    <Typography 
+                      variant="body2" 
+                      color="text.secondary" 
+                      sx={{ 
+                        mb: 1,
+                        minHeight: '2.5rem',
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        lineHeight: '1.25rem'
+                      }}
+                    >
+                      {pack.description}
+                    </Typography>
+                  )}
+                  
+                  <Typography 
+                    variant="caption" 
+                    color="text.secondary" 
+                    sx={{ 
+                      display: 'block',
+                      mb: 1.5,
+                      minHeight: '1.25rem',
+                      fontWeight: 500
+                    }}
+                  >
+                    Reveals Art Inspired by {getCardTypeLabel(pack.cardType)}
+                  </Typography>
+                </Box>
+                
+                <Box sx={{ mt: 'auto', pt: 1 }}>
                   <Button
                     component={Link}
                     href={`/booster/${pack.slug}`}
@@ -83,6 +150,7 @@ export default function BoosterPacksPage() {
                       fontWeight: 700, 
                       justifyContent: 'center',
                       backgroundColor: getCardTypeColor(pack.cardType),
+                      height: 40,
                       '&:hover': {
                         backgroundColor: getCardTypeColor(pack.cardType) + 'dd',
                       }
