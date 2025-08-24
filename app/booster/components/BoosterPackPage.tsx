@@ -218,59 +218,28 @@ const BoosterPackPage: FC = () => {
               {history.length === 0 && (
                 <Fade in={true}>
                   <Stack spacing={4} alignItems="center">
-                    {/* Enhanced title with custom styling */}
-                    <MuiBox sx={{ position: 'relative' }}>
-                      <Typography 
-                        variant="h3" 
-                        sx={{ 
-                          fontWeight: 800, 
-                          background: `linear-gradient(135deg, ${pack.gradient})`,
-                          backgroundClip: 'text',
-                          WebkitBackgroundClip: 'text',
-                          WebkitTextFillColor: 'transparent',
-                          mb: 1,
-                          textShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                        }}
-                      >
-                        Ready to Open Your {pack.name} Pack?
-                      </Typography>
-                      
-                      {/* Decorative sparkles */}
-                      <MuiBox
-                        sx={{
-                          position: 'absolute',
-                          top: -10,
-                          right: -20,
-                          fontSize: '2rem',
-                          animation: `${sparkle} 3s ease-in-out infinite`,
-                        }}
-                      >
-                        ✨
-                      </MuiBox>
-                      <MuiBox
-                        sx={{
-                          position: 'absolute',
-                          bottom: -10,
-                          left: -20,
-                          fontSize: '1.5rem',
-                          animation: `${sparkle} 3s ease-in-out infinite 1s`,
-                        }}
-                      >
-                        ⭐
-                      </MuiBox>
-                    </MuiBox>
-                    
+                    {/* Simple, clean title */}
                     <Typography 
-                      variant="h6" 
-                      color="text.secondary" 
+                      variant="h4" 
                       sx={{ 
-                        maxWidth: 600,
-                        lineHeight: 1.6,
-                        fontWeight: 400,
+                        fontWeight: 700, 
+                        color: 'primary.main',
+                        mb: 2,
                       }}
                     >
-                      Click the pack below to generate a unique Pokémon card with AI. 
-                      Each card has pack-like rarity distribution and is completely unique!
+                      Ready to Open Your {pack.name} Pack?
+                    </Typography>
+                    
+                    <Typography 
+                      variant="body1" 
+                      color="text.secondary" 
+                      sx={{ 
+                        maxWidth: 500,
+                        lineHeight: 1.5,
+                        mb: 3,
+                      }}
+                    >
+                      Click the pack below to generate a unique card with AI.
                     </Typography>
 
                     {/* Enhanced cost indicator */}
