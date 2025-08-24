@@ -650,64 +650,6 @@ const ClientGalleryPage: FC = () => {
                 </Stack>
               </Stack>
 
-              {/* Action Buttons Row */}
-              {user?.id && (
-                <Box sx={{ pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" sx={{ mb: 2, fontWeight: 600, color: 'text.secondary' }}>
-                    Quick Actions
-                  </Typography>
-                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-                    <Button 
-                      component={Link} 
-                      href={Routes.Creator}
-                      variant="contained"
-                      size="large"
-                      sx={{
-                        background: 'linear-gradient(45deg, #FF6B6B, #FF8E53)',
-                        boxShadow: '0 4px 15px rgba(255, 107, 107, 0.3)',
-                        color: 'white',
-                        fontWeight: 700,
-                        px: 4,
-                        py: 1.5,
-                        borderRadius: 3,
-                        textTransform: 'none',
-                        fontSize: '1rem',
-                        '&:hover': {
-                          background: 'linear-gradient(45deg, #FF8E53, #FF6B6B)',
-                          boxShadow: '0 6px 20px rgba(255, 107, 107, 0.4)',
-                          transform: 'translateY(-2px)',
-                        },
-                        transition: 'all 0.3s ease'
-                      }}
-                    >
-                      🎨 Create New Card
-                    </Button>
-                    {/* Temporarily hidden - Create Booster Pack functionality is broken
-                    <Button 
-                      component={Link} 
-                      href="/gallery/create-pack" 
-                      variant="contained"
-                      size="large"
-                      sx={{
-                        px: 4,
-                        py: 1.5,
-                        borderRadius: 3,
-                        textTransform: 'none',
-                        fontSize: '1rem',
-                        fontWeight: 700,
-                        '&:hover': {
-                          transform: 'translateY(-2px)',
-                          boxShadow: '0 6px 20px rgba(25, 118, 210, 0.3)'
-                        },
-                        transition: 'all 0.3s ease'
-                      }}
-                    >
-                      📦 Create Booster Pack
-                    </Button>
-                    */}
-                  </Stack>
-                </Box>
-              )}
 
               {/* Expandable Filter Panel */}
               <Collapse in={showFilters}>

@@ -208,7 +208,7 @@ const CardDetailPage: FC = () => {
           const file = new File([blob], `${card?.name || 'Card'}.png`, { type: 'image/png' });
           navigator.share({
             title: `Check out my ${card?.name} card!`,
-            text: `I created this ${card?.name} Pokemon card using PlayMore TCG`,
+            text: `I created this ${card?.name} trading card using PlayMore TCG`,
             files: [file],
           });
         })
@@ -217,8 +217,8 @@ const CardDetailPage: FC = () => {
           // Fallback to URL sharing
           if (navigator.share) {
             navigator.share({
-              title: `${card?.name} Pokemon Card`,
-              text: `Check out my ${card?.name} Pokemon card created with PlayMore TCG!`,
+              title: `${card?.name} Trading Card`,
+              text: `Check out my ${card?.name} Trading card created with PlayMore TCG!`,
               url: cardUrl,
             });
           }
@@ -501,8 +501,8 @@ const CardDetailPage: FC = () => {
   return (
     <>
       <SEO
-        title={`${card.name} - Pokemon Card Collection`}
-        description={`Explore ${card.name}, a custom ${card.type}-type Pokemon card with ${card.hitpoints} HP. Created with PlayMore TCG.`}
+        title={`${card.name} - Trading Card Collection`}
+        description={`Explore ${card.name}, a custom ${card.type}-type Trading card with ${card.hitpoints} HP. Created with PlayMore TCG.`}
       />
       
       {/* Hero Section */}
