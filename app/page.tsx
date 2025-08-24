@@ -22,22 +22,22 @@ const HomePage: FC = () => {
   return (
     <>
       <SEO
-        title="Create AI-Powered Trading Card Packs | PlayMoreTCG"
-        description="Join 50,000+ creators using our intuitive AI tools to generate stunning custom  cards. Start with templates, customize with ease, and share with the community."
-        keywords="AI Trading card generator, custom Trading cards, TCG creator tool, booster pack maker, Trading card design, AI card art generator"
+        title="Collect Unique Digital Trading Card Packs | PlayMoreTCG"
+        description="Join 50,000+ collectors discovering rare digital trading cards. Open booster packs, build your collection, trade with friends, and showcase your best pulls."
+        keywords="digital trading cards, booster pack opening, card collecting, TCG collection, trading card packs, rare card pulls"
         image="https://playmoretcg.com/assets/images/banner.png"
         url="https://playmoretcg.com"
       />
 
       {/* Hero: clear value prop and dual CTAs */}
       <Hero
-        headline="Create AI-powered Trading card packs in seconds"
-        subhead="Join 50,000+ creators using our intuitive tools to generate stunning custom cards. Start with templates, then unleash your creativity."
-        primary={{ label: 'Start creating for free', href: '/gallery/create-pack' }}
-        secondary={{ label: 'Sign in to save work', href: '/signin' }}
+        headline="Collect rare Digital trading cards"
+        subhead="Join 50,000+ collectors opening digital booster packs filled with unique cards. Build your collection, discover rare pulls, and trade with friends."
+        primary={{ label: 'Open your first pack', href: '/booster' }}
+        secondary={{ label: 'Sign in to collect', href: '/signin' }}
         media={{
           src: '/assets/images/demoFull.png',
-          alt: 'Interactive demo showing Trading card pack opening experience with AI-generated cards',
+          alt: 'Interactive demo showing Trading card pack opening experience with digital cards',
           width: 480,
           height: 320,
         }}
@@ -45,43 +45,43 @@ const HomePage: FC = () => {
 
       {/* Benefits and top features */}
       <FeatureGrid
-        title="Why creators choose PlayMoreTCG"
+        title="Why collectors choose PlayMoreTCG"
         items={[
           {
             icon: <Speed />,
-            title: 'Fast start',
-            description: 'Go from idea to first pack in under 60 seconds—no design skills needed.',
+            title: 'Instant packs',
+            description: 'Open booster packs instantly with no waiting—discover rare cards in seconds.',
           },
           {
             icon: <AutoAwesome />,
-            title: 'Quality cards',
-            description: 'Styled prompts and templates keep layouts consistent and shareable.',
+            title: 'Unique cards',
+            description: 'Every card is unique, making each pull special and collectible.',
           },
           {
             icon: <Palette />,
-            title: 'Creator tools',
-            description: 'Publish packs, track engagement, and grow your audience.',
+            title: 'Build collections',
+            description: 'Organize your cards, track rare finds, and showcase your best collections.',
           },
           {
             icon: <Share />,
-            title: 'Share and grow',
-            description: 'Easy links and embeds for forums and social posts.',
+            title: 'Trade & share',
+            description: 'Share your pulls with friends and trade cards with the community.',
           },
         ]}
       />
 
-      {/* Creator testimonials replacing trust logos */}
+      {/* Collector testimonials replacing trust logos */}
       <CreatorSpotlights
-        title="What creators say"
+        title="What collectors say"
         items={[
           {
             byline: 'Riley M. • Streamer',
-            quote: 'I opened a themed pack for my stream—chat loved the pulls.',
+            quote: 'I opened a themed pack for my stream—chat loved watching the rare pulls!',
             href: '/gallery',
           },
           {
-            byline: 'Sam K. • Hobby artist',
-            quote: 'The guided prompts helped me get consistent art fast.',
+            byline: 'Sam K. • Card collector',
+            quote: 'Every card feels special because they\'re all unique. My collection is growing fast!',
             href: '/gallery',
           },
         ]}
@@ -91,42 +91,42 @@ const HomePage: FC = () => {
 
       {/* Pricing preview with path to full details */}
       <PricingPreview
-        title="Start free. Pay only when you generate."
+        title="Start collecting today. Buy packs as you go."
         plans={[
-          { name: 'Starter', blurb: 'Pay-as-you-go credits for first-time creators.', href: '/credits' },
-          { name: 'Creator', blurb: 'Bundle credits and unlock creator tools.', href: '/credits' },
-          { name: 'Pro', blurb: 'High-volume tools and priority resources.', href: '/credits' },
+          { name: 'Starter', blurb: 'Pay-as-you-go credits for new collectors.', href: '/credits' },
+          { name: 'Collector', blurb: 'Bundle credits and unlock rare pack types.', href: '/credits' },
+          { name: 'Pro', blurb: 'Premium packs and exclusive collection tools.', href: '/credits' },
         ]}
       />
 
-      {/* FAQ for customers and creators */}
+      {/* FAQ for collectors */}
       <FAQ
         title="Everything you need to know"
         items={[
           { 
-            q: 'How quickly can I start creating professional cards?', 
-            a: 'Start creating in under 60 seconds! Our AI-powered templates and guided prompts mean you can produce studio-quality cards immediately—no design skills, software, or learning curve required. Perfect for beginners and professionals alike.' 
+            q: 'How do I start collecting cards?', 
+            a: 'Start collecting in under 60 seconds! Simply sign up, get free credits, and open your first booster pack. Each pack contains unique AI-generated cards that you\'ll own permanently in your digital collection. No complex rules or learning curve required.' 
           },
           { 
-            q: 'What makes PlayMoreTCG the ultimate card creation platform?', 
-            a: 'We\'re the only platform that combines enterprise-grade AI art generation, professional templates, built-in monetization, and a thriving creator community. You get the speed of AI with the quality of professional design studios, plus tools to build your audience and income.' 
+            q: 'What makes PlayMoreTCG cards special?', 
+            a: 'Every card is completely unique, generated by advanced AI technology. Unlike traditional cards that have thousands of copies, each PlayMoreTCG card is one-of-a-kind artwork that belongs only to you. Plus, you can trade, showcase, and build themed collections with other collectors.' 
           },
           { 
-            q: 'How much can I earn from my card creations?', 
-            a: 'Our top creators earn $500-2000+ monthly! Sell individual cards ($2-15 each) or complete packs ($10-50). We handle all payments, licensing, and distribution while you keep 85% of sales. Plus, earn from community engagement and brand partnerships.' 
+            q: 'What\'s the value of collecting digital cards?', 
+            a: 'Digital cards offer instant collection, no physical storage needs, and easy trading with collectors worldwide. Rare cards can appreciate in value, and your entire collection is searchable, displayable, and shareable instantly. Plus, you never lose or damage digital cards!' 
           },
           { 
-            q: 'What support and resources do you provide creators?', 
-            a: 'Full creator support ecosystem: 24/7 help desk, video tutorials, creator workshops, community challenges, and one-on-one mentoring. Plus, access to our exclusive creator network with 50,000+ active members for collaboration and growth.' 
+            q: 'What features do you offer collectors?', 
+            a: 'Complete collection management: organized galleries, rarity tracking, trading systems, community sharing, and detailed card statistics. Join our 50,000+ collector community for trades, challenges, and showcasing your best finds.' 
           },
         ]}
       />
 
       {/* Final conversion block with dual CTAs */}
       <FinalCTA
-        headline="Ready to start creating?"
-        primary={{ label: 'Sign in to start creating', href: '/signin' }}
-        secondary={{ label: 'Try a demo', href: '/gallery/create-pack' }}
+        headline="Ready to start collecting?"
+        primary={{ label: 'Sign in to start collecting', href: '/signin' }}
+        secondary={{ label: 'Open a free pack', href: '/booster' }}
       />
     </>
   );

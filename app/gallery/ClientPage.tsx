@@ -210,6 +210,7 @@ const ClientGalleryPage: FC = () => {
   const [filterType, setFilterType] = useState<string>('all');
   const [filterRarity, setFilterRarity] = useState<string>('all');
   const [showFilters, setShowFilters] = useState(false);
+  const [showEditMenu, setShowEditMenu] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   
   // Use the new hooks from CardDisplayWrapper
@@ -647,6 +648,27 @@ const ClientGalleryPage: FC = () => {
                       {showFilters ? 'Hide' : 'Show'}
                     </Button>
                   </Box>
+
+                  <Box sx={{ minWidth: 80 }}>
+                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
+                      Edit
+                    </Typography>
+                    <Button
+                      onClick={() => setShowEditMenu(!showEditMenu)}
+                      variant={showEditMenu ? "contained" : "outlined"}
+                      size="small"
+                      sx={{ 
+                        minWidth: 80,
+                        height: 40,
+                        borderRadius: 2,
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        px: 2
+                      }}
+                    >
+                      {showEditMenu ? 'Hide' : 'Show'}
+                    </Button>
+                  </Box>
                 </Stack>
               </Stack>
 
@@ -738,6 +760,37 @@ const ClientGalleryPage: FC = () => {
                         </Button>
                       </Box>
                     )}
+                  </Stack>
+                </Box>
+              </Collapse>
+
+              {/* Expandable Edit Menu */}
+              <Collapse in={showEditMenu}>
+                <Box sx={{ pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+                  <Typography variant="body2" sx={{ mb: 2, fontWeight: 600, color: 'text.secondary' }}>
+                    Collection Actions
+                  </Typography>
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-start">
+                    <Button
+                      component={Link}
+                      href={Routes.Creator}
+                      variant="contained"
+                      size="small"
+                      startIcon={<AddIcon />}
+                      sx={{
+                        height: 40,
+                        borderRadius: 2,
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        px: 3,
+                        background: 'linear-gradient(135deg, #2196F3 0%, #21CBF3 100%)',
+                        '&:hover': {
+                          background: 'linear-gradient(135deg, #1976D2 0%, #0288D1 100%)',
+                        }
+                      }}
+                    >
+                      Create New Card
+                    </Button>
                   </Stack>
                 </Box>
               </Collapse>
