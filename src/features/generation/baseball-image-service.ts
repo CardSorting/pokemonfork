@@ -1,8 +1,8 @@
 import { generateAndStoreImages } from './image-service';
 import { generateAndEditImage } from './image-edit-service';
-import { 
-  generateBaseballPlayerPrompt, 
-  generateBaseballCardEditPrompt 
+import {
+  generateBaseballCardEditPrompt,
+  generateBaseballPlayerPrompt,
 } from '../prompts/baseball-prompts';
 import { assignBaseballPosition } from './baseball-position-service';
 
@@ -11,13 +11,12 @@ export async function generateBaseballCard(
   _position: string, // Ignore input position, we'll assign intelligently
   rarity: 'common' | 'uncommon' | 'rare',
 ): Promise<{ images: string[]; thumbs: string[]; stored: boolean }> {
-  
   // Intelligently assign position based on player name and rarity
   const assignedPosition = assignBaseballPosition(playerName, rarity, {
     useSeeded: true, // Consistent position assignment
-    rarityInfluence: true // Rare players more likely to get star positions
+    rarityInfluence: true, // Rare players more likely to get star positions
   });
-  
+
   console.log(
     `[generateBaseballCard] Starting generation for ${playerName}, ${assignedPosition}, ${rarity}`,
   );
@@ -27,7 +26,7 @@ export async function generateBaseballCard(
     playerName,
     assignedPosition,
     rarity,
-    { useSeeded: true } // Use seeded generation for consistency
+    { useSeeded: true }, // Use seeded generation for consistency
   );
 
   console.log(
@@ -57,10 +56,10 @@ export async function generateBaseballCard(
     playerName,
     assignedPosition,
     rarity,
-    { 
+    {
       useSeeded: true, // Use seeded generation for consistency
-      cardStyle: 'modern' // Default to modern card style
-    }
+      cardStyle: 'modern', // Default to modern card style
+    },
   );
 
   console.log(
