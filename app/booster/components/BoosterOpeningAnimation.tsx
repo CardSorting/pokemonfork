@@ -2,12 +2,6 @@
 
 import { FC } from 'react';
 import { Box, Typography, Stack, LinearProgress, keyframes } from '@mui/material';
-import { 
-  AutoAwesome as SparkleIcon,
-  Psychology as BrainIcon,
-  Queue as QueueIcon,
-  CheckCircle as ReadyIcon
-} from '@mui/icons-material';
 
 const sparkleAnimation = keyframes`
   0%, 100% { 
@@ -36,6 +30,27 @@ const floatAnimation = keyframes`
   50% { transform: translateY(-10px); }
 `;
 
+const glowPulse = keyframes`
+  0%, 100% { 
+    box-shadow: 0 0 20px rgba(25, 118, 210, 0.3);
+    transform: scale(1);
+  }
+  50% { 
+    box-shadow: 0 0 40px rgba(25, 118, 210, 0.6);
+    transform: scale(1.05);
+  }
+`;
+
+const rotateAnimation = keyframes`
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+`;
+
+const waveAnimation = keyframes`
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(10px); }
+`;
+
 interface BoosterOpeningAnimationProps {
   loadingPhase: 'idle' | 'queued' | 'generating' | 'ready';
   message: string;
@@ -53,35 +68,39 @@ const BoosterOpeningAnimation: FC<BoosterOpeningAnimationProps> = ({
     switch (loadingPhase) {
       case 'queued':
         return {
-          icon: <QueueIcon sx={{ fontSize: 60, color: 'primary.main' }} />,
+          icon: '⏳',
           title: 'In Queue',
-          color: 'primary.main',
+          color: '#1976d2',
           progress: 25,
-          sparkles: 3
+          sparkles: 3,
+          particles: ['⏱️', '📋', '🎯']
         };
       case 'generating':
         return {
-          icon: <BrainIcon sx={{ fontSize: 60, color: 'secondary.main' }} />,
+          icon: '🧠',
           title: 'Generating Card',
-          color: 'secondary.main',
+          color: '#9c27b0',
           progress: 75,
-          sparkles: 6
+          sparkles: 6,
+          particles: ['✨', '🎨', '🎭', '🌟']
         };
       case 'ready':
         return {
-          icon: <ReadyIcon sx={{ fontSize: 60, color: 'success.main' }} />,
+          icon: '✅',
           title: 'Card Ready!',
-          color: 'success.main',
+          color: '#2e7d32',
           progress: 100,
-          sparkles: 8
+          sparkles: 8,
+          particles: ['🎉', '🎊', '🏆', '💎', '👑']
         };
       default:
         return {
-          icon: <SparkleIcon sx={{ fontSize: 60, color: 'primary.main' }} />,
+          icon: '✨',
           title: 'Preparing',
-          color: 'primary.main',
+          color: '#1976d2',
           progress: 10,
-          sparkles: 2
+          sparkles: 2,
+          particles: ['⚡', '💫']
         };
     }
   };
@@ -92,6 +111,23 @@ const BoosterOpeningAnimation: FC<BoosterOpeningAnimationProps> = ({
     <Box sx={{ textAlign: 'center', py: 6 }}>
       {/* Main animation container */}
       <Box sx={{ position: 'relative', mb: 4 }}>
+        {/* Background glow effect */}
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '200px',
+            height: '200px',
+            borderRadius: '50%',
+            background: `radial-gradient(circle, ${config.color}20, transparent 70%)`,
+            filter: 'blur(20px)',
+            animation: `${glowPulse} 3s ease-in-out infinite`,
+            zIndex: 0,
+          }}
+        />
+
         {/* Sparkle effects */}
         {[...Array(config.sparkles)].map((_, i) => (
           <Box
@@ -110,7 +146,7 @@ const BoosterOpeningAnimation: FC<BoosterOpeningAnimationProps> = ({
           </Box>
         ))}
 
-        {/* Central icon */}
+        {/* Central icon with enhanced styling */}
         <Box
           sx={{
             position: 'relative',
@@ -119,77 +155,239 @@ const BoosterOpeningAnimation: FC<BoosterOpeningAnimationProps> = ({
             zIndex: 2,
           }}
         >
-          {config.icon}
+          <Box
+            sx={{
+              width: 80,
+              height: 80,
+              borderRadius: '50%',
+              background: `linear-gradient(135deg, ${config.color}, ${config.color}dd)`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '3rem',
+              boxShadow: `0 8px 32px ${config.color}40`,
+              border: `3px solid ${config.color}30`,
+              animation: loadingPhase === 'generating' ? `${rotateAnimation} 3s linear infinite` : 'none',
+            }}
+          >
+            {config.icon}
+          </Box>
         </Box>
 
         {/* Floating particles */}
-        {[...Array(4)].map((_, i) => (
+        {config.particles.map((particle, i) => (
           <Box
             key={`particle-${i}`}
             sx={{
               position: 'absolute',
               left: `${15 + (i * 20)}%`,
               top: `${20 + (i * 15)}%`,
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              background: config.color,
-              opacity: 0.6,
+              fontSize: '1.5rem',
               animation: `${floatAnimation} ${3 + (i * 0.5)}s ease-in-out infinite`,
               animationDelay: `${i * 0.3}s`,
               zIndex: 1,
+              filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))',
             }}
-          />
+          >
+            {particle}
+          </Box>
         ))}
+
+        {/* Wave effects for generating phase */}
+        {loadingPhase === 'generating' && (
+          <>
+            <Box
+              sx={{
+                position: 'absolute',
+                top: '50%',
+                left: '20%',
+                fontSize: '1.2rem',
+                animation: `${waveAnimation} 2s ease-in-out infinite`,
+                zIndex: 1,
+              }}
+            >
+              🌊
+            </Box>
+            <Box
+              sx={{
+                position: 'absolute',
+                top: '50%',
+                right: '20%',
+                fontSize: '1.2rem',
+                animation: `${waveAnimation} 2s ease-in-out infinite reverse`,
+                zIndex: 1,
+              }}
+            >
+              🌊
+            </Box>
+          </>
+        )}
       </Box>
 
       {/* Progress indicator */}
       <Stack spacing={3} alignItems="center" sx={{ maxWidth: 500, mx: 'auto' }}>
-        <Typography variant="h5" sx={{ fontWeight: 600, color: config.color }}>
+        <Typography 
+          variant="h4" 
+          sx={{ 
+            fontWeight: 700, 
+            color: config.color,
+            textShadow: `0 2px 4px ${config.color}30`,
+            mb: 1,
+          }}
+        >
           {config.title}
         </Typography>
 
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography 
+          variant="h6" 
+          color="text.secondary" 
+          sx={{ 
+            mb: 2,
+            lineHeight: 1.5,
+            fontWeight: 400,
+          }}
+        >
           {message}
         </Typography>
 
-        {/* Progress bar */}
+        {/* Enhanced progress bar */}
         <Box sx={{ width: '100%', mb: 2 }}>
-          <LinearProgress
-            variant="determinate"
-            value={config.progress}
+          <Box
             sx={{
-              height: 8,
-              borderRadius: 4,
-              bgcolor: 'rgba(0,0,0,0.1)',
-              '& .MuiLinearProgress-bar': {
-                background: config.color,
-                borderRadius: 4,
-              }
+              width: '100%',
+              height: 12,
+              borderRadius: 6,
+              background: 'rgba(0,0,0,0.1)',
+              overflow: 'hidden',
+              position: 'relative',
+              boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.1)',
             }}
-          />
+          >
+            <Box
+              sx={{
+                width: `${config.progress}%`,
+                height: '100%',
+                background: `linear-gradient(90deg, ${config.color}, ${config.color}dd)`,
+                borderRadius: 6,
+                transition: 'width 0.5s ease-in-out',
+                position: 'relative',
+                '&::after': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
+                  animation: `${sparkleAnimation} 2s ease-in-out infinite`,
+                }
+              }}
+            />
+          </Box>
         </Box>
 
-        {/* Queue information */}
+        {/* Queue information with enhanced styling */}
         {loadingPhase === 'queued' && queuePosition && (
-          <Stack spacing={1} alignItems="center">
-            <Typography variant="body2" color="text.secondary">
+          <Stack spacing={2} alignItems="center">
+            <Box
+              sx={{
+                background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.1), rgba(25, 118, 210, 0.05))',
+                border: '2px solid rgba(25, 118, 210, 0.2)',
+                borderRadius: 3,
+                px: 3,
+                py: 1.5,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 1,
+                fontWeight: 600,
+                color: 'primary.main',
+                boxShadow: '0 4px 12px rgba(25, 118, 210, 0.15)',
+              }}
+            >
+              <Box
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #ffd700, #ffed4e)',
+                  animation: `${glowPulse} 2s ease-in-out infinite`,
+                }}
+              />
               Queue Position: ~{queuePosition}
-            </Typography>
+            </Box>
             {estimatedWaitTime && (
-              <Typography variant="body2" color="text.secondary">
+              <Box
+                sx={{
+                  background: 'linear-gradient(135deg, rgba(156, 39, 176, 0.1), rgba(156, 39, 176, 0.05))',
+                  border: '2px solid rgba(156, 39, 176, 0.2)',
+                  borderRadius: 3,
+                  px: 3,
+                  py: 1.5,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  fontWeight: 600,
+                  color: 'secondary.main',
+                  boxShadow: '0 4px 12px rgba(156, 39, 176, 0.15)',
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    background: 'linear-gradient(135deg, #9c27b0, #ba68c8)',
+                    animation: `${glowPulse} 2s ease-in-out infinite 1s`,
+                  }}
+                />
                 Estimated Wait: ~{Math.ceil(estimatedWaitTime / 60)} minutes
-              </Typography>
+              </Box>
             )}
           </Stack>
         )}
 
-        {/* Status message */}
-        <Typography variant="caption" color="text.secondary" sx={{ opacity: 0.8 }}>
+        {/* Enhanced status message */}
+        <Typography 
+          variant="body2" 
+          color="text.secondary" 
+          sx={{ 
+            opacity: 0.8,
+            fontStyle: 'italic',
+            animation: `${floatAnimation} 4s ease-in-out infinite`,
+          }}
+        >
           {loadingPhase === 'queued' && 'Your request is in the generation queue...'}
           {loadingPhase === 'generating' && 'AI is crafting your unique Pokémon card...'}
           {loadingPhase === 'ready' && 'Your card is ready to reveal!'}
         </Typography>
+
+        {/* Celebration effects for ready state */}
+        {loadingPhase === 'ready' && (
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              zIndex: 10,
+            }}
+          >
+            {[...Array(12)].map((_, i) => (
+              <Box
+                key={`celebration-${i}`}
+                sx={{
+                  position: 'absolute',
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                  fontSize: '1.5rem',
+                  animation: `${sparkleAnimation} ${1.5 + Math.random() * 1}s ease-in-out infinite`,
+                  animationDelay: `${Math.random() * 2}s`,
+                }}
+              >
+                {['🎉', '🎊', '🏆', '💎', '👑', '⭐'][i % 6]}
+              </Box>
+            ))}
+          </Box>
+        )}
       </Stack>
     </Box>
   );
