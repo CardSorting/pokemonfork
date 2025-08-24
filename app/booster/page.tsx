@@ -1,10 +1,10 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import BoosterClientPage from './ClientPage';
+import BoosterPackPage from './components/BoosterPackPage';
 
 export default function BoosterPage() {
-  return <BoosterClientPage />;
+  return <BoosterPackPage />;
 }
 
 
