@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Box, Card, CardActionArea, CardContent, Grid, Stack, Typography, Button } from '@mui/material';
+import { Box, Card, CardActionArea, CardContent, Grid, Stack, Typography, Button, Chip } from '@mui/material';
 import { PACKS } from '../../../src/features/booster/packs';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,27 @@ export const fetchCache = 'force-no-store';
 
 export default function BoosterPacksPage() {
   const router = useRouter();
+  
+  const getCardTypeLabel = (cardType?: string) => {
+    switch (cardType) {
+      case 'baseball':
+        return 'Baseball Cards';
+      case 'pokemon':
+      default:
+        return 'Pokémon Cards';
+    }
+  };
+
+  const getCardTypeColor = (cardType?: string) => {
+    switch (cardType) {
+      case 'baseball':
+        return '#2E7D32';
+      case 'pokemon':
+      default:
+        return '#1976d2';
+    }
+  };
+
   return (
     <Box>
       <Stack spacing={2} sx={{ mb: 2 }}>
@@ -28,20 +49,44 @@ export default function BoosterPacksPage() {
                   <Box sx={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Box sx={{ fontSize: 42 }}>{pack.emoji || '🎴'}</Box>
                   </Box>
+                  {/* Card Type Badge */}
+                  <Box sx={{ position: 'absolute', top: 8, right: 8 }}>
+                    <Chip
+                      label={getCardTypeLabel(pack.cardType)}
+                      size="small"
+                      sx={{
+                        backgroundColor: getCardTypeColor(pack.cardType),
+                        color: 'white',
+                        fontWeight: 600,
+                        fontSize: '0.75rem',
+                      }}
+                    />
+                  </Box>
                 </Box>
               </CardActionArea>
               <CardContent>
                 <Typography variant="h6" sx={{ fontWeight: 800 }}>{pack.name}</Typography>
                 {pack.description && (
-                  <Typography variant="body2" color="text.secondary">{pack.description}</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{pack.description}</Typography>
                 )}
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+                  Generates {getCardTypeLabel(pack.cardType)}
+                </Typography>
                 <Box sx={{ mt: 1.5 }}>
                   <Button
                     component={Link}
                     href={`/booster/${pack.slug}`}
                     variant="contained"
                     fullWidth
-                    sx={{ textTransform: 'none', fontWeight: 700, justifyContent: 'center' }}
+                    sx={{ 
+                      textTransform: 'none', 
+                      fontWeight: 700, 
+                      justifyContent: 'center',
+                      backgroundColor: getCardTypeColor(pack.cardType),
+                      '&:hover': {
+                        backgroundColor: getCardTypeColor(pack.cardType) + 'dd',
+                      }
+                    }}
                   >
                     Open Pack
                   </Button>

@@ -5,6 +5,7 @@ import { desc, eq, gt, isNull, lte, or, and, sql, asc } from 'drizzle-orm';
 import { auth } from '../../../auth';
 import { users } from '../../../src/db/schema/users';
 import { dbUtils } from '../../../src/db/utils';
+import { getPackBySlug } from '../../../src/features/booster/packs';
 
 const CREDIT_COST = 38; // credits per booster open
 
@@ -16,7 +17,16 @@ export async function GET(request: NextRequest) {
     await dbUtils.ensurePerformanceIndexes();
     const session = await auth();
     const currentUser = session?.user;
-    // Drop system removed: always report active status
+    
+    // Get pack slug from query parameters
+    const { searchParams } = new URL(request.url);
+    const packSlug = searchParams.get('pack');
+    
+    // Get pack information if slug is provided
+    let packInfo = null;
+    if (packSlug) {
+      packInfo = getPackBySlug(packSlug);
+    }
 
     // Social proof metrics: recent opens counts
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
@@ -48,8 +58,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         status: 'active',
-        slug: null,
-        name: 'Booster',
+        slug: packSlug,
+        name: packInfo?.name || 'Booster',
+        description: packInfo?.description,
+        cardType: packInfo?.cardType || 'pokemon',
+        emoji: packInfo?.emoji,
+        gradient: packInfo?.gradient,
         opensLastHour,
         opensLast24h,
         credits,
