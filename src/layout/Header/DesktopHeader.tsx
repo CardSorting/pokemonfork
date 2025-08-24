@@ -79,7 +79,7 @@ const AuthenticatedDesktopHeader: FC = () => {
           sx={{
             textTransform: 'none',
             borderRadius: 999,
-            px: 2,
+            px: 2.5,
             fontWeight: 600,
             boxShadow: 3,
             '&:hover': { boxShadow: 6 },
@@ -89,72 +89,61 @@ const AuthenticatedDesktopHeader: FC = () => {
         </Button>
         <Button
           component={NextLink}
-          href={Routes.Gallery}
-          color="inherit"
-          sx={{
-            textTransform: 'none',
-            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
-          }}
-        >
-          My Collection
-        </Button>
-        <Button
-          component={NextLink}
-          href={Routes.Feed}
-          color="inherit"
-          sx={{
-            textTransform: 'none',
-            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
-          }}
-        >
-          ✨ Social
-        </Button>
-        <Button
-          component={NextLink}
           href={Routes.Creator}
-          color="inherit"
+          variant="contained"
+          color="primary"
           sx={{
             textTransform: 'none',
-            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+            borderRadius: 999,
+            px: 2.5,
+            fontWeight: 600,
+            boxShadow: 2,
+            '&:hover': { boxShadow: 4 },
           }}
         >
           Create Card
         </Button>
-        <Button
-          component={NextLink}
-          href={'/marketplace'}
-          color="inherit"
-          sx={{
-            textTransform: 'none',
-            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
-          }}
-        >
-          Marketplace
-        </Button>
-        <Button
-          component={NextLink}
-          href={'/credits'}
-          color="inherit"
-          sx={{
-            textTransform: 'none',
-            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
-          }}
-        >
-          Buy Credits
-        </Button>
-        {isAdmin && (
+        <Stack direction="row" spacing={0} sx={{ ml: 1 }}>
           <Button
             component={NextLink}
-            href={Routes.Admin}
+            href={Routes.Gallery}
             color="inherit"
+            size="small"
             sx={{
               textTransform: 'none',
+              px: 1.5,
               '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
             }}
           >
-            Admin
+            Collection
           </Button>
-        )}
+          <Button
+            component={NextLink}
+            href={'/marketplace'}
+            color="inherit"
+            size="small"
+            sx={{
+              textTransform: 'none',
+              px: 1.5,
+              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+            }}
+          >
+            Market
+          </Button>
+          <Button
+            component={NextLink}
+            href={Routes.Feed}
+            color="inherit"
+            size="small"
+            sx={{
+              textTransform: 'none',
+              px: 1.5,
+              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+            }}
+          >
+            Social
+          </Button>
+        </Stack>
         {user ? (
           <>
             <Stack
@@ -214,6 +203,13 @@ const AuthenticatedDesktopHeader: FC = () => {
                 horizontal: 'right',
               }}
             >
+              <MenuItem
+                component={NextLink}
+                href={'/credits'}
+                onClick={handleClose}
+              >
+                <Typography variant="body2">Buy Credits</Typography>
+              </MenuItem>
               {isAdmin && (
                 <MenuItem
                   component={NextLink}
