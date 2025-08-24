@@ -228,17 +228,19 @@ const SimpleAIGenerator: FC = () => {
               )}
             </Box>
             <Tooltip title="Refresh Balance">
-              <IconButton
-                size="small"
-                onClick={fetchCredits}
-                disabled={isLoadingCredits}
-                sx={{
-                  backgroundColor: 'action.hover',
-                  '&:hover': { backgroundColor: 'action.selected' },
-                }}
-              >
+              <span>
+                <IconButton
+                  size="small"
+                  onClick={fetchCredits}
+                  disabled={isLoadingCredits}
+                  sx={{
+                    backgroundColor: 'action.hover',
+                    '&:hover': { backgroundColor: 'action.selected' },
+                  }}
+                >
                 <Refresh sx={{ fontSize: 18 }} />
-              </IconButton>
+                </IconButton>
+              </span>
             </Tooltip>
           </Box>
         </Paper>
