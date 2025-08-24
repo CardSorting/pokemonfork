@@ -358,12 +358,3 @@ export class CreditService {
     }
   }
 }
-
-// Legacy compatibility - gradually migrate to CreditService class methods
-export const creditService = {
-  deductCredits: CreditService.deductCredits.bind(CreditService),
-  addCredits: CreditService.addCredits.bind(CreditService),
-  getBalance: CreditService.getBalance.bind(CreditService),
-  hasEnoughCredits: CreditService.hasEnoughCredits.bind(CreditService),
-  refundTransaction: CreditService.refundTransaction.bind(CreditService),
-};

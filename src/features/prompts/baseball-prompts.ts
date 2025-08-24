@@ -10,7 +10,7 @@ import {
 
 /**
  * Main baseball player prompt generation function
- * Now routes to team-specific services for authentic brand identity
+ * Routes to team-specific services for authentic brand identity
  */
 export function generateBaseballPlayerPrompt(
   playerName: string,
@@ -122,43 +122,6 @@ export function generateTeamSpecificBaseballPrompts(
   );
 
   return result;
-}
-
-/**
- * Legacy advanced prompt generation - now uses team-specific services
- * Maintained for backward compatibility
- */
-export function generateAdvancedBaseballPrompt(
-  playerName: string,
-  position: Position,
-  rarity: Rarity,
-  context?: {
-    era?: CardEra;
-    situation?: 'batting' | 'fielding' | 'pitching' | 'portrait';
-    mood?: 'intense' | 'confident' | 'focused' | 'triumphant';
-    teamSlug?: TeamSlug;
-  },
-): {
-  playerPrompt: { prompt: string; negativePrompt: string };
-  cardPrompt: string;
-} {
-  // Use the new team-specific generation
-  const result = generateTeamSpecificBaseballPrompts(
-    playerName,
-    position,
-    rarity,
-    {
-      useSeeded: true,
-      teamSlug: context?.teamSlug,
-      era: context?.era,
-      cardStyle: 'modern',
-    },
-  );
-
-  return {
-    playerPrompt: result.playerPrompt,
-    cardPrompt: result.cardPrompt,
-  };
 }
 
 /**

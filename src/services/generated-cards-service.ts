@@ -181,16 +181,3 @@ export class GeneratedCardsService {
     }
   }
 }
-
-// Legacy compatibility
-export const generatedCardsService = {
-  saveGeneratedCard: GeneratedCardsService.saveGeneratedCard.bind(
-    GeneratedCardsService,
-  ),
-  getUserGeneratedCards: GeneratedCardsService.getUserGeneratedCards.bind(
-    GeneratedCardsService,
-  ),
-  getGenerationStats: GeneratedCardsService.getGenerationStats.bind(
-    GeneratedCardsService,
-  ),
-};
