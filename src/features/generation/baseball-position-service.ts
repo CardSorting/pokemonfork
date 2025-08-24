@@ -1,13 +1,5 @@
 // Baseball position assignment service
-import { getRandomBaseballItem } from '../prompts/baseball-prompts';
-
-type Position =
-  | 'pitcher'
-  | 'batter'
-  | 'catcher'
-  | 'infielder'
-  | 'outfielder'
-  | 'player';
+import { Position } from '../prompts/teams/base-team';
 
 // Position distribution weights (more realistic distribution)
 const POSITION_WEIGHTS = {
@@ -153,7 +145,7 @@ export function assignBaseballPosition(
     if (!isCurrentPositionStar && shouldBeStar) {
       position = useSeeded
         ? getSeededPosition(playerName + '-star', 'rare')
-        : getRandomBaseballItem(starPositions);
+        : starPositions[Math.floor(Math.random() * starPositions.length)];
 
       // Ensure it's actually a star position
       if (!starPositions.includes(position)) {

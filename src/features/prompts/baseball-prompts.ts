@@ -8,22 +8,13 @@ import {
   TeamPromptResult,
 } from './teams/base-team';
 
-// Legacy type for backward compatibility
-type LegacyPosition =
-  | 'pitcher'
-  | 'batter'
-  | 'catcher'
-  | 'infielder'
-  | 'outfielder'
-  | 'player';
-
 /**
  * Main baseball player prompt generation function
  * Now routes to team-specific services for authentic brand identity
  */
 export function generateBaseballPlayerPrompt(
   playerName: string,
-  position: LegacyPosition,
+  position: Position,
   rarity: Rarity,
   options?: {
     useSeeded?: boolean;
@@ -64,7 +55,7 @@ export function generateBaseballPlayerPrompt(
  */
 export function generateBaseballCardEditPrompt(
   playerName: string,
-  position: LegacyPosition,
+  position: Position,
   rarity: Rarity,
   options?: {
     useSeeded?: boolean;
@@ -99,7 +90,7 @@ export function generateBaseballCardEditPrompt(
  */
 export function generateTeamSpecificBaseballPrompts(
   playerName: string,
-  position: LegacyPosition,
+  position: Position,
   rarity: Rarity,
   options?: {
     useSeeded?: boolean;
@@ -139,7 +130,7 @@ export function generateTeamSpecificBaseballPrompts(
  */
 export function generateAdvancedBaseballPrompt(
   playerName: string,
-  position: LegacyPosition,
+  position: Position,
   rarity: Rarity,
   context?: {
     era?: CardEra;
@@ -202,7 +193,3 @@ export type {
   TeamPromptResult,
 };
 
-// Legacy exports for backward compatibility (now just references to team services)
-export const getRandomBaseballItem = <T>(arr: T[]): T => {
-  return arr[Math.floor(Math.random() * arr.length)];
-};
