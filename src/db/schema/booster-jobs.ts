@@ -13,6 +13,7 @@ export const boosterJobs = pgTable('booster_jobs', {
   userId: varchar('user_id', { length: 255 })
     .notNull()
     .references(() => users.userId),
+  packSlug: varchar('pack_slug', { length: 50 }), // Pack type for card generation routing
   status: varchar('status', { length: 20 }).notNull().default('pending'), // pending, processing, complete, failed
   result: jsonb('result'),
   error: text('error'),

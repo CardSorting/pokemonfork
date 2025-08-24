@@ -4,6 +4,7 @@ export type BoosterPack = {
   description?: string;
   gradient: string; // CSS gradient used for theming and thumbnails
   emoji?: string; // simple visual identifier when no image asset is available
+  cardType?: 'pokemon' | 'baseball' | 'fantasy' | 'sci-fi'; // determines generation method
 };
 
 export const PACKS: BoosterPack[] = [
@@ -62,6 +63,14 @@ export const PACKS: BoosterPack[] = [
     description: 'Starfields strewn with cosmic sigils',
     gradient: 'linear-gradient(135deg, #1e3c72, #2a5298)',
     emoji: '🌌',
+  },
+  {
+    slug: 'mlb-legends',
+    name: 'MLB Legends',
+    description: 'Classic baseball cards featuring legendary players',
+    gradient: 'linear-gradient(135deg, #2E7D32, #4CAF50)',
+    emoji: '⚾',
+    cardType: 'baseball',
   },
 ];
 

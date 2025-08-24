@@ -10,6 +10,8 @@ import {
   getRandomUniquePokemonWithOriginal,
 } from '../../utils/pokemon-pool';
 import { robustAsync } from '../../utils/async-utils';
+import { generateBaseballCard } from '../generation/baseball-image-service';
+import { getPackBySlug } from '../booster/packs';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
@@ -47,6 +49,28 @@ export async function generateCard(
   userId: string,
   baseUrl: string,
 ) {
+  // Get job details including pack type
+  const jobData = await db
+    .select()
+    .from(boosterJobs)
+    .where(eq(boosterJobs.id, jobId))
+    .limit(1);
+
+  if (!jobData || jobData.length === 0) {
+    throw new Error(`Job ${jobId} not found`);
+  }
+
+  const job = jobData[0];
+  const packSlug = job.packSlug;
+  const pack = getPackBySlug(packSlug);
+  const isBaseballPack = pack.cardType === 'baseball';
+
+  console.log(
+    `[generateCard] Processing job ${jobId} for pack: ${pack.name} (type: ${
+      pack.cardType || 'pokemon'
+    })`,
+  );
+
   await db
     .update(boosterJobs)
     .set({ status: 'processing', updatedAt: new Date() })
@@ -272,45 +296,84 @@ export async function generateCard(
   let generatedThumbs: string[] = [];
   let imageUrl: string | null = null;
 
-  try {
-    const imageResult = await robustAsync(
-      () =>
-        generateAndStoreImages(
-          promptResult.prompt,
-          promptResult.negativePrompt,
-          1,
-          undefined,
-          true,
-        ),
-      {
-        timeoutMs: 60000, // Longer timeout for image generation
-        maxRetries: 1,
-        fallback: async () => {
-          console.warn(
-            `[generateCard] Image generation failed, continuing without image for job ${jobId}`,
-          );
-          return { images: [], thumbs: [], stored: false, model: 'fallback' };
+  if (isBaseballPack) {
+    // Use chained baseball generation + editing
+    try {
+      console.log(`[generateCard] Generating baseball card for job ${jobId}`);
+
+      const baseballResult = await robustAsync(
+        () => generateBaseballCard(originalName, 'player', slot),
+        {
+          timeoutMs: 120000, // Longer timeout for chained operations
+          maxRetries: 1,
+          fallback: async () => {
+            console.warn(
+              `[generateCard] Baseball card generation failed, using fallback`,
+            );
+            return { images: [], thumbs: [], stored: false };
+          },
+          onTimeout: () =>
+            console.warn(
+              `[generateCard] Baseball card generation timed out for job ${jobId}`,
+            ),
         },
-        onTimeout: () =>
-          console.warn(
-            `[generateCard] Image generation timed out for job ${jobId}`,
+      );
+
+      generatedImages = baseballResult.images;
+      generatedThumbs = baseballResult.thumbs;
+      imageUrl = generatedImages[0] || null;
+
+      console.log(
+        `[generateCard] Baseball card generated successfully for job ${jobId}`,
+      );
+    } catch (error) {
+      console.error(
+        `[generateCard] Baseball card generation failed for job ${jobId}:`,
+        error,
+      );
+    }
+  } else {
+    // Existing Pokemon image generation logic
+    try {
+      const imageResult = await robustAsync(
+        () =>
+          generateAndStoreImages(
+            promptResult.prompt,
+            promptResult.negativePrompt,
+            1,
+            undefined,
+            true,
           ),
-      },
-    );
+        {
+          timeoutMs: 60000, // Longer timeout for image generation
+          maxRetries: 1,
+          fallback: async () => {
+            console.warn(
+              `[generateCard] Image generation failed, continuing without image for job ${jobId}`,
+            );
+            return { images: [], thumbs: [], stored: false, model: 'fallback' };
+          },
+          onTimeout: () =>
+            console.warn(
+              `[generateCard] Image generation timed out for job ${jobId}`,
+            ),
+        },
+      );
 
-    generatedImages = imageResult.images;
-    generatedThumbs = imageResult.thumbs;
-    imageUrl = generatedImages[0] || null;
+      generatedImages = imageResult.images;
+      generatedThumbs = imageResult.thumbs;
+      imageUrl = generatedImages[0] || null;
 
-    console.log(
-      `[generateCard] Image generation completed for job ${jobId}, got ${generatedImages.length} images`,
-    );
-  } catch (error) {
-    console.error(
-      `[generateCard] Image generation failed for job ${jobId}:`,
-      error,
-    );
-    // Continue without image
+      console.log(
+        `[generateCard] Pokemon image generation completed for job ${jobId}, got ${generatedImages.length} images`,
+      );
+    } catch (error) {
+      console.error(
+        `[generateCard] Pokemon image generation failed for job ${jobId}:`,
+        error,
+      );
+      // Continue without image
+    }
   }
 
   // Create card editor state with comprehensive validation

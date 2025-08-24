@@ -13,6 +13,11 @@ import { BOOSTER_COST_CREDITS } from '../../../src/constants';
 export async function POST(request: NextRequest) {
   console.log('[booster-open] Received request.');
   try {
+    // Parse request body to get pack slug
+    const body = await request.json();
+    const packSlug = body.packSlug || null;
+    console.log(`[booster-open] Pack slug: ${packSlug}`);
+    
     const session = await auth();
     const currentUser = session?.user;
     if (!currentUser) {
@@ -62,8 +67,8 @@ export async function POST(request: NextRequest) {
       // Atomically: create job, deduct credits, and record transaction
       const result = await db.execute(sql`
         WITH inserted_job AS (
-          INSERT INTO booster_jobs (user_id, status, created_at, updated_at)
-          VALUES (${currentUser.id}, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          INSERT INTO booster_jobs (user_id, pack_slug, status, created_at, updated_at)
+          VALUES (${currentUser.id}, ${packSlug}, 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
           RETURNING id
         ),
         credit_deduction AS (

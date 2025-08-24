@@ -206,29 +206,45 @@ export async function generateAndStoreImages(
 
         let imageUrl: string;
         const firstOutput = output[0];
-        
+
         // Handle different output formats: string URL or FileOutput object
         if (typeof firstOutput === 'string') {
           imageUrl = firstOutput;
-        } else if (firstOutput && typeof firstOutput === 'object' && 'url' in firstOutput) {
+        } else if (
+          firstOutput &&
+          typeof firstOutput === 'object' &&
+          'url' in firstOutput
+        ) {
           // Handle FileOutput object format
           if (typeof firstOutput.url === 'function') {
             const urlResult = firstOutput.url();
             // Handle different return types from url() function
             if (typeof urlResult === 'string') {
               imageUrl = urlResult;
-            } else if (urlResult && urlResult.toString && typeof urlResult.toString === 'function') {
+            } else if (
+              urlResult &&
+              urlResult.toString &&
+              typeof urlResult.toString === 'function'
+            ) {
               imageUrl = urlResult.toString();
             } else {
-              throw new Error(`url() function returned invalid type: ${typeof urlResult}`);
+              throw new Error(
+                `url() function returned invalid type: ${typeof urlResult}`,
+              );
             }
           } else if (typeof firstOutput.url === 'string') {
             imageUrl = firstOutput.url;
           } else {
-            throw new Error(`Invalid url property type: ${typeof firstOutput.url}`);
+            throw new Error(
+              `Invalid url property type: ${typeof firstOutput.url}`,
+            );
           }
         } else {
-          throw new Error(`Invalid image URL format from API - got type ${typeof firstOutput}: ${JSON.stringify(firstOutput)}`);
+          throw new Error(
+            `Invalid image URL format from API - got type ${typeof firstOutput}: ${JSON.stringify(
+              firstOutput,
+            )}`,
+          );
         }
 
         // Validate URL format
