@@ -25,11 +25,12 @@ export default function BoosterPacksPage() {
       </Stack>
 
       <Grid container spacing={3}>
-        {PACKS.map((pack) => (
+        {PACKS.map((pack, index) => (
           <Grid item key={pack.slug} xs={12} sm={6} md={4} lg={3}>
             <BoosterPackCard 
               pack={pack} 
               onClick={() => handlePackClick(pack.slug)}
+              index={index}
             />
           </Grid>
         ))}

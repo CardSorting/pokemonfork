@@ -10,9 +10,10 @@ import { cardStyles } from '../styles/cardStyles';
 interface BoosterPackCardProps {
   pack: BoosterPack;
   onClick?: () => void;
+  index?: number;
 }
 
-const BoosterPackCard: FC<BoosterPackCardProps> = ({ pack, onClick }) => {
+const BoosterPackCard: FC<BoosterPackCardProps> = ({ pack, onClick, index = 0 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isEmojiHovered, setIsEmojiHovered] = useState(false);
 
@@ -27,6 +28,14 @@ const BoosterPackCard: FC<BoosterPackCardProps> = ({ pack, onClick }) => {
       <CardActionArea onClick={onClick} sx={cardStyles.actionArea}>
         {/* Hero Image Section */}
         <Box sx={{ ...cardStyles.heroSection(isHovered), background: pack.gradient }}>
+          {/* Rarity Indicator */}
+          <Box sx={cardStyles.rarityIndicator} />
+          
+          {/* Pack Number */}
+          <Typography sx={cardStyles.packNumber}>
+            #{String(index + 1).padStart(2, '0')}
+          </Typography>
+
           <Box
             sx={cardStyles.emoji(isEmojiHovered)}
             onMouseEnter={() => setIsEmojiHovered(true)}
