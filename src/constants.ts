@@ -17,5 +17,5 @@ export const WELCOME_CREDITS = parseInt(
   process.env.WELCOME_CREDITS || '40',
   10,
 );
-export const BOOSTER_COST_CREDITS = 38;
+export const BOOSTER_COST_CREDITS = 25;
 export const AI_GENERATION_COST_CREDITS = 25;
