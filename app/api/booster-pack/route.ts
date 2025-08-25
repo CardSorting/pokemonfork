@@ -6,7 +6,7 @@ import { auth } from '../../../auth';
 import { users } from '../../../src/db/schema/users';
 import { dbUtils } from '../../../src/db/utils';
 
-const CREDIT_COST = 38; // credits per booster open
+const CREDIT_COST = 25; // credits per booster open
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
