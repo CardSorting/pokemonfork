@@ -20,30 +20,13 @@ import {
   CardContent,
   CardActions,
   IconButton,
-  Tooltip,
-  TextField,
-  InputAdornment,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Collapse,
-  ToggleButtonGroup,
-  ToggleButton
+  Tooltip
 } from '@mui/material';
 import { 
   Share as ShareIcon, 
   Visibility as VisibilityIcon, 
   FavoriteBorder as FavoriteBorderIcon, 
-  Favorite as FavoriteIcon, 
-  ChatBubbleOutline as CommentIcon,
-  Search as SearchIcon,
-  FilterList as FilterIcon,
-  Sort as SortIcon,
-  ViewModule as GridViewIcon,
-  ViewList as ListViewIcon,
-  Add as AddIcon,
-  ExpandMore as ExpandMoreIcon
+  Favorite as FavoriteIcon
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
@@ -60,6 +43,7 @@ import {
   CardData 
 } from '@components/CardDisplayWrapper';
 import { useRouter } from 'next/navigation';
+import { GalleryHeader, GalleryControls, GalleryFilters } from './components';
 
 interface UserCard extends CardData {
   isPublic: boolean;
@@ -317,12 +301,12 @@ const ClientGalleryPage: FC = () => {
 
   // Get unique values for filter options
   const uniqueTypes = useMemo(() => 
-    [...new Set(allCards.map(card => card.type).filter(Boolean))].sort(),
+    [...new Set(allCards.map(card => card.type).filter((type): type is string => Boolean(type)))].sort(),
     [allCards]
   );
 
   const uniqueRarities = useMemo(() => 
-    [...new Set(allCards.map(card => card.rarity).filter(Boolean))].sort(),
+    [...new Set(allCards.map(card => card.rarity).filter((rarity): rarity is string => Boolean(rarity)))].sort(),
     [allCards]
   );
 
@@ -420,103 +404,9 @@ const ClientGalleryPage: FC = () => {
         description="View and manage your trading card collection with proper card frames and styling"
       />
       <Container maxWidth="xl" sx={{ py: 4 }}>
-        {/* Redesigned Header Section */}
+        {/* Header Section */}
         <Box sx={{ mb: 4 }}>
-          {/* Main Header with Title and Stats */}
-          <Paper 
-            elevation={1} 
-            sx={{ 
-              p: 4, 
-              mb: 3, 
-              borderRadius: 3,
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.9) 100%)',
-              border: '1px solid rgba(0,0,0,0.08)'
-            }}
-          >
-            <Stack direction={{ xs: "column", lg: "row" }} spacing={4} alignItems={{ xs: "flex-start", lg: "center" }}>
-              {/* Title Section */}
-              <Box sx={{ flex: 1 }}>
-                <Typography 
-                  variant="h2" 
-                  component="h1" 
-                  sx={{ 
-                    mb: 1,
-                    fontSize: { xs: '2rem', sm: '2.5rem', md: '3rem' },
-                    fontWeight: 700,
-                    background: 'linear-gradient(45deg, #2196F3, #21CBF3)',
-                    backgroundClip: 'text',
-                    WebkitBackgroundClip: 'text',
-                    color: 'transparent'
-                  }}
-                >
-                  My Collection
-                </Typography>
-                <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400 }}>
-                  Organize, discover, and showcase your trading cards
-                </Typography>
-              </Box>
-              
-              {/* Stats Grid */}
-              {allCards.length > 0 && (
-                <Stack direction={{ xs: "row", sm: "row" }} spacing={2} sx={{ minWidth: { lg: 400 } }}>
-                  <Box 
-                    sx={{ 
-                      textAlign: 'center',
-                      p: 2.5,
-                      borderRadius: 2,
-                      bgcolor: 'rgba(33, 150, 243, 0.1)',
-                      border: '1px solid rgba(33, 150, 243, 0.2)',
-                      minWidth: 100,
-                      flex: 1
-                    }}
-                  >
-                    <Typography variant="h3" sx={{ fontWeight: 800, color: 'primary.main' }}>
-                      {stats.total}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, mt: 0.5 }}>
-                      Total Cards
-                    </Typography>
-                  </Box>
-                  <Box 
-                    sx={{ 
-                      textAlign: 'center',
-                      p: 2.5,
-                      borderRadius: 2,
-                      bgcolor: 'rgba(156, 39, 176, 0.1)',
-                      border: '1px solid rgba(156, 39, 176, 0.2)',
-                      minWidth: 100,
-                      flex: 1
-                    }}
-                  >
-                    <Typography variant="h3" sx={{ fontWeight: 800, color: 'secondary.main' }}>
-                      {stats.thisMonth}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, mt: 0.5 }}>
-                      This Month
-                    </Typography>
-                  </Box>
-                  <Box 
-                    sx={{ 
-                      textAlign: 'center',
-                      p: 2.5,
-                      borderRadius: 2,
-                      bgcolor: 'rgba(255, 152, 0, 0.1)',
-                      border: '1px solid rgba(255, 152, 0, 0.2)',
-                      minWidth: 120,
-                      flex: 1
-                    }}
-                  >
-                    <Typography variant="body1" sx={{ fontWeight: 800, color: 'warning.main' }} noWrap>
-                      {stats.mostLiked}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, mt: 0.5 }}>
-                      Most Liked
-                    </Typography>
-                  </Box>
-                </Stack>
-              )}
-            </Stack>
-          </Paper>
+          <GalleryHeader stats={stats} showStats={allCards.length > 0} />
 
           {/* Control Panel */}
           <Paper 
@@ -527,312 +417,34 @@ const ClientGalleryPage: FC = () => {
               border: '1px solid rgba(0,0,0,0.08)'
             }}
           >
-            <Stack spacing={3}>
-              {/* Primary Controls Row */}
-              <Stack 
-                direction={{ xs: "column", md: "row" }} 
-                spacing={2} 
-                alignItems={{ xs: "stretch", md: "flex-start" }}
-              >
-                {/* Search Box */}
-                <Box sx={{ flex: 1, maxWidth: { md: 400 } }}>
-                  <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
-                    Search Cards
-                  </Typography>
-                  <TextField
-                    placeholder="Search by name, type, or rarity..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    fullWidth
-                    size="small"
-                    sx={{
-                      height: 40,
-                      '& .MuiOutlinedInput-root': {
-                        height: 40,
-                        borderRadius: 2,
-                        bgcolor: 'grey.50'
-                      }
-                    }}
-                  />
-                </Box>
-                
-                {/* Control Buttons */}
-                <Stack direction="row" spacing={2} sx={{ minWidth: 'fit-content' }}>
-                  <Box sx={{ minWidth: 160 }}>
-                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
-                      Sort
-                    </Typography>
-                    <FormControl size="small" fullWidth>
-                      <Select
-                        value={`${sortBy}-${sortOrder}`}
-                        onChange={(e) => {
-                          const [sort, order] = e.target.value.split('-');
-                          setSortBy(sort as any);
-                          setSortOrder(order as any);
-                        }}
-                        displayEmpty
-                        sx={{
-                          height: 40,
-                          borderRadius: 2,
-                          bgcolor: 'grey.50',
-                          '& .MuiSelect-select': {
-                            padding: '8px 14px',
-                            display: 'flex',
-                            alignItems: 'center'
-                          }
-                        }}
-                      >
-                        <MenuItem value="date-desc">Newest First</MenuItem>
-                        <MenuItem value="date-asc">Oldest First</MenuItem>
-                        <MenuItem value="name-asc">Name A-Z</MenuItem>
-                        <MenuItem value="name-desc">Name Z-A</MenuItem>
-                        <MenuItem value="likes-desc">Most Liked</MenuItem>
-                        <MenuItem value="likes-asc">Least Liked</MenuItem>
-                      </Select>
-                    </FormControl>
-                  </Box>
-
-                  <Box sx={{ minWidth: 130 }}>
-                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
-                      View
-                    </Typography>
-                    <Stack direction="row" spacing={0.5}>
-                      <Button
-                        variant={viewMode === 'grid' ? 'contained' : 'outlined'}
-                        onClick={() => setViewMode('grid')}
-                        size="small"
-                        sx={{ 
-                          minWidth: 60,
-                          height: 40,
-                          borderRadius: 2,
-                          textTransform: 'none',
-                          fontWeight: 600
-                        }}
-                      >
-                        Grid
-                      </Button>
-                      <Button
-                        variant={viewMode === 'list' ? 'contained' : 'outlined'}
-                        onClick={() => setViewMode('list')}
-                        size="small"
-                        sx={{ 
-                          minWidth: 60,
-                          height: 40,
-                          borderRadius: 2,
-                          textTransform: 'none',
-                          fontWeight: 600
-                        }}
-                      >
-                        List
-                      </Button>
-                    </Stack>
-                  </Box>
-
-                  <Box sx={{ minWidth: 80 }}>
-                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
-                      Filters
-                    </Typography>
-                    <Button
-                      onClick={() => setShowFilters(!showFilters)}
-                      variant={showFilters ? "contained" : "outlined"}
-                      size="small"
-                      sx={{ 
-                        minWidth: 80,
-                        height: 40,
-                        borderRadius: 2,
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        px: 2
-                      }}
-                    >
-                      {showFilters ? 'Hide' : 'Show'}
-                    </Button>
-                  </Box>
-
-                  <Box sx={{ minWidth: 80 }}>
-                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
-                      Edit
-                    </Typography>
-                    <Button
-                      onClick={() => setShowEditMenu(!showEditMenu)}
-                      variant={showEditMenu ? "contained" : "outlined"}
-                      size="small"
-                      sx={{ 
-                        minWidth: 80,
-                        height: 40,
-                        borderRadius: 2,
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        px: 2
-                      }}
-                    >
-                      {showEditMenu ? 'Hide' : 'Show'}
-                    </Button>
-                  </Box>
-                </Stack>
-              </Stack>
-
-
-              {/* Expandable Filter Panel */}
-              <Collapse in={showFilters}>
-                <Box sx={{ pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" sx={{ mb: 2, fontWeight: 600, color: 'text.secondary' }}>
-                    Advanced Filters
-                  </Typography>
-                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-start">
-                    <Box sx={{ minWidth: 200 }}>
-                      <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
-                        Card Type
-                      </Typography>
-                      <FormControl fullWidth size="small">
-                        <Select
-                          value={filterType}
-                          onChange={(e) => setFilterType(e.target.value)}
-                          sx={{
-                            height: 40,
-                            borderRadius: 2,
-                            bgcolor: 'grey.50',
-                            '& .MuiSelect-select': {
-                              padding: '8px 14px',
-                              display: 'flex',
-                              alignItems: 'center'
-                            }
-                          }}
-                        >
-                          <MenuItem value="all">All Types</MenuItem>
-                          {uniqueTypes.map((type) => (
-                            <MenuItem key={type} value={type}>
-                              {type}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                    </Box>
-                    
-                    <Box sx={{ minWidth: 200 }}>
-                      <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
-                        Rarity
-                      </Typography>
-                      <FormControl fullWidth size="small">
-                        <Select
-                          value={filterRarity}
-                          onChange={(e) => setFilterRarity(e.target.value)}
-                          sx={{
-                            height: 40,
-                            borderRadius: 2,
-                            bgcolor: 'grey.50',
-                            '& .MuiSelect-select': {
-                              padding: '8px 14px',
-                              display: 'flex',
-                              alignItems: 'center'
-                            }
-                          }}
-                        >
-                          <MenuItem value="all">All Rarities</MenuItem>
-                          {uniqueRarities.map((rarity) => (
-                            <MenuItem key={rarity} value={rarity}>
-                              {rarity}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                    </Box>
-
-                    {(filterType !== 'all' || filterRarity !== 'all' || searchQuery) && (
-                      <Box sx={{ pt: { xs: 0, sm: 3 } }}>
-                        <Button
-                          variant="outlined"
-                          onClick={() => {
-                            setFilterType('all');
-                            setFilterRarity('all');
-                            setSearchQuery('');
-                          }}
-                          sx={{ 
-                            whiteSpace: 'nowrap',
-                            height: 40,
-                            borderRadius: 2,
-                            textTransform: 'none',
-                            fontWeight: 600,
-                            px: 3
-                          }}
-                        >
-                          Clear All
-                        </Button>
-                      </Box>
-                    )}
-                  </Stack>
-                </Box>
-              </Collapse>
-
-              {/* Expandable Edit Menu */}
-              <Collapse in={showEditMenu}>
-                <Box sx={{ pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" sx={{ mb: 2, fontWeight: 600, color: 'text.secondary' }}>
-                    Collection Actions
-                  </Typography>
-                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-start">
-                    <Button
-                      component={Link}
-                      href={Routes.Creator}
-                      variant="contained"
-                      size="small"
-                      startIcon={<AddIcon />}
-                      sx={{
-                        height: 40,
-                        borderRadius: 2,
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        px: 3,
-                        background: 'linear-gradient(135deg, #2196F3 0%, #21CBF3 100%)',
-                        '&:hover': {
-                          background: 'linear-gradient(135deg, #1976D2 0%, #0288D1 100%)',
-                        }
-                      }}
-                    >
-                      Create New Card
-                    </Button>
-                  </Stack>
-                </Box>
-              </Collapse>
-
-              {/* Active Filters Summary */}
-              {(searchQuery || filterType !== 'all' || filterRarity !== 'all') && (
-                <Box sx={{ pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-                  <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" sx={{ gap: 1 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.secondary' }}>
-                      Active:
-                    </Typography>
-                    {searchQuery && (
-                      <Chip 
-                        label={`"${searchQuery}"`}
-                        size="small" 
-                        onDelete={() => setSearchQuery('')}
-                        sx={{ borderRadius: 2 }}
-                      />
-                    )}
-                    {filterType !== 'all' && (
-                      <Chip 
-                        label={filterType}
-                        size="small" 
-                        onDelete={() => setFilterType('all')}
-                        sx={{ borderRadius: 2 }}
-                      />
-                    )}
-                    {filterRarity !== 'all' && (
-                      <Chip 
-                        label={filterRarity}
-                        size="small" 
-                        onDelete={() => setFilterRarity('all')}
-                        sx={{ borderRadius: 2 }}
-                      />
-                    )}
-                    <Typography variant="body2" color="primary" sx={{ fontWeight: 700 }}>
-                      {totalPublic} result{totalPublic !== 1 ? 's' : ''}
-                    </Typography>
-                  </Stack>
-                </Box>
-              )}
-            </Stack>
+            <GalleryControls
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              sortOrder={sortOrder}
+              setSortOrder={setSortOrder}
+              viewMode={viewMode}
+              setViewMode={setViewMode}
+              showFilters={showFilters}
+              setShowFilters={setShowFilters}
+              showEditMenu={showEditMenu}
+              setShowEditMenu={setShowEditMenu}
+            />
+            
+            <GalleryFilters
+              showFilters={showFilters}
+              showEditMenu={showEditMenu}
+              filterType={filterType}
+              setFilterType={setFilterType}
+              filterRarity={filterRarity}
+              setFilterRarity={setFilterRarity}
+              uniqueTypes={uniqueTypes}
+              uniqueRarities={uniqueRarities}
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              totalPublic={totalPublic}
+            />
           </Paper>
         </Box>
 
