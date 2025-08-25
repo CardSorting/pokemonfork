@@ -243,11 +243,11 @@ function generateFallbackDexEntry(name: string, typeId: number): string {
   if (isUniquePokemon) {
     // More creative templates for unique Pokemon
     const uniqueTemplates = [
-      `${name} is a newly discovered ${typeName}-type Pokemon with mysterious origins and extraordinary abilities.`,
-      `${name} emerged from ancient legends, wielding powerful ${typeName}-type energy in ways never seen before.`,
-      `${name} possesses an otherworldly connection to ${typeName}-type forces, making it a truly unique specimen.`,
-      `${name} combines ancient wisdom with modern ${typeName}-type mastery, creating a Pokemon unlike any other.`,
-      `${name} channels pure ${typeName}-type essence, its very presence altering the environment around it.`,
+      `A newly discovered ${typeName}-type Pokemon with mysterious origins and extraordinary abilities.`,
+      `Emerged from ancient legends, wielding powerful ${typeName}-type energy in ways never seen before.`,
+      `Possesses an otherworldly connection to ${typeName}-type forces, making it a truly unique specimen.`,
+      `Combines ancient wisdom with modern ${typeName}-type mastery, creating a Pokemon unlike any other.`,
+      `Channels pure ${typeName}-type essence, its very presence altering the environment around it.`,
     ];
 
     const hash = name
@@ -257,11 +257,11 @@ function generateFallbackDexEntry(name: string, typeId: number): string {
   } else {
     // Original templates for canonical Pokemon
     const templates = [
-      `${name} is a ${typeName}-type creature known for its mysterious abilities and gentle nature.`,
-      `${name} has adapted to thrive in various environments using its ${typeName}-type powers.`,
-      `${name} possesses unique ${typeName}-type abilities that set it apart from other creatures.`,
-      `${name} is recognized for its distinctive appearance and loyal personality.`,
-      `${name} uses ${typeName}-type energy to protect its territory and allies.`,
+      `A ${typeName}-type creature known for its mysterious abilities and gentle nature.`,
+      `Has adapted to thrive in various environments using its ${typeName}-type powers.`,
+      `Possesses unique ${typeName}-type abilities that set it apart from other creatures.`,
+      `Recognized for its distinctive appearance and loyal personality.`,
+      `Uses ${typeName}-type energy to protect its territory and allies.`,
     ];
 
     const hash = name
@@ -299,34 +299,34 @@ function generateFallbackMove(
   if (isUniquePokemon) {
     // More creative move names and descriptions for unique Pokemon
     const uniqueMove1Names = [
-      `${name} Strike`,
-      `${name} Burst`,
-      `${name} Rush`,
-      `${name} Pulse`,
-      `${name} Surge`,
+      `Power Strike`,
+      `Energy Burst`,
+      `Wild Rush`,
+      `Force Pulse`,
+      `Power Surge`,
     ];
     const uniqueMove2Names = [
-      `${name} Nova`,
-      `${name} Tempest`,
-      `${name} Cataclysm`,
-      `${name} Apocalypse`,
-      `${name} Genesis`,
+      `Mystic Nova`,
+      `Primal Tempest`,
+      `Force Cataclysm`,
+      `Energy Apocalypse`,
+      `Origin Genesis`,
     ];
 
     const uniqueMove1Descriptions = [
-      `${name} channels its unique energy into a focused strike.`,
-      `${name} unleashes a burst of mysterious power.`,
-      `${name} rushes forward with otherworldly speed.`,
-      `${name} emits a pulse of ancient energy.`,
-      `${name} surges with primal force.`,
+      `Channels unique energy into a focused strike.`,
+      `Unleashes a burst of mysterious power.`,
+      `Rushes forward with otherworldly speed.`,
+      `Emits a pulse of ancient energy.`,
+      `Surges with primal force.`,
     ];
 
     const uniqueMove2Descriptions = [
-      `${name} creates a nova of pure ${typeName} energy.`,
-      `${name} summons a tempest of legendary power.`,
-      `${name} triggers a cataclysm of ${typeName} force.`,
-      `${name} brings forth an apocalypse of energy.`,
-      `${name} awakens the genesis of ${typeName} power.`,
+      `Creates a nova of pure ${typeName} energy.`,
+      `Summons a tempest of legendary power.`,
+      `Triggers a cataclysm of ${typeName} force.`,
+      `Brings forth an apocalypse of energy.`,
+      `Awakens the genesis of ${typeName} power.`,
     ];
 
     const moveIndex = (seed + moveNumber) % 5;
@@ -433,9 +433,7 @@ function generateMinimalFallbackCardData(
     cardNumber: '001',
     totalInSet: '150',
     dexStats: 'Height: 3\'03" Weight: 65.0 lbs',
-    dexEntry: `${
-      pokemonName || 'MysteryMon'
-    } is a mysterious creature with unknown origins.`,
+    dexEntry: 'A mysterious creature with unknown origins.',
     description: 'A unique Pokemon created by AI generation.',
     hasAbility: false,
     ability: null,
