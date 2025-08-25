@@ -120,6 +120,7 @@ ${isUniquePokemon ?
     `Create an imaginative, balanced, and fun-to-play Pokemon card for this unique creature!` : 
     `Create an authentic, balanced, and fun-to-play Pokemon card!`}
 `;
+};
 
 export const populateCardFromAI = (
   aiData: AICardData,
