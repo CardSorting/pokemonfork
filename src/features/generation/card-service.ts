@@ -1,6 +1,42 @@
 import { GoogleGenAI } from '@google/genai';
 import { robustAsync } from '../../utils/async-utils';
 
+// List of canonical Pokemon names (first 151 for now, can be expanded)
+const CANONICAL_POKEMON_NAMES = new Set([
+  'Bulbasaur', 'Ivysaur', 'Venusaur', 'Charmander', 'Charmeleon', 'Charizard',
+  'Squirtle', 'Wartortle', 'Blastoise', 'Caterpie', 'Metapod', 'Butterfree',
+  'Weedle', 'Kakuna', 'Beedrill', 'Pidgey', 'Pidgeotto', 'Pidgeot',
+  'Rattata', 'Raticate', 'Spearow', 'Fearow', 'Ekans', 'Arbok',
+  'Pikachu', 'Raichu', 'Sandshrew', 'Sandslash', 'Nidoran♀', 'Nidorina',
+  'Nidoqueen', 'Nidoran♂', 'Nidorino', 'Nidoking', 'Cleffa', 'Clefairy',
+  'Clefable', 'Vulpix', 'Ninetales', 'Jigglypuff', 'Wigglytuff', 'Zubat',
+  'Golbat', 'Oddish', 'Gloom', 'Vileplume', 'Paras', 'Parasect',
+  'Venonat', 'Venomoth', 'Diglett', 'Dugtrio', 'Meowth', 'Persian',
+  'Psyduck', 'Golduck', 'Mankey', 'Primeape', 'Growlithe', 'Arcanine',
+  'Poliwag', 'Poliwhirl', 'Poliwrath', 'Abra', 'Kadabra', 'Alakazam',
+  'Machop', 'Machoke', 'Machamp', 'Bellsprout', 'Weepinbell', 'Victreebel',
+  'Tentacool', 'Tentacruel', 'Geodude', 'Graveler', 'Golem', 'Ponyta',
+  'Rapidash', 'Slowpoke', 'Slowbro', 'Magnemite', 'Magneton', 'Farfetch\'d',
+  'Doduo', 'Dodrio', 'Seel', 'Dewgong', 'Grimer', 'Muk',
+  'Shellder', 'Cloyster', 'Gastly', 'Haunter', 'Gengar', 'Drowzee',
+  'Hypno', 'Krabby', 'Kingler', 'Voltorb', 'Electrode', 'Exeggcute',
+  'Exeggutor', 'Cubone', 'Marowak', 'Hitmonlee', 'Hitmonchan', 'Lickitung',
+  'Koffing', 'Weezing', 'Rhyhorn', 'Rhydon', 'Chansey', 'Tangela',
+  'Kangaskhan', 'Horsea', 'Seadra', 'Goldeen', 'Seaking', 'Staryu',
+  'Starmie', 'Mr. Mime', 'Scyther', 'Jynx', 'Electabuzz', 'Magmar',
+  'Pinsir', 'Tauros', 'Magikarp', 'Gyarados', 'Lapras', 'Ditto',
+  'Vaporeon', 'Jolteon', 'Flareon', 'Omanyte', 'Omastar', 'Kabuto',
+  'Kabutops', 'Aerodactyl', 'Snorlax', 'Articuno', 'Zapdos', 'Moltres',
+  'Dratini', 'Dragonair', 'Dragonite', 'Mewtwo', 'Mew'
+]);
+
+/**
+ * Check if a Pokemon name is a canonical Pokemon name
+ */
+function isCanonicalPokemonName(name: string): boolean {
+  return CANONICAL_POKEMON_NAMES.has(name);
+}
+
 export type GeneratedCardData = {
   name: string;
   subname: string | null;
@@ -201,18 +237,38 @@ function generateFallbackDexEntry(name: string, typeId: number): string {
   ];
   const typeName = typeNames[typeId] || 'Normal';
 
-  const templates = [
-    `${name} is a ${typeName}-type creature known for its mysterious abilities and gentle nature.`,
-    `${name} has adapted to thrive in various environments using its ${typeName}-type powers.`,
-    `${name} possesses unique ${typeName}-type abilities that set it apart from other creatures.`,
-    `${name} is recognized for its distinctive appearance and loyal personality.`,
-    `${name} uses ${typeName}-type energy to protect its territory and allies.`,
-  ];
+  // Check if this is a unique Pokemon name
+  const isUniquePokemon = !isCanonicalPokemonName(name);
 
-  const hash = name
-    .split('')
-    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return templates[hash % templates.length];
+  if (isUniquePokemon) {
+    // More creative templates for unique Pokemon
+    const uniqueTemplates = [
+      `${name} is a newly discovered ${typeName}-type Pokemon with mysterious origins and extraordinary abilities.`,
+      `${name} emerged from ancient legends, wielding powerful ${typeName}-type energy in ways never seen before.`,
+      `${name} possesses an otherworldly connection to ${typeName}-type forces, making it a truly unique specimen.`,
+      `${name} combines ancient wisdom with modern ${typeName}-type mastery, creating a Pokemon unlike any other.`,
+      `${name} channels pure ${typeName}-type essence, its very presence altering the environment around it.`,
+    ];
+
+    const hash = name
+      .split('')
+      .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return uniqueTemplates[hash % uniqueTemplates.length];
+  } else {
+    // Original templates for canonical Pokemon
+    const templates = [
+      `${name} is a ${typeName}-type creature known for its mysterious abilities and gentle nature.`,
+      `${name} has adapted to thrive in various environments using its ${typeName}-type powers.`,
+      `${name} possesses unique ${typeName}-type abilities that set it apart from other creatures.`,
+      `${name} is recognized for its distinctive appearance and loyal personality.`,
+      `${name} uses ${typeName}-type energy to protect its territory and allies.`,
+    ];
+
+    const hash = name
+      .split('')
+      .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return templates[hash % templates.length];
+  }
 }
 
 function generateFallbackMove(
@@ -237,58 +293,119 @@ function generateFallbackMove(
   ];
   const typeName = typeNames[typeId] || 'Normal';
 
-  const move1Names = [
-    'Quick Strike',
-    'Energy Burst',
-    'Swift Attack',
-    'Power Jab',
-    'Rapid Assault',
-  ];
-  const move2Names = [
-    'Mega Blast',
-    'Ultimate Strike',
-    'Power Beam',
-    'Final Impact',
-    'Super Charge',
-  ];
+  // Check if this is a unique Pokemon name
+  const isUniquePokemon = !isCanonicalPokemonName(name);
 
-  const move1Descriptions = [
-    'A quick and precise attack.',
-    'Strikes with focused energy.',
-    'A swift offensive move.',
-    'Delivers a fast strike.',
-    'Attacks with great speed.',
-  ];
+  if (isUniquePokemon) {
+    // More creative move names and descriptions for unique Pokemon
+    const uniqueMove1Names = [
+      `${name} Strike`,
+      `${name} Burst`,
+      `${name} Rush`,
+      `${name} Pulse`,
+      `${name} Surge`,
+    ];
+    const uniqueMove2Names = [
+      `${name} Nova`,
+      `${name} Tempest`,
+      `${name} Cataclysm`,
+      `${name} Apocalypse`,
+      `${name} Genesis`,
+    ];
 
-  const move2Descriptions = [
-    `Unleashes the full power of ${typeName} energy.`,
-    `A devastating ${typeName}-type attack.`,
-    `Channels all energy into one powerful strike.`,
-    `The ultimate expression of ${typeName} power.`,
-    `A finale attack using concentrated ${typeName} force.`,
-  ];
+    const uniqueMove1Descriptions = [
+      `${name} channels its unique energy into a focused strike.`,
+      `${name} unleashes a burst of mysterious power.`,
+      `${name} rushes forward with otherworldly speed.`,
+      `${name} emits a pulse of ancient energy.`,
+      `${name} surges with primal force.`,
+    ];
 
-  const moveIndex = (seed + moveNumber) % 5;
+    const uniqueMove2Descriptions = [
+      `${name} creates a nova of pure ${typeName} energy.`,
+      `${name} summons a tempest of legendary power.`,
+      `${name} triggers a cataclysm of ${typeName} force.`,
+      `${name} brings forth an apocalypse of energy.`,
+      `${name} awakens the genesis of ${typeName} power.`,
+    ];
 
-  if (moveNumber === 1) {
-    return {
-      name: move1Names[moveIndex],
-      description: move1Descriptions[moveIndex],
-      damageAmount: 20 + (seed % 21), // 20-40
-      damageModifier: null,
-      energyCost: [{ amount: 1 + (seed % 2), typeId: typeId }], // 1-2 energy
-    };
+    const moveIndex = (seed + moveNumber) % 5;
+
+    if (moveNumber === 1) {
+      return {
+        name: uniqueMove1Names[moveIndex],
+        description: uniqueMove1Descriptions[moveIndex],
+        damageAmount: 20 + (seed % 21), // 20-40
+        damageModifier: null,
+        energyCost: [{ amount: 1 + (seed % 2), typeId: typeId }], // 1-2 energy
+      };
+    } else {
+      return {
+        name: uniqueMove2Names[moveIndex],
+        description: uniqueMove2Descriptions[moveIndex],
+        damageAmount: 60 + (seed % 41), // 60-100
+        damageModifier: null,
+        energyCost: [
+          { amount: 2 + (seed % 2), typeId: typeId }, // 2-3 type energy
+          { amount: 1, typeId: 11 }, // 1 colorless
+        ],
+      };
+    }
   } else {
-    return {
-      name: move2Names[moveIndex],
-      description: move2Descriptions[moveIndex],
-      damageAmount: 60 + (seed % 41), // 60-100
-      damageModifier: null,
-      energyCost: [
-        { amount: 2 + (seed % 2), typeId: typeId }, // 2-3 type energy
-        { amount: 1, typeId: 11 }, // 1 colorless
-      ],
-    };
+    // Original move names and descriptions for canonical Pokemon
+    const move1Names = [
+      'Quick Strike',
+      'Energy Burst',
+      'Swift Attack',
+      'Power Jab',
+      'Rapid Assault',
+    ];
+    const move2Names = [
+      'Mega Blast',
+      'Ultimate Strike',
+      'Power Beam',
+      'Final Impact',
+      'Super Charge',
+    ];
+
+    const move1Descriptions = [
+      'A quick and precise attack.',
+      'Strikes with focused energy.',
+      'A swift offensive move.',
+      'Delivers a fast strike.',
+      'Attacks with great speed.',
+    ];
+
+    const move2Descriptions = [
+      `Unleashes the full power of ${typeName} energy.`,
+      `A devastating ${typeName}-type attack.`,
+      `Channels all energy into one powerful strike.`,
+      `The ultimate expression of ${typeName} power.`,
+      `A finale attack using concentrated ${typeName} force.`,
+    ];
+
+    const moveIndex = (seed + moveNumber) % 5;
+
+    if (moveNumber === 1) {
+      return {
+        name: move1Names[moveIndex],
+        description: move1Descriptions[moveIndex],
+        damageAmount: 20 + (seed % 21), // 20-40
+        damageModifier: null,
+        energyCost: [{ amount: 1 + (seed % 2), typeId: typeId }], // 1-2 energy
+      };
+    } else {
+      return {
+        name: move2Names[moveIndex],
+        description: move2Descriptions[moveIndex],
+        damageAmount: 60 + (seed % 41), // 60-100
+        damageModifier: null,
+        energyCost: [
+          { amount: 2 + (seed % 2), typeId: typeId }, // 2-3 type energy
+          { amount: 1, typeId: 11 }, // 1 colorless
+        ],
+      };
+    }
   }
 }
 
@@ -358,13 +475,19 @@ function generateCompleteCardPrompt(pokemonName: string): string {
   // Sanitize the name to prevent injection
   const sanitizedName = safePokemonName.replace(/["'`\\]/g, '');
 
+  // Check if this is a unique generated Pokemon name (not a canonical Pokemon)
+  const isUniquePokemon = !isCanonicalPokemonName(sanitizedName);
+
   return `
-Generate a complete Pokemon TCG card for "${sanitizedName}". Use your knowledge of this Pokemon to create authentic data.
+Generate a complete Pokemon TCG card for "${sanitizedName}". ${isUniquePokemon ? 
+    `Since "${sanitizedName}" is a unique, newly discovered Pokemon, create imaginative and creative data based on its name characteristics and inferred type.` : 
+    `Use your knowledge of this Pokemon to create authentic data.`}
 
 IMPORTANT RESTRICTIONS:
 - NO ABILITIES: hasAbility must be false and ability must be null
 - Generate ONLY basic Pokemon with moves, no special abilities
 - POKEDEX ENTRY: Never use "this Pokemon" or "this creature" - always refer to ${sanitizedName} by name
+- ${isUniquePokemon ? 'For unique Pokemon, create imaginative descriptions that feel authentic and specific to the creature.' : ''}
 
 FORBIDDEN VALUES - DO NOT USE THESE:
 - dexEntry: "When several of these Pokémon gather, their electricity can build and cause lightning storms."
@@ -424,10 +547,16 @@ Replace ALL VALUES with data appropriate for ${sanitizedName}:
 - cardNumber: Random 3-digit number
 - totalInSet: Random number 150-200
 - dexStats: ${sanitizedName}'s actual height/weight
-- dexEntry: Unique description of ${sanitizedName} (write about the creature directly, avoid generic references like "this Pokemon")
-- move1/move2: Attacks ${sanitizedName} would actually use
+- dexEntry: ${isUniquePokemon ? 
+    `Creative description of ${sanitizedName} that feels authentic and specific (avoid generic references like "this Pokemon")` : 
+    `Unique description of ${sanitizedName} (write about the creature directly, avoid generic references like "this Pokemon")`}
+- move1/move2: ${isUniquePokemon ? 
+    `Creative attacks that ${sanitizedName} would use based on its name and inferred abilities` : 
+    `Attacks ${pokemonName} would actually use`}
 
-Generate unique, accurate data for ${sanitizedName}!
+${isUniquePokemon ? 
+    `For "${sanitizedName}", analyze the name to infer its type and characteristics, then create imaginative but believable Pokemon data.` : 
+    `Generate unique, accurate data for ${sanitizedName}!`}
 `;
 }
 
