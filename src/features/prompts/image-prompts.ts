@@ -1077,7 +1077,7 @@ export const generateImagePrompt = (
     // Enhanced prompt with personality and energy integration
     const prompt = [
       // Main subject and action - clear and direct with enhanced personality
-      `A ${safeRarity} ${typeName.toLowerCase()} Pokemon card illustration featuring ${safePokemonName}, ${moodIntensity} ${
+      `A ${safeRarity} ${typeName.toLowerCase()} pokemon inspired card illustration featuring ${safePokemonName}, ${moodIntensity} ${
         el.action
       } ${el.environment} ${el.weather}, embodying ${el.personality}.`,
 
