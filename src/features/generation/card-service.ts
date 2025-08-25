@@ -202,11 +202,11 @@ function generateFallbackDexEntry(name: string, typeId: number): string {
   const typeName = typeNames[typeId] || 'Normal';
 
   const templates = [
-    `${name} is a ${typeName}-type Pokemon known for its mysterious abilities and gentle nature.`,
-    `This ${typeName} Pokemon, ${name}, has adapted to thrive in various environments.`,
-    `${name} possesses unique ${typeName}-type powers that set it apart from other Pokemon.`,
-    `The ${typeName} Pokemon ${name} is recognized for its distinctive appearance and loyal personality.`,
-    `${name} uses its ${typeName}-type energy to protect its territory and allies.`,
+    `${name} is a ${typeName}-type creature known for its mysterious abilities and gentle nature.`,
+    `${name} has adapted to thrive in various environments using its ${typeName}-type powers.`,
+    `${name} possesses unique ${typeName}-type abilities that set it apart from other creatures.`,
+    `${name} is recognized for its distinctive appearance and loyal personality.`,
+    `${name} uses ${typeName}-type energy to protect its territory and allies.`,
   ];
 
   const hash = name
@@ -317,7 +317,7 @@ function generateMinimalFallbackCardData(
     totalInSet: '150',
     dexStats: 'Height: 3\'03" Weight: 65.0 lbs',
     dexEntry: `${
-      pokemonName || 'This Pokemon'
+      pokemonName || 'MysteryMon'
     } is a mysterious creature with unknown origins.`,
     description: 'A unique Pokemon created by AI generation.',
     hasAbility: false,
@@ -364,6 +364,7 @@ Generate a complete Pokemon TCG card for "${sanitizedName}". Use your knowledge 
 IMPORTANT RESTRICTIONS:
 - NO ABILITIES: hasAbility must be false and ability must be null
 - Generate ONLY basic Pokemon with moves, no special abilities
+- POKEDEX ENTRY: Never use "this Pokemon" or "this creature" - always refer to ${sanitizedName} by name
 
 FORBIDDEN VALUES - DO NOT USE THESE:
 - dexEntry: "When several of these Pokémon gather, their electricity can build and cause lightning storms."
@@ -393,7 +394,7 @@ Return ONLY this JSON with values specific to ${pokemonName}:
   "cardNumber": "042",
   "totalInSet": "180",
   "dexStats": "Height: 3'07\\" Weight: 64.0 lbs",
-  "dexEntry": "This Pokemon is known for its incredible strength and determination in battle.",
+  "dexEntry": "Bulbasaur harnesses the power of plants and sunlight for its incredible strength.",
   "description": null,
   "hasAbility": false,
   "ability": null,
@@ -423,7 +424,7 @@ Replace ALL VALUES with data appropriate for ${sanitizedName}:
 - cardNumber: Random 3-digit number
 - totalInSet: Random number 150-200
 - dexStats: ${sanitizedName}'s actual height/weight
-- dexEntry: Unique description of ${sanitizedName}
+- dexEntry: Unique description of ${sanitizedName} (write about the creature directly, avoid generic references like "this Pokemon")
 - move1/move2: Attacks ${sanitizedName} would actually use
 
 Generate unique, accurate data for ${sanitizedName}!
@@ -734,7 +735,7 @@ async function generateCardDataWithAI(
       cardData.dexEntry ===
         'This creature n is known for its incredible strength and determination in battle.',
       cardData.dexEntry ===
-        'This Pokemon is known for its incredible strength and determination in battle.',
+        'Bulbasaur is known for its incredible strength and determination in battle.',
       cardData.dexStats === `Height: 1'04" Weight: 13.2 lbs`,
       cardData.dexStats === `Height: 3'07" Weight: 64.0 lbs`,
       cardData.cardNumber === '001',

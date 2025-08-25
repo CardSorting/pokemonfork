@@ -4,7 +4,7 @@ import { AICardData } from './types';
 export const generateCompleteCardPrompt = (pokemonName: string) => `
 You are a Pokemon Trading Card Game expert. Create a COMPLETE Pokemon card for "${pokemonName}".
 
-Use your knowledge of this Pokemon to generate authentic stats, attacks, and details that match its canonical abilities and characteristics.
+Use your knowledge of ${pokemonName} to generate authentic stats, attacks, and details that match its canonical abilities and characteristics.
 
 Return this exact JSON structure:
 
@@ -24,7 +24,7 @@ Return this exact JSON structure:
   "cardNumber": "001",
   "totalInSet": "150",
   "dexStats": "Height: 1'04\\" Weight: 13.2 lbs",
-  "dexEntry": "When several of these Pokémon gather, their electricity can build and cause lightning storms.",
+  "dexEntry": "Pikachu stores electricity in its cheek pouches and releases it when threatened.",
   "description": null,
   "hasAbility": false,
   "ability": null,
@@ -40,7 +40,7 @@ Return this exact JSON structure:
   "hasMove2": true,
   "move2": {
     "name": "Thunderbolt",
-    "description": "Discard an Energy card attached to this Pokémon.",
+    "description": "Discard an Energy card attached to Pikachu.",
     "damageAmount": 90,
     "damageModifier": null,
     "energyCost": [
@@ -60,7 +60,7 @@ GENERATION RULES:
 3. Set appropriate HP (Basic: 60-120, Stage1: 80-140, Stage2: 100-180)
 4. Choose logical weakness/resistance based on Pokemon type matchups
 5. Set retreat cost based on Pokemon size/weight (small=0-1, medium=1-2, large=2-4)
-6. Generate authentic Pokedex entry and stats
+6. Generate authentic Pokedex entry and stats (always refer to ${pokemonName} by name, never use "this Pokemon")
 7. Make energy costs balanced (total 1-4 energy per attack)
 8. Include interesting attack effects that match the Pokemon's personality
 9. Use "damageModifier": "×" for multiplication, "+" for addition, null for none
