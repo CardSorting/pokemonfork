@@ -166,7 +166,7 @@ export async function generateAndStoreImages(
         } = {
           prompt: safePrompt,
           num_inference_steps: 50,
-          aspect_ratio: '9:16',
+          aspect_ratio: '2:3',
           guidance: 5,
           output_format: 'webp',
           output_quality: 90,

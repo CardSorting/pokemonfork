@@ -1,8 +1,8 @@
 'use client';
 
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Box, Button, Card as MuiCard, CardContent, Grid, Snackbar, Stack, Tooltip, Typography, Fade, Zoom, Chip, LinearProgress, Skeleton } from '@mui/material';
+import { Box, Button, Card as MuiCard, CardContent, Grid, Stack, Tooltip, Typography, Fade, Chip, LinearProgress, Skeleton } from '@mui/material';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
@@ -63,34 +63,9 @@ const BoosterClientPage: FC = () => {
   const { data: session } = useSession();
   const user = session?.user;
   const boosterState = useBoosterOpening(pack.slug);
-  const { error, lastCard, openSingle, isBusy, drop, drawing, loadingPhase } = boosterState;
-  const [history, setHistory] = useState<Array<{ index: number; rarity: BoosterSlot; pokemonName: string; imageUrl?: string | null; card?: GeneratedCard; createdCardId?: number; ts: number }>>([]);
-  const [snackOpen, setSnackOpen] = useState(false);
-  const [snackText, setSnackText] = useState<string>('');
-  const [releaseCountdown, setReleaseCountdown] = useState<string | null>(null);
+  const { error, lastCard, openSingle, isBusy, drop, drawing } = boosterState;
   const [currentCardData, setCurrentCardData] = useState<CardData | null>(null);
-  const appliedCountRef = useRef<number>(0);
 
-  useEffect(() => {
-    try {
-      const cached = sessionStorage.getItem('booster.history');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed)) setHistory(parsed);
-      }
-    } catch {}
-  }, []);
-
-  // Scheduling removed; ensure countdown is cleared
-  useEffect(() => {
-    setReleaseCountdown(null);
-  }, [drop?.status]);
-
-  useEffect(() => {
-    try {
-      sessionStorage.setItem('booster.history', JSON.stringify(history.slice(0, 20)));
-    } catch {}
-  }, [history]);
 
   const createCardDataFromGenerated = useCallback((generated: GeneratedCard, imageUrl?: string | null, cardId?: number, cardEditorState?: any): CardData => {
     return {
@@ -169,9 +144,6 @@ const BoosterClientPage: FC = () => {
 
   useEffect(() => {
     if (lastCard) {
-      console.log('lastCard received:', lastCard);
-      appliedCountRef.current += 1;
-      
       // Create card data from lastCard for CardDisplayWrapper
       if (lastCard.pokemonName && lastCard.card) {
         const cardData = createCardDataFromGenerated(lastCard.card, lastCard.imageUrl, lastCard.createdCardId, lastCard.cardEditorState);
@@ -181,28 +153,13 @@ const BoosterClientPage: FC = () => {
         const fallbackCard: GeneratedCard = {
           name: lastCard.pokemonName,
           supertypeId: 1,
-          typeId: lastCard.cardEditorState?.typeId || 11, // Use cardEditorState type if available
+          typeId: lastCard.cardEditorState?.typeId || 11,
           subtypeId: 1,
-          rarityId: lastCard.cardEditorState?.rarityId || 8, // Use Character Rare as default
+          rarityId: lastCard.cardEditorState?.rarityId || 8,
         };
         const cardData = createCardDataFromGenerated(fallbackCard, lastCard.imageUrl, lastCard.createdCardId, lastCard.cardEditorState);
         setCurrentCardData(cardData);
       }
-
-      setHistory((prev) => [
-        {
-          index: appliedCountRef.current,
-          rarity: lastCard.rarity,
-          pokemonName: lastCard.pokemonName,
-          imageUrl: lastCard.imageUrl,
-          card: lastCard.card,
-          createdCardId: lastCard.createdCardId,
-          ts: Date.now(),
-        },
-        ...prev,
-      ].slice(0, 20));
-      setSnackText(`${lastCard.pokemonName} • ${rarityLabelMap[lastCard.rarity]}`);
-      setSnackOpen(true);
 
       // Update card in database if it was created
       if (lastCard.createdCardId && lastCard.card) {
@@ -223,20 +180,6 @@ const BoosterClientPage: FC = () => {
       }
     }
   }, [lastCard, createCardDataFromGenerated]);
-
-  const showCanvas = useMemo(() => history.length > 0, [history]);
-  const lastRarity = useMemo(() => (history.length > 0 ? history[0].rarity : null), [history]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !isBusy) {
-        e.preventDefault();
-        openSingle();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [openSingle, isBusy]);
 
   return (
     <>
@@ -369,30 +312,25 @@ const BoosterClientPage: FC = () => {
                 </Fade>
               )}
 
-              {/* Enhanced Loading State */}
+              {/* Loading State */}
               {drawing && <BoosterOpening state={boosterState} />}
 
               <Box sx={{ position: 'relative', px: { xs: 2, md: 6 } }}>
-                <Box id="temp" sx={{ overflow: 'hidden', height: 0 }} />
-                
-                {/* Welcome State with Advanced Pack */}
-                {!drawing && history.length === 0 && (
+                {/* Welcome State */}
+                {!drawing && !currentCardData && (
                   <Fade in={true}>
                     <Box sx={{ textAlign: 'center', py: 4 }}>
                       <Typography variant="h6" sx={{ mb: 2, color: 'primary.main', fontWeight: 600 }}>
-                        Ready to Open Your First Pack? 🎴
+                        Ready to Open a Pack? 🎴
                       </Typography>
                       <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-                        Click the pack or "Open Card" to draw a single card with pack-like rarity distribution over time.
+                        Click the pack or "Open Card" button to generate a card.
                       </Typography>
                       
-                      {/* Advanced Interactive Pack */}
+                      {/* Simple Interactive Pack */}
                       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
                         <AdvancedBoosterPack
                           pack={pack}
-                          isShaking={false}
-                          isCharging={loadingPhase === 'queued'}
-                          isOpening={false}
                           onClick={() => openSingle(pack.slug)}
                           disabled={!user?.id || drop?.status === 'inactive' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
                         />
@@ -401,53 +339,25 @@ const BoosterClientPage: FC = () => {
                   </Fade>
                 )}
 
-                {/* Enhanced Card Display with Presentation Stage */}
-                {showCanvas && !drawing && currentCardData ? (
-                  <Zoom in={showCanvas && !drawing} timeout={600}>
+                {/* Simple Card Display */}
+                {!drawing && currentCardData && (
+                  <Fade in={!drawing && !!currentCardData} timeout={300}>
                     <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                       <CardPresentationStage
                         card={currentCardData}
                         pack={pack}
-                        rarity={lastRarity || 'common'}
-                        isNewCard={true}
+                        rarity={lastCard?.rarity || 'common'}
                         aspectRatio={`${cardImgWidth}/${cardImgHeight}`}
-                        key={`${lastCard?.createdCardId || 'no-card'}-${lastCard?.pokemonName || 'no-name'}`}
                       />
                     </Box>
-                  </Zoom>
-                ) : null}
+                  </Fade>
+                )}
               </Box>
             </CardContent>
           </MuiCard>
         </Grid>
       </Grid>
 
-      <Snackbar
-        open={snackOpen}
-        autoHideDuration={4000}
-        onClose={() => setSnackOpen(false)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-        sx={{
-          '& .MuiSnackbarContent-root': {
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-            color: 'white',
-            borderRadius: 2,
-            boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
-            fontSize: '1rem',
-            fontWeight: 600,
-            textAlign: 'center',
-            minWidth: 300,
-          },
-        }}
-        message={
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-            <Box sx={{ fontSize: '1.5rem' }}>🎴</Box>
-            <Typography sx={{ fontWeight: 600 }}>
-              {snackText}
-            </Typography>
-          </Box>
-        }
-      />
     </>
   );
 };
