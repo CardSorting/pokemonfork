@@ -10,6 +10,7 @@ import PaymentIcon from '@mui/icons-material/Payment';
 import HomeIcon from '@mui/icons-material/Home';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
+import PeopleIcon from '@mui/icons-material/People';
 import {
   Avatar,
   Box,
@@ -166,6 +167,12 @@ const AuthenticatedMobileHeader: FC = () => {
         icon: <StorefrontIcon />,
         text: 'Marketplace',
         href: '/marketplace',
+        primary: false,
+      },
+      {
+        icon: <PeopleIcon />,
+        text: 'Social',
+        href: Routes.Feed,
         primary: false,
       },
       {
