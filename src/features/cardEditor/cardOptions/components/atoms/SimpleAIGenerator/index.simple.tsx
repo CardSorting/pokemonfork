@@ -5,15 +5,8 @@ import {
   Button,
   Chip,
   CircularProgress,
-  Collapse,
   Fade,
-  Grow,
   IconButton,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Paper,
   Tooltip,
   Typography,
 } from '@mui/material';
@@ -21,9 +14,7 @@ import {
   AccountBalanceWallet,
   AutoAwesome,
   Casino,
-  CheckCircle,
   DataObject,
-  ErrorOutline,
   Palette,
   Psychology,
   Refresh,
@@ -272,7 +263,6 @@ const SimpleAIGenerator: FC = () => {
           </Tooltip>
         </Box>
 
-
         {/* Generate Button */}
         <Button
           variant="contained"
@@ -371,7 +361,6 @@ const SimpleAIGenerator: FC = () => {
             Need 25 credits to generate cards. You have {credits ?? 0}.
           </Alert>
         </Fade>
-
       </Box>
     </AccordionForm>
   );
