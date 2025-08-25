@@ -9,6 +9,7 @@ import StorefrontIcon from '@mui/icons-material/Storefront';
 import PaymentIcon from '@mui/icons-material/Payment';
 import HomeIcon from '@mui/icons-material/Home';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import {
   Avatar,
   Box,
@@ -153,6 +154,12 @@ const AuthenticatedMobileHeader: FC = () => {
         icon: <CollectionsIcon />,
         text: 'My Cards',
         href: Routes.Gallery,
+        primary: false,
+      },
+      {
+        icon: <LocalOfferIcon />,
+        text: 'Browse Packs',
+        href: Routes.BoosterPacks,
         primary: false,
       },
       {
