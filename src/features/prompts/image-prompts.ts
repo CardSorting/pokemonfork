@@ -1077,7 +1077,7 @@ export const generateImagePrompt = (
     // Enhanced prompt with personality and energy integration
     const prompt = [
       // Main subject and action - clear and direct with enhanced personality
-      `A ${safeRarity} ${typeName.toLowerCase()} pokemon inspired card illustration featuring ${safePokemonName}, ${moodIntensity} ${
+      `A ${safeRarity} ${typeName.toLowerCase()} creature inspired card illustration featuring ${safePokemonName}, ${moodIntensity} ${
         el.action
       } ${el.environment} ${el.weather}, embodying ${el.personality}.`,
 
@@ -1107,7 +1107,7 @@ export const generateImagePrompt = (
     // Emergency fallback prompt
     const emergencyPrompt = `${
       pokemonName || 'MysteryMon'
-    } Pokemon, standing proudly in a mystical realm, mysterious and captivating atmosphere, ancient power energy, wise and noble personality, portrait perspective, natural lighting, clear conditions, balanced colors, centered composition, smooth details, neutral backdrop, rendered in the style of Ken Sugimori with highly detailed yet stylized rendering, classic matte collectible finish with timeless colors, showcasing the Pokemon's friendly presence.`;
+    } standing proudly in a mystical realm, mysterious and captivating atmosphere, ancient power energy, wise and noble personality, portrait perspective, natural lighting, clear conditions, balanced colors, centered composition, smooth details, neutral backdrop, rendered in the style of Ken Sugimori with highly detailed yet stylized rendering, classic matte collectible finish with timeless colors, showcasing the Pokemon's friendly presence.`;
 
     return {
       prompt: emergencyPrompt,
