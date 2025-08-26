@@ -110,11 +110,13 @@ export function usePackOpening() {
     try {
       // Fetch card details
       const response = await fetch(`/api/cards/${cardId}`);
-      const cardData: CardData = await response.json();
+      const result = await response.json();
 
       if (!response.ok) {
         throw new Error('Failed to fetch card details');
       }
+
+      const cardData: CardData = result.data;
 
       setState(prev => ({
         ...prev,
