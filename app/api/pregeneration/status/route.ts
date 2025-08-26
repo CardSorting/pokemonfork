@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
     const manager = getPreGenerationManager();
     const status = await manager.getStatus();
     
-    // Get additional stats
+    // Get additional stats (legacy method for compatibility)
     const packsNeedingGeneration = await poolService.getPacksNeedingGeneration();
     
     return NextResponse.json({

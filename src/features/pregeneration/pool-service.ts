@@ -6,6 +6,13 @@ import { PACKS, type BoosterPack } from '../booster/packs';
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
 export interface PoolStats {
+  common: number;
+  uncommon: number;
+  rare: number;
+  total: number;
+}
+
+export interface PackPoolStats {
   packSlug: string;
   common: number;
   uncommon: number;
@@ -33,10 +40,46 @@ export class PreGenerationPoolService {
   };
 
   /**
-   * Get current pool statistics for all packs
+   * Get current shared pool statistics
    */
-  async getPoolStats(): Promise<PoolStats[]> {
-    const stats: PoolStats[] = [];
+  async getPoolStats(): Promise<PoolStats> {
+    const results = await db
+      .select({
+        raritySlot: cards.raritySlot,
+        count: count(),
+      })
+      .from(cards)
+      .where(
+        and(
+          eq(cards.pregenerated, true),
+          isNull(cards.userId), // Available cards (not assigned to users)
+        )
+      )
+      .groupBy(cards.raritySlot);
+
+    const stats: PoolStats = {
+      common: 0,
+      uncommon: 0,
+      rare: 0,
+      total: 0,
+    };
+
+    for (const result of results) {
+      const slot = result.raritySlot as BoosterCardSlot;
+      if (slot && stats.hasOwnProperty(slot)) {
+        stats[slot] = result.count;
+        stats.total += result.count;
+      }
+    }
+
+    return stats;
+  }
+
+  /**
+   * Get current pool statistics broken down by pack (for legacy compatibility)
+   */
+  async getPackPoolStats(): Promise<PackPoolStats[]> {
+    const stats: PackPoolStats[] = [];
 
     for (const pack of PACKS) {
       const packStats = await this.getPackStats(pack.slug);
@@ -47,9 +90,9 @@ export class PreGenerationPoolService {
   }
 
   /**
-   * Get pool statistics for a specific pack
+   * Get pool statistics for a specific pack (legacy method)
    */
-  async getPackStats(packSlug: string): Promise<PoolStats> {
+  async getPackStats(packSlug: string): Promise<PackPoolStats> {
     const results = await db
       .select({
         raritySlot: cards.raritySlot,
@@ -65,7 +108,7 @@ export class PreGenerationPoolService {
       )
       .groupBy(cards.raritySlot);
 
-    const stats: PoolStats = {
+    const stats: PackPoolStats = {
       packSlug,
       common: 0,
       uncommon: 0,
@@ -85,7 +128,31 @@ export class PreGenerationPoolService {
   }
 
   /**
-   * Check which packs need more cards generated
+   * Check which rarity slots need more cards generated (shared pool)
+   */
+  async getSlotsNeedingGeneration(config?: PoolConfig): Promise<{
+    slotsNeeded: { [K in BoosterCardSlot]: number };
+  }> {
+    const usedConfig = config || PreGenerationPoolService.DEFAULT_CONFIG;
+    const stats = await this.getPoolStats();
+    
+    const slotsNeeded: { [K in BoosterCardSlot]: number } = {
+      common: 0,
+      uncommon: 0,
+      rare: 0,
+    };
+
+    for (const slot of ['common', 'uncommon', 'rare'] as BoosterCardSlot[]) {
+      if (stats[slot] < usedConfig.lowThreshold[slot]) {
+        slotsNeeded[slot] = usedConfig.targetQuantity[slot] - stats[slot];
+      }
+    }
+
+    return { slotsNeeded };
+  }
+
+  /**
+   * Legacy method - check which packs need more cards generated
    */
   async getPacksNeedingGeneration(config?: PoolConfig): Promise<{
     packSlug: string;
@@ -126,17 +193,16 @@ export class PreGenerationPoolService {
   }
 
   /**
-   * Draw a pre-generated card from the pool
+   * Draw a pre-generated card from the shared pool
    */
   async drawCard(packSlug: string, raritySlot: BoosterCardSlot, userId: string): Promise<number | null> {
-    // Find an available card
+    // Find an available card from shared pool (any pack)
     const availableCards = await db
       .select({ id: cards.id })
       .from(cards)
       .where(
         and(
           eq(cards.pregenerated, true),
-          eq(cards.packSlug, packSlug),
           eq(cards.raritySlot, raritySlot),
           isNull(cards.userId),
         )
@@ -149,11 +215,12 @@ export class PreGenerationPoolService {
 
     const cardId = availableCards[0].id;
 
-    // Assign card to user
+    // Assign card to user and update pack context
     await db
       .update(cards)
       .set({
         userId,
+        packSlug, // Set the pack context for the drawn card
         pregenerated: false, // No longer in the pre-generated pool
         updatedAt: new Date(),
       })
@@ -190,7 +257,7 @@ export class PreGenerationPoolService {
   }
 
   /**
-   * Add a pre-generated card to the pool
+   * Add a pre-generated card to the shared pool
    */
   async addToPool(cardData: {
     name: string;
@@ -209,13 +276,14 @@ export class PreGenerationPoolService {
     resistance?: any;
     imageData?: any;
     cardEditorState?: any;
-    packSlug: string;
     raritySlot: BoosterCardSlot;
+    packSlug?: string; // Optional - will be set when drawn
   }): Promise<number> {
     const result = await db
       .insert(cards)
       .values({
         ...cardData,
+        packSlug: null, // Will be set when drawn from pool
         pregenerated: true,
         userId: null, // Available for assignment
         isPublic: false, // Not public until assigned to user

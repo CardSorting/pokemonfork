@@ -55,17 +55,23 @@ export class PreGenerationManager {
   async getStatus(): Promise<{
     isRunning: boolean;
     workerStatus?: any;
-    poolStats: any[];
+    sharedPoolStats: any;
+    packPoolStats: any[];
     totalPoolSize: number;
+    slotsNeedingGeneration: any;
   }> {
-    const poolStats = await poolService.getPoolStats();
+    const sharedPoolStats = await poolService.getPoolStats();
+    const packPoolStats = await poolService.getPackPoolStats(); // For legacy compatibility
     const totalPoolSize = await poolService.getTotalPoolSize();
+    const { slotsNeeded } = await poolService.getSlotsNeedingGeneration();
 
     return {
       isRunning: this.isRunning,
       workerStatus: this.worker?.status,
-      poolStats,
+      sharedPoolStats,
+      packPoolStats,
       totalPoolSize,
+      slotsNeedingGeneration: slotsNeeded,
     };
   }
 

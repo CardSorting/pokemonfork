@@ -52,73 +52,68 @@ export class PreGenerationWorker {
 
   private async processGenerationCycle(): Promise<void> {
     try {
-      const packsNeedingGeneration = await poolService.getPacksNeedingGeneration();
+      const { slotsNeeded } = await poolService.getSlotsNeedingGeneration();
       
-      if (packsNeedingGeneration.length === 0) {
-        console.log('[PreGenWorker] All packs have sufficient cards');
+      // Check if any slots need cards
+      const totalNeeded = slotsNeeded.common + slotsNeeded.uncommon + slotsNeeded.rare;
+      if (totalNeeded === 0) {
+        console.log('[PreGenWorker] Shared pool has sufficient cards');
         return;
       }
 
-      console.log(`[PreGenWorker] Found ${packsNeedingGeneration.length} packs needing generation`);
+      console.log(`[PreGenWorker] Shared pool needs ${totalNeeded} cards (${slotsNeeded.common}c, ${slotsNeeded.uncommon}u, ${slotsNeeded.rare}r)`);
 
-      // Process each pack that needs cards
-      for (const packInfo of packsNeedingGeneration) {
-        if (this.stopRequested) break;
+      // Generate cards for each rarity slot that's needed
+      for (const [slot, needed] of Object.entries(slotsNeeded)) {
+        if (needed <= 0) continue;
+        
+        const raritySlot = slot as BoosterCardSlot;
+        const batchSize = Math.min(needed, this.maxConcurrentJobs);
 
-        const pack = PACKS.find(p => p.slug === packInfo.packSlug);
-        if (!pack) continue;
+        console.log(`[PreGenWorker] Generating ${batchSize} ${raritySlot} cards for shared pool`);
 
-        console.log(`[PreGenWorker] Generating cards for pack: ${pack.name}`);
+        // Generate cards in small batches to avoid overwhelming the system
+        const jobs = Array.from({ length: batchSize }, () =>
+          this.generateSingleCard(raritySlot)
+        );
 
-        // Generate cards for each rarity slot that's needed
-        for (const [slot, needed] of Object.entries(packInfo.slotsNeeded)) {
-          if (needed <= 0) continue;
-          
-          const raritySlot = slot as BoosterCardSlot;
-          const batchSize = Math.min(needed, this.maxConcurrentJobs);
-
-          console.log(`[PreGenWorker] Generating ${batchSize} ${raritySlot} cards for ${pack.name}`);
-
-          // Generate cards in small batches to avoid overwhelming the system
-          const jobs = Array.from({ length: batchSize }, () =>
-            this.generateSingleCard(pack.slug, raritySlot)
-          );
-
-          this.currentJobCount += jobs.length;
-          
-          try {
-            const results = await Promise.allSettled(jobs);
-            const successful = results.filter(r => r.status === 'fulfilled').length;
-            console.log(`[PreGenWorker] Completed batch: ${successful}/${batchSize} successful`);
-          } finally {
-            this.currentJobCount -= jobs.length;
-          }
-
-          // Small delay between batches
-          await new Promise(resolve => setTimeout(resolve, 2000));
-          
-          if (this.stopRequested) break;
+        this.currentJobCount += jobs.length;
+        
+        try {
+          const results = await Promise.allSettled(jobs);
+          const successful = results.filter(r => r.status === 'fulfilled').length;
+          console.log(`[PreGenWorker] Completed batch: ${successful}/${batchSize} successful`);
+        } finally {
+          this.currentJobCount -= jobs.length;
         }
+
+        // Small delay between batches
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        if (this.stopRequested) break;
       }
     } catch (error) {
       console.error('[PreGenWorker] Error in generation cycle:', error);
     }
   }
 
-  private async generateSingleCard(packSlug: string, raritySlot: BoosterCardSlot): Promise<void> {
+  private async generateSingleCard(raritySlot: BoosterCardSlot): Promise<void> {
     const startTime = Date.now();
-    console.log(`[PreGenWorker] Starting complete generation: ${packSlug}/${raritySlot}`);
+    console.log(`[PreGenWorker] Starting complete generation for shared pool: ${raritySlot}`);
 
     try {
+      // Pick a random pack for visual theme (but card goes to shared pool)
+      const randomPack = PACKS[Math.floor(Math.random() * PACKS.length)];
+      
       // Use the complete card generation logic from processing.ts
       const result = await generateCompleteCard(
         this.baseUrl,
         raritySlot,
-        packSlug,
+        randomPack.slug,
         'PreGenWorker'
       );
 
-      // Add the fully generated card to the pool
+      // Add the fully generated card to the shared pool
       await poolService.addToPool({
         name: result.name,
         type: this.getTypeString(result.cardData.typeId),
@@ -139,15 +134,14 @@ export class PreGenerationWorker {
         resistance: result.cardData.resistanceTypeId ? { typeId: result.cardData.resistanceTypeId } : null,
         imageData: result.imageData,
         cardEditorState: result.cardEditorState,
-        packSlug,
         raritySlot,
       });
 
       const duration = Date.now() - startTime;
-      console.log(`[PreGenWorker] Generated complete card ${result.name} (${packSlug}/${raritySlot}) in ${duration}ms`);
+      console.log(`[PreGenWorker] Generated complete card ${result.name} (${raritySlot}) for shared pool in ${duration}ms`);
 
     } catch (error) {
-      console.error(`[PreGenWorker] Failed to generate card (${packSlug}/${raritySlot}):`, error);
+      console.error(`[PreGenWorker] Failed to generate card (${raritySlot}):`, error);
       throw error;
     }
   }

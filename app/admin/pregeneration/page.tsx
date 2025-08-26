@@ -8,7 +8,14 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import CleaningServicesIcon from '@mui/icons-material/CleaningServices';
 import { PACKS } from '@features/booster/packs';
 
-interface PoolStats {
+interface SharedPoolStats {
+  common: number;
+  uncommon: number;
+  rare: number;
+  total: number;
+}
+
+interface PackPoolStats {
   packSlug: string;
   common: number;
   uncommon: number;
@@ -23,9 +30,11 @@ interface PreGenStatus {
     stopRequested: boolean;
     currentJobs: number;
   };
-  poolStats: PoolStats[];
+  sharedPoolStats: SharedPoolStats;
+  packPoolStats: PackPoolStats[];
   totalPoolSize: number;
-  packsNeedingGeneration: Array<{
+  slotsNeedingGeneration: { common: number; uncommon: number; rare: number };
+  packsNeedingGeneration?: Array<{
     packSlug: string;
     slotsNeeded: { common: number; uncommon: number; rare: number };
   }>;
@@ -231,12 +240,14 @@ export default function PreGenerationAdminPage() {
         <Grid item xs={12} md={4}>
           <Card>
             <CardContent>
-              <Typography variant="h6">Packs Needing Cards</Typography>
+              <Typography variant="h6">Slots Needing Cards</Typography>
               <Typography variant="h3" color="warning.main">
-                {status?.packsNeedingGeneration?.length || 0}
+                {status?.slotsNeedingGeneration ? 
+                  (status.slotsNeedingGeneration.common + status.slotsNeedingGeneration.uncommon + status.slotsNeedingGeneration.rare) 
+                  : 0}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Packs below threshold
+                Cards needed in shared pool
               </Typography>
             </CardContent>
           </Card>
@@ -257,11 +268,109 @@ export default function PreGenerationAdminPage() {
         </Grid>
       </Grid>
 
-      {/* Pool Statistics Table */}
+      {/* Shared Pool Statistics */}
+      <Grid container spacing={3} sx={{ mb: 3 }}>
+        <Grid item xs={12}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>
+                Shared Pool Statistics
+              </Typography>
+              
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={3}>
+                  <Card variant="outlined">
+                    <CardContent>
+                      <Typography variant="h4" color="primary">
+                        {status?.sharedPoolStats?.common || 0}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Common Cards
+                      </Typography>
+                      <Typography variant="caption" display="block">
+                        Target: 100 | Threshold: 20
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+                
+                <Grid item xs={12} md={3}>
+                  <Card variant="outlined">
+                    <CardContent>
+                      <Typography variant="h4" color="secondary">
+                        {status?.sharedPoolStats?.uncommon || 0}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Uncommon Cards
+                      </Typography>
+                      <Typography variant="caption" display="block">
+                        Target: 50 | Threshold: 10
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+                
+                <Grid item xs={12} md={3}>
+                  <Card variant="outlined">
+                    <CardContent>
+                      <Typography variant="h4" color="warning.main">
+                        {status?.sharedPoolStats?.rare || 0}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Rare Cards
+                      </Typography>
+                      <Typography variant="caption" display="block">
+                        Target: 25 | Threshold: 5
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+                
+                <Grid item xs={12} md={3}>
+                  <Card variant="outlined">
+                    <CardContent>
+                      <Typography variant="h4" color="success.main">
+                        {status?.sharedPoolStats?.total || 0}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Total Available
+                      </Typography>
+                      <Typography variant="caption" display="block">
+                        Ready for any pack
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              </Grid>
+              
+              {status?.slotsNeedingGeneration && (
+                <Box sx={{ mt: 2 }}>
+                  <Typography variant="subtitle2" gutterBottom>
+                    Cards Needed for Shared Pool:
+                  </Typography>
+                  <Typography variant="body2">
+                    {status.slotsNeedingGeneration.common > 0 && `${status.slotsNeedingGeneration.common} common`}
+                    {status.slotsNeedingGeneration.common > 0 && status.slotsNeedingGeneration.uncommon > 0 && ', '}
+                    {status.slotsNeedingGeneration.uncommon > 0 && `${status.slotsNeedingGeneration.uncommon} uncommon`}
+                    {(status.slotsNeedingGeneration.common > 0 || status.slotsNeedingGeneration.uncommon > 0) && status.slotsNeedingGeneration.rare > 0 && ', '}
+                    {status.slotsNeedingGeneration.rare > 0 && `${status.slotsNeedingGeneration.rare} rare`}
+                    {status.slotsNeedingGeneration.common === 0 && status.slotsNeedingGeneration.uncommon === 0 && status.slotsNeedingGeneration.rare === 0 && 'None - pool is sufficient'}
+                  </Typography>
+                </Box>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* Pack Distribution Table (Legacy View) */}
       <Card>
         <CardContent>
           <Typography variant="h6" gutterBottom>
-            Pool Statistics by Pack
+            Pack Distribution (From Shared Pool)
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            This shows how cards from the shared pool are currently distributed across packs when drawn.
           </Typography>
           
           <TableContainer component={Paper} variant="outlined">
@@ -273,88 +382,54 @@ export default function PreGenerationAdminPage() {
                   <TableCell align="right">Uncommon</TableCell>
                   <TableCell align="right">Rare</TableCell>
                   <TableCell align="right">Total</TableCell>
-                  <TableCell>Status</TableCell>
+                  <TableCell>Note</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {status?.poolStats?.map((pack) => {
-                  const needsGeneration = status.packsNeedingGeneration?.find(
-                    p => p.packSlug === pack.packSlug
-                  );
-                  
-                  return (
-                    <TableRow key={pack.packSlug}>
-                      <TableCell component="th" scope="row">
-                        {getPackName(pack.packSlug)}
-                      </TableCell>
-                      <TableCell align="right">
-                        <Chip
-                          label={pack.common}
-                          size="small"
-                          color={getProgressColor(pack.common, 100)}
-                          variant="outlined"
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        <Chip
-                          label={pack.uncommon}
-                          size="small"
-                          color={getProgressColor(pack.uncommon, 50)}
-                          variant="outlined"
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        <Chip
-                          label={pack.rare}
-                          size="small"
-                          color={getProgressColor(pack.rare, 25)}
-                          variant="outlined"
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        <strong>{pack.total}</strong>
-                      </TableCell>
-                      <TableCell>
-                        {needsGeneration ? (
-                          <Chip
-                            label="Needs Generation"
-                            color="warning"
-                            size="small"
-                          />
-                        ) : (
-                          <Chip
-                            label="Sufficient"
-                            color="success"
-                            size="small"
-                          />
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
+                {status?.packPoolStats?.map((pack) => (
+                  <TableRow key={pack.packSlug}>
+                    <TableCell component="th" scope="row">
+                      {getPackName(pack.packSlug)}
+                    </TableCell>
+                    <TableCell align="right">
+                      <Chip
+                        label={pack.common}
+                        size="small"
+                        color="default"
+                        variant="outlined"
+                      />
+                    </TableCell>
+                    <TableCell align="right">
+                      <Chip
+                        label={pack.uncommon}
+                        size="small"
+                        color="default"
+                        variant="outlined"
+                      />
+                    </TableCell>
+                    <TableCell align="right">
+                      <Chip
+                        label={pack.rare}
+                        size="small"
+                        color="default"
+                        variant="outlined"
+                      />
+                    </TableCell>
+                    <TableCell align="right">
+                      <strong>{pack.total}</strong>
+                    </TableCell>
+                    <TableCell>
+                      <Chip
+                        label="From Shared Pool"
+                        color="info"
+                        size="small"
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           </TableContainer>
-          
-          {status?.packsNeedingGeneration && status.packsNeedingGeneration.length > 0 && (
-            <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle2" gutterBottom>
-                Cards Needed:
-              </Typography>
-              {status.packsNeedingGeneration.map((pack) => (
-                <Box key={pack.packSlug} sx={{ mb: 1 }}>
-                  <Typography variant="body2">
-                    <strong>{getPackName(pack.packSlug)}:</strong>{' '}
-                    {pack.slotsNeeded.common > 0 && `${pack.slotsNeeded.common} common`}
-                    {pack.slotsNeeded.common > 0 && pack.slotsNeeded.uncommon > 0 && ', '}
-                    {pack.slotsNeeded.uncommon > 0 && `${pack.slotsNeeded.uncommon} uncommon`}
-                    {(pack.slotsNeeded.common > 0 || pack.slotsNeeded.uncommon > 0) && pack.slotsNeeded.rare > 0 && ', '}
-                    {pack.slotsNeeded.rare > 0 && `${pack.slotsNeeded.rare} rare`}
-                  </Typography>
-                </Box>
-              ))}
-            </Box>
-          )}
         </CardContent>
       </Card>
     </Box>

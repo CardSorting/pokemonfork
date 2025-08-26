@@ -3,16 +3,20 @@ import { poolService } from '@features/pregeneration/pool-service';
 
 export async function GET(request: NextRequest) {
   try {
-    const stats = await poolService.getPoolStats();
+    const sharedStats = await poolService.getPoolStats();
+    const packStats = await poolService.getPackPoolStats();
     const totalSize = await poolService.getTotalPoolSize();
     const packsNeeding = await poolService.getPacksNeedingGeneration();
+    const { slotsNeeded } = await poolService.getSlotsNeedingGeneration();
     
     return NextResponse.json({
       success: true,
       data: {
-        poolStats: stats,
+        sharedPoolStats: sharedStats,
+        packPoolStats: packStats,
         totalPoolSize: totalSize,
-        packsNeedingGeneration: packsNeeding,
+        slotsNeedingGeneration: slotsNeeded,
+        packsNeedingGeneration: packsNeeding, // Legacy compatibility
       },
     });
   } catch (error) {
