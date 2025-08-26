@@ -72,7 +72,7 @@ Return this exact JSON structure:
   "ability": null,
   "move1": {
     "name": "Thunder Shock",
-    "description": "Flip a coin. If tails, this attack does nothing.",
+    "description": "Flip a coin. If tails, the attack fails.",
     "damageAmount": 30,
     "damageModifier": null,
     "energyCost": [
@@ -82,7 +82,7 @@ Return this exact JSON structure:
   "hasMove2": true,
   "move2": {
     "name": "Thunderbolt",
-    "description": "Discard an Energy card attached to Pikachu.",
+    "description": "A powerful electric attack that requires discarding energy.",
     "damageAmount": 90,
     "damageModifier": null,
     "energyCost": [
@@ -111,10 +111,11 @@ GENERATION RULES:
     `Generate authentic Pokedex entry and stats (always refer to ${pokemonName} by name, never use "this Pokemon")`}
 7. Make energy costs balanced (total 1-4 energy per attack)
 8. Include interesting attack effects that match the Pokemon's personality
-9. Use "damageModifier": "×" for multiplication, "+" for addition, null for none
-10. Set hasMove2 to false if Pokemon should only have 1 attack
-11. Set hasAbility to true and include ability if Pokemon has a signature ability
-12. Make card number sequential and set size appropriate (usually 150-200 cards per set)
+9. NEVER reference the Pokemon's name in attack descriptions - use generic descriptions that don't mention the Pokemon at all
+10. Use "damageModifier": "×" for multiplication, "+" for addition, null for none
+11. Set hasMove2 to false if Pokemon should only have 1 attack
+12. Set hasAbility to true and include ability if Pokemon has a signature ability
+13. Make card number sequential and set size appropriate (usually 150-200 cards per set)
 
 ${isUniquePokemon ? 
     `Create an imaginative, balanced, and fun-to-play Pokemon card for this unique creature!` : 

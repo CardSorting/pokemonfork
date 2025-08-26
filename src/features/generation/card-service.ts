@@ -436,6 +436,7 @@ IMPORTANT RESTRICTIONS:
 - NO ABILITIES: hasAbility must be false and ability must be null
 - Generate ONLY basic Pokemon with moves, no special abilities
 - POKEDEX ENTRY: Never use "this Pokemon" or "this creature" - always refer to ${sanitizedName} by name
+- ATTACK DESCRIPTIONS: Never reference the Pokemon's name in attack descriptions - use generic descriptions that don't mention the Pokemon at all
 - ${isUniquePokemon ? 'For unique Pokemon, create imaginative descriptions that feel authentic and specific to the creature.' : ''}
 
 FORBIDDEN VALUES - DO NOT USE THESE:
