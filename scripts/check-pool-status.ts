@@ -60,13 +60,12 @@ async function checkPoolStatus() {
 
     // Show readiness for pack opening
     console.log('\n🎮 Pack Opening Readiness:');
-    const packsReady = Math.floor(Math.min(
-      stats.common / 3,    // 3 commons per pack (5-card packs)
-      stats.uncommon / 1,  // 1 uncommon per pack  
-      stats.rare / 1       // 1 rare per pack
-    ));
+    const commonPacks = Math.floor(stats.common / 0.6);
+    const uncommonPacks = Math.floor(stats.uncommon / 0.3);
+    const rarePacks = Math.floor(stats.rare / 0.1);
+    const packsReady = Math.min(commonPacks, uncommonPacks, rarePacks);
     console.log(`   Ready for ~${packsReady} instant pack openings`);
-    console.log(`   📦 Each pack contains 5 unique cards (3 common, 1 uncommon, 1 rare)`)
+    console.log(`   📦 Each pack contains 1 unique card (random rarity: 60% common, 30% uncommon, 10% rare)`)
 
     // Show stock information
     console.log('\n🏪 Pack Stock Status:');

@@ -7,6 +7,17 @@ import { BOOSTER_COST_CREDITS } from '../../../src/constants';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
+/**
+ * Get a random rarity based on the standard distribution
+ * 60% common, 30% uncommon, 10% rare
+ */
+function getRandomRarity(): BoosterCardSlot {
+  const random = Math.random();
+  if (random < 0.6) return 'common';
+  if (random < 0.9) return 'uncommon';
+  return 'rare';
+}
+
 export async function POST(request: NextRequest) {
   console.log('[booster-pack-open] Received pack opening request.');
   
@@ -66,10 +77,10 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
-    // Draw 1 card for single card opening
-    const packDistribution: BoosterCardSlot[] = ['common'];
+    // Draw 1 card with random rarity distribution
+    const packDistribution: BoosterCardSlot[] = [getRandomRarity()];
     
-    console.log(`[booster-pack-open] Drawing ${packDistribution.length} cards from ${packSlug} pool`);
+    console.log(`[booster-pack-open] Drawing ${packDistribution.length} cards from ${packSlug} pool with rarity: ${packDistribution[0]}`);
     
     const drawResult = await poolService.drawCards(packSlug, packDistribution, currentUser.id!);
     

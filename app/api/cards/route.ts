@@ -94,9 +94,11 @@ export async function GET(request: NextRequest) {
     const isUserScoped = Boolean(userId);
     const explicitlyPublic = isPublic === 'true';
     const explicitlyPrivate = isPublic === 'false';
-      const cacheHeader = !isUserScoped && explicitlyPublic
-        ? 'public, max-age=300, s-maxage=600, stale-while-revalidate=1200'
-        : 'private, max-age=60, stale-while-revalidate=120';
+    
+    // Disable caching for user-specific requests to ensure fresh data after pack openings
+    const cacheHeader = !isUserScoped && explicitlyPublic
+      ? 'public, max-age=300, s-maxage=600, stale-while-revalidate=1200'
+      : 'no-store';
 
     return NextResponse.json(
       {

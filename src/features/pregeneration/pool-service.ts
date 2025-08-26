@@ -222,6 +222,7 @@ export class PreGenerationPoolService {
       .set({
         userId,
         pregenerated: false, // No longer in the pre-generated pool
+        isPublic: true, // Make the card public when assigned to user
         updatedAt: new Date(),
       })
       .where(eq(cards.id, cardId));
@@ -338,17 +339,22 @@ export class PreGenerationPoolService {
   /**
    * Calculate available pack stock based on pool cards
    * Returns how many complete packs can be opened for each pack
+   * Updated for 1-card pack system with random rarity distribution
    */
   async getPackStock(packSlug?: string): Promise<{ [packSlug: string]: number }> {
     if (packSlug) {
       // Get stock for specific pack
       const stats = await this.getPackStats(packSlug);
-      const packsAvailable = Math.floor(Math.min(
-        stats.common / 3,    // 3 commons per pack (5-card packs)
-        stats.uncommon / 1,  // 1 uncommon per pack  
-        stats.rare / 1       // 1 rare per pack
-      ));
-      return { [packSlug]: packsAvailable };
+      // For 1-card packs with random rarity distribution:
+      // 60% common, 30% uncommon, 10% rare
+      // Calculate weighted available packs based on rarity distribution
+      const commonPacks = Math.floor(stats.common / 0.6); // 60% of packs will be common
+      const uncommonPacks = Math.floor(stats.uncommon / 0.3); // 30% of packs will be uncommon
+      const rarePacks = Math.floor(stats.rare / 0.1); // 10% of packs will be rare
+      
+      // Take the minimum to ensure we don't run out of any rarity
+      const packsAvailable = Math.min(commonPacks, uncommonPacks, rarePacks);
+      return { [packSlug]: Math.max(0, packsAvailable) };
     }
 
     // Get stock for all packs
@@ -356,12 +362,14 @@ export class PreGenerationPoolService {
     
     for (const pack of PACKS) {
       const stats = await this.getPackStats(pack.slug);
-      const packsAvailable = Math.floor(Math.min(
-        stats.common / 3,    // 3 commons per pack (5-card packs)
-        stats.uncommon / 1,  // 1 uncommon per pack
-        stats.rare / 1       // 1 rare per pack
-      ));
-      stockData[pack.slug] = packsAvailable;
+      // For 1-card packs with random rarity distribution:
+      // 60% common, 30% uncommon, 10% rare
+      const commonPacks = Math.floor(stats.common / 0.6);
+      const uncommonPacks = Math.floor(stats.uncommon / 0.3);
+      const rarePacks = Math.floor(stats.rare / 0.1);
+      
+      const packsAvailable = Math.min(commonPacks, uncommonPacks, rarePacks);
+      stockData[pack.slug] = Math.max(0, packsAvailable);
     }
 
     return stockData;

@@ -187,7 +187,7 @@ export class CustomBoosterService {
           supertype: originalCard.supertype || 'Pokémon',
           rarity: originalCard.rarity,
           imageData: originalCard.imageData,
-          isPublic: false, // User can choose to make it public later
+          isPublic: true, // Make cards public when assigned to user
           // Copy other relevant fields as needed
         })
         .returning();

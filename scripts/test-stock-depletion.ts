@@ -5,6 +5,17 @@ import { poolService } from '../src/features/pregeneration/pool-service';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
+/**
+ * Get a random rarity based on the standard distribution
+ * 60% common, 30% uncommon, 10% rare
+ */
+function getRandomRarity(): BoosterCardSlot {
+  const random = Math.random();
+  if (random < 0.6) return 'common';
+  if (random < 0.9) return 'uncommon';
+  return 'rare';
+}
+
 async function testStockDepletion() {
   console.log('🧪 Testing Stock Depletion Simulation');
   console.log('=====================================');
@@ -21,18 +32,14 @@ async function testStockDepletion() {
     const packSlug = 'eldersigil';
     const userId = 'test-user-stock-depletion-' + Date.now();
     
-    // Simulate opening a few packs (each pack needs 6 common, 3 uncommon, 1 rare)
+    // Simulate opening a few packs (each pack needs 1 common card)
     const packsTosimulate = 3;
     
     for (let packNum = 1; packNum <= packsTosimulate; packNum++) {
       console.log(`\n   Opening pack ${packNum}...`);
       
-      // Try to draw 10 cards (6 common, 3 uncommon, 1 rare)
-      const distribution: BoosterCardSlot[] = [
-        'common', 'common', 'common', 'common', 'common', 'common',
-        'uncommon', 'uncommon', 'uncommon', 
-        'rare'
-      ];
+      // Try to draw 1 random rarity card per pack
+      const distribution: BoosterCardSlot[] = [getRandomRarity()];
       
       const result = await poolService.drawCards(packSlug, distribution, userId + '-pack-' + packNum);
       

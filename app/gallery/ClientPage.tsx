@@ -208,7 +208,11 @@ const ClientGalleryPage: FC = () => {
     
     try {
       // Fetch all cards at once for better client-side filtering
-      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=1000&view=summary`);
+      // Add cache-busting parameter to ensure fresh data after pack openings
+      const cacheBuster = Date.now();
+      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=1000&view=summary&_t=${cacheBuster}`, {
+        cache: 'no-store'
+      });
       if (!response.ok) {
         throw new Error('Failed to fetch cards');
       }
@@ -335,6 +339,17 @@ const ClientGalleryPage: FC = () => {
     fetchUserCards();
   }, [fetchUserCards]);
 
+  // Refresh cards when user returns to the page (e.g., after opening a pack)
+  useEffect(() => {
+    const handleFocus = () => {
+      // Refresh cards when the page gains focus
+      fetchUserCards();
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [fetchUserCards]);
+
   const handleShareCard = (card: UserCard) => {
     const anyCard: any = card as any;
     const primaryImage = (anyCard.primaryImage as string | undefined) ||
@@ -430,6 +445,7 @@ const ClientGalleryPage: FC = () => {
               setShowFilters={setShowFilters}
               showEditMenu={showEditMenu}
               setShowEditMenu={setShowEditMenu}
+              onRefresh={fetchUserCards}
             />
             
             <GalleryFilters
