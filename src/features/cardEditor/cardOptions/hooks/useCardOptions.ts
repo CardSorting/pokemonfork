@@ -1,6 +1,6 @@
-import { CardInterface } from '@cardEditor';
+import { CardInterface } from '../../types';
 import { useCallback, useContext, useMemo } from 'react';
-import { CardOptionsContext } from '@cardEditor/cardOptions';
+import { CardOptionsContext } from '../Context';
 
 const useCardOptions = () => {
   const { state, setState } = useContext(CardOptionsContext);

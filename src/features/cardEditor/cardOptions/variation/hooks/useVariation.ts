@@ -1,10 +1,7 @@
 import { CardInterface } from '../../../types';
 import { useEffect, useMemo } from 'react';
-import {
-  defaultSubtypeVariations,
-  useCardOptions,
-  useCardRelations,
-} from '../index';
+import { useCardOptions, useCardRelations } from '../../hooks';
+import { defaultSubtypeVariations } from '../../defaults';
 import { variations } from '../data';
 
 const useVariation = () => {

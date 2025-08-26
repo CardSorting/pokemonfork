@@ -309,7 +309,7 @@ export class PreGenerationPoolService {
       .where(
         and(
           eq(cards.pregenerated, true),
-          eq(cards.userId, null),
+          isNull(cards.userId),
           sql`created_at < ${cutoffDate}`
         )
       );

@@ -5,6 +5,8 @@ import { userService } from '../../../src/services/user-service';
 import { CreditService } from '../../../src/services/credit-service';
 import { BOOSTER_COST_CREDITS } from '../../../src/constants';
 
+type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
+
 export async function POST(request: NextRequest) {
   console.log('[booster-pack-open] Received pack opening request.');
   
@@ -65,7 +67,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Draw 1 card for single card opening
-    const packDistribution = ['common'] as const;
+    const packDistribution: BoosterCardSlot[] = ['common'];
     
     console.log(`[booster-pack-open] Drawing ${packDistribution.length} cards from ${packSlug} pool`);
     
@@ -82,12 +84,18 @@ export async function POST(request: NextRequest) {
 
     // Deduct credits for the pack opening
     try {
-      await CreditService.deductCredits(
-        currentUser.id!,
-        BOOSTER_COST_CREDITS,
-        'pack_opening',
-        `Opened ${packSlug} booster pack (1 card)`
-      );
+      const deductionResult = await CreditService.deductCredits({
+        userId: currentUser.id!,
+        amount: BOOSTER_COST_CREDITS,
+        reason: `Opened ${packSlug} booster pack (1 card)`,
+        metadata: { packSlug, cardCount: 1 }
+      });
+      
+      if (!deductionResult.success) {
+        console.error('[booster-pack-open] Failed to deduct credits:', deductionResult.error);
+        return NextResponse.json({ error: 'Failed to process payment' }, { status: 500 });
+      }
+      
       console.log(`[booster-pack-open] Deducted ${BOOSTER_COST_CREDITS} credits from user ${currentUser.id}`);
     } catch (e) {
       console.error('[booster-pack-open] Failed to deduct credits:', e);

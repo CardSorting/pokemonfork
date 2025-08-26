@@ -4,6 +4,8 @@ import 'dotenv/config';
 import { poolService } from '../src/features/pregeneration/pool-service';
 import { generateCompleteCard } from '../src/features/pregeneration/card-generator';
 
+type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
+
 async function testFullIntegration() {
   console.log('🚀 Testing Full Pre-Generation Integration');
   console.log('==========================================');
@@ -54,6 +56,7 @@ async function testFullIntegration() {
       imageData: result.imageData,
       cardEditorState: result.cardEditorState,
       raritySlot: 'uncommon',
+      packSlug: 'nightfall',
     });
 
     console.log(`   Added with ID: ${cardId}`);
@@ -61,7 +64,7 @@ async function testFullIntegration() {
     // Test 4: Draw cards from different packs to ensure they work
     console.log('\n4. Testing pack opening simulation...');
     
-    const distribution = ['common', 'common', 'uncommon', 'rare'] as const;
+    const distribution: BoosterCardSlot[] = ['common', 'common', 'uncommon', 'rare'];
     
     for (const packSlug of ['eldersigil', 'astralbound']) {
       console.log(`   Opening ${packSlug} pack:`);

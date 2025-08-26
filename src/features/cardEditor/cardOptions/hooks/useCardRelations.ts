@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { CardOptionsContext } from '@cardEditor/cardOptions';
+import { CardOptionsContext } from '../Context';
 
 const useCardRelations = () => {
   const { relations } = useContext(CardOptionsContext);

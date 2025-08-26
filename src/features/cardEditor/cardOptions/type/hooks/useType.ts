@@ -1,10 +1,7 @@
 import { CardInterface } from '../../../types';
 import { useCallback, useEffect, useMemo } from 'react';
-import {
-  defaultSupertypeTypes,
-  useCardOptions,
-  useCardRelations,
-} from '../index';
+import { useCardOptions, useCardRelations } from '../../hooks';
+import { defaultSupertypeTypes } from '../../defaults';
 import findById from '../../../../../utils/findById';
 import { Type } from '../types';
 import { types } from '../data';

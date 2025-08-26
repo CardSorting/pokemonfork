@@ -3,6 +3,8 @@
 import 'dotenv/config';
 import { poolService } from '../src/features/pregeneration/pool-service';
 
+type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
+
 async function test5CardPacks() {
   console.log('🧪 Testing 5-Card Pack System');
   console.log('=============================');
@@ -21,7 +23,7 @@ async function test5CardPacks() {
     const userId = 'test-5-card-pack-' + Date.now();
     
     // 5-card pack distribution: 3 common, 1 uncommon, 1 rare
-    const packDistribution = ['common', 'common', 'common', 'uncommon', 'rare'] as const;
+    const packDistribution: BoosterCardSlot[] = ['common', 'common', 'common', 'uncommon', 'rare'];
     
     console.log(`   Drawing pack with distribution: ${packDistribution.join(', ')}`);
     

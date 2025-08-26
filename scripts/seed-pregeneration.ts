@@ -52,11 +52,7 @@ async function seedPreGeneration() {
   // Show final stats
   const stats = await poolService.getPoolStats();
   console.log('\nFinal Pool Stats:');
-  stats.forEach(pack => {
-    if (pack.total > 0) {
-      console.log(`  ${pack.packSlug}: ${pack.common}c, ${pack.uncommon}u, ${pack.rare}r (total: ${pack.total})`);
-    }
-  });
+  console.log(`  Shared pool: ${stats.common}c, ${stats.uncommon}u, ${stats.rare}r (total: ${stats.total})`);
 }
 
 seedPreGeneration().catch(console.error);

@@ -61,6 +61,9 @@ export const cardQueries = {
         isPublic: cards.isPublic,
         userId: cards.userId,
         source: cards.source,
+        pregenerated: cards.pregenerated,
+        packSlug: cards.packSlug,
+        raritySlot: cards.raritySlot,
       })
       .from(cards);
 
@@ -72,10 +75,12 @@ export const cardQueries = {
       Math.min(50, Math.floor(filters?.limit ?? 50)),
     );
     const safeOffset = Math.max(0, Math.floor(filters?.offset ?? 0));
-    return queryWithWhere
+    const result = await queryWithWhere
       .orderBy(desc(cards.createdAt))
       .limit(safeLimit)
       .offset(safeOffset);
+    
+    return result;
   },
 
   // Get summary list of cards (minimal columns for listing, but include cardEditorState for rendering)
@@ -85,35 +90,36 @@ export const cardQueries = {
     limit?: number;
     offset?: number;
     excludeCustom?: boolean;
-  }): Promise<
-    Array<{
-      id: number;
-      name: string;
-      type: string;
-      subtype: string | null;
-      supertype: string;
-      rarity: string | null;
-      hitpoints: number | null;
-      isPublic: boolean | null;
-      createdAt: Date | null;
-      primaryImage: string | null;
-      primaryThumb: string | null;
-      cardEditorState: CardInterface | null;
-      imageData: {
-        dataUrl?: string;
-        width?: number;
-        height?: number;
-        generated?: string[];
-        thumbs?: string[];
-      } | null;
-      illustrator: string | null;
-      description: string | null;
-      dexStats: string | null;
-      dexEntry: string | null;
-      ability: CardAbility | null;
-      moves: CardMove[] | { move1?: CardMove; move2?: CardMove } | null;
-    }>
-  > => {
+  }): Promise<{
+    id: number;
+    name: string;
+    type: string;
+    subtype: string | null;
+    supertype: string;
+    rarity: string | null;
+    hitpoints: number | null;
+    isPublic: boolean | null;
+    createdAt: Date | null;
+    primaryImage: string | null;
+    primaryThumb: string | null;
+    cardEditorState: CardInterface | null;
+    imageData: {
+      dataUrl?: string;
+      width?: number;
+      height?: number;
+      generated?: string[];
+      thumbs?: string[];
+    } | null;
+    illustrator: string | null;
+    description: string | null;
+    dexStats: string | null;
+    dexEntry: string | null;
+    ability: CardAbility | null;
+    moves: CardMove[] | { move1?: CardMove; move2?: CardMove } | null;
+    pregenerated: boolean | null;
+    packSlug: string | null;
+    raritySlot: string | null;
+  }[]> => {
     const conditions: ReturnType<typeof eq>[] = [];
     if (filters?.isPublic !== undefined) {
       conditions.push(eq(cards.isPublic, filters.isPublic));
@@ -156,6 +162,10 @@ export const cardQueries = {
         moves: sql<
           CardMove[] | { move1?: CardMove; move2?: CardMove } | null
         >`${cards.moves}`,
+        // Include pregeneration fields
+        pregenerated: cards.pregenerated,
+        packSlug: cards.packSlug,
+        raritySlot: cards.raritySlot,
       })
       .from(cards);
 
@@ -167,10 +177,12 @@ export const cardQueries = {
       Math.min(50, Math.floor(filters?.limit ?? 50)),
     );
     const safeOffset = Math.max(0, Math.floor(filters?.offset ?? 0));
-    return queryWithWhere
+    const result = await queryWithWhere
       .orderBy(desc(cards.createdAt))
       .limit(safeLimit)
       .offset(safeOffset);
+    
+    return result;
   },
 
   // Get a card by ID

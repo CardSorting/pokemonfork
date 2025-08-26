@@ -3,6 +3,8 @@
 import 'dotenv/config';
 import { poolService } from '../src/features/pregeneration/pool-service';
 
+type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
+
 async function testStockDepletion() {
   console.log('🧪 Testing Stock Depletion Simulation');
   console.log('=====================================');
@@ -26,11 +28,11 @@ async function testStockDepletion() {
       console.log(`\n   Opening pack ${packNum}...`);
       
       // Try to draw 10 cards (6 common, 3 uncommon, 1 rare)
-      const distribution = [
+      const distribution: BoosterCardSlot[] = [
         'common', 'common', 'common', 'common', 'common', 'common',
         'uncommon', 'uncommon', 'uncommon', 
         'rare'
-      ] as const;
+      ];
       
       const result = await poolService.drawCards(packSlug, distribution, userId + '-pack-' + packNum);
       

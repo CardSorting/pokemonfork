@@ -14,8 +14,7 @@ async function testWorkerBatch() {
     // Check initial stats
     console.log('\n1. Initial pool stats:');
     const initialStats = await poolService.getPoolStats();
-    const astralStats = initialStats.find(p => p.packSlug === 'astralbound');
-    console.log(`   Astralbound pack: ${astralStats?.common}c, ${astralStats?.uncommon}u, ${astralStats?.rare}r (total: ${astralStats?.total})`);
+    console.log(`   Shared pool: ${initialStats.common}c, ${initialStats.uncommon}u, ${initialStats.rare}r (total: ${initialStats.total})`);
 
     // Manually generate a few cards (simulating worker batch)
     console.log('\n2. Generating batch of 3 cards for astralbound pack...');
@@ -49,8 +48,7 @@ async function testWorkerBatch() {
     // Check final stats
     console.log('\n3. Final pool stats:');
     const finalStats = await poolService.getPoolStats();
-    const finalAstralStats = finalStats.find(p => p.packSlug === 'astralbound');
-    console.log(`   Astralbound pack: ${finalAstralStats?.common}c, ${finalAstralStats?.uncommon}u, ${finalAstralStats?.rare}r (total: ${finalAstralStats?.total})`);
+    console.log(`   Shared pool: ${finalStats.common}c, ${finalStats.uncommon}u, ${finalStats.rare}r (total: ${finalStats.total})`);
 
     // Test drawing the generated cards
     console.log('\n4. Testing card draws:');

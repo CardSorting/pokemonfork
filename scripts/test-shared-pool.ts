@@ -38,6 +38,7 @@ async function testSharedPool() {
         illustrator: 'Test Artist',
         description: `Test card in shared pool (${testCard.raritySlot})`,
         raritySlot: testCard.raritySlot,
+        packSlug: 'eldersigil', // Use a default pack for test cards
       });
       console.log(`   ✅ Added ${testCard.name} (${testCard.raritySlot}) with ID: ${cardId}`);
     }

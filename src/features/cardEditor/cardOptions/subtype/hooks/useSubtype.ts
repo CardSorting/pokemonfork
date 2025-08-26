@@ -1,10 +1,7 @@
-import { CardInterface } from '../../types';
+import { CardInterface } from '../../../types';
 import { useEffect, useMemo } from 'react';
-import {
-  defaultTypeSubtypes,
-  useCardOptions,
-  useCardRelations,
-} from '../index';
+import { useCardOptions, useCardRelations } from '../../hooks';
+import { defaultTypeSubtypes } from '../../defaults';
 import { subtypes } from '../data';
 
 const useSubtype = () => {

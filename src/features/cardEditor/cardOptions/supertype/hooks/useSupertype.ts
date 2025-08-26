@@ -1,5 +1,5 @@
-import { useCardOptions, useCardRelations } from '../index';
-import { CardInterface } from '../../types';
+import { useCardOptions, useCardRelations } from '../../hooks';
+import { CardInterface } from '../../../types';
 import { useMemo } from 'react';
 import { supertypes } from '../data';
 

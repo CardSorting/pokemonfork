@@ -140,6 +140,7 @@ export class PreGenerationWorker {
         imageData: result.imageData,
         cardEditorState: result.cardEditorState,
         raritySlot,
+        packSlug: randomPack.slug,
       });
 
       const duration = Date.now() - startTime;

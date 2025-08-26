@@ -1,6 +1,6 @@
-import { useCardOptions, useCardRelations } from '../index';
+import { useCardOptions, useCardRelations } from '../../hooks';
 import { rarities } from '../data';
-import { CardInterface } from '../../types';
+import { CardInterface } from '../../../types';
 import { useEffect, useMemo } from 'react';
 
 const useRarity = () => {

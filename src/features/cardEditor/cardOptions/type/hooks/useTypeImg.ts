@@ -1,7 +1,7 @@
 import { CardInterface, RelationsInterface } from '../../../types';
 import findById from '../../../../../utils/findById';
 import { useMemo } from 'react';
-import { useCardOptions } from '../index';
+import { useCardOptions } from '../../hooks';
 import { colorless } from '../data';
 import useType from './useType';
 
