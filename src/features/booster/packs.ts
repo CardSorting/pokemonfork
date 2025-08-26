@@ -6,6 +6,7 @@ export type BoosterPack = {
   emoji?: string; // simple visual identifier when no image asset is available
 };
 
+// Single pack configuration for controlled pool management
 export const PACKS: BoosterPack[] = [
   {
     slug: 'eldersigil',
@@ -14,6 +15,9 @@ export const PACKS: BoosterPack[] = [
     gradient: 'linear-gradient(135deg, #1976d2, #9c27b0)',
     emoji: '🎴',
   },
+  // Additional packs commented out for controlled pool management
+  // Uncomment one at a time as needed for pool management
+  /*
   {
     slug: 'emberforged',
     name: 'Emberforged',
@@ -63,6 +67,7 @@ export const PACKS: BoosterPack[] = [
     gradient: 'linear-gradient(135deg, #1e3c72, #2a5298)',
     emoji: '🌌',
   },
+  */
 ];
 
 export function getPackBySlug(slug?: string | null): BoosterPack {

@@ -58,6 +58,20 @@ async function checkPoolStatus() {
       console.log('   No recent card generation detected');
     }
 
+    // Show duplicate statistics
+    const duplicateStats = await poolService.getDuplicateStats();
+    console.log('\n📋 Duplicate Statistics:');
+    console.log(`   Total Cards: ${duplicateStats.totalCards}`);
+    console.log(`   Unique Names: ${duplicateStats.uniqueNames}`);
+    console.log(`   Duplicate Ratio: ${duplicateStats.duplicateRatio.toFixed(1)}x per card`);
+    
+    if (duplicateStats.duplicateRatio > 1) {
+      console.log('\n   Duplicate Breakdown:');
+      console.log(`   Common:   ${duplicateStats.byRarity.common.total} total (${duplicateStats.byRarity.common.unique} unique = ${(duplicateStats.byRarity.common.total / duplicateStats.byRarity.common.unique).toFixed(1)}x each)`);
+      console.log(`   Uncommon: ${duplicateStats.byRarity.uncommon.total} total (${duplicateStats.byRarity.uncommon.unique} unique = ${(duplicateStats.byRarity.uncommon.total / duplicateStats.byRarity.uncommon.unique).toFixed(1)}x each)`);
+      console.log(`   Rare:     ${duplicateStats.byRarity.rare.total} total (${duplicateStats.byRarity.rare.unique} unique = ${(duplicateStats.byRarity.rare.total / duplicateStats.byRarity.rare.unique).toFixed(1)}x each)`);
+    }
+
     // Show readiness for pack opening
     console.log('\n🎮 Pack Opening Readiness:');
     const packsReady = Math.floor(Math.min(
@@ -66,6 +80,12 @@ async function checkPoolStatus() {
       stats.rare / 1       // Assuming ~1 rare per pack
     ));
     console.log(`   Ready for ~${packsReady} instant pack openings`);
+    
+    if (duplicateStats.duplicateRatio > 1) {
+      console.log(`   🎯 Realistic duplicate rates: Users will get repeat cards!`);
+    } else {
+      console.log(`   ⚠️  No duplicates: Every card opened is unique (unrealistic)`);
+    }
 
   } catch (error) {
     console.error('❌ Failed to check pool status:', error);
