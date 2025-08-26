@@ -334,59 +334,6 @@ export class PreGenerationPoolService {
     return result[0]?.count || 0;
   }
 
-  /**
-   * Duplicate existing cards in the pool for realistic pack simulation
-   */
-  async duplicateCardsInPool(duplicateConfig?: {
-    common: number;
-    uncommon: number;
-    rare: number;
-  }): Promise<{
-    duplicated: number;
-    details: { common: number; uncommon: number; rare: number };
-  }> {
-    const config = duplicateConfig || { common: 10, uncommon: 5, rare: 3 };
-    
-    // Get all current unique cards in the pool
-    const uniqueCards = await db
-      .select()
-      .from(cards)
-      .where(
-        and(
-          eq(cards.pregenerated, true),
-          isNull(cards.userId)
-        )
-      );
-
-    const details = { common: 0, uncommon: 0, rare: 0 };
-    let totalDuplicated = 0;
-
-    console.log(`[PoolService] Starting duplication of ${uniqueCards.length} unique cards`);
-
-    for (const card of uniqueCards) {
-      const raritySlot = card.raritySlot as BoosterCardSlot;
-      const duplicateCount = config[raritySlot] || 1;
-
-      // Create duplicates (excluding the original, so duplicateCount - 1)
-      for (let i = 1; i < duplicateCount; i++) {
-        const duplicate = { ...card };
-        delete duplicate.id; // Remove ID so database generates new one
-        delete duplicate.createdAt;
-        delete duplicate.updatedAt;
-
-        await db.insert(cards).values({
-          ...duplicate,
-          source: 'pregenerated-duplicate',
-        });
-
-        details[raritySlot]++;
-        totalDuplicated++;
-      }
-    }
-
-    console.log(`[PoolService] Duplicated ${totalDuplicated} cards: ${JSON.stringify(details)}`);
-    return { duplicated: totalDuplicated, details };
-  }
 
   /**
    * Calculate available pack stock based on pool cards
@@ -420,59 +367,6 @@ export class PreGenerationPoolService {
     return stockData;
   }
 
-  /**
-   * Get duplicate statistics for cards in pool
-   */
-  async getDuplicateStats(): Promise<{
-    totalCards: number;
-    uniqueNames: number;
-    duplicateRatio: number;
-    byRarity: { [key in BoosterCardSlot]: { total: number; unique: number } };
-  }> {
-    // Get all available cards
-    const allCards = await db
-      .select({
-        name: cards.name,
-        raritySlot: cards.raritySlot,
-      })
-      .from(cards)
-      .where(
-        and(
-          eq(cards.pregenerated, true),
-          isNull(cards.userId)
-        )
-      );
-
-    const totalCards = allCards.length;
-    const uniqueNames = new Set(allCards.map(c => c.name)).size;
-    const duplicateRatio = totalCards / uniqueNames;
-
-    // Calculate by rarity
-    const byRarity = {
-      common: { total: 0, unique: 0 },
-      uncommon: { total: 0, unique: 0 },
-      rare: { total: 0, unique: 0 },
-    };
-
-    const rarityGroups = allCards.reduce((acc, card) => {
-      const slot = card.raritySlot as BoosterCardSlot;
-      if (!acc[slot]) acc[slot] = [];
-      acc[slot].push(card.name);
-      return acc;
-    }, {} as { [key in BoosterCardSlot]: string[] });
-
-    for (const [slot, names] of Object.entries(rarityGroups) as [BoosterCardSlot, string[]][]) {
-      byRarity[slot].total = names.length;
-      byRarity[slot].unique = new Set(names).size;
-    }
-
-    return {
-      totalCards,
-      uniqueNames,
-      duplicateRatio,
-      byRarity,
-    };
-  }
 }
 
 export const poolService = new PreGenerationPoolService();
