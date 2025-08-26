@@ -75,9 +75,9 @@ async function checkPoolStatus() {
     // Show readiness for pack opening
     console.log('\n🎮 Pack Opening Readiness:');
     const packsReady = Math.floor(Math.min(
-      stats.common / 6,    // Assuming ~6 commons per pack
-      stats.uncommon / 3,  // Assuming ~3 uncommons per pack  
-      stats.rare / 1       // Assuming ~1 rare per pack
+      stats.common / 3,    // 3 commons per pack (5-card packs)
+      stats.uncommon / 1,  // 1 uncommon per pack  
+      stats.rare / 1       // 1 rare per pack
     ));
     console.log(`   Ready for ~${packsReady} instant pack openings`);
     
@@ -85,6 +85,14 @@ async function checkPoolStatus() {
       console.log(`   🎯 Realistic duplicate rates: Users will get repeat cards!`);
     } else {
       console.log(`   ⚠️  No duplicates: Every card opened is unique (unrealistic)`);
+    }
+
+    // Show stock information
+    console.log('\n🏪 Pack Stock Status:');
+    const stockData = await poolService.getPackStock();
+    for (const [packSlug, stock] of Object.entries(stockData)) {
+      const stockStatus = stock === 0 ? '❌ OUT OF STOCK' : stock <= 5 ? '⚠️  LOW STOCK' : '✅ IN STOCK';
+      console.log(`   ${packSlug}: ${stock} packs available ${stockStatus}`);
     }
 
   } catch (error) {

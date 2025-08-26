@@ -14,20 +14,22 @@ import { robustAsync } from '../../utils/async-utils';
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
 function buildDistribution(total: number): BoosterCardSlot[] {
-  const DEFAULT = { common: 6, uncommon: 3, rare: 1 };
+  // Updated for 5-card packs
+  const DEFAULT = { common: 3, uncommon: 1, rare: 1 };
   const defaultTotal = DEFAULT.common + DEFAULT.uncommon + DEFAULT.rare;
   if (total <= 0) return [];
-  if (total === defaultTotal) {
+  if (total === defaultTotal || total === 5) {
     return [
       ...Array(DEFAULT.common).fill('common' as const),
       ...Array(DEFAULT.uncommon).fill('uncommon' as const),
       ...Array(DEFAULT.rare).fill('rare' as const),
     ];
   }
+  // Fallback for other totals (should not be used with 5-card packs)
   const commons = Math.max(0, Math.floor(total * 0.6));
-  const uncommons = Math.max(0, Math.floor(total * 0.3));
+  const uncommons = Math.max(0, Math.floor(total * 0.2));
   let rares = Math.max(0, total - commons - uncommons);
-  if (total >= 5 && rares === 0) rares = 1;
+  if (total >= 3 && rares === 0) rares = 1;
   const slots: BoosterCardSlot[] = [
     ...Array(commons).fill('common'),
     ...Array(uncommons).fill('uncommon'),
@@ -62,7 +64,7 @@ export async function generateCard(
   let queueIndex =
     typeof state?.queueIndex === 'number' ? state!.queueIndex : 0;
   if (!rarityQueue || queueIndex >= rarityQueue.length) {
-    rarityQueue = buildDistribution(10);
+    rarityQueue = buildDistribution(5);
     queueIndex = 0;
     if (!state) {
       const [created] = await db

@@ -389,6 +389,38 @@ export class PreGenerationPoolService {
   }
 
   /**
+   * Calculate available pack stock based on pool cards
+   * Returns how many complete packs can be opened for each pack
+   */
+  async getPackStock(packSlug?: string): Promise<{ [packSlug: string]: number }> {
+    if (packSlug) {
+      // Get stock for specific pack
+      const stats = await this.getPackStats(packSlug);
+      const packsAvailable = Math.floor(Math.min(
+        stats.common / 3,    // 3 commons per pack (5-card packs)
+        stats.uncommon / 1,  // 1 uncommon per pack  
+        stats.rare / 1       // 1 rare per pack
+      ));
+      return { [packSlug]: packsAvailable };
+    }
+
+    // Get stock for all packs
+    const stockData: { [packSlug: string]: number } = {};
+    
+    for (const pack of PACKS) {
+      const stats = await this.getPackStats(pack.slug);
+      const packsAvailable = Math.floor(Math.min(
+        stats.common / 3,    // 3 commons per pack (5-card packs)
+        stats.uncommon / 1,  // 1 uncommon per pack
+        stats.rare / 1       // 1 rare per pack
+      ));
+      stockData[pack.slug] = packsAvailable;
+    }
+
+    return stockData;
+  }
+
+  /**
    * Get duplicate statistics for cards in pool
    */
   async getDuplicateStats(): Promise<{

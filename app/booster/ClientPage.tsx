@@ -14,6 +14,7 @@ import { useBoosterOpening } from './hooks/useBoosterOpening';
 import BoosterOpening from './components/BoosterOpening';
 import AdvancedBoosterPack from './components/AdvancedBoosterPack';
 import CardPresentationStage from './components/CardPresentationStage';
+import SequentialPackOpening from './components/SequentialPackOpening';
 import { getPackBySlug } from '../../src/features/booster/packs';
 
 type BoosterSlot = 'common' | 'uncommon' | 'rare';
@@ -274,84 +275,22 @@ const BoosterClientPage: FC = () => {
           <MuiCard sx={{ height: '100%' }}>
             <CardContent>
                  <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
-                <Typography variant="h5">Booster Pack</Typography>
+                <Typography variant="h5">Booster Pack Opening</Typography>
                 <Stack direction="row" spacing={1}>
-                  <Tooltip title={!user?.id ? 'Sign in to open cards' : (drop?.status === 'inactive' ? 'No active drop' : (typeof drop?.credits === 'number' && drop?.credits <= 0 ? 'Not enough credits' : 'Open a single card (Space)'))}>
-                    <span>
-                      <Button 
-                        variant="contained" 
-                        onClick={() => openSingle(pack.slug)} 
-                        disabled={isBusy || !user?.id || drop?.status === 'inactive' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
-                        sx={{
-                          minWidth: 120,
-                          boxShadow: '0 4px 16px rgba(25, 118, 210, 0.3)',
-                          '&:hover': {
-                            boxShadow: '0 6px 20px rgba(25, 118, 210, 0.4)',
-                            transform: 'translateY(-1px)',
-                          },
-                          '&:disabled': {
-                            opacity: 0.7,
-                          },
-                        }}
-                      >
-                        {isBusy ? 'Generating...' : '🎴 Open Card'}
-                      </Button>
-                    </span>
-                   </Tooltip>
-                   {/* Cost moved to the banner above */}
                   <Button component={Link} href="/booster/packs" variant="text">All Packs</Button>
                   <Button component={Link} href={Routes.Gallery} variant="text">My Collection</Button>
                 </Stack>
               </Stack>
 
-              {error && (
-                <Fade in={!!error}>
-                  <Box sx={{ mb: 2, p: 2, borderRadius: 2, bgcolor: 'error.main', color: 'error.contrastText', boxShadow: 2 }}>
-                    <Typography variant="body2">{error}</Typography>
-                  </Box>
-                </Fade>
-              )}
-
-              {/* Loading State */}
-              {drawing && <BoosterOpening state={boosterState} />}
-
-              <Box sx={{ position: 'relative', px: { xs: 2, md: 6 } }}>
-                {/* Welcome State */}
-                {!drawing && !currentCardData && (
-                  <Fade in={true}>
-                    <Box sx={{ textAlign: 'center', py: 4 }}>
-                      <Typography variant="h6" sx={{ mb: 2, color: 'primary.main', fontWeight: 600 }}>
-                        Ready to Open a Pack? 🎴
-                      </Typography>
-                      <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-                        Click the pack or "Open Card" button to generate a card.
-                      </Typography>
-                      
-                      {/* Simple Interactive Pack */}
-                      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
-                        <AdvancedBoosterPack
-                          pack={pack}
-                          onClick={() => openSingle(pack.slug)}
-                          disabled={!user?.id || drop?.status === 'inactive' || (typeof drop?.credits === 'number' && drop?.credits <= 0)}
-                        />
-                      </Box>
-                    </Box>
-                  </Fade>
-                )}
-
-                {/* Simple Card Display */}
-                {!drawing && currentCardData && (
-                  <Fade in={!drawing && !!currentCardData} timeout={300}>
-                    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                      <CardPresentationStage
-                        card={currentCardData}
-                        pack={pack}
-                        rarity={lastCard?.rarity || 'common'}
-                        aspectRatio={`${cardImgWidth}/${cardImgHeight}`}
-                      />
-                    </Box>
-                  </Fade>
-                )}
+              {/* Sequential Pack Opening */}
+              <Box sx={{ px: { xs: 2, md: 6 } }}>
+                <SequentialPackOpening 
+                  packSlug={pack.slug}
+                  onComplete={() => {
+                    // Handle completion if needed
+                    console.log('Pack opening completed');
+                  }}
+                />
               </Box>
             </CardContent>
           </MuiCard>
