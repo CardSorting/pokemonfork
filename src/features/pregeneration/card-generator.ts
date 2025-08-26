@@ -187,7 +187,7 @@ function createFallbackCardData(pokemonName: string, raritySlot: BoosterCardSlot
     dexStats: `Height: ${Math.floor(Math.random() * 8) + 1}'${String(
       Math.floor(Math.random() * 12),
     ).padStart(2, '0')}" Weight: ${(Math.random() * 200 + 10).toFixed(1)} lbs`,
-    dexEntry: `${pokemonName} is a mysterious Pokemon with unique abilities that set it apart from others.`,
+
     description: 'A unique Pokemon created by AI.',
     hasAbility: false,
     ability: null,
@@ -277,8 +277,7 @@ function createCardEditorState(cardJson: any, imageUrl: string | null, raritySlo
       prevolveName: undefined,
       dexStats:
         typeof cardJson.dexStats === 'string' ? cardJson.dexStats.trim() : '',
-      dexEntry:
-        typeof cardJson.dexEntry === 'string' ? cardJson.dexEntry.trim() : '',
+      
       description: 'Pre-generated card for booster packs',
       hasAbility: !!cardJson.ability,
       ability:
@@ -350,7 +349,7 @@ function createEmergencyFallbackState(pokemonName: string, raritySlot: BoosterCa
     resistanceAmount: 30,
     retreatCost: 1,
     dexStats: '',
-    dexEntry: '',
+    
     description: 'Pre-generated card for booster packs',
     hasAbility: false,
     ability: { name: '', description: '' },

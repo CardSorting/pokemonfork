@@ -43,7 +43,7 @@ type GeneratedCard = {
   cardNumber?: string;
   totalInSet?: string;
   dexStats?: string;
-  dexEntry?: string;
+
   description?: string | null;
   hasAbility?: boolean;
   ability?: GeneratedMove | null;
@@ -80,7 +80,7 @@ const BoosterClientPage: FC = () => {
       illustrator: generated.illustrator || undefined,
       description: generated.description || undefined,
       dexStats: generated.dexStats,
-      dexEntry: generated.dexEntry,
+      
       ability: generated.ability || undefined,
       moves: generated.move1 || generated.move2 ? [generated.move1, generated.move2].filter(Boolean).map(move => ({
         name: move!.name,
@@ -99,7 +99,7 @@ const BoosterClientPage: FC = () => {
         illustrator: generated.illustrator || '',
         retreatCost: generated.retreatCost || 1,
         dexStats: generated.dexStats || '',
-        dexEntry: generated.dexEntry || '',
+
         description: generated.description || '',
         hasAbility: !!generated?.hasAbility && !!generated?.ability,
         ability: generated.ability ? { name: generated.ability.name, description: generated.ability.description } : { name: '', description: '' },

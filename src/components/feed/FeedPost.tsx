@@ -27,7 +27,7 @@ interface AnimatedCard {
   cardNumber: string;
   totalInSet: number;
   illustrator: string;
-  dexEntry: string;
+
   dexStats?: string;
   moves?: CardMove[] | { move1?: CardMove; move2?: CardMove };
   ability?: CardAbility;

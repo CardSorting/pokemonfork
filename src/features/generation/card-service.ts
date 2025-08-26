@@ -53,7 +53,7 @@ export type GeneratedCardData = {
   cardNumber: string | null;
   totalInSet: string | null;
   dexStats?: string | null;
-  dexEntry?: string | null;
+
   description?: string | null;
   hasAbility?: boolean;
   ability?: { name: string; description: string } | null;
@@ -104,7 +104,7 @@ function generateFallbackCardData(pokemonName: string): GeneratedCardData {
     cardNumber: String(Math.floor((seed % 900) + 100)).padStart(3, '0'), // 100-999
     totalInSet: String(151 + (seed % 50)), // 151-200
     dexStats: generateFallbackDexStats(safeName, seed),
-    dexEntry: generateFallbackDexEntry(safeName, typeId),
+
     description: `${safeName} is a unique Pokemon discovered through AI generation.`,
     hasAbility: false,
     ability: null,
@@ -220,56 +220,7 @@ function generateFallbackDexStats(name: string, seed: number): string {
   return `Height: ${heights[heightIndex]} Weight: ${weights[weightIndex]} lbs`;
 }
 
-function generateFallbackDexEntry(name: string, typeId: number): string {
-  const typeNames = [
-    '',
-    'Grass',
-    'Fire',
-    'Water',
-    'Lightning',
-    'Psychic',
-    'Fighting',
-    'Dark',
-    'Metal',
-    'Dragon',
-    'Fairy',
-    'Normal',
-  ];
-  const typeName = typeNames[typeId] || 'Normal';
 
-  // Check if this is a unique Pokemon name
-  const isUniquePokemon = !isCanonicalPokemonName(name);
-
-  if (isUniquePokemon) {
-    // More creative templates for unique Pokemon
-    const uniqueTemplates = [
-      `A newly discovered ${typeName}-type Pokemon with mysterious origins and extraordinary abilities.`,
-      `Emerged from ancient legends, wielding powerful ${typeName}-type energy in ways never seen before.`,
-      `Possesses an otherworldly connection to ${typeName}-type forces, making it a truly unique specimen.`,
-      `Combines ancient wisdom with modern ${typeName}-type mastery, creating a Pokemon unlike any other.`,
-      `Channels pure ${typeName}-type essence, its very presence altering the environment around it.`,
-    ];
-
-    const hash = name
-      .split('')
-      .reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return uniqueTemplates[hash % uniqueTemplates.length];
-  } else {
-    // Original templates for canonical Pokemon
-    const templates = [
-      `A ${typeName}-type creature known for its mysterious abilities and gentle nature.`,
-      `Has adapted to thrive in various environments using its ${typeName}-type powers.`,
-      `Possesses unique ${typeName}-type abilities that set it apart from other creatures.`,
-      `Recognized for its distinctive appearance and loyal personality.`,
-      `Uses ${typeName}-type energy to protect its territory and allies.`,
-    ];
-
-    const hash = name
-      .split('')
-      .reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return templates[hash % templates.length];
-  }
-}
 
 function generateFallbackMove(
   name: string,
@@ -433,7 +384,7 @@ function generateMinimalFallbackCardData(
     cardNumber: '001',
     totalInSet: '150',
     dexStats: 'Height: 3\'03" Weight: 65.0 lbs',
-    dexEntry: 'A mysterious creature with unknown origins.',
+
     description: 'A unique Pokemon created by AI generation.',
     hasAbility: false,
     ability: null,
@@ -545,9 +496,7 @@ Replace ALL VALUES with data appropriate for ${sanitizedName}:
 - cardNumber: Random 3-digit number
 - totalInSet: Random number 150-200
 - dexStats: ${sanitizedName}'s actual height/weight
-- dexEntry: ${isUniquePokemon ? 
-    `Creative description of ${sanitizedName} that feels authentic and specific (avoid generic references like "this Pokemon")` : 
-    `Unique description of ${sanitizedName} (write about the creature directly, avoid generic references like "this Pokemon")`}
+
 - move1/move2: ${isUniquePokemon ? 
     `Creative attacks that ${sanitizedName} would use based on its name and inferred abilities` : 
     `Attacks ${pokemonName} would actually use`}
@@ -628,7 +577,7 @@ export async function generateSimpleCardData(
         cardNumber: '000',
         totalInSet: '100',
         dexStats: 'Height: 2\'00" Weight: 25.0 lbs',
-        dexEntry: 'A Pokemon that appeared due to a system error.',
+    
         description: 'Emergency fallback Pokemon.',
         hasAbility: false,
         ability: null,
@@ -857,12 +806,7 @@ async function generateCardDataWithAI(
 
     // Check if AI returned template/example data instead of generating new content
     const templateChecks = [
-      cardData.dexEntry ===
-        'When several of these gather, their electricity can build and cause lightning storms.',
-      cardData.dexEntry ===
-        'This creature n is known for its incredible strength and determination in battle.',
-      cardData.dexEntry ===
-        'Bulbasaur is known for its incredible strength and determination in battle.',
+
       cardData.dexStats === `Height: 1'04" Weight: 13.2 lbs`,
       cardData.dexStats === `Height: 3'07" Weight: 64.0 lbs`,
       cardData.cardNumber === '001',
@@ -900,9 +844,7 @@ async function generateCardDataWithAI(
 
       // Sanitize string fields
       cardData.name = cardData.name.trim();
-      if (cardData.dexEntry) {
-        cardData.dexEntry = cardData.dexEntry.trim();
-      }
+
       if (cardData.dexStats) {
         cardData.dexStats = cardData.dexStats.trim();
       }

@@ -59,7 +59,7 @@ export const generateCardState = (card: CardData) => {
     illustrator: card.illustrator,
     description: card.description,
     dexStats: card.dexStats,
-    dexEntry: card.dexEntry,
+
     ability: card.ability,
     moves: card.moves,
     // Animation fields
@@ -116,7 +116,7 @@ export const generateCardState = (card: CardData) => {
       totalInSet: '100',
       cardNumber: '1',
       illustrator: normalizedCard.illustrator || 'Unknown',
-      dexEntry: normalizedCard.dexEntry || '',
+  
       dexStats: normalizedCard.dexStats || '',
       ability: normalizedCard.ability || undefined,
       moves: normalizedCard.moves || [],
@@ -238,7 +238,7 @@ export const normalizeCardData = (
     illustrator: rawCard.illustrator as string | undefined,
     description: rawCard.description as string | undefined,
     dexStats: rawCard.dexStats as string | undefined,
-    dexEntry: rawCard.dexEntry as string | undefined,
+
     ability: rawCard.ability as CardAbility | undefined,
     moves: rawCard.moves as
       | CardMove[]

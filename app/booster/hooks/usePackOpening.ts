@@ -13,7 +13,7 @@ export interface CardData {
   illustrator?: string;
   description?: string;
   dexStats?: string;
-  dexEntry?: string;
+
   moves?: any;
   ability?: any;
   retreatCost?: number;

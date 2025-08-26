@@ -1039,31 +1039,16 @@ const CardDetailPage: FC = () => {
               </Fade>
 
               {/* Pokedex Info */}
-              {(card.dexEntry || card.dexStats) && (
+              {card.dexStats && (
                 <Fade in={showDetails}>
                   <Paper sx={{ p: 3, borderRadius: 3 }}>
                     <Typography variant="h6" gutterBottom sx={{ mb: 2, fontWeight: 700 }}>
                       Pokédex Information
                     </Typography>
                     
-                    {card.dexStats && (
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontFamily: 'monospace' }}>
-                        {card.dexStats}
-                      </Typography>
-                    )}
-                    
-                    {card.dexEntry && (
-                      <Typography variant="body1" sx={{ 
-                        fontStyle: 'italic', 
-                        lineHeight: 1.6,
-                        p: 2,
-                        backgroundColor: 'rgba(0,0,0,0.04)',
-                        borderRadius: 2,
-                        borderLeft: `4px solid ${getCardTypeColor(card.type)}`
-                      }}>
-                        "{card.dexEntry}"
-                      </Typography>
-                    )}
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontFamily: 'monospace' }}>
+                      {card.dexStats}
+                    </Typography>
                   </Paper>
                 </Fade>
               )}

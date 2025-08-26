@@ -69,7 +69,7 @@ async function generateSingleCardSequential(
       rarity: getRarityString(raritySlot),
       hitpoints: result.cardData.hitpoints,
       illustrator: result.cardData.illustrator || 'PlayMore TCG',
-      dexEntry: result.cardData.dexEntry,
+  
       description: 'Pre-generated card for booster packs',
       dexStats: result.cardData.dexStats,
       moves: {

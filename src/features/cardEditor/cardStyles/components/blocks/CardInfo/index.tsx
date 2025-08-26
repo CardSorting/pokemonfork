@@ -1,7 +1,7 @@
 import { useCardLogic } from '@cardEditor/cardLogic';
 import { FC } from 'react';
 import CardNumber from './fields/CardNumber';
-import DexEntry from './fields/DexEntry';
+
 import Illustrator from './fields/Illustrator';
 import RarityIcon from './fields/RarityIcon';
 import RotationIcon from './fields/RotationIcon';
@@ -24,7 +24,7 @@ const CardInfo: FC = () => {
           <RarityIcon />
         </CardInfoBar>
       </Wrapper>
-      <DexEntry />
+      
     </>
   );
 };

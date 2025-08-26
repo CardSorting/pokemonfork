@@ -54,7 +54,7 @@ interface UserCard {
   illustrator?: string;
   description?: string;
   dexStats?: string;
-  dexEntry?: string;
+
   ability?: CardAbility;
   moves?: CardMove[] | { move1?: CardMove; move2?: CardMove };
 }
@@ -197,7 +197,7 @@ const GalleryCard: FC<GalleryCardProps> = ({
         retreatCost: 1,
         prevolveName: undefined,
         dexStats: card.dexStats || '',
-        dexEntry: card.dexEntry || '',
+    
         description: card.description || '',
         hasAbility: !!card.ability,
         ability: {

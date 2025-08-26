@@ -267,7 +267,7 @@ export class PreGenerationPoolService {
     rarity: string;
     hitpoints?: number;
     illustrator?: string;
-    dexEntry?: string;
+  
     description?: string;
     dexStats?: string;
     moves?: any;

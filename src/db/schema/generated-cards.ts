@@ -40,7 +40,7 @@ export const generatedCards = pgTable('generated_cards', {
 
   // Pokedex data
   dexStats: varchar('dex_stats', { length: 500 }),
-  dexEntry: varchar('dex_entry', { length: 1000 }),
+
   description: varchar('description', { length: 1000 }),
 
   // Ability data

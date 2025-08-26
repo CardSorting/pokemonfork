@@ -227,7 +227,7 @@ export async function generateCard(
             ).padStart(2, '0')}" Weight: ${(Math.random() * 200 + 10).toFixed(
               1,
             )} lbs`,
-            dexEntry: `${pokemonName} is a mysterious Pokemon with unique abilities that set it apart from others.`,
+      
             description: 'A unique Pokemon created by AI.',
             hasAbility: false,
             ability: null,
@@ -397,8 +397,7 @@ export async function generateCard(
         prevolveName: undefined,
         dexStats:
           typeof cardJson.dexStats === 'string' ? cardJson.dexStats.trim() : '',
-        dexEntry:
-          typeof cardJson.dexEntry === 'string' ? cardJson.dexEntry.trim() : '',
+
         description:
           typeof cardJson.description === 'string' && cardJson.description.trim()
             ? cardJson.description.trim()
@@ -471,7 +470,7 @@ export async function generateCard(
         resistanceAmount: 30,
         retreatCost: 1,
         dexStats: '',
-        dexEntry: '',
+
         description: 'Opened from Booster (single draw)',
         hasAbility: false,
         ability: { name: '', description: '' },
@@ -547,10 +546,7 @@ export async function generateCard(
         typeof cardJson.illustrator === 'string' && cardJson.illustrator.trim()
           ? cardJson.illustrator.trim()
           : 'PlayMore TCG',
-      dexEntry:
-        typeof cardJson.dexEntry === 'string'
-          ? cardJson.dexEntry.trim() || null
-          : null,
+
       description:
         typeof cardJson.description === 'string' && cardJson.description.trim()
           ? cardJson.description.trim()

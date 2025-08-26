@@ -89,7 +89,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
         illustrator: card.card?.illustrator || undefined,
         description: card.card?.description || undefined,
         dexStats: card.card?.dexStats,
-        dexEntry: card.card?.dexEntry,
+
         ability: card.card?.ability || undefined,
         moves: card.card?.move1 || card.card?.move2 ? [card.card.move1, card.card.move2].filter(Boolean).map(move => ({
           name: move!.name,
@@ -117,7 +117,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
       illustrator: card.card?.illustrator || undefined,
       description: card.card?.description || undefined,
       dexStats: card.card?.dexStats,
-      dexEntry: card.card?.dexEntry,
+      
       ability: card.card?.ability || undefined,
       moves: card.card?.move1 || card.card?.move2 ? [card.card.move1, card.card.move2].filter(Boolean).map(move => ({
         name: move!.name,

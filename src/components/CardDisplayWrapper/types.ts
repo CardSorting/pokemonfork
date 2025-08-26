@@ -34,7 +34,7 @@ export interface CardData {
   illustrator?: string;
   description?: string;
   dexStats?: string;
-  dexEntry?: string;
+
   ability?: CardAbility;
   moves?: CardMove[] | { move1?: CardMove; move2?: CardMove };
   createdAt?: string;

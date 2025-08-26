@@ -53,7 +53,7 @@ export interface CardInterface {
   prevolveName?: string;
   prevolveImgSrc?: string;
   dexStats?: string;
-  dexEntry?: string;
+
   description?: string;
   hasAbility: boolean;
   ability?: AbilityMove;

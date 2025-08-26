@@ -20,7 +20,7 @@ export const defaultCardOptions: RequiredIsh<CardInterface> = {
   retreatCost: 1,
   prevolveName: undefined,
   dexStats: '',
-  dexEntry: '',
+
   description: '',
   hasAbility: false,
   ability: {

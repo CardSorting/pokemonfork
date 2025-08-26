@@ -66,7 +66,7 @@ Return this exact JSON structure:
   "cardNumber": "001",
   "totalInSet": "150",
   "dexStats": "Height: 1'04\\" Weight: 13.2 lbs",
-  "dexEntry": "Pikachu stores electricity in its cheek pouches and releases it when threatened.",
+
   "description": null,
   "hasAbility": false,
   "ability": null,
@@ -134,7 +134,7 @@ export const populateCardFromAI = (
   cardOptions.setCardNumber(aiData.cardNumber);
   cardOptions.setTotalInSet(aiData.totalInSet);
   cardOptions.setDexStats(aiData.dexStats);
-  cardOptions.setDexEntry(aiData.dexEntry);
+
   cardOptions.setDescription(aiData.description || '');
 
   // Combat stats

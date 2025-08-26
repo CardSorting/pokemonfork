@@ -63,7 +63,7 @@ export interface CreateCardRequest {
   cardNumber?: string;
   totalInSet?: number;
   illustrator?: string;
-  dexEntry?: string;
+
   dexStats?: DexStats;
   moves?: CardMove[];
   ability?: CardAbility;

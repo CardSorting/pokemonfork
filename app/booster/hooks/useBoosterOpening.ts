@@ -30,7 +30,7 @@ type GeneratedCard = {
   cardNumber?: string;
   totalInSet?: string;
   dexStats?: string;
-  dexEntry?: string;
+
   description?: string | null;
   hasAbility?: boolean;
   ability?: GeneratedMove | null;

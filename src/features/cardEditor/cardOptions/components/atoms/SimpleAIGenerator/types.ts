@@ -14,7 +14,7 @@ export interface AICardData {
   cardNumber: string;
   totalInSet: string;
   dexStats: string;
-  dexEntry: string;
+
   description?: string;
   hasAbility: boolean;
   ability?: {

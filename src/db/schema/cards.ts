@@ -24,7 +24,7 @@ export const cards = pgTable(
     cardNumber: varchar('card_number', { length: 20 }),
     totalInSet: integer('total_in_set'),
     illustrator: varchar('illustrator', { length: 255 }),
-    dexEntry: text('dex_entry'),
+
     dexStats: json('dex_stats'),
     moves: json('moves'),
     ability: json('ability'),

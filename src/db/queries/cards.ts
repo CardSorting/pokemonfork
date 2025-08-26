@@ -43,7 +43,7 @@ export const cardQueries = {
         cardNumber: cards.cardNumber,
         totalInSet: cards.totalInSet,
         illustrator: cards.illustrator,
-        dexEntry: cards.dexEntry,
+    
         dexStats: cards.dexStats,
         moves: cards.moves,
         ability: cards.ability,
@@ -113,7 +113,7 @@ export const cardQueries = {
     illustrator: string | null;
     description: string | null;
     dexStats: string | null;
-    dexEntry: string | null;
+
     ability: CardAbility | null;
     moves: CardMove[] | { move1?: CardMove; move2?: CardMove } | null;
     pregenerated: boolean | null;
@@ -157,7 +157,7 @@ export const cardQueries = {
         illustrator: sql<string | null>`${cards.illustrator}`,
         description: sql<string | null>`${cards.description}`,
         dexStats: sql<string | null>`${cards.dexStats}`,
-        dexEntry: sql<string | null>`${cards.dexEntry}`,
+
         ability: sql<CardAbility | null>`${cards.ability}`,
         moves: sql<
           CardMove[] | { move1?: CardMove; move2?: CardMove } | null
@@ -248,7 +248,7 @@ export const cardQueries = {
       illustrator: string | null;
       description: string | null;
       dexStats: string | null;
-      dexEntry: string | null;
+
       ability: CardAbility | null;
       moves: CardMove[] | { move1?: CardMove; move2?: CardMove } | null;
     }>
@@ -279,7 +279,7 @@ export const cardQueries = {
         illustrator: sql<string | null>`${cards.illustrator}`,
         description: sql<string | null>`${cards.description}`,
         dexStats: sql<string | null>`${cards.dexStats}`,
-        dexEntry: sql<string | null>`${cards.dexEntry}`,
+
         ability: sql<CardAbility | null>`${cards.ability}`,
         moves: sql<
           CardMove[] | { move1?: CardMove; move2?: CardMove } | null

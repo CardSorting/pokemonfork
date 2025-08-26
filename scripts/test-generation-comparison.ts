@@ -32,7 +32,7 @@ async function testGenerationComparison() {
     console.log(`   Move 2: ${result.cardData.hasMove2 ? result.cardData.move2?.name || 'None' : 'None'}`);
     console.log(`   Has image: ${result.imageUrl ? 'Yes' : 'No'}`);
     console.log(`   Illustrator: ${result.cardData.illustrator}`);
-    console.log(`   Dex entry: ${result.cardData.dexEntry?.substring(0, 50)}...`);
+  
 
     console.log('\n2. Verifying card editor state structure...');
     const requiredFields = [
@@ -60,7 +60,7 @@ async function testGenerationComparison() {
       console.log('   ✅ Using proper Pokemon-inspired name');
     }
 
-    if (result.cardData.illustrator === 'PlayMore TCG' && !result.cardData.dexEntry) {
+    if (result.cardData.illustrator === 'PlayMore TCG') {
       console.log('   ⚠️  Appears to be fallback card data');
     } else {
       console.log('   ✅ Using complete AI-generated data');

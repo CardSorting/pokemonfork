@@ -64,7 +64,7 @@ interface UserCard {
   illustrator?: string;
   cardNumber?: string;
   totalInSet?: string;
-  dexEntry?: string;
+
   dexStats?: string;
   imageData?: {
     dataUrl?: string;
@@ -127,7 +127,7 @@ const ProfileCardDetailPage: FC = () => {
             illustrator: cardData.illustrator || 'PlayMore TCG',
             cardNumber: cardData.cardNumber || '001',
             totalInSet: cardData.totalInSet || '150',
-            dexEntry: cardData.dexEntry || '',
+    
             dexStats: cardData.dexStats || '',
             ...(cardData.imageData?.generated?.[0] && {
               backgroundImg: { src: cardData.imageData.generated[0] },

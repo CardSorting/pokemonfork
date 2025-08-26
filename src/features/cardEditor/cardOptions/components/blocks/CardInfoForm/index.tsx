@@ -3,7 +3,7 @@ import AccordionForm from '@components/AccordionForm';
 import { Box } from '@mui/system';
 import { FC } from 'react';
 import CardNumberInput from './fields/CardNumberInput';
-import DexEntryInput from './fields/DexEntryInput';
+
 import IllustratorInput from './fields/IllustratorInput';
 import RarityIconSelector from './fields/RarityIconSelector';
 import RotationIconSelector from './fields/RotationIconSelector';
@@ -35,7 +35,7 @@ const CardInfoForm: FC = () => {
         <TotalInSetInput />
       </Box>
       <RarityIconSelector />
-      <DexEntryInput />
+
     </AccordionForm>
   );
 };

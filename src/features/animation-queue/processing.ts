@@ -15,7 +15,7 @@ interface CardData {
   type: string;
   supertype: string;
   subtype?: string;
-  dexEntry?: string;
+
 }
 
 async function generateAnimationPrompt(

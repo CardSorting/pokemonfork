@@ -73,10 +73,7 @@ const useCardOptions = () => {
     () => stateSetter<CardInterface['prevolveName']>('prevolveName'),
     [stateSetter],
   );
-  const setDexEntry = useMemo(
-    () => stateSetter<CardInterface['dexEntry']>('dexEntry'),
-    [stateSetter],
-  );
+
   const setDescription = useMemo(
     () => stateSetter<CardInterface['description']>('description'),
     [stateSetter],
@@ -120,7 +117,7 @@ const useCardOptions = () => {
     setResistanceAmount,
     setRetreatCost,
     setPrevolveName,
-    setDexEntry,
+
     setDescription,
     setHasAbility,
     setAbility,

@@ -42,7 +42,7 @@ async function testFullIntegration() {
       rarity: 'Uncommon',
       hitpoints: result.cardData.hitpoints,
       illustrator: result.cardData.illustrator || 'PlayMore TCG',
-      dexEntry: result.cardData.dexEntry,
+  
       description: 'Integration test card for shared pool',
       dexStats: result.cardData.dexStats,
       moves: {
