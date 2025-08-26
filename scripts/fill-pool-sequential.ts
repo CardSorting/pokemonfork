@@ -1,203 +1,27 @@
 #!/usr/bin/env tsx
 
 import 'dotenv/config';
-import { poolService } from '../src/features/pregeneration/pool-service';
 import { generateCompleteCard } from '../src/features/pregeneration/card-generator';
+import { poolService } from '../src/features/pregeneration/pool-service';
+import { PACKS } from '../src/features/booster/packs';
+
+type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
 interface FillConfig {
-  target: { common: number; uncommon: number; rare: number };
+  targetQuantity: {
+    common: number;
+    uncommon: number;
+    rare: number;
+  };
   delayBetweenCards: number; // milliseconds
   delayBetweenRarities: number; // milliseconds
-  batchSize: number;
-  delayBetweenBatches: number; // milliseconds
 }
 
 const DEFAULT_CONFIG: FillConfig = {
-  target: { common: 50, uncommon: 25, rare: 12 }, // Conservative targets
-  delayBetweenCards: 2000, // 2 seconds between individual cards
-  delayBetweenRarities: 5000, // 5 seconds between rarity changes
-  batchSize: 5, // Process 5 cards before a longer break
-  delayBetweenBatches: 10000, // 10 seconds between batches
+  targetQuantity: { common: 100, uncommon: 50, rare: 25 },
+  delayBetweenCards: 5000, // 5 seconds between cards
+  delayBetweenRarities: 10000, // 10 seconds between rarity types
 };
-
-async function fillPoolSequential(config: FillConfig = DEFAULT_CONFIG) {
-  console.log('🔄 Sequential Pool Filling');
-  console.log('==========================');
-  console.log(`Target: ${config.target.common}c, ${config.target.uncommon}u, ${config.target.rare}r`);
-  console.log(`Delays: ${config.delayBetweenCards}ms between cards, ${config.delayBetweenBatches}ms between batches`);
-  console.log('');
-
-  const startTime = Date.now();
-  let totalGenerated = 0;
-  let errors = 0;
-
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-
-    // Check current pool state
-    console.log('📊 Current pool state:');
-    const initialStats = await poolService.getPoolStats();
-    console.log(`   Current: ${initialStats.common}c, ${initialStats.uncommon}u, ${initialStats.rare}r (total: ${initialStats.total})`);
-
-    // Calculate what we actually need to generate
-    const needed = {
-      common: Math.max(0, config.target.common - initialStats.common),
-      uncommon: Math.max(0, config.target.uncommon - initialStats.uncommon),
-      rare: Math.max(0, config.target.rare - initialStats.rare),
-    };
-
-    const totalNeeded = needed.common + needed.uncommon + needed.rare;
-    console.log(`   Needed: ${needed.common}c, ${needed.uncommon}u, ${needed.rare}r (total: ${totalNeeded})`);
-
-    if (totalNeeded === 0) {
-      console.log('✅ Pool already at target levels!');
-      return;
-    }
-
-    console.log(`\n🚀 Starting sequential generation of ${totalNeeded} cards...\n`);
-
-    // Generate by rarity (rarest first to get them done early)
-    const rarityOrder: Array<{ slot: 'rare' | 'uncommon' | 'common'; count: number }> = [
-      { slot: 'rare', count: needed.rare },
-      { slot: 'uncommon', count: needed.uncommon },
-      { slot: 'common', count: needed.common },
-    ];
-
-    for (const { slot, count } of rarityOrder) {
-      if (count === 0) continue;
-
-      console.log(`🎯 Generating ${count} ${slot} cards...`);
-      let generated = 0;
-      let batchCount = 0;
-
-      for (let i = 0; i < count; i++) {
-        const cardNum = i + 1;
-        const isLastCard = cardNum === count;
-        const isEndOfBatch = (cardNum % config.batchSize === 0) && !isLastCard;
-
-        try {
-          console.log(`   [${cardNum}/${count}] Generating ${slot} card...`);
-          const cardStartTime = Date.now();
-
-          // Generate complete card
-          const result = await generateCompleteCard(
-            baseUrl,
-            slot,
-            getRandomPackSlug(),
-            'SequentialFill'
-          );
-
-          // Add to pool
-          await poolService.addToPool({
-            name: result.name,
-            type: getTypeString(result.cardData.typeId),
-            supertype: 'Pokémon',
-            rarity: getRarityString(slot),
-            hitpoints: result.cardData.hitpoints,
-            illustrator: result.cardData.illustrator || 'PlayMore TCG',
-            dexEntry: result.cardData.dexEntry,
-            description: 'Pre-generated card for booster packs',
-            dexStats: result.cardData.dexStats,
-            moves: {
-              move1: result.cardData.move1,
-              move2: result.cardData.hasMove2 ? result.cardData.move2 : null,
-            },
-            ability: result.cardData.hasAbility ? result.cardData.ability : null,
-            retreatCost: result.cardData.retreatCost,
-            weakness: result.cardData.weaknessTypeId ? { typeId: result.cardData.weaknessTypeId } : null,
-            resistance: result.cardData.resistanceTypeId ? { typeId: result.cardData.resistanceTypeId } : null,
-            imageData: result.imageData,
-            cardEditorState: result.cardEditorState,
-            raritySlot: slot,
-          });
-
-          const cardDuration = Date.now() - cardStartTime;
-          generated++;
-          totalGenerated++;
-
-          console.log(`   ✅ Generated ${result.name} in ${Math.round(cardDuration / 1000)}s`);
-
-          // Progress update
-          if (cardNum % 5 === 0 || isLastCard) {
-            const currentStats = await poolService.getPoolStats();
-            console.log(`   📈 Progress: ${generated}/${count} ${slot} | Pool: ${currentStats.common}c, ${currentStats.uncommon}u, ${currentStats.rare}r`);
-          }
-
-          // Delay between cards (but not after the last card of a rarity)
-          if (!isLastCard) {
-            if (isEndOfBatch) {
-              batchCount++;
-              console.log(`   ⏱️  End of batch ${batchCount}, waiting ${config.delayBetweenBatches / 1000}s...`);
-              await sleep(config.delayBetweenBatches);
-            } else {
-              await sleep(config.delayBetweenCards);
-            }
-          }
-
-        } catch (error) {
-          errors++;
-          console.error(`   ❌ Failed to generate ${slot} card ${cardNum}:`, error instanceof Error ? error.message : error);
-          
-          // On error, wait a bit longer before continuing
-          console.log(`   ⏱️  Error recovery delay: ${config.delayBetweenCards * 2 / 1000}s...`);
-          await sleep(config.delayBetweenCards * 2);
-        }
-      }
-
-      console.log(`   ✅ Completed ${slot} cards: ${generated}/${count} successful\n`);
-
-      // Delay between rarities (but not after the last rarity)
-      if (slot !== 'common') {
-        console.log(`   ⏱️  Switching to next rarity, waiting ${config.delayBetweenRarities / 1000}s...\n`);
-        await sleep(config.delayBetweenRarities);
-      }
-    }
-
-    // Final report
-    const endTime = Date.now();
-    const totalDuration = endTime - startTime;
-    const finalStats = await poolService.getPoolStats();
-
-    console.log('🎉 Sequential Pool Filling Complete!');
-    console.log('====================================');
-    console.log(`📊 Final Results:`);
-    console.log(`   Generated: ${totalGenerated} cards`);
-    console.log(`   Errors: ${errors}`);
-    console.log(`   Success Rate: ${Math.round((totalGenerated / (totalGenerated + errors)) * 100)}%`);
-    console.log(`   Total Time: ${Math.round(totalDuration / 1000 / 60)} minutes`);
-    console.log(`   Average per card: ${Math.round(totalDuration / totalGenerated / 1000)}s`);
-    console.log(`\n📈 Pool Status:`);
-    console.log(`   Before: ${initialStats.common}c, ${initialStats.uncommon}u, ${initialStats.rare}r (${initialStats.total} total)`);
-    console.log(`   After:  ${finalStats.common}c, ${finalStats.uncommon}u, ${finalStats.rare}r (${finalStats.total} total)`);
-    console.log(`   Added:  ${finalStats.total - initialStats.total} cards to pool`);
-
-    const { slotsNeeded } = await poolService.getSlotsNeedingGeneration();
-    const stillNeeded = slotsNeeded.common + slotsNeeded.uncommon + slotsNeeded.rare;
-    
-    if (stillNeeded === 0) {
-      console.log(`\n🎯 Pool is now at target levels!`);
-    } else {
-      console.log(`\n⚠️  Still needed: ${slotsNeeded.common}c, ${slotsNeeded.uncommon}u, ${slotsNeeded.rare}r`);
-    }
-
-  } catch (error) {
-    console.error('\n❌ Sequential filling failed:', error);
-    process.exit(1);
-  }
-}
-
-function getRandomPackSlug(): string {
-  const packs = ['eldersigil', 'emberforged', 'tidebound', 'aetherwave', 'nightfall', 'verdantwild', 'stormcall', 'astralbound'];
-  return packs[Math.floor(Math.random() * packs.length)];
-}
-
-function getRarityString(raritySlot: 'common' | 'uncommon' | 'rare'): string {
-  switch (raritySlot) {
-    case 'common': return 'Common';
-    case 'uncommon': return 'Uncommon';
-    case 'rare': return 'Character Rare';
-  }
-}
 
 function getTypeString(typeId: number): string {
   const TYPE_DISPLAY: Record<number, string> = {
@@ -207,58 +31,177 @@ function getTypeString(typeId: number): string {
   return TYPE_DISPLAY[typeId] || 'Colorless';
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-// Parse command line arguments for custom config
-function parseArgs(): Partial<FillConfig> {
-  const args = process.argv.slice(2);
-  const config: Partial<FillConfig> = {};
-
-  for (let i = 0; i < args.length; i += 2) {
-    const key = args[i]?.replace('--', '');
-    const value = args[i + 1];
-
-    switch (key) {
-      case 'common':
-        config.target = { ...config.target, common: parseInt(value) || DEFAULT_CONFIG.target.common };
-        break;
-      case 'uncommon':
-        config.target = { ...config.target, uncommon: parseInt(value) || DEFAULT_CONFIG.target.uncommon };
-        break;
-      case 'rare':
-        config.target = { ...config.target, rare: parseInt(value) || DEFAULT_CONFIG.target.rare };
-        break;
-      case 'delay':
-        config.delayBetweenCards = parseInt(value) || DEFAULT_CONFIG.delayBetweenCards;
-        break;
-      case 'batch-delay':
-        config.delayBetweenBatches = parseInt(value) || DEFAULT_CONFIG.delayBetweenBatches;
-        break;
-      case 'batch-size':
-        config.batchSize = parseInt(value) || DEFAULT_CONFIG.batchSize;
-        break;
-    }
+function getRarityString(raritySlot: BoosterCardSlot): string {
+  switch (raritySlot) {
+    case 'common': return 'Common';
+    case 'uncommon': return 'Uncommon';
+    case 'rare': return 'Character Rare';
+    default: return 'Common';
   }
-
-  return config;
 }
 
-// Run the script
-const customConfig = parseArgs();
-const finalConfig = { ...DEFAULT_CONFIG, ...customConfig };
+async function generateSingleCardSequential(
+  baseUrl: string,
+  raritySlot: BoosterCardSlot,
+  cardNumber: number,
+  totalCards: number
+): Promise<void> {
+  const startTime = Date.now();
+  console.log(`[Sequential] Generating ${raritySlot} card ${cardNumber}/${totalCards}...`);
 
-console.log('🎯 Sequential Pool Filler Starting...');
-console.log('');
-console.log('Usage: npx tsx scripts/fill-pool-sequential.ts [options]');
-console.log('Options:');
-console.log('  --common <number>      Target common cards (default: 50)');
-console.log('  --uncommon <number>    Target uncommon cards (default: 25)');
-console.log('  --rare <number>        Target rare cards (default: 12)');
-console.log('  --delay <ms>           Delay between cards (default: 2000)');
-console.log('  --batch-delay <ms>     Delay between batches (default: 10000)');
-console.log('  --batch-size <number>  Cards per batch (default: 5)');
-console.log('');
+  try {
+    // Pick a random pack for visual theme (but card goes to shared pool)
+    const randomPack = PACKS[Math.floor(Math.random() * PACKS.length)];
+    
+    // Use the complete card generation logic
+    const result = await generateCompleteCard(
+      baseUrl,
+      raritySlot,
+      randomPack.slug,
+      'SequentialFill'
+    );
+
+    // Add the fully generated card to the shared pool
+    await poolService.addToPool({
+      name: result.name,
+      type: getTypeString(result.cardData.typeId),
+      supertype: 'Pokémon',
+      rarity: getRarityString(raritySlot),
+      hitpoints: result.cardData.hitpoints,
+      illustrator: result.cardData.illustrator || 'PlayMore TCG',
+      dexEntry: result.cardData.dexEntry,
+      description: 'Pre-generated card for booster packs',
+      dexStats: result.cardData.dexStats,
+      moves: {
+        move1: result.cardData.move1,
+        move2: result.cardData.hasMove2 ? result.cardData.move2 : null,
+      },
+      ability: result.cardData.hasAbility ? result.cardData.ability : null,
+      retreatCost: result.cardData.retreatCost,
+      weakness: result.cardData.weaknessTypeId ? { typeId: result.cardData.weaknessTypeId } : null,
+      resistance: result.cardData.resistanceTypeId ? { typeId: result.cardData.resistanceTypeId } : null,
+      imageData: result.imageData,
+      cardEditorState: result.cardEditorState,
+      raritySlot,
+    });
+
+    const duration = Date.now() - startTime;
+    console.log(`[Sequential] ✅ Generated ${result.name} (${raritySlot}) in ${duration}ms`);
+
+  } catch (error) {
+    console.error(`[Sequential] ❌ Failed to generate ${raritySlot} card ${cardNumber}/${totalCards}:`, error);
+    throw error;
+  }
+}
+
+async function fillPoolSequential(config: FillConfig = DEFAULT_CONFIG) {
+  console.log('🔄 Sequential Pool Filling');
+  console.log('==========================');
+  console.log(`Target quantities: ${config.targetQuantity.common}c, ${config.targetQuantity.uncommon}u, ${config.targetQuantity.rare}r`);
+  console.log(`Delays: ${config.delayBetweenCards}ms between cards, ${config.delayBetweenRarities}ms between rarities`);
+  console.log('');
+
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+  
+  try {
+    // Get current pool stats
+    const currentStats = await poolService.getPoolStats();
+    console.log('📊 Current pool status:');
+    console.log(`   Common:   ${currentStats.common}/${config.targetQuantity.common}`);
+    console.log(`   Uncommon: ${currentStats.uncommon}/${config.targetQuantity.uncommon}`);
+    console.log(`   Rare:     ${currentStats.rare}/${config.targetQuantity.rare}`);
+    console.log('');
+
+    // Calculate how many cards we need to generate for each rarity
+    const needed = {
+      common: Math.max(0, config.targetQuantity.common - currentStats.common),
+      uncommon: Math.max(0, config.targetQuantity.uncommon - currentStats.uncommon),
+      rare: Math.max(0, config.targetQuantity.rare - currentStats.rare),
+    };
+
+    const totalNeeded = needed.common + needed.uncommon + needed.rare;
+    
+    if (totalNeeded === 0) {
+      console.log('✅ Pool is already at target levels!');
+      return;
+    }
+
+    console.log(`🎯 Need to generate ${totalNeeded} cards total:`);
+    if (needed.common > 0) console.log(`   Common:   ${needed.common} cards`);
+    if (needed.uncommon > 0) console.log(`   Uncommon: ${needed.uncommon} cards`);
+    if (needed.rare > 0) console.log(`   Rare:     ${needed.rare} cards`);
+    console.log('');
+
+    let totalGenerated = 0;
+    const startTime = Date.now();
+
+    // Generate cards for each rarity slot sequentially
+    for (const [slot, count] of Object.entries(needed)) {
+      if (count <= 0) continue;
+      
+      const raritySlot = slot as BoosterCardSlot;
+      console.log(`🔄 Starting ${raritySlot} generation (${count} cards needed)...`);
+      
+      for (let i = 0; i < count; i++) {
+        try {
+          await generateSingleCardSequential(baseUrl, raritySlot, i + 1, count);
+          totalGenerated++;
+          
+          // Add delay between cards (except for the last card)
+          if (i < count - 1) {
+            console.log(`⏳ Waiting ${config.delayBetweenCards}ms before next card...`);
+            await new Promise(resolve => setTimeout(resolve, config.delayBetweenCards));
+          }
+        } catch (error) {
+          console.error(`❌ Failed to generate ${raritySlot} card ${i + 1}/${count}:`, error);
+          // Continue with next card instead of stopping
+        }
+      }
+      
+      console.log(`✅ Completed ${raritySlot} generation`);
+      
+      // Add delay between rarity types (except for the last rarity)
+      if (slot !== 'rare' && (needed.uncommon > 0 || needed.rare > 0)) {
+        console.log(`⏳ Waiting ${config.delayBetweenRarities}ms before next rarity...`);
+        await new Promise(resolve => setTimeout(resolve, config.delayBetweenRarities));
+      }
+    }
+
+    const totalDuration = Date.now() - startTime;
+    console.log('');
+    console.log('🎉 Sequential Pool Filling Complete!');
+    console.log(`   Generated: ${totalGenerated} cards`);
+    console.log(`   Duration:  ${Math.round(totalDuration / 1000)}s`);
+    console.log(`   Average:   ${Math.round(totalDuration / totalGenerated)}ms per card`);
+
+    // Show final pool status
+    const finalStats = await poolService.getPoolStats();
+    console.log('');
+    console.log('📊 Final pool status:');
+    console.log(`   Common:   ${finalStats.common}/${config.targetQuantity.common}`);
+    console.log(`   Uncommon: ${finalStats.uncommon}/${config.targetQuantity.uncommon}`);
+    console.log(`   Rare:     ${finalStats.rare}/${config.targetQuantity.rare}`);
+
+  } catch (error) {
+    console.error('❌ Sequential pool filling failed:', error);
+    process.exit(1);
+  }
+}
+
+// Parse command line arguments for custom configuration
+const args = process.argv.slice(2);
+let finalConfig = DEFAULT_CONFIG;
+
+if (args.length > 0) {
+  const customDelay = parseInt(args[0]);
+  if (!isNaN(customDelay) && customDelay > 0) {
+    finalConfig = {
+      ...DEFAULT_CONFIG,
+      delayBetweenCards: customDelay,
+      delayBetweenRarities: customDelay * 2,
+    };
+    console.log(`Using custom delay: ${customDelay}ms between cards`);
+  }
+}
 
 fillPoolSequential(finalConfig);

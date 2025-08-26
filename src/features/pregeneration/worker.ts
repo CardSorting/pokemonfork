@@ -63,34 +63,39 @@ export class PreGenerationWorker {
 
       console.log(`[PreGenWorker] Shared pool needs ${totalNeeded} cards (${slotsNeeded.common}c, ${slotsNeeded.uncommon}u, ${slotsNeeded.rare}r)`);
 
-      // Generate cards for each rarity slot that's needed
+      // Generate cards sequentially for each rarity slot that's needed
       for (const [slot, needed] of Object.entries(slotsNeeded)) {
         if (needed <= 0) continue;
         
         const raritySlot = slot as BoosterCardSlot;
-        const batchSize = Math.min(needed, this.maxConcurrentJobs);
+        const cardsToGenerate = Math.min(needed, 3); // Generate max 3 cards per cycle to avoid overwhelming
 
-        console.log(`[PreGenWorker] Generating ${batchSize} ${raritySlot} cards for shared pool`);
+        console.log(`[PreGenWorker] Generating ${cardsToGenerate} ${raritySlot} cards for shared pool (sequentially)`);
 
-        // Generate cards in small batches to avoid overwhelming the system
-        const jobs = Array.from({ length: batchSize }, () =>
-          this.generateSingleCard(raritySlot)
-        );
+        // Generate cards one at a time to avoid overwhelming the system
+        for (let i = 0; i < cardsToGenerate; i++) {
+          if (this.stopRequested) break;
+          
+          this.currentJobCount++;
+          try {
+            await this.generateSingleCard(raritySlot);
+            console.log(`[PreGenWorker] Successfully generated ${raritySlot} card ${i + 1}/${cardsToGenerate}`);
+          } catch (error) {
+            console.error(`[PreGenWorker] Failed to generate ${raritySlot} card ${i + 1}/${cardsToGenerate}:`, error);
+          } finally {
+            this.currentJobCount--;
+          }
 
-        this.currentJobCount += jobs.length;
-        
-        try {
-          const results = await Promise.allSettled(jobs);
-          const successful = results.filter(r => r.status === 'fulfilled').length;
-          console.log(`[PreGenWorker] Completed batch: ${successful}/${batchSize} successful`);
-        } finally {
-          this.currentJobCount -= jobs.length;
+          // Add delay between individual card generations to avoid rate limits
+          if (i < cardsToGenerate - 1 && !this.stopRequested) {
+            await new Promise(resolve => setTimeout(resolve, 3000));
+          }
         }
 
-        // Small delay between batches
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        
-        if (this.stopRequested) break;
+        // Small delay between different rarity slots
+        if (!this.stopRequested) {
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
       }
     } catch (error) {
       console.error('[PreGenWorker] Error in generation cycle:', error);
