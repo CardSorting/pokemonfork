@@ -1,6 +1,6 @@
-import { CardLogic } from '@cardEditor/cardLogic';
-import { CardStyles } from '@cardEditor/cardStyles';
-import { Type } from '@cardEditor/cardOptions/type';
+import { CardLogic } from '../../cardLogic';
+import { CardStyles } from '../../cardStyles';
+import { Type } from './index';
 import { pokemon } from '../supertype';
 
 const pokemonTypeLogic: Partial<CardLogic> = {

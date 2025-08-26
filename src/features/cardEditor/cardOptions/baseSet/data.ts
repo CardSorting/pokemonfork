@@ -1,4 +1,4 @@
-import { BaseSet } from '@cardEditor/cardOptions/baseSet';
+import { BaseSet } from './index';
 
 export const swordAndShield: BaseSet = {
   id: 1,

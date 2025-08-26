@@ -1,4 +1,4 @@
-import { SetIcon } from '@cardEditor/cardOptions/setIcon';
+import { SetIcon } from './index';
 import { swordAndShield as ssBaseSet } from '../baseSet';
 
 export const swordAndShield: SetIcon = {

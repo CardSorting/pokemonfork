@@ -1,4 +1,4 @@
-import { CardLogic } from '@cardEditor/cardLogic';
+import { CardLogic } from './index';
 
 export const defaultCardLogic: Required<CardLogic> = {
   hasHitpoints: false,

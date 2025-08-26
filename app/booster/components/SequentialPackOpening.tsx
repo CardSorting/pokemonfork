@@ -1,12 +1,13 @@
 'use client';
 
-import React from 'react';
+import { useState, useEffect } from 'react';
 import { Box, Button, Typography, Card, CardContent, Stack, LinearProgress, Fade, Chip } from '@mui/material';
-import { CardDisplayWrapper } from '@components/CardDisplayWrapper/CardDisplayWrapper';
-import { CardData } from '@components/CardDisplayWrapper/types';
+import { CardDisplayWrapper } from '../../../src/components/CardDisplayWrapper/CardDisplayWrapper';
+import { normalizeCardData } from '../../../src/components/CardDisplayWrapper/utils';
+import { CardData } from '../../../src/components/CardDisplayWrapper/types';
 import { useBoosterOpening } from '../hooks/useBoosterOpening';
 import { getPackBySlug } from '../../../src/features/booster/packs';
-import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
+import { cardImgWidth, cardImgHeight } from '../../../src/features/cardEditor/cardStyles';
 
 interface SequentialPackOpeningProps {
   packSlug: string;
@@ -15,6 +16,9 @@ interface SequentialPackOpeningProps {
 
 export default function SequentialPackOpening({ packSlug, onComplete }: SequentialPackOpeningProps) {
   const pack = getPackBySlug(packSlug);
+  const [actualCardData, setActualCardData] = useState<CardData | null>(null);
+  const [isLoadingCard, setIsLoadingCard] = useState(false);
+  
   const {
     drawing,
     error,
@@ -34,13 +38,76 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
 
   const handleReset = () => {
     // Reset by refreshing the page or calling onComplete
+    setActualCardData(null);
+    setIsLoadingCard(false);
     onComplete?.();
   };
 
+  // Fetch actual card data from database when lastCard is available
+  useEffect(() => {
+    if (lastCard?.createdCardId && !actualCardData) {
+      setIsLoadingCard(true);
+      fetch(`/api/cards/${lastCard.createdCardId}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && data.data) {
+            // Normalize the card data using the shared utility
+            const normalizedCard = {
+              ...normalizeCardData(data.data),
+              isPublic: data.data.isPublic,
+              cardNumber: data.data.cardNumber,
+              totalInSet: data.data.totalInSet,
+              createdAt: data.data.createdAt,
+              updatedAt: data.data.updatedAt,
+              userId: data.data.userId,
+            };
+            setActualCardData(normalizedCard);
+          }
+        })
+        .catch(err => {
+          console.error('Failed to fetch card data:', err);
+        })
+        .finally(() => {
+          setIsLoadingCard(false);
+        });
+    }
+  }, [lastCard?.createdCardId, actualCardData]);
+
   // Convert internal card data to CardDisplayWrapper format
   const getCardDisplayData = (card: any): CardData => {
+    // If we have a createdCardId, fetch the actual card data from the database
+    if (card.createdCardId) {
+      // Return a promise-based approach - the component will handle the async loading
+      return {
+        id: card.createdCardId,
+        name: card.pokemonName || card.name || '',
+        type: card.card?.typeId ? getTypeNameFromId(card.card.typeId) : 'Colorless',
+        subtype: card.card?.subtypeId ? getSubtypeNameFromId(card.card.subtypeId) : undefined,
+        supertype: card.card?.supertypeId ? getSupertypeNameFromId(card.card.supertypeId) : 'Pokémon',
+        rarity: card.rarity || card.card?.rarityId ? getRarityNameFromId(card.card.rarityId) : 'Common',
+        hitpoints: card.card?.hitpoints,
+        illustrator: card.card?.illustrator || undefined,
+        description: card.card?.description || undefined,
+        dexStats: card.card?.dexStats,
+        dexEntry: card.card?.dexEntry,
+        ability: card.card?.ability || undefined,
+        moves: card.card?.move1 || card.card?.move2 ? [card.card.move1, card.card.move2].filter(Boolean).map(move => ({
+          name: move!.name,
+          description: move!.description,
+          damageAmount: move!.damageAmount,
+          damageModifier: move!.damageModifier || undefined,
+          energyCost: move!.energyCost,
+        })) : undefined,
+        cardEditorState: card.cardEditorState,
+        imageData: card.imageUrl ? { generated: [card.imageUrl], thumbs: [] } : undefined,
+        isPublic: true,
+        createdAt: new Date().toISOString(),
+      };
+    }
+    
+    // Fallback for cards without createdCardId
     return {
-      id: card.createdCardId || Date.now(),
+      id: Date.now(),
       name: card.pokemonName || card.name || '',
       type: card.card?.typeId ? getTypeNameFromId(card.card.typeId) : 'Colorless',
       subtype: card.card?.subtypeId ? getSubtypeNameFromId(card.card.subtypeId) : undefined,
@@ -61,11 +128,6 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
       })) : undefined,
       cardEditorState: card.cardEditorState,
       imageData: card.imageUrl ? { generated: [card.imageUrl], thumbs: [] } : undefined,
-      weakness: card.card?.weaknessTypeId ? { typeId: card.card.weaknessTypeId } : undefined,
-      resistance: card.card?.resistanceTypeId ? { typeId: card.card.resistanceTypeId } : undefined,
-      retreatCost: card.card?.retreatCost,
-      cardNumber: card.card?.cardNumber,
-      totalInSet: card.card?.totalInSet,
       isPublic: true,
       createdAt: new Date().toISOString(),
     };
@@ -163,18 +225,37 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
   }
 
   if (lastCard) {
+    // Use actual card data from database if available, otherwise use generated data
+    const displayCard = actualCardData || getCardDisplayData(lastCard);
+    
     return (
       <Box>
         {/* Card display */}
         <Fade in={!!lastCard} timeout={500}>
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 4 }}>
             <Box sx={{ position: 'relative' }}>
-              <CardDisplayWrapper
-                key={`pack-card-${lastCard.createdCardId}-${Date.now()}`}
-                card={getCardDisplayData(lastCard)}
-                aspectRatio={`${cardImgWidth}/${cardImgHeight}`}
-                width={{ xs: 280, sm: 350, md: 450, lg: 500 }}
-              />
+              {isLoadingCard ? (
+                <Box sx={{ 
+                  width: { xs: 280, sm: 350, md: 450, lg: 500 },
+                  aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#f8f9fa',
+                  borderRadius: 2
+                }}>
+                  <Typography variant="body2" color="text.secondary">
+                    Loading card...
+                  </Typography>
+                </Box>
+              ) : (
+                <CardDisplayWrapper
+                  key={`pack-card-${lastCard.createdCardId}`}
+                  card={displayCard}
+                  aspectRatio={`${cardImgWidth}/${cardImgHeight}`}
+                  width={{ xs: 280, sm: 350, md: 450, lg: 500 }}
+                />
+              )}
               
               {/* Rarity indicator */}
               <Box sx={{ position: 'absolute', top: -12, right: -12 }}>

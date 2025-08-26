@@ -1,5 +1,5 @@
 import { CardAbility, CardData, CardMove, ResponsiveWidth } from './types';
-import { CardInterface } from '@features/cardEditor/types';
+import { CardInterface } from '../../features/cardEditor/types';
 
 /**
  * Gets responsive widths for common card display scenarios

@@ -1,5 +1,5 @@
-import { useCardOptions, useCardRelations } from '@cardEditor/cardOptions';
-import { CardInterface } from '@cardEditor';
+import { useCardOptions, useCardRelations } from '../index';
+import { CardInterface } from '../../types';
 import { useMemo } from 'react';
 import { supertypes } from '../data';
 

@@ -1,10 +1,10 @@
-import { CardInterface } from '@cardEditor';
+import { CardInterface } from '../../../types';
 import { useEffect, useMemo } from 'react';
 import {
   defaultSubtypeVariations,
   useCardOptions,
   useCardRelations,
-} from '@cardEditor/cardOptions';
+} from '../index';
 import { variations } from '../data';
 
 const useVariation = () => {

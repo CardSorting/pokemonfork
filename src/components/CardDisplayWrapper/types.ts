@@ -1,4 +1,4 @@
-import { CardInterface } from '@features/cardEditor/types';
+import { CardInterface } from '../../features/cardEditor/types';
 
 export interface CardAbility {
   name: string;

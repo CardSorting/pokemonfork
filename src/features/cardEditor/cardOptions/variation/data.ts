@@ -1,4 +1,4 @@
-import { Variation } from '@cardEditor/cardOptions/variation';
+import { Variation } from './index';
 import { basic, stage1, stage2 } from '../subtype';
 
 export const light: Variation = {

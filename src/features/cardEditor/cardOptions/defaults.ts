@@ -1,5 +1,5 @@
-import { RequiredIsh } from '@interfaces/utils';
-import { CardInterface } from '..';
+import { RequiredIsh } from '../../../interfaces/utils';
+import { CardInterface } from '../types';
 
 export const defaultCardOptions: RequiredIsh<CardInterface> = {
   name: '',

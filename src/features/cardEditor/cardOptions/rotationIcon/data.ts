@@ -1,4 +1,4 @@
-import { RotationIcon } from '@cardEditor/cardOptions/rotationIcon';
+import { RotationIcon } from './index';
 
 export const ditto: RotationIcon = {
   id: 1,

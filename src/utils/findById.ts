@@ -1,4 +1,4 @@
-import { IdentifierInfo } from '@cardEditor/cardOptions';
+import { IdentifierInfo } from '../features/cardEditor/cardOptions';
 
 /**
  * Finds an object in an array based on their id

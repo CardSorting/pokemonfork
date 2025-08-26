@@ -1,4 +1,4 @@
-import { Rarity } from '@cardEditor/cardOptions/rarity';
+import { Rarity } from './index';
 
 export const promo: Rarity = {
   id: 1,

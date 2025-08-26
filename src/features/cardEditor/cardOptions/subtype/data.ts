@@ -1,4 +1,4 @@
-import { Subtype } from '@cardEditor/cardOptions/subtype';
+import { Subtype } from './index';
 import { characterRare } from '../rarity';
 
 // Pokemon types for card creation

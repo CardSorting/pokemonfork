@@ -1,5 +1,5 @@
-import { CardStyles } from '@cardEditor/cardStyles';
-import { RequiredIsh } from '@interfaces/utils';
+import { CardStyles } from './index';
+import { RequiredIsh } from '../../../interfaces/utils';
 
 export const defaultCardStyles: RequiredIsh<CardStyles> = {
   nameTextColor: 'black',

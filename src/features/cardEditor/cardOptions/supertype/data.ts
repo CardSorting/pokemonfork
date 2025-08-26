@@ -1,4 +1,4 @@
-import { Supertype } from '@cardEditor/cardOptions/supertype';
+import { Supertype } from './index';
 
 export const pokemon: Supertype = {
   id: 1,

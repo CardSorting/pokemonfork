@@ -1,4 +1,4 @@
-import { RarityIcon } from '@cardEditor/cardOptions/rarityIcon';
+import { RarityIcon } from './index';
 
 export const common: RarityIcon = {
   id: 1,

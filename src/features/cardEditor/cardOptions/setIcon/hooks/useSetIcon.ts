@@ -1,7 +1,7 @@
-import { CardInterface, RelationsInterface } from '@cardEditor';
-import findById from '@utils/findById';
+import { CardInterface, RelationsInterface } from '../../types';
+import findById from '../../../../utils/findById';
 import { useMemo } from 'react';
-import { useCardOptions } from '@cardEditor/cardOptions';
+import { useCardOptions } from '../index';
 import { setIcons, swordAndShield } from '../data';
 
 const useSetIcon = () => {

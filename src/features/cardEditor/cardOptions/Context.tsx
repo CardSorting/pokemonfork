@@ -1,4 +1,4 @@
-import { CardInterface, RelationsInterface } from '@cardEditor';
+import { CardInterface, RelationsInterface } from '../types';
 import React, {
   Dispatch,
   SetStateAction,
@@ -6,20 +6,20 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import findById from '@utils/findById';
-import { defaultCardOptions } from '@cardEditor/cardOptions';
-import { baseSets, swordAndShield } from '@cardEditor/cardOptions/baseSet';
-import { rarities } from '@cardEditor/cardOptions/rarity';
-import { common } from '@cardEditor/cardOptions/rarityIcon';
-import { d, rotationIcons } from '@cardEditor/cardOptions/rotationIcon';
+import findById from '../../../utils/findById';
+import { defaultCardOptions } from './defaults';
+import { baseSets, swordAndShield } from './baseSet';
+import { rarities } from './rarity';
+import { common } from './rarityIcon';
+import { d, rotationIcons } from './rotationIcon';
 import {
   swordAndShield as baseSetIcon,
   setIcons,
-} from '@cardEditor/cardOptions/setIcon';
-import { basic, subtypes } from '@cardEditor/cardOptions/subtype';
-import { pokemon, supertypes } from '@cardEditor/cardOptions/supertype';
-import { colorless, grass, types, water } from '@cardEditor/cardOptions/type';
-import { variations } from '@cardEditor/cardOptions/variation';
+} from './setIcon';
+import { basic, subtypes } from './subtype';
+import { pokemon, supertypes } from './supertype';
+import { colorless, grass, types, water } from './type';
+import { variations } from './variation';
 
 export type CardOptionsState = CardInterface;
 

@@ -1,6 +1,6 @@
-import { CardInterface } from '@cardEditor';
+import { CardInterface } from '../../types';
 import { useMemo } from 'react';
-import { useCardOptions, useCardRelations } from '@cardEditor/cardOptions';
+import { useCardOptions, useCardRelations } from '../index';
 import { baseSets } from '../data';
 
 const useBaseSet = () => {

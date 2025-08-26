@@ -1,4 +1,4 @@
-import { CardStylesContext } from '@cardEditor/cardStyles';
+import { CardStylesContext } from '../Context';
 import { useContext } from 'react';
 
 const useCardStyles = () => {

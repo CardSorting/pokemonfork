@@ -1,10 +1,10 @@
-import { BaseSet } from '@cardEditor/cardOptions/baseSet';
-import { Rarity } from '@cardEditor/cardOptions/rarity';
-import { Subtype } from '@cardEditor/cardOptions/subtype';
-import { Supertype } from '@cardEditor/cardOptions/supertype';
-import { Type } from '@cardEditor/cardOptions/type';
-import { Variation } from '@cardEditor/cardOptions/variation';
-import cardImgPaths from '@utils/cardImgPaths';
+import { BaseSet } from '../../cardOptions/baseSet';
+import { Rarity } from '../../cardOptions/rarity';
+import { Subtype } from '../../cardOptions/subtype';
+import { Supertype } from '../../cardOptions/supertype';
+import { Type } from '../../cardOptions/type';
+import { Variation } from '../../cardOptions/variation';
+import cardImgPaths from '../../../../utils/cardImgPaths';
 
 const getCardImagePath = (
   baseSet: BaseSet,

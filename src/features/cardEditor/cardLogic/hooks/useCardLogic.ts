@@ -1,4 +1,4 @@
-import { CardLogicContext } from '@cardEditor/cardLogic';
+import { CardLogicContext } from '../Context';
 import { useContext } from 'react';
 
 const useCardLogic = () => {
