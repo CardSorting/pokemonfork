@@ -213,7 +213,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
 
         {/* Action buttons */}
         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
-          {hasMoreCards ? (
+          {hasMoreCards && totalCards > 1 ? (
             <Button
               variant="contained"
               size="large"

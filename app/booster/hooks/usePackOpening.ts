@@ -49,6 +49,40 @@ export function usePackOpening() {
     error: null,
   });
 
+  // Function to reveal a specific card by ID
+  const revealCard = useCallback(async (cardId: number) => {
+    try {
+      // Fetch card details
+      const response = await fetch(`/api/cards/${cardId}`);
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to fetch card details');
+      }
+
+      if (!result.success || !result.data) {
+        throw new Error('Invalid API response format');
+      }
+
+      const cardData: CardData = result.data;
+
+      setState(prev => ({
+        ...prev,
+        revealedCards: [...prev.revealedCards, cardData],
+        currentCardIndex: prev.currentCardIndex + 1,
+        isRevealing: false, // Stop revealing after card is shown
+      }));
+
+    } catch (error) {
+      console.error('Failed to reveal card:', error);
+      setState(prev => ({
+        ...prev,
+        error: 'Failed to reveal card',
+        isRevealing: false,
+      }));
+    }
+  }, []);
+
   const openPack = useCallback(async (packSlug: string) => {
     if (!session?.user) {
       setState(prev => ({ ...prev, error: 'Please sign in to open packs' }));
@@ -79,7 +113,7 @@ export function usePackOpening() {
         throw new Error(data.error || 'Failed to open pack');
       }
 
-      // Store all card IDs and start revealing process
+      // Store all card IDs and automatically reveal the single card
       setState(prev => ({
         ...prev,
         isOpening: false,
@@ -90,6 +124,14 @@ export function usePackOpening() {
         revealedCards: []
       }));
 
+      // For single card packs, automatically reveal the card
+      if (data.cardIds.length === 1) {
+        // Small delay to show the opening animation
+        setTimeout(() => {
+          revealCard(data.cardIds[0]);
+        }, 500);
+      }
+
     } catch (error) {
       console.error('Failed to open pack:', error);
       setState(prev => ({
@@ -98,7 +140,7 @@ export function usePackOpening() {
         error: error instanceof Error ? error.message : 'Failed to open pack'
       }));
     }
-  }, [session?.user]);
+  }, [session?.user, revealCard]);
 
   const revealNextCard = useCallback(async () => {
     if (state.currentCardIndex >= state.allCardIds.length) {
@@ -106,36 +148,8 @@ export function usePackOpening() {
     }
 
     const cardId = state.allCardIds[state.currentCardIndex];
-    
-    try {
-      // Fetch card details
-      const response = await fetch(`/api/cards/${cardId}`);
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'Failed to fetch card details');
-      }
-
-      if (!result.success || !result.data) {
-        throw new Error('Invalid API response format');
-      }
-
-      const cardData: CardData = result.data;
-
-      setState(prev => ({
-        ...prev,
-        revealedCards: [...prev.revealedCards, cardData],
-        currentCardIndex: prev.currentCardIndex + 1,
-      }));
-
-    } catch (error) {
-      console.error('Failed to reveal card:', error);
-      setState(prev => ({
-        ...prev,
-        error: 'Failed to reveal card'
-      }));
-    }
-  }, [state.allCardIds, state.currentCardIndex]);
+    await revealCard(cardId);
+  }, [state.allCardIds, state.currentCardIndex, revealCard]);
 
   const resetPack = useCallback(() => {
     setState({
