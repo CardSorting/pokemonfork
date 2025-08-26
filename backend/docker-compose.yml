@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  pokemon-backend:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - NEXTJS_URL=${NEXTJS_URL:-http://host.docker.internal:3000}
+      - REPLICATE_API_TOKEN=${REPLICATE_API_TOKEN}
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY}
+      - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID}
+      - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET}
+      - PAYPAL_BASE_URL=${PAYPAL_BASE_URL}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - BOOSTER_COST_CREDITS=${BOOSTER_COST_CREDITS:-25}
+      - AI_GENERATION_COST_CREDITS=${AI_GENERATION_COST_CREDITS:-50}
+      - DEBUG=false
+      - AUTO_RELOAD=false
+    depends_on:
+      - redis
+    restart: unless-stopped
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - pokemon-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - pokemon-network
+
+volumes:
+  redis_data:
+
+networks:
+  pokemon-network:
+    driver: bridge
