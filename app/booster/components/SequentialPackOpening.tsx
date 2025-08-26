@@ -48,14 +48,6 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
 
   // Convert internal card data to CardDisplayWrapper format
   const getCardDisplayData = (card: any): CardData => {
-    console.log('Converting card data for display:', {
-      id: card.id,
-      name: card.name,
-      hasCardEditorState: !!card.cardEditorState,
-      movesType: typeof card.moves,
-      movesValue: card.moves
-    });
-
     return {
       id: card.id,
       name: card.name || '',
@@ -110,7 +102,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
         </Typography>
         <LinearProgress sx={{ mb: 2 }} />
         <Typography variant="body2" color="text.secondary">
-          Drawing 5 cards from the pool
+          Drawing 1 card from the pool
         </Typography>
       </Box>
     );
@@ -123,7 +115,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
           Ready to Open a {pack.name} Pack?
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-          This pack contains 5 cards. Click to open and reveal them one by one!
+          This pack contains 1 card. Click to open and reveal it!
         </Typography>
         
         <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
@@ -196,8 +188,10 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
             <Box sx={{ display: 'flex', justifyContent: 'center', mb: 4 }}>
               <Box sx={{ position: 'relative' }}>
                 <CardDisplayWrapper
+                  key={`pack-card-${currentCard.id}-${currentCardIndex}`}
                   card={getCardDisplayData(currentCard)}
                   aspectRatio={`${cardImgWidth}/${cardImgHeight}`}
+                  width={{ xs: 280, sm: 350, md: 450, lg: 500 }}
                 />
                 
                 {/* Rarity indicator */}

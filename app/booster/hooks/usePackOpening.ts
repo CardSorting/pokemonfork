@@ -121,12 +121,6 @@ export function usePackOpening() {
       }
 
       const cardData: CardData = result.data;
-      console.log('Fetched card data from API:', {
-        id: cardData.id,
-        name: cardData.name,
-        hasCardEditorState: !!cardData.cardEditorState,
-        cardEditorStateKeys: cardData.cardEditorState ? Object.keys(cardData.cardEditorState) : 'none'
-      });
 
       setState(prev => ({
         ...prev,

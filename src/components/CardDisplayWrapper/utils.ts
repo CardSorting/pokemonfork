@@ -39,13 +39,6 @@ export const createResponsiveWidth = (baseWidth: number): ResponsiveWidth => ({
  * This is a centralized utility that can be used across multiple pages
  */
 export const generateCardState = (card: CardData) => {
-  console.log('generateCardState called with card:', {
-    id: card?.id,
-    name: card?.name,
-    hasCardEditorState: !!card?.cardEditorState,
-    cardKeys: card ? Object.keys(card) : 'no card'
-  });
-
   if (!card) {
     console.error('generateCardState: No card provided');
     return null;
@@ -77,9 +70,6 @@ export const generateCardState = (card: CardData) => {
   };
 
   if (normalizedCard.cardEditorState) {
-    console.log(
-      `[${normalizedCard.name}] Using cardEditorState - Rarity: ${normalizedCard.rarity} (ID: ${normalizedCard.cardEditorState.rarityId}), Type: ${normalizedCard.type} (ID: ${normalizedCard.cardEditorState.typeId})`,
-    );
 
     // Check if the cardEditorState has incorrect rarity or type data
     const isCharacterRare = normalizedCard.rarity === 'Character Rare';
@@ -90,7 +80,6 @@ export const generateCardState = (card: CardData) => {
       normalizedCard.type !== 'Colorless'; // typeId 11 is Colorless
 
     if (hasWrongRarity || hasWrongType) {
-      console.log('Fixing incorrect cardEditorState for:', normalizedCard.name);
 
       const correctedTypeId = getTypeIdFromName(normalizedCard.type);
 
@@ -106,22 +95,11 @@ export const generateCardState = (card: CardData) => {
         subtypeId: 1, // Force Basic subtype which supports Character Rare for most types
       };
 
-      console.log(
-        `[${normalizedCard.name}] CORRECTED: Rarity ${normalizedCard.cardEditorState.rarityId} → ${correctedState.rarityId}, Type ${normalizedCard.cardEditorState.typeId} → ${correctedState.typeId}, Subtype: ${correctedState.subtypeId}`,
-      );
-
       return correctedState;
     } else {
-      console.log(`[${normalizedCard.name}] Using existing cardEditorState:`, normalizedCard.cardEditorState);
       return normalizedCard.cardEditorState;
     }
   } else {
-    console.log(
-      'Using fallback state for:',
-      normalizedCard.name,
-      'rarity:',
-      normalizedCard.rarity,
-    );
     // Fallback for older cards - create state from available data
     const fallbackState = {
       name: normalizedCard.name || '',
@@ -150,7 +128,6 @@ export const generateCardState = (card: CardData) => {
       setIconId: 1,
     };
     
-    console.log(`[${normalizedCard.name}] Generated fallback state:`, fallbackState);
     return fallbackState;
   }
 };

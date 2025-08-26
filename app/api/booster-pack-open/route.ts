@@ -64,17 +64,17 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
-    // Draw 5 cards for the full pack (3 common, 1 uncommon, 1 rare)
-    const packDistribution = ['common', 'common', 'common', 'uncommon', 'rare'] as const;
+    // Draw 1 card for single card opening
+    const packDistribution = ['common'] as const;
     
     console.log(`[booster-pack-open] Drawing ${packDistribution.length} cards from ${packSlug} pool`);
     
     const drawResult = await poolService.drawCards(packSlug, packDistribution, currentUser.id!);
     
-    if (!drawResult.success || drawResult.cardIds.length !== 5) {
-      console.error(`[booster-pack-open] Failed to draw complete pack. Got ${drawResult.cardIds.length} cards, failed: ${drawResult.failedSlots.join(', ')}`);
+    if (!drawResult.success || drawResult.cardIds.length !== 1) {
+      console.error(`[booster-pack-open] Failed to draw card. Got ${drawResult.cardIds.length} cards, failed: ${drawResult.failedSlots.join(', ')}`);
       return NextResponse.json({ 
-        error: 'Failed to draw complete pack - insufficient cards in pool',
+        error: 'Failed to draw card - insufficient cards in pool',
         cardsDrawn: drawResult.cardIds.length,
         failedSlots: drawResult.failedSlots
       }, { status: 500 });
@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
         currentUser.id!,
         BOOSTER_COST_CREDITS,
         'pack_opening',
-        `Opened ${packSlug} booster pack (5 cards)`
+        `Opened ${packSlug} booster pack (1 card)`
       );
       console.log(`[booster-pack-open] Deducted ${BOOSTER_COST_CREDITS} credits from user ${currentUser.id}`);
     } catch (e) {
