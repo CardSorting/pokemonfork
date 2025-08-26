@@ -1,5 +1,6 @@
 import PgBoss from 'pg-boss';
 import { generateCard } from './processing';
+import { generateCardEnhanced } from '../pregeneration/enhanced-processing';
 import { db } from '../../db';
 import { boosterJobs } from '../../db/schema/booster-jobs';
 import { eq } from 'drizzle-orm';
@@ -175,8 +176,8 @@ export class PgBossWorker {
         })
         .where(eq(boosterJobs.id, job.id));
 
-      // Process the standard booster job
-      const result = await generateCard(job.id, job.userId, job.baseUrl);
+      // Process the standard booster job using enhanced processing with pre-generation
+      const result = await generateCardEnhanced(job.id, job.userId, job.baseUrl, job.packSlug);
 
       // Update job status to completed
       await db

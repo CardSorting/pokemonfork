@@ -42,6 +42,9 @@ export const cards = pgTable(
     isPublic: boolean('is_public').default(false),
     userId: varchar('user_id', { length: 255 }),
     source: varchar('source', { length: 20 }).default('booster'),
+    pregenerated: boolean('pregenerated').default(false),
+    packSlug: varchar('pack_slug', { length: 50 }),
+    raritySlot: varchar('rarity_slot', { length: 20 }),
   },
   table => ({
     // Speed up common filters and sorting; reduces scanned rows → fewer bytes sent
@@ -55,6 +58,11 @@ export const cards = pgTable(
     ),
     idxCreatedAt: index('cards_created_at_idx').on(table.createdAt),
     idxAnimatedAt: index('cards_animated_at_idx').on(table.animatedAt),
+    idxPregeneratedPackRarity: index('cards_pregenerated_pack_rarity_idx').on(
+      table.pregenerated,
+      table.packSlug,
+      table.raritySlot,
+    ),
   }),
 );
 

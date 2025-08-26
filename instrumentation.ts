@@ -11,10 +11,17 @@ export async function register() {
     // Start persistent workers for dedicated server environment
     const { startWorkerProcess } = await import('./src/features/booster-queue/worker-manager');
     const { startAnimationWorkerProcess } = await import('./src/features/animation-queue/worker-manager');
+    const { getPreGenerationManager } = await import('./src/features/pregeneration/manager');
     
     await startWorkerProcess();
     await startAnimationWorkerProcess();
-    console.log('[Instrumentation] Persistent workers started for dedicated server deployment');
+    
+    // Start pre-generation manager
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+    const preGenManager = getPreGenerationManager(baseUrl);
+    await preGenManager.start();
+    
+    console.log('[Instrumentation] Persistent workers and pre-generation started for dedicated server deployment');
     
     console.log('[Instrumentation] Server-side services initialized');
   }

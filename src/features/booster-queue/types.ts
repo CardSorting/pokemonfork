@@ -12,7 +12,8 @@ export type Job = {
   metadata?: Record<string, any>;
   timestamp?: Date;
   retries?: number;
-  // Custom booster pack specific fields
+  // Pack-related fields
+  packSlug?: string;
   packId?: number;
   quantity?: number;
   purchaseId?: number;
