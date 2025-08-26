@@ -113,10 +113,20 @@ export function usePackOpening() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error('Failed to fetch card details');
+        throw new Error(result.error || 'Failed to fetch card details');
+      }
+
+      if (!result.success || !result.data) {
+        throw new Error('Invalid API response format');
       }
 
       const cardData: CardData = result.data;
+      console.log('Fetched card data from API:', {
+        id: cardData.id,
+        name: cardData.name,
+        hasCardEditorState: !!cardData.cardEditorState,
+        cardEditorStateKeys: cardData.cardEditorState ? Object.keys(cardData.cardEditorState) : 'none'
+      });
 
       setState(prev => ({
         ...prev,

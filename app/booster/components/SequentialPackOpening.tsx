@@ -48,6 +48,14 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
 
   // Convert internal card data to CardDisplayWrapper format
   const getCardDisplayData = (card: any): CardData => {
+    console.log('Converting card data for display:', {
+      id: card.id,
+      name: card.name,
+      hasCardEditorState: !!card.cardEditorState,
+      movesType: typeof card.moves,
+      movesValue: card.moves
+    });
+
     return {
       id: card.id,
       name: card.name || '',
@@ -61,8 +69,23 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
       dexStats: card.dexStats,
       dexEntry: card.dexEntry,
       ability: card.ability || undefined,
-      moves: card.moves ? Object.values(card.moves).filter(Boolean) as any[] : undefined,
+      // Handle moves properly - they might already be in the correct format
+      moves: card.moves || undefined,
       cardEditorState: card.cardEditorState,
+      // Include additional fields that might be needed
+      imageData: card.imageData,
+      weakness: card.weakness,
+      resistance: card.resistance,
+      retreatCost: card.retreatCost,
+      cardNumber: card.cardNumber,
+      totalInSet: card.totalInSet,
+      isPublic: card.isPublic,
+      createdAt: card.createdAt,
+      // Animation fields
+      animationUrl: card.animationUrl,
+      animationKey: card.animationKey,
+      animationPrompt: card.animationPrompt,
+      animatedAt: card.animatedAt,
     };
   };
 

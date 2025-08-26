@@ -39,6 +39,18 @@ export const createResponsiveWidth = (baseWidth: number): ResponsiveWidth => ({
  * This is a centralized utility that can be used across multiple pages
  */
 export const generateCardState = (card: CardData) => {
+  console.log('generateCardState called with card:', {
+    id: card?.id,
+    name: card?.name,
+    hasCardEditorState: !!card?.cardEditorState,
+    cardKeys: card ? Object.keys(card) : 'no card'
+  });
+
+  if (!card) {
+    console.error('generateCardState: No card provided');
+    return null;
+  }
+
   // Normalize card data - handle different field naming conventions
   const normalizedCard = {
     id: card.id,
@@ -100,6 +112,7 @@ export const generateCardState = (card: CardData) => {
 
       return correctedState;
     } else {
+      console.log(`[${normalizedCard.name}] Using existing cardEditorState:`, normalizedCard.cardEditorState);
       return normalizedCard.cardEditorState;
     }
   } else {
@@ -110,7 +123,7 @@ export const generateCardState = (card: CardData) => {
       normalizedCard.rarity,
     );
     // Fallback for older cards - create state from available data
-    return {
+    const fallbackState = {
       name: normalizedCard.name || '',
       subname: '',
       description: normalizedCard.description || '',
@@ -136,6 +149,9 @@ export const generateCardState = (card: CardData) => {
       rotationId: 1,
       setIconId: 1,
     };
+    
+    console.log(`[${normalizedCard.name}] Generated fallback state:`, fallbackState);
+    return fallbackState;
   }
 };
 
