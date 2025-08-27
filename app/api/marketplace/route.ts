@@ -67,7 +67,6 @@ export async function GET(request: NextRequest) {
         illustrator: cards.illustrator,
         description: cards.description,
         dexStats: cards.dexStats,
-        dexEntry: cards.dexEntry,
         ability: cards.ability,
         moves: cards.moves,
         primaryImage: sql<string>`(COALESCE((${cards.imageData} -> 'generated' ->> 0), NULL))`,

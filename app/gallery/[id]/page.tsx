@@ -332,7 +332,7 @@ const CardDetailPage: FC = () => {
             type: card.type,
             supertype: card.supertype,
             subtype: card.subtype,
-            dexEntry: card.dexEntry
+            dexEntry: card.cardEditorState?.dexEntry || card.dexStats
           }
         }),
       });
