@@ -145,7 +145,7 @@ export async function GET(request: NextRequest) {
         cardNumber: cards.cardNumber,
         totalInSet: cards.totalInSet,
         illustrator: cards.illustrator,
-        dexEntry: cards.dexEntry,
+        dexStats: cards.dexStats,
         dexStats: cards.dexStats,
         moves: cards.moves,
         ability: cards.ability,
@@ -200,7 +200,7 @@ export async function GET(request: NextRequest) {
             cardNumber: cards.cardNumber,
             totalInSet: cards.totalInSet,
             illustrator: cards.illustrator,
-            dexEntry: cards.dexEntry,
+            dexStats: cards.dexStats,
             dexStats: cards.dexStats,
             moves: cards.moves,
             ability: cards.ability,
@@ -263,7 +263,7 @@ export async function GET(request: NextRequest) {
                 cardNumber: cards.cardNumber,
                 totalInSet: cards.totalInSet,
                 illustrator: cards.illustrator,
-                dexEntry: cards.dexEntry,
+                dexStats: cards.dexStats,
                 dexStats: cards.dexStats,
                 moves: cards.moves,
                 ability: cards.ability,
@@ -317,13 +317,30 @@ export async function GET(request: NextRequest) {
     // Enhanced engagement data retrieval with performance optimization
     const cardIds = result.map((card: any) => card.id);
     
+    // If no cards found, return early
+    if (cardIds.length === 0) {
+      return NextResponse.json({
+        data: [],
+        total: 0,
+        nextCursor: null,
+        hasMore: false,
+        sortBy,
+        metadata: {
+          algorithm: 'enhanced-v2',
+          features: ['engagement-velocity', 'content-freshness', 'creator-authority', 'content-diversity'],
+          personalization: !!currentUserId,
+          cacheStrategy: sortBy === 'latest' ? 'short' : 'medium'
+        }
+      });
+    }
+    
     // Parallel data fetching for better performance
     const [likesData, userLikes, userFollows, creatorStats] = await Promise.all([
       // Get likes count for these cards
       cardIds.length > 0 ? db
         .select({
           cardId: cardLikes.cardId,
-          count: count(cardLikes.id)
+          count: sql<number>`COALESCE(${count(cardLikes.id)}, 0)`
         })
         .from(cardLikes)
         .where(inArray(cardLikes.cardId, cardIds))
@@ -355,9 +372,9 @@ export async function GET(request: NextRequest) {
       result.length > 0 ? db
         .select({
           userId: cards.userId,
-          totalLikes: sum(cardLikes.id),
+          totalLikes: sql<number>`COALESCE(${sum(cardLikes.id)}, 0)`,
           totalCards: count(cards.id),
-          avgLikes: avg(sql<number>`COALESCE(${cardLikes.id}, 0)`)
+          avgLikes: sql<number>`COALESCE(${avg(sql<number>`COALESCE(${cardLikes.id}, 0)`)}, 0)`
         })
         .from(cards)
         .leftJoin(cardLikes, eq(cards.id, cardLikes.cardId))
