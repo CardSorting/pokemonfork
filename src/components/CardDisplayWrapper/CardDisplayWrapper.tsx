@@ -95,7 +95,7 @@ export const CardDisplayWrapper = ({
     <Box className={className} sx={getSxStyles()}>
       {cardState ? (
         <CardOptionsProvider
-          key={`card-provider-${card.id}-${cardState.rarityId}-${cardState.typeId}`}
+          key={`card-provider-${card.id}`}
           initialState={cardState}
         >
           <CardStylesProvider>

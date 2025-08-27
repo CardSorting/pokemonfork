@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Box, Button, Typography, Card, CardContent, Stack, LinearProgress, Fade, Chip } from '@mui/material';
+import { useRouter } from 'next/navigation';
 import { CardDisplayWrapper } from '../../../src/components/CardDisplayWrapper/CardDisplayWrapper';
 import { normalizeCardData } from '../../../src/components/CardDisplayWrapper/utils';
 import { CardData } from '../../../src/components/CardDisplayWrapper/types';
@@ -16,6 +17,7 @@ interface SequentialPackOpeningProps {
 
 export default function SequentialPackOpening({ packSlug, onComplete }: SequentialPackOpeningProps) {
   const pack = getPackBySlug(packSlug);
+  const router = useRouter();
   const [actualCardData, setActualCardData] = useState<CardData | null>(null);
   const [isLoadingCard, setIsLoadingCard] = useState(false);
   
@@ -37,10 +39,10 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
   };
 
   const handleReset = () => {
-    // Reset by refreshing the page or calling onComplete
+    // Reset by refreshing the page
     setActualCardData(null);
     setIsLoadingCard(false);
-    onComplete?.();
+    window.location.reload();
   };
 
   // Fetch actual card data from database when lastCard is available
@@ -286,7 +288,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
           <Button
             variant="contained"
             size="large"
-            onClick={onComplete}
+            onClick={() => router.push('/booster/packs')}
             sx={{ minWidth: 120 }}
           >
             Done
