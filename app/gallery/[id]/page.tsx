@@ -171,6 +171,11 @@ const CardDetailPage: FC = () => {
         };
         
         setCard(normalizedCard);
+        
+        // If card already has animation, mark as completed to hide button
+        if (normalizedCard.animationUrl) {
+          setAnimationCompleted(true);
+        }
 
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load card');
@@ -880,7 +885,7 @@ const CardDetailPage: FC = () => {
 
 
                   <Stack spacing={1}>
-                    {!card.animationUrl && isOwner && (
+                    {!card.animationUrl && !animationCompleted && isOwner && (
                       <Button
                         fullWidth
                         variant="outlined"
