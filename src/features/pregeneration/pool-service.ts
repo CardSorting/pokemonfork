@@ -35,8 +35,8 @@ export interface PoolConfig {
 
 export class PreGenerationPoolService {
   private static readonly DEFAULT_CONFIG: PoolConfig = {
-    targetQuantity: { common: 100, uncommon: 50, rare: 25 },
-    lowThreshold: { common: 20, uncommon: 10, rare: 5 },
+    targetQuantity: { common: 120, uncommon: 60, rare: 20 },
+    lowThreshold: { common: 30, uncommon: 15, rare: 5 },
   };
 
   /**

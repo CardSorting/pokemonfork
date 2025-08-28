@@ -30,7 +30,7 @@ export class PreGenerationWorker {
         await this.processGenerationCycle();
         
         // Wait between cycles to avoid overwhelming the system
-        await new Promise(resolve => setTimeout(resolve, 5000));
+        await new Promise(resolve => setTimeout(resolve, 10000));
       }
     } catch (error) {
       console.error('[PreGenWorker] Worker error:', error);
@@ -68,7 +68,9 @@ export class PreGenerationWorker {
         if (needed <= 0) continue;
         
         const raritySlot = slot as BoosterCardSlot;
-        const cardsToGenerate = Math.min(needed, 3); // Generate max 3 cards per cycle to avoid overwhelming
+        // Balance generation rate by rarity (more commons, fewer rares)
+        const maxPerCycle = raritySlot === 'common' ? 3 : raritySlot === 'uncommon' ? 2 : 1;
+        const cardsToGenerate = Math.min(needed, maxPerCycle);
 
         console.log(`[PreGenWorker] Generating ${cardsToGenerate} ${raritySlot} cards for shared pool (sequentially)`);
 
@@ -88,7 +90,7 @@ export class PreGenerationWorker {
 
           // Add delay between individual card generations to avoid rate limits
           if (i < cardsToGenerate - 1 && !this.stopRequested) {
-            await new Promise(resolve => setTimeout(resolve, 3000));
+            await new Promise(resolve => setTimeout(resolve, 5000));
           }
         }
 
