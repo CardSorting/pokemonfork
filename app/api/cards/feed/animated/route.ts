@@ -262,7 +262,6 @@ export async function GET(request: NextRequest) {
                 totalInSet: cards.totalInSet,
                 illustrator: cards.illustrator,
                 dexStats: cards.dexStats,
-                dexStats: cards.dexStats,
                 moves: cards.moves,
                 ability: cards.ability,
                 weakness: cards.weakness,
