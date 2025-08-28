@@ -40,9 +40,9 @@ async function clearAndRefillPool() {
       const child = spawn('npx', [
         'tsx', 
         'scripts/fill-pool-sequential.ts',
-        '--common', '50',
-        '--uncommon', '25', 
-        '--rare', '12',
+        '--common', '12',
+        '--uncommon', '6', 
+        '--rare', '2',
         '--delay', '2000'
       ], {
         stdio: 'inherit',

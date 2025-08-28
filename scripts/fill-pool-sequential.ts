@@ -193,15 +193,30 @@ async function fillPoolSequential(config: FillConfig = DEFAULT_CONFIG) {
 const args = process.argv.slice(2);
 let finalConfig = DEFAULT_CONFIG;
 
-if (args.length > 0) {
-  const customDelay = parseInt(args[0]);
-  if (!isNaN(customDelay) && customDelay > 0) {
-    finalConfig = {
-      ...DEFAULT_CONFIG,
-      delayBetweenCards: customDelay,
-      delayBetweenRarities: customDelay * 2,
-    };
-    console.log(`Using custom delay: ${customDelay}ms between cards`);
+// Parse named arguments
+for (let i = 0; i < args.length; i += 2) {
+  const arg = args[i];
+  const value = args[i + 1];
+  
+  if (!arg || !value) continue;
+  
+  switch (arg) {
+    case '--common':
+      finalConfig.targetQuantity.common = parseInt(value) || finalConfig.targetQuantity.common;
+      break;
+    case '--uncommon':
+      finalConfig.targetQuantity.uncommon = parseInt(value) || finalConfig.targetQuantity.uncommon;
+      break;
+    case '--rare':
+      finalConfig.targetQuantity.rare = parseInt(value) || finalConfig.targetQuantity.rare;
+      break;
+    case '--delay':
+      const customDelay = parseInt(value);
+      if (!isNaN(customDelay) && customDelay > 0) {
+        finalConfig.delayBetweenCards = customDelay;
+        finalConfig.delayBetweenRarities = customDelay * 2;
+      }
+      break;
   }
 }
 
