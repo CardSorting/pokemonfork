@@ -24,7 +24,6 @@ const CardInfo: FC = () => {
           <RarityIcon />
         </CardInfoBar>
       </Wrapper>
-      
     </>
   );
 };

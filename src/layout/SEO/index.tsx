@@ -39,8 +39,8 @@ const SEO: FC<SEOProps> = ({
   author = 'PlayMore TCG',
   publishedTime,
   modifiedTime,
-  section,
-  tags = [],
+  section: _section,
+  tags: _tags = [],
   structuredData,
   noindex = false,
   nofollow = false,
@@ -57,36 +57,43 @@ const SEO: FC<SEOProps> = ({
   );
 
   // Default structured data for the website
-  const defaultStructuredData = useMemo(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: siteTitle,
-    url: 'https://playmoretcg.com',
-    description: 'Create your own custom Pokémon cards in the modern Sword and Shield format, including Pokémon-V, V-Max and Full Art Trainers!',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: 'https://playmoretcg.com/search?q={search_term_string}',
-      'query-input': 'required name=search_term_string'
-    }
-  }), [siteTitle]);
+  const defaultStructuredData = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: siteTitle,
+      url: 'https://playmoretcg.com',
+      description:
+        'Create your own custom Pokémon cards in the modern Sword and Shield format, including Pokémon-V, V-Max and Full Art Trainers!',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: 'https://playmoretcg.com/search?q={search_term_string}',
+        'query-input': 'required name=search_term_string',
+      },
+    }),
+    [siteTitle],
+  );
 
   // Organization structured data
-  const organizationStructuredData = useMemo(() => ({
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'PlayMore TCG',
-    url: 'https://playmoretcg.com',
-    logo: 'https://playmoretcg.com/assets/images/logo.png',
-    sameAs: [
-      'https://twitter.com/playmoretcg',
-      'https://discord.gg/playmoretcg'
-    ],
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'customer service',
-      email: 'support@playmoretcg.com'
-    }
-  }), []);
+  const organizationStructuredData = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'PlayMore TCG',
+      url: 'https://playmoretcg.com',
+      logo: 'https://playmoretcg.com/assets/images/logo.png',
+      sameAs: [
+        'https://twitter.com/playmoretcg',
+        'https://discord.gg/playmoretcg',
+      ],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer service',
+        email: 'support@playmoretcg.com',
+      },
+    }),
+    [],
+  );
 
   const robotsContent = useMemo(() => {
     const directives = [];
@@ -107,7 +114,7 @@ const SEO: FC<SEOProps> = ({
       <meta name="revisit-after" content="7 days" />
       <meta name="distribution" content="global" />
       <meta name="rating" content="general" />
-      
+
       {/* Viewport and Theme */}
       <meta
         name="viewport"
@@ -121,9 +128,10 @@ const SEO: FC<SEOProps> = ({
       {url && <link rel="canonical" href={url} />}
 
       {/* Alternate Languages */}
-      {alternateLanguages && Object.entries(alternateLanguages).map(([lang, href]) => (
-        <link key={lang} rel="alternate" hrefLang={lang} href={href} />
-      ))}
+      {alternateLanguages &&
+        Object.entries(alternateLanguages).map(([lang, href]) => (
+          <link key={lang} rel="alternate" hrefLang={lang} href={href} />
+        ))}
 
       {/* Open Graph */}
       <meta property="og:type" content={type} />
@@ -133,17 +141,28 @@ const SEO: FC<SEOProps> = ({
       <meta property="og:image" content={image} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content="PlayMoreTCG - AI-powered Pokemon card creator" />
+      <meta
+        property="og:image:alt"
+        content="PlayMoreTCG - AI-powered Pokemon card creator"
+      />
       <meta property="og:locale" content="en_US" />
       {url && <meta property="og:url" content={url} />}
-      
+
       {/* Article-specific Open Graph tags */}
       {type === 'article' && (
         <>
-          {publishedTime && <meta property="article:published_time" content={publishedTime} />}
-          {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
-          {articleAuthor && <meta property="article:author" content={articleAuthor} />}
-          {articleSection && <meta property="article:section" content={articleSection} />}
+          {publishedTime && (
+            <meta property="article:published_time" content={publishedTime} />
+          )}
+          {modifiedTime && (
+            <meta property="article:modified_time" content={modifiedTime} />
+          )}
+          {articleAuthor && (
+            <meta property="article:author" content={articleAuthor} />
+          )}
+          {articleSection && (
+            <meta property="article:section" content={articleSection} />
+          )}
           {articleTags.map((tag, index) => (
             <meta key={index} property="article:tag" content={tag} />
           ))}
@@ -155,7 +174,10 @@ const SEO: FC<SEOProps> = ({
       <meta name="twitter:title" content={finalTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
-      <meta name="twitter:image:alt" content="PlayMoreTCG - AI-powered Pokemon card creator" />
+      <meta
+        name="twitter:image:alt"
+        content="PlayMoreTCG - AI-powered Pokemon card creator"
+      />
       <meta name="twitter:site" content={twitterSite} />
       <meta name="twitter:creator" content={twitterCreator} />
 
@@ -173,20 +195,20 @@ const SEO: FC<SEOProps> = ({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(defaultStructuredData)
+          __html: JSON.stringify(defaultStructuredData),
         }}
       />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationStructuredData)
+          __html: JSON.stringify(organizationStructuredData),
         }}
       />
       {structuredData && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(structuredData)
+            __html: JSON.stringify(structuredData),
           }}
         />
       )}

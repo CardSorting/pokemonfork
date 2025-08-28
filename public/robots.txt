@@ -1,7 +1,4 @@
-# PlayMore TCG - Robots.txt
-# Comprehensive robots.txt for optimal search engine crawling
-
-# Allow all crawlers by default
+# *
 User-agent: *
 Allow: /
 Disallow: /admin/
@@ -10,158 +7,17 @@ Disallow: /embed/
 Disallow: /test-auth
 Disallow: /_next/
 Disallow: /static/
-Disallow: /node_modules/
-Disallow: /*.json$
-Disallow: /*.xml$
-Disallow: /sitemap*.xml
-Disallow: /robots.txt
-Disallow: /favicon.ico
-Disallow: /manifest.json
-Disallow: /sw.js
-Disallow: /workbox-*.js
-Disallow: /_webpack_hmr
-Disallow: /__nextjs_original-stack-frame
-Disallow: /_next/static/chunks/
-Disallow: /_next/static/css/
-Disallow: /_next/static/media/
-Disallow: /_next/static/pages/
-Disallow: /_next/static/runtime/
-Disallow: /_next/static/webpack/
-Disallow: /_next/static/development/
-Disallow: /_next/static/production/
 
-# Googlebot specific rules
+# Googlebot
 User-agent: Googlebot
 Allow: /
 Disallow: /admin/
 Disallow: /api/
 Disallow: /embed/
 Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-Crawl-delay: 1
 
-# Googlebot-Image specific rules
-User-agent: Googlebot-Image
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /embed/
-Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-Allow: /assets/images/
-Allow: /public/assets/
-Crawl-delay: 1
-
-# Bingbot specific rules
-User-agent: Bingbot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /embed/
-Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-Crawl-delay: 1
-
-# Slurp (Yahoo) specific rules
-User-agent: Slurp
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /embed/
-Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-Crawl-delay: 2
-
-# DuckDuckBot specific rules
-User-agent: DuckDuckBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /embed/
-Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-Crawl-delay: 1
-
-# Facebook crawler
-User-agent: facebookexternalhit
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /embed/
-Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-
-# Twitter crawler
-User-agent: Twitterbot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /embed/
-Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-
-# LinkedIn crawler
-User-agent: LinkedInBot
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /embed/
-Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-
-# Pinterest crawler
-User-agent: Pinterest
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /embed/
-Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-
-# Instagram crawler
-User-agent: Instagram
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Disallow: /embed/
-Disallow: /test-auth
-Disallow: /_next/
-Disallow: /static/
-
-# Block bad bots
-User-agent: AhrefsBot
-Disallow: /
-
-User-agent: SemrushBot
-Disallow: /
-
-User-agent: MJ12bot
-Disallow: /
-
-User-agent: DotBot
-Disallow: /
-
-User-agent: BLEXBot
-Disallow: /
-
-User-agent: Screaming Frog SEO Spider
-Disallow: /
-
-# Host directive
+# Host
 Host: https://playmoretcg.com
-
-# Sitemaps
-
-# Additional sitemaps for specific content types
 
 # Sitemaps
 

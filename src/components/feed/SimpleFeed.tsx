@@ -4,7 +4,7 @@ import { FC, useCallback, useEffect, useState } from 'react';
 import { Alert, Box, Typography } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { normalizeCardData } from '@components/CardDisplayWrapper';
-import { getEngagementInsights } from '../../utils/engagement-tracker';
+// import { getEngagementInsights } from '../../utils/engagement-tracker';
 import FeedHeader from './FeedHeader';
 import FeedPost from './FeedPost';
 import FeedSkeleton from './FeedSkeleton';
@@ -71,7 +71,7 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
   const [hasMore, setHasMore] = useState(true);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>('ranked');
-  const [_engagementStats, setEngagementStats] = useState<unknown>(null);
+  // const [_engagementStats, setEngagementStats] = useState<unknown>(null);
   const { data: session } = useSession();
 
   const fetchAnimatedCards = useCallback(
@@ -185,8 +185,8 @@ const SimpleFeed: FC<SimpleFeedProps> = ({ limit = 10 }) => {
 
   // Load engagement insights
   useEffect(() => {
-    const insights = getEngagementInsights(session?.user?.id);
-    setEngagementStats(insights);
+    // const insights = getEngagementInsights(session?.user?.id);
+    // setEngagementStats(insights);
   }, [session?.user?.id]);
 
   useEffect(() => {

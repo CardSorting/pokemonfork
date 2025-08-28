@@ -160,16 +160,11 @@ export async function withRetry<T>(
       }
 
       // Execute the main function
-      let result: T;
-      try {
-        const promiseResult = fn();
-        if (!promiseResult || typeof promiseResult.then !== 'function') {
-          throw new Error('Function must return a promise');
-        }
-        result = await promiseResult;
-      } catch (executionError) {
-        throw executionError; // Re-throw to be caught by outer catch
+      const promiseResult = fn();
+      if (!promiseResult || typeof promiseResult.then !== 'function') {
+        throw new Error('Function must return a promise');
       }
+      const result = await promiseResult;
 
       // Success - return result
       return result;

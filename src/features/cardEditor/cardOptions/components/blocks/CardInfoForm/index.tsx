@@ -35,7 +35,6 @@ const CardInfoForm: FC = () => {
         <TotalInSetInput />
       </Box>
       <RarityIconSelector />
-
     </AccordionForm>
   );
 };

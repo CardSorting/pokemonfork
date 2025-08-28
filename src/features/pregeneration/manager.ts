@@ -18,7 +18,7 @@ export class PreGenerationManager {
 
     try {
       console.log('[PreGenManager] Starting pre-generation manager');
-      
+
       this.worker = new PreGenerationWorker(this.baseUrl);
       this.isRunning = true;
 
@@ -92,7 +92,9 @@ export class PreGenerationManager {
 // Singleton instance
 let preGenerationManagerInstance: PreGenerationManager | null = null;
 
-export function getPreGenerationManager(baseUrl?: string): PreGenerationManager {
+export function getPreGenerationManager(
+  baseUrl?: string,
+): PreGenerationManager {
   if (!preGenerationManagerInstance) {
     if (!baseUrl) {
       // Default baseUrl for server-side usage

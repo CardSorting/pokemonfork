@@ -75,7 +75,7 @@ export class GeneratedCardsService {
 
         // Pokedex data
         dexStats: data.generatedData.dexStats,
-    
+
         description: data.generatedData.description,
 
         // Ability data

@@ -1,7 +1,7 @@
 import { db } from '../../db';
 import { cards } from '../../db/schema';
-import { eq, and, count, sql, isNull } from 'drizzle-orm';
-import { PACKS, type BoosterPack } from '../booster/packs';
+import { and, count, eq, isNull, sql } from 'drizzle-orm';
+import { PACKS } from '../booster/packs';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
 
@@ -53,7 +53,7 @@ export class PreGenerationPoolService {
         and(
           eq(cards.pregenerated, true),
           isNull(cards.userId), // Available cards (not assigned to users)
-        )
+        ),
       )
       .groupBy(cards.raritySlot);
 
@@ -66,7 +66,7 @@ export class PreGenerationPoolService {
 
     for (const result of results) {
       const slot = result.raritySlot as BoosterCardSlot;
-      if (slot && stats.hasOwnProperty(slot)) {
+      if (slot && Object.prototype.hasOwnProperty.call(stats, slot)) {
         stats[slot] = result.count;
         stats.total += result.count;
       }
@@ -104,7 +104,7 @@ export class PreGenerationPoolService {
           eq(cards.pregenerated, true),
           eq(cards.packSlug, packSlug),
           isNull(cards.userId), // Available cards (not assigned to users)
-        )
+        ),
       )
       .groupBy(cards.raritySlot);
 
@@ -118,7 +118,7 @@ export class PreGenerationPoolService {
 
     for (const result of results) {
       const slot = result.raritySlot as BoosterCardSlot;
-      if (slot && stats.hasOwnProperty(slot)) {
+      if (slot && Object.prototype.hasOwnProperty.call(stats, slot)) {
         stats[slot] = result.count;
         stats.total += result.count;
       }
@@ -135,7 +135,7 @@ export class PreGenerationPoolService {
   }> {
     const usedConfig = config || PreGenerationPoolService.DEFAULT_CONFIG;
     const stats = await this.getPoolStats();
-    
+
     const slotsNeeded: { [K in BoosterCardSlot]: number } = {
       common: 0,
       uncommon: 0,
@@ -154,10 +154,12 @@ export class PreGenerationPoolService {
   /**
    * Legacy method - check which packs need more cards generated
    */
-  async getPacksNeedingGeneration(config?: PoolConfig): Promise<{
-    packSlug: string;
-    slotsNeeded: { [K in BoosterCardSlot]: number };
-  }[]> {
+  async getPacksNeedingGeneration(config?: PoolConfig): Promise<
+    {
+      packSlug: string;
+      slotsNeeded: { [K in BoosterCardSlot]: number };
+    }[]
+  > {
     const usedConfig = config || PreGenerationPoolService.DEFAULT_CONFIG;
     const packsNeeding: {
       packSlug: string;
@@ -195,7 +197,11 @@ export class PreGenerationPoolService {
   /**
    * Draw a pre-generated card from a specific pack pool
    */
-  async drawCard(packSlug: string, raritySlot: BoosterCardSlot, userId: string): Promise<number | null> {
+  async drawCard(
+    packSlug: string,
+    raritySlot: BoosterCardSlot,
+    userId: string,
+  ): Promise<number | null> {
     // Find an available card from specific pack pool
     const availableCards = await db
       .select({ id: cards.id })
@@ -206,7 +212,7 @@ export class PreGenerationPoolService {
           eq(cards.packSlug, packSlug), // Only cards from this specific pack
           eq(cards.raritySlot, raritySlot),
           isNull(cards.userId),
-        )
+        ),
       )
       .limit(1);
 
@@ -233,7 +239,11 @@ export class PreGenerationPoolService {
   /**
    * Draw multiple cards from the pool (for a full pack opening)
    */
-  async drawCards(packSlug: string, distribution: BoosterCardSlot[], userId: string): Promise<{
+  async drawCards(
+    packSlug: string,
+    distribution: BoosterCardSlot[],
+    userId: string,
+  ): Promise<{
     success: boolean;
     cardIds: number[];
     failedSlots: BoosterCardSlot[];
@@ -267,7 +277,7 @@ export class PreGenerationPoolService {
     rarity: string;
     hitpoints?: number;
     illustrator?: string;
-  
+
     description?: string;
     dexStats?: string;
     moves?: any;
@@ -301,7 +311,7 @@ export class PreGenerationPoolService {
   /**
    * Clean up old pre-generated cards (optional maintenance)
    */
-  async cleanupOldCards(olderThanDays: number = 30): Promise<number> {
+  async cleanupOldCards(olderThanDays = 30): Promise<number> {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - olderThanDays);
 
@@ -311,8 +321,8 @@ export class PreGenerationPoolService {
         and(
           eq(cards.pregenerated, true),
           isNull(cards.userId),
-          sql`created_at < ${cutoffDate}`
-        )
+          sql`created_at < ${cutoffDate}`,
+        ),
       );
 
     return result.rowCount || 0;
@@ -325,23 +335,19 @@ export class PreGenerationPoolService {
     const result = await db
       .select({ count: count() })
       .from(cards)
-      .where(
-        and(
-          eq(cards.pregenerated, true),
-          isNull(cards.userId)
-        )
-      );
+      .where(and(eq(cards.pregenerated, true), isNull(cards.userId)));
 
     return result[0]?.count || 0;
   }
-
 
   /**
    * Calculate available pack stock based on pool cards
    * Returns how many complete packs can be opened for each pack
    * Updated for 1-card pack system with random rarity distribution
    */
-  async getPackStock(packSlug?: string): Promise<{ [packSlug: string]: number }> {
+  async getPackStock(
+    packSlug?: string,
+  ): Promise<{ [packSlug: string]: number }> {
     if (packSlug) {
       // Get stock for specific pack
       const stats = await this.getPackStats(packSlug);
@@ -351,7 +357,7 @@ export class PreGenerationPoolService {
       const commonPacks = Math.floor(stats.common / 0.6); // 60% of packs will be common
       const uncommonPacks = Math.floor(stats.uncommon / 0.3); // 30% of packs will be uncommon
       const rarePacks = Math.floor(stats.rare / 0.1); // 10% of packs will be rare
-      
+
       // Take the minimum to ensure we don't run out of any rarity
       const packsAvailable = Math.min(commonPacks, uncommonPacks, rarePacks);
       return { [packSlug]: Math.max(0, packsAvailable) };
@@ -359,7 +365,7 @@ export class PreGenerationPoolService {
 
     // Get stock for all packs
     const stockData: { [packSlug: string]: number } = {};
-    
+
     for (const pack of PACKS) {
       const stats = await this.getPackStats(pack.slug);
       // For 1-card packs with random rarity distribution:
@@ -367,14 +373,13 @@ export class PreGenerationPoolService {
       const commonPacks = Math.floor(stats.common / 0.6);
       const uncommonPacks = Math.floor(stats.uncommon / 0.3);
       const rarePacks = Math.floor(stats.rare / 0.1);
-      
+
       const packsAvailable = Math.min(commonPacks, uncommonPacks, rarePacks);
       stockData[pack.slug] = Math.max(0, packsAvailable);
     }
 
     return stockData;
   }
-
 }
 
 export const poolService = new PreGenerationPoolService();

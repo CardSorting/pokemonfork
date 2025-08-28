@@ -445,7 +445,6 @@ const ClientGalleryPage: FC = () => {
               setShowFilters={setShowFilters}
               showEditMenu={showEditMenu}
               setShowEditMenu={setShowEditMenu}
-              onRefresh={fetchUserCards}
             />
             
             <GalleryFilters

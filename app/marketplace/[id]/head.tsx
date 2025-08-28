@@ -97,7 +97,7 @@ export default async function Head(context: { params: Promise<{ id: string }> })
           name: sellerProfile.username || sellerName,
           url: `${SITE_URL}/u/${sellerProfile.username || listing.sellerUserId}`,
           userId: String(sellerProfile.userId || listing.sellerUserId),
-          avatarUrl: sellerProfile.avatarUrl,
+
           totalListings: sellerProfile.totalListings,
           totalSales: sellerProfile.totalSales,
           totalRevenue: sellerProfile.totalRevenue,

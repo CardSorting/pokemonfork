@@ -72,11 +72,12 @@ export async function generateCard(
       .from(boosterUserState)
       .where(eq(boosterUserState.userId, userId))
       .limit(1);
-    
+
     let state = existing[0];
     let rarityQueue = (state?.rarityQueue || null) as string[] | null;
-    let queueIndex = typeof state?.queueIndex === 'number' ? state!.queueIndex : 0;
-    
+    let queueIndex =
+      typeof state?.queueIndex === 'number' ? state!.queueIndex : 0;
+
     if (!rarityQueue || queueIndex >= rarityQueue.length) {
       rarityQueue = buildDistribution(5);
       queueIndex = 0;
@@ -97,7 +98,11 @@ export async function generateCard(
     const slot = (rarityQueue[queueIndex] as BoosterCardSlot) || 'common';
     const nextIndex = queueIndex + 1;
 
-    console.log(`[generateCard] Job ${jobId}: Processing ${slot} card (queue position ${queueIndex + 1}/${rarityQueue.length})`);
+    console.log(
+      `[generateCard] Job ${jobId}: Processing ${slot} card (queue position ${
+        queueIndex + 1
+      }/${rarityQueue.length})`,
+    );
 
     // Orchestrated parallel processing with timeouts and fallbacks
     console.log(`[generateCard] Starting parallel processing for job ${jobId}`);
@@ -197,7 +202,9 @@ export async function generateCard(
           const typeIds = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11]; // Exclude Lightning (4) to avoid template match
           const randomTypeId =
             typeIds[Math.floor(Math.random() * typeIds.length)];
-          const randomCardNumber = String(Math.floor(Math.random() * 900) + 100); // 100-999
+          const randomCardNumber = String(
+            Math.floor(Math.random() * 900) + 100,
+          ); // 100-999
           const randomTotalInSet = String(Math.floor(Math.random() * 50) + 151); // 151-200
 
           return {
@@ -227,7 +234,7 @@ export async function generateCard(
             ).padStart(2, '0')}" Weight: ${(Math.random() * 200 + 10).toFixed(
               1,
             )} lbs`,
-      
+
             description: 'A unique Pokemon created by AI.',
             hasAbility: false,
             ability: null,
@@ -282,7 +289,9 @@ export async function generateCard(
       promptResult = buildImagePrompt('Pikachu', 11, 'common', {
         packSlug: undefined,
       });
-      console.log(`[generateCard] Using fallback image prompt for job ${jobId}`);
+      console.log(
+        `[generateCard] Using fallback image prompt for job ${jobId}`,
+      );
     }
 
     // Generate and upload images with timeout and fallback
@@ -375,7 +384,9 @@ export async function generateCard(
 
       // Validate image URL
       const safeImageUrl =
-        typeof imageUrl === 'string' && imageUrl.trim() ? imageUrl.trim() : null;
+        typeof imageUrl === 'string' && imageUrl.trim()
+          ? imageUrl.trim()
+          : null;
 
       cardEditorState = {
         name: safeName,
@@ -399,7 +410,8 @@ export async function generateCard(
           typeof cardJson.dexStats === 'string' ? cardJson.dexStats.trim() : '',
 
         description:
-          typeof cardJson.description === 'string' && cardJson.description.trim()
+          typeof cardJson.description === 'string' &&
+          cardJson.description.trim()
             ? cardJson.description.trim()
             : 'Opened from Booster (single draw)',
         hasAbility: !!cardJson.ability,
@@ -578,7 +590,8 @@ export async function generateCard(
           ? cardJson.retreatCost
           : null,
       weakness:
-        typeof cardJson.weaknessTypeId === 'number' && cardJson.weaknessTypeId > 0
+        typeof cardJson.weaknessTypeId === 'number' &&
+        cardJson.weaknessTypeId > 0
           ? { typeId: cardJson.weaknessTypeId }
           : null,
       resistance:
@@ -605,7 +618,9 @@ export async function generateCard(
 
     let created;
     try {
-      console.log(`[generateCard] Inserting card into database for job ${jobId}`);
+      console.log(
+        `[generateCard] Inserting card into database for job ${jobId}`,
+      );
       const result = await db.insert(cards).values(dbValues).returning();
 
       if (!result || !Array.isArray(result) || result.length === 0) {
@@ -635,7 +650,9 @@ export async function generateCard(
 
     // Update booster user state with error handling
     try {
-      console.log(`[generateCard] Updating booster user state for job ${jobId}`);
+      console.log(
+        `[generateCard] Updating booster user state for job ${jobId}`,
+      );
       await db
         .update(boosterUserState)
         .set({ queueIndex: nextIndex, updatedAt: new Date() })
@@ -715,7 +732,7 @@ export async function generateCard(
     }
   } catch (error) {
     console.error(`[generateCard] Critical error in job ${jobId}:`, error);
-    
+
     // Update job status to failed
     try {
       await db
@@ -726,7 +743,7 @@ export async function generateCard(
           updatedAt: new Date(),
         })
         .where(eq(boosterJobs.id, jobId));
-      
+
       console.log(`[generateCard] Job ${jobId} marked as failed`);
     } catch (updateError) {
       console.error(
@@ -734,7 +751,7 @@ export async function generateCard(
         updateError,
       );
     }
-    
+
     // Re-throw the error to be handled by the caller
     throw error;
   }

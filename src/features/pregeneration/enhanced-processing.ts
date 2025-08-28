@@ -40,7 +40,11 @@ export async function generateCardEnhanced(
   baseUrl: string,
   packSlug?: string,
 ): Promise<any> {
-  console.log(`[EnhancedGen] Starting job ${jobId} for user ${userId} (pack: ${packSlug || 'default'})`);
+  console.log(
+    `[EnhancedGen] Starting job ${jobId} for user ${userId} (pack: ${
+      packSlug || 'default'
+    })`,
+  );
 
   await db
     .update(boosterJobs)
@@ -56,7 +60,8 @@ export async function generateCardEnhanced(
 
   let state = existing[0];
   let rarityQueue = (state?.rarityQueue || null) as string[] | null;
-  let queueIndex = typeof state?.queueIndex === 'number' ? state!.queueIndex : 0;
+  let queueIndex =
+    typeof state?.queueIndex === 'number' ? state!.queueIndex : 0;
 
   if (!rarityQueue || queueIndex >= rarityQueue.length) {
     rarityQueue = buildDistribution(10);
@@ -79,14 +84,22 @@ export async function generateCardEnhanced(
   const nextIndex = queueIndex + 1;
   const targetPack = packSlug || 'eldersigil'; // Default pack
 
-  console.log(`[EnhancedGen] Job ${jobId}: Looking for ${slot} card from pack ${targetPack}`);
+  console.log(
+    `[EnhancedGen] Job ${jobId}: Looking for ${slot} card from pack ${targetPack}`,
+  );
 
   try {
     // Try to draw from pre-generated pool first
-    const pregeneratedCardId = await poolService.drawCard(targetPack, slot, userId);
+    const pregeneratedCardId = await poolService.drawCard(
+      targetPack,
+      slot,
+      userId,
+    );
 
     if (pregeneratedCardId) {
-      console.log(`[EnhancedGen] Job ${jobId}: Using pre-generated card ${pregeneratedCardId}`);
+      console.log(
+        `[EnhancedGen] Job ${jobId}: Using pre-generated card ${pregeneratedCardId}`,
+      );
 
       // Get the pre-generated card
       const [card] = await db
@@ -96,8 +109,16 @@ export async function generateCardEnhanced(
         .limit(1);
 
       if (!card) {
-        console.warn(`[EnhancedGen] Job ${jobId}: Pre-generated card ${pregeneratedCardId} not found, falling back to generation`);
-        return await fallbackToGeneration(jobId, userId, baseUrl, nextIndex, slot);
+        console.warn(
+          `[EnhancedGen] Job ${jobId}: Pre-generated card ${pregeneratedCardId} not found, falling back to generation`,
+        );
+        return await fallbackToGeneration(
+          jobId,
+          userId,
+          baseUrl,
+          nextIndex,
+          slot,
+        );
       }
 
       // Update booster user state
@@ -106,7 +127,9 @@ export async function generateCardEnhanced(
         .set({ queueIndex: nextIndex, updatedAt: new Date() })
         .where(eq(boosterUserState.userId, userId));
 
-      console.log(`[EnhancedGen] Job ${jobId}: Successfully used pre-generated card ${card.name}`);
+      console.log(
+        `[EnhancedGen] Job ${jobId}: Successfully used pre-generated card ${card.name}`,
+      );
 
       // Return result in expected format
       return {
@@ -124,11 +147,22 @@ export async function generateCardEnhanced(
         cardEditorState: card.cardEditorState || {},
       };
     } else {
-      console.log(`[EnhancedGen] Job ${jobId}: No pre-generated ${slot} cards available for ${targetPack}, falling back to generation`);
-      return await fallbackToGeneration(jobId, userId, baseUrl, nextIndex, slot);
+      console.log(
+        `[EnhancedGen] Job ${jobId}: No pre-generated ${slot} cards available for ${targetPack}, falling back to generation`,
+      );
+      return await fallbackToGeneration(
+        jobId,
+        userId,
+        baseUrl,
+        nextIndex,
+        slot,
+      );
     }
   } catch (error) {
-    console.error(`[EnhancedGen] Job ${jobId}: Error using pre-generated cards:`, error);
+    console.error(
+      `[EnhancedGen] Job ${jobId}: Error using pre-generated cards:`,
+      error,
+    );
     return await fallbackToGeneration(jobId, userId, baseUrl, nextIndex, slot);
   }
 }
@@ -137,11 +171,13 @@ async function fallbackToGeneration(
   jobId: number,
   userId: string,
   baseUrl: string,
-  nextIndex: number,
-  slot: BoosterCardSlot
+  _nextIndex: number,
+  _slot: BoosterCardSlot,
 ): Promise<any> {
-  console.log(`[EnhancedGen] Job ${jobId}: Falling back to original generation`);
-  
+  console.log(
+    `[EnhancedGen] Job ${jobId}: Falling back to original generation`,
+  );
+
   try {
     // Reset job status since originalGenerateCard will set it to processing again
     await db
@@ -152,15 +188,27 @@ async function fallbackToGeneration(
     // Use original generation logic
     return await originalGenerateCard(jobId, userId, baseUrl);
   } catch (error) {
-    console.error(`[EnhancedGen] Job ${jobId}: Original generation also failed:`, error);
+    console.error(
+      `[EnhancedGen] Job ${jobId}: Original generation also failed:`,
+      error,
+    );
     throw error;
   }
 }
 
 function getTypeIdFromString(typeString: string): number {
   const TYPE_MAP: Record<string, number> = {
-    'Grass': 1, 'Fire': 2, 'Water': 3, 'Lightning': 4, 'Psychic': 5,
-    'Fighting': 6, 'Dark': 7, 'Metal': 8, 'Dragon': 9, 'Fairy': 10, 'Colorless': 11,
+    Grass: 1,
+    Fire: 2,
+    Water: 3,
+    Lightning: 4,
+    Psychic: 5,
+    Fighting: 6,
+    Dark: 7,
+    Metal: 8,
+    Dragon: 9,
+    Fairy: 10,
+    Colorless: 11,
   };
   return TYPE_MAP[typeString] || 11;
 }

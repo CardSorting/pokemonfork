@@ -70,7 +70,6 @@ export const generateCardState = (card: CardData) => {
   };
 
   if (normalizedCard.cardEditorState) {
-
     // Check if the cardEditorState has incorrect rarity or type data
     const isCharacterRare = normalizedCard.rarity === 'Character Rare';
     const hasWrongRarity =
@@ -80,7 +79,6 @@ export const generateCardState = (card: CardData) => {
       normalizedCard.type !== 'Colorless'; // typeId 11 is Colorless
 
     if (hasWrongRarity || hasWrongType) {
-
       const correctedTypeId = getTypeIdFromName(normalizedCard.type);
 
       // Create corrected state
@@ -116,7 +114,7 @@ export const generateCardState = (card: CardData) => {
       totalInSet: '100',
       cardNumber: '1',
       illustrator: normalizedCard.illustrator || 'Unknown',
-  
+
       dexStats: normalizedCard.dexStats || '',
       ability: normalizedCard.ability || undefined,
       moves: normalizedCard.moves || [],
@@ -127,7 +125,7 @@ export const generateCardState = (card: CardData) => {
       rotationId: 1,
       setIconId: 1,
     };
-    
+
     return fallbackState;
   }
 };

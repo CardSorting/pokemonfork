@@ -1,6 +1,6 @@
 import { db } from '../index';
-import { marketplaceListings, cards, users } from '../schema';
-import { eq, and, sql, count, avg, desc } from 'drizzle-orm';
+import { cards, marketplaceListings, users } from '../schema';
+import { and, desc, eq, sql } from 'drizzle-orm';
 
 export const marketplaceQueries = {
   // Get a marketplace listing by ID with full card and seller details
@@ -43,7 +43,7 @@ export const marketplaceQueries = {
       .leftJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
       .where(eq(marketplaceListings.id, id))
       .limit(1);
-    
+
     return rows[0] || null;
   },
 
@@ -54,7 +54,6 @@ export const marketplaceQueries = {
       .select({
         userId: users.userId,
         username: users.username,
-        avatarUrl: users.avatarUrl,
         totalListings: sql<number>`(
           SELECT COUNT(*) 
           FROM marketplace_listings 
@@ -82,8 +81,8 @@ export const marketplaceQueries = {
           sql`EXISTS (
             SELECT 1 FROM marketplace_listings 
             WHERE seller_user_id = ${users.userId}
-          )`
-        )
+          )`,
+        ),
       )
       .limit(1);
 
@@ -96,7 +95,6 @@ export const marketplaceQueries = {
       .select({
         userId: users.userId,
         username: users.username,
-        avatarUrl: users.avatarUrl,
         totalListings: sql<number>`(
           SELECT COUNT(*) 
           FROM marketplace_listings 
@@ -124,8 +122,8 @@ export const marketplaceQueries = {
           sql`EXISTS (
             SELECT 1 FROM marketplace_listings 
             WHERE seller_user_id = ${users.userId}
-          )`
-        )
+          )`,
+        ),
       )
       .limit(1);
 
@@ -140,10 +138,10 @@ export const marketplaceQueries = {
       .where(
         and(
           eq(marketplaceListings.sellerUserId, sellerUserId),
-          eq(marketplaceListings.status, 'active')
-        )
+          eq(marketplaceListings.status, 'active'),
+        ),
       );
-    
+
     return result[0]?.count || 0;
   },
 
@@ -156,7 +154,7 @@ export const marketplaceQueries = {
         .select({ count: sql<number>`COUNT(*)` })
         .from(sql`card_likes`)
         .where(sql`card_id = ${cardId}`);
-      
+
       return result[0]?.count || 0;
     } catch {
       // If card_likes table doesn't exist, return 0
@@ -173,17 +171,20 @@ export const marketplaceQueries = {
           averageRating: sql<number>`AVG(rating)`,
           reviewCount: sql<number>`COUNT(*)`,
           positiveReviews: sql<number>`COUNT(CASE WHEN rating >= 4 THEN 1 END)`,
-          totalReviews: sql<number>`COUNT(*)`
+          totalReviews: sql<number>`COUNT(*)`,
         })
         .from(sql`seller_reviews`)
         .where(sql`seller_user_id = ${sellerUserId}`);
-      
+
       const data = result[0];
       if (data && data.averageRating) {
         return {
           rating: Math.round(data.averageRating * 10) / 10,
           reviewCount: data.reviewCount || 0,
-          positivePercentage: data.totalReviews > 0 ? Math.round((data.positiveReviews / data.totalReviews) * 100) : 0
+          positivePercentage:
+            data.totalReviews > 0
+              ? Math.round((data.positiveReviews / data.totalReviews) * 100)
+              : 0,
         };
       }
       return null;
@@ -193,7 +194,11 @@ export const marketplaceQueries = {
   },
 
   // Get related listings for SEO content
-  getRelatedListings: async (cardId: number, currentListingId: number, limit = 4) => {
+  getRelatedListings: async (
+    cardId: number,
+    currentListingId: number,
+    limit = 4,
+  ) => {
     const rows = await db
       .select({
         id: marketplaceListings.id,
@@ -210,12 +215,12 @@ export const marketplaceQueries = {
         and(
           eq(marketplaceListings.status, 'active'),
           sql`${marketplaceListings.id} != ${currentListingId}`,
-          sql`${cards.type} = (SELECT type FROM cards WHERE id = ${cardId})`
-        )
+          sql`${cards.type} = (SELECT type FROM cards WHERE id = ${cardId})`,
+        ),
       )
       .orderBy(desc(marketplaceListings.createdAt))
       .limit(limit);
-    
+
     return rows;
   },
 
@@ -227,16 +232,18 @@ export const marketplaceQueries = {
         totalActiveListings: sql<number>`COUNT(CASE WHEN status = 'active' THEN 1 END)`,
         totalSoldListings: sql<number>`COUNT(CASE WHEN status = 'sold' THEN 1 END)`,
         averagePrice: sql<number>`AVG(price_usd)`,
-        totalValue: sql<number>`SUM(CASE WHEN status = 'active' THEN price_usd ELSE 0 END)`
+        totalValue: sql<number>`SUM(CASE WHEN status = 'active' THEN price_usd ELSE 0 END)`,
       })
       .from(marketplaceListings);
-    
-    return result[0] || {
-      totalListings: 0,
-      totalActiveListings: 0,
-      totalSoldListings: 0,
-      averagePrice: 0,
-      totalValue: 0
-    };
-  }
+
+    return (
+      result[0] || {
+        totalListings: 0,
+        totalActiveListings: 0,
+        totalSoldListings: 0,
+        averagePrice: 0,
+        totalValue: 0,
+      }
+    );
+  },
 };

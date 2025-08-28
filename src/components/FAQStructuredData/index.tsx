@@ -19,7 +19,7 @@ const FAQStructuredData: FC<FAQStructuredDataProps> = ({ faqs }) => {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(structuredData)
+        __html: JSON.stringify(structuredData),
       }}
     />
   );

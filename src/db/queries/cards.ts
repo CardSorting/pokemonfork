@@ -43,7 +43,7 @@ export const cardQueries = {
         cardNumber: cards.cardNumber,
         totalInSet: cards.totalInSet,
         illustrator: cards.illustrator,
-    
+
         dexStats: cards.dexStats,
         moves: cards.moves,
         ability: cards.ability,
@@ -79,7 +79,7 @@ export const cardQueries = {
       .orderBy(desc(cards.createdAt))
       .limit(safeLimit)
       .offset(safeOffset);
-    
+
     return result;
   },
 
@@ -90,36 +90,38 @@ export const cardQueries = {
     limit?: number;
     offset?: number;
     excludeCustom?: boolean;
-  }): Promise<{
-    id: number;
-    name: string;
-    type: string;
-    subtype: string | null;
-    supertype: string;
-    rarity: string | null;
-    hitpoints: number | null;
-    isPublic: boolean | null;
-    createdAt: Date | null;
-    primaryImage: string | null;
-    primaryThumb: string | null;
-    cardEditorState: CardInterface | null;
-    imageData: {
-      dataUrl?: string;
-      width?: number;
-      height?: number;
-      generated?: string[];
-      thumbs?: string[];
-    } | null;
-    illustrator: string | null;
-    description: string | null;
-    dexStats: string | null;
+  }): Promise<
+    {
+      id: number;
+      name: string;
+      type: string;
+      subtype: string | null;
+      supertype: string;
+      rarity: string | null;
+      hitpoints: number | null;
+      isPublic: boolean | null;
+      createdAt: Date | null;
+      primaryImage: string | null;
+      primaryThumb: string | null;
+      cardEditorState: CardInterface | null;
+      imageData: {
+        dataUrl?: string;
+        width?: number;
+        height?: number;
+        generated?: string[];
+        thumbs?: string[];
+      } | null;
+      illustrator: string | null;
+      description: string | null;
+      dexStats: string | null;
 
-    ability: CardAbility | null;
-    moves: CardMove[] | { move1?: CardMove; move2?: CardMove } | null;
-    pregenerated: boolean | null;
-    packSlug: string | null;
-    raritySlot: string | null;
-  }[]> => {
+      ability: CardAbility | null;
+      moves: CardMove[] | { move1?: CardMove; move2?: CardMove } | null;
+      pregenerated: boolean | null;
+      packSlug: string | null;
+      raritySlot: string | null;
+    }[]
+  > => {
     const conditions: ReturnType<typeof eq>[] = [];
     if (filters?.isPublic !== undefined) {
       conditions.push(eq(cards.isPublic, filters.isPublic));
@@ -181,7 +183,7 @@ export const cardQueries = {
       .orderBy(desc(cards.createdAt))
       .limit(safeLimit)
       .offset(safeOffset);
-    
+
     return result;
   },
 

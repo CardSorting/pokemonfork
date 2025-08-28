@@ -12,10 +12,7 @@ import { baseSets, swordAndShield } from './baseSet';
 import { rarities } from './rarity';
 import { common } from './rarityIcon';
 import { d, rotationIcons } from './rotationIcon';
-import {
-  swordAndShield as baseSetIcon,
-  setIcons,
-} from './setIcon';
+import { swordAndShield as baseSetIcon, setIcons } from './setIcon';
 import { basic, subtypes } from './subtype';
 import { pokemon, supertypes } from './supertype';
 import { colorless, grass, types, water } from './type';

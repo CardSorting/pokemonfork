@@ -197,7 +197,7 @@ const GalleryCard: FC<GalleryCardProps> = ({
         retreatCost: 1,
         prevolveName: undefined,
         dexStats: card.dexStats || '',
-    
+
         description: card.description || '',
         hasAbility: !!card.ability,
         ability: {

@@ -11,7 +11,6 @@ export type AnimationJob = {
     type: string;
     supertype: string;
     subtype?: string;
-  
   };
   priority?: number;
   timestamp?: Date;

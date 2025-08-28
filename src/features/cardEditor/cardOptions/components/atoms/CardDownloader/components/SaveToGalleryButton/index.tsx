@@ -169,7 +169,7 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({
       cardNumber: cardOptions.cardNumber || null,
       totalInSet: parseInt(cardOptions.totalInSet || '0', 10) || null,
       illustrator: cardOptions.illustrator || null,
-      
+
       dexStats: cardOptions.dexStats || null,
       moves: {
         move1: cardOptions.move1 || null,

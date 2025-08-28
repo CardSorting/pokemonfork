@@ -3,31 +3,155 @@ import { AICardData } from './types';
 
 // List of canonical Pokemon names (first 151 for now, can be expanded)
 const CANONICAL_POKEMON_NAMES = new Set([
-  'Bulbasaur', 'Ivysaur', 'Venusaur', 'Charmander', 'Charmeleon', 'Charizard',
-  'Squirtle', 'Wartortle', 'Blastoise', 'Caterpie', 'Metapod', 'Butterfree',
-  'Weedle', 'Kakuna', 'Beedrill', 'Pidgey', 'Pidgeotto', 'Pidgeot',
-  'Rattata', 'Raticate', 'Spearow', 'Fearow', 'Ekans', 'Arbok',
-  'Pikachu', 'Raichu', 'Sandshrew', 'Sandslash', 'Nidoran♀', 'Nidorina',
-  'Nidoqueen', 'Nidoran♂', 'Nidorino', 'Nidoking', 'Cleffa', 'Clefairy',
-  'Clefable', 'Vulpix', 'Ninetales', 'Jigglypuff', 'Wigglytuff', 'Zubat',
-  'Golbat', 'Oddish', 'Gloom', 'Vileplume', 'Paras', 'Parasect',
-  'Venonat', 'Venomoth', 'Diglett', 'Dugtrio', 'Meowth', 'Persian',
-  'Psyduck', 'Golduck', 'Mankey', 'Primeape', 'Growlithe', 'Arcanine',
-  'Poliwag', 'Poliwhirl', 'Poliwrath', 'Abra', 'Kadabra', 'Alakazam',
-  'Machop', 'Machoke', 'Machamp', 'Bellsprout', 'Weepinbell', 'Victreebel',
-  'Tentacool', 'Tentacruel', 'Geodude', 'Graveler', 'Golem', 'Ponyta',
-  'Rapidash', 'Slowpoke', 'Slowbro', 'Magnemite', 'Magneton', 'Farfetch\'d',
-  'Doduo', 'Dodrio', 'Seel', 'Dewgong', 'Grimer', 'Muk',
-  'Shellder', 'Cloyster', 'Gastly', 'Haunter', 'Gengar', 'Drowzee',
-  'Hypno', 'Krabby', 'Kingler', 'Voltorb', 'Electrode', 'Exeggcute',
-  'Exeggutor', 'Cubone', 'Marowak', 'Hitmonlee', 'Hitmonchan', 'Lickitung',
-  'Koffing', 'Weezing', 'Rhyhorn', 'Rhydon', 'Chansey', 'Tangela',
-  'Kangaskhan', 'Horsea', 'Seadra', 'Goldeen', 'Seaking', 'Staryu',
-  'Starmie', 'Mr. Mime', 'Scyther', 'Jynx', 'Electabuzz', 'Magmar',
-  'Pinsir', 'Tauros', 'Magikarp', 'Gyarados', 'Lapras', 'Ditto',
-  'Vaporeon', 'Jolteon', 'Flareon', 'Omanyte', 'Omastar', 'Kabuto',
-  'Kabutops', 'Aerodactyl', 'Snorlax', 'Articuno', 'Zapdos', 'Moltres',
-  'Dratini', 'Dragonair', 'Dragonite', 'Mewtwo', 'Mew'
+  'Bulbasaur',
+  'Ivysaur',
+  'Venusaur',
+  'Charmander',
+  'Charmeleon',
+  'Charizard',
+  'Squirtle',
+  'Wartortle',
+  'Blastoise',
+  'Caterpie',
+  'Metapod',
+  'Butterfree',
+  'Weedle',
+  'Kakuna',
+  'Beedrill',
+  'Pidgey',
+  'Pidgeotto',
+  'Pidgeot',
+  'Rattata',
+  'Raticate',
+  'Spearow',
+  'Fearow',
+  'Ekans',
+  'Arbok',
+  'Pikachu',
+  'Raichu',
+  'Sandshrew',
+  'Sandslash',
+  'Nidoran♀',
+  'Nidorina',
+  'Nidoqueen',
+  'Nidoran♂',
+  'Nidorino',
+  'Nidoking',
+  'Cleffa',
+  'Clefairy',
+  'Clefable',
+  'Vulpix',
+  'Ninetales',
+  'Jigglypuff',
+  'Wigglytuff',
+  'Zubat',
+  'Golbat',
+  'Oddish',
+  'Gloom',
+  'Vileplume',
+  'Paras',
+  'Parasect',
+  'Venonat',
+  'Venomoth',
+  'Diglett',
+  'Dugtrio',
+  'Meowth',
+  'Persian',
+  'Psyduck',
+  'Golduck',
+  'Mankey',
+  'Primeape',
+  'Growlithe',
+  'Arcanine',
+  'Poliwag',
+  'Poliwhirl',
+  'Poliwrath',
+  'Abra',
+  'Kadabra',
+  'Alakazam',
+  'Machop',
+  'Machoke',
+  'Machamp',
+  'Bellsprout',
+  'Weepinbell',
+  'Victreebel',
+  'Tentacool',
+  'Tentacruel',
+  'Geodude',
+  'Graveler',
+  'Golem',
+  'Ponyta',
+  'Rapidash',
+  'Slowpoke',
+  'Slowbro',
+  'Magnemite',
+  'Magneton',
+  "Farfetch'd",
+  'Doduo',
+  'Dodrio',
+  'Seel',
+  'Dewgong',
+  'Grimer',
+  'Muk',
+  'Shellder',
+  'Cloyster',
+  'Gastly',
+  'Haunter',
+  'Gengar',
+  'Drowzee',
+  'Hypno',
+  'Krabby',
+  'Kingler',
+  'Voltorb',
+  'Electrode',
+  'Exeggcute',
+  'Exeggutor',
+  'Cubone',
+  'Marowak',
+  'Hitmonlee',
+  'Hitmonchan',
+  'Lickitung',
+  'Koffing',
+  'Weezing',
+  'Rhyhorn',
+  'Rhydon',
+  'Chansey',
+  'Tangela',
+  'Kangaskhan',
+  'Horsea',
+  'Seadra',
+  'Goldeen',
+  'Seaking',
+  'Staryu',
+  'Starmie',
+  'Mr. Mime',
+  'Scyther',
+  'Jynx',
+  'Electabuzz',
+  'Magmar',
+  'Pinsir',
+  'Tauros',
+  'Magikarp',
+  'Gyarados',
+  'Lapras',
+  'Ditto',
+  'Vaporeon',
+  'Jolteon',
+  'Flareon',
+  'Omanyte',
+  'Omastar',
+  'Kabuto',
+  'Kabutops',
+  'Aerodactyl',
+  'Snorlax',
+  'Articuno',
+  'Zapdos',
+  'Moltres',
+  'Dratini',
+  'Dragonair',
+  'Dragonite',
+  'Mewtwo',
+  'Mew',
 ]);
 
 /**
@@ -44,9 +168,11 @@ export const generateCompleteCardPrompt = (pokemonName: string) => {
   return `
 You are a Pokemon Trading Card Game expert. Create a COMPLETE Pokemon card for "${pokemonName}".
 
-${isUniquePokemon ? 
-    `Since "${pokemonName}" is a unique, newly discovered Pokemon, create imaginative and creative data based on its name characteristics and inferred type.` : 
-    `Use your knowledge of ${pokemonName} to generate authentic stats, attacks, and details that match its canonical abilities and characteristics.`}
+${
+  isUniquePokemon
+    ? `Since "${pokemonName}" is a unique, newly discovered Pokemon, create imaginative and creative data based on its name characteristics and inferred type.`
+    : `Use your knowledge of ${pokemonName} to generate authentic stats, attacks, and details that match its canonical abilities and characteristics.`
+}
 
 Return this exact JSON structure:
 
@@ -97,18 +223,24 @@ Types: 1=Grass, 2=Fire, 3=Water, 4=Lightning, 5=Psychic, 6=Fighting, 7=Dark, 8=M
 Subtypes: 1=Basic, 2=Stage1, 3=Stage2, 4=V, 5=VMAX, 6=VSTAR
 
 GENERATION RULES:
-1. ${isUniquePokemon ? 
-    `Analyze the Pokemon name to infer its type and characteristics, then create imaginative but believable data` : 
-    `Use canonical Pokemon data (type, evolution stage, size, abilities)`}
-2. ${isUniquePokemon ? 
-    `Create 1-2 thematic attacks based on the Pokemon's inferred abilities and name characteristics` : 
-    `Create 1-2 thematic attacks based on the Pokemon's known moves`}
+1. ${
+    isUniquePokemon
+      ? `Analyze the Pokemon name to infer its type and characteristics, then create imaginative but believable data`
+      : `Use canonical Pokemon data (type, evolution stage, size, abilities)`
+  }
+2. ${
+    isUniquePokemon
+      ? `Create 1-2 thematic attacks based on the Pokemon's inferred abilities and name characteristics`
+      : `Create 1-2 thematic attacks based on the Pokemon's known moves`
+  }
 3. Set appropriate HP (Basic: 60-120, Stage1: 80-140, Stage2: 100-180)
 4. Choose logical weakness/resistance based on Pokemon type matchups
 5. Set retreat cost based on Pokemon size/weight (small=0-1, medium=1-2, large=2-4)
-6. ${isUniquePokemon ? 
-    `Generate creative Pokedex entry and stats (always refer to ${pokemonName} by name, never use "this Pokemon")` : 
-    `Generate authentic Pokedex entry and stats (always refer to ${pokemonName} by name, never use "this Pokemon")`}
+6. ${
+    isUniquePokemon
+      ? `Generate creative Pokedex entry and stats (always refer to ${pokemonName} by name, never use "this Pokemon")`
+      : `Generate authentic Pokedex entry and stats (always refer to ${pokemonName} by name, never use "this Pokemon")`
+  }
 7. Make energy costs balanced (total 1-4 energy per attack)
 8. Include interesting attack effects that match the Pokemon's personality
 9. NEVER reference the Pokemon's name in attack descriptions - use generic descriptions that don't mention the Pokemon at all
@@ -117,9 +249,11 @@ GENERATION RULES:
 12. Set hasAbility to true and include ability if Pokemon has a signature ability
 13. Make card number sequential and set size appropriate (usually 150-200 cards per set)
 
-${isUniquePokemon ? 
-    `Create an imaginative, balanced, and fun-to-play Pokemon card for this unique creature!` : 
-    `Create an authentic, balanced, and fun-to-play Pokemon card!`}
+${
+  isUniquePokemon
+    ? `Create an imaginative, balanced, and fun-to-play Pokemon card for this unique creature!`
+    : `Create an authentic, balanced, and fun-to-play Pokemon card!`
+}
 `;
 };
 

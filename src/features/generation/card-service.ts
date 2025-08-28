@@ -3,31 +3,155 @@ import { robustAsync } from '../../utils/async-utils';
 
 // List of canonical Pokemon names (first 151 for now, can be expanded)
 const CANONICAL_POKEMON_NAMES = new Set([
-  'Bulbasaur', 'Ivysaur', 'Venusaur', 'Charmander', 'Charmeleon', 'Charizard',
-  'Squirtle', 'Wartortle', 'Blastoise', 'Caterpie', 'Metapod', 'Butterfree',
-  'Weedle', 'Kakuna', 'Beedrill', 'Pidgey', 'Pidgeotto', 'Pidgeot',
-  'Rattata', 'Raticate', 'Spearow', 'Fearow', 'Ekans', 'Arbok',
-  'Pikachu', 'Raichu', 'Sandshrew', 'Sandslash', 'Nidoran♀', 'Nidorina',
-  'Nidoqueen', 'Nidoran♂', 'Nidorino', 'Nidoking', 'Cleffa', 'Clefairy',
-  'Clefable', 'Vulpix', 'Ninetales', 'Jigglypuff', 'Wigglytuff', 'Zubat',
-  'Golbat', 'Oddish', 'Gloom', 'Vileplume', 'Paras', 'Parasect',
-  'Venonat', 'Venomoth', 'Diglett', 'Dugtrio', 'Meowth', 'Persian',
-  'Psyduck', 'Golduck', 'Mankey', 'Primeape', 'Growlithe', 'Arcanine',
-  'Poliwag', 'Poliwhirl', 'Poliwrath', 'Abra', 'Kadabra', 'Alakazam',
-  'Machop', 'Machoke', 'Machamp', 'Bellsprout', 'Weepinbell', 'Victreebel',
-  'Tentacool', 'Tentacruel', 'Geodude', 'Graveler', 'Golem', 'Ponyta',
-  'Rapidash', 'Slowpoke', 'Slowbro', 'Magnemite', 'Magneton', 'Farfetch\'d',
-  'Doduo', 'Dodrio', 'Seel', 'Dewgong', 'Grimer', 'Muk',
-  'Shellder', 'Cloyster', 'Gastly', 'Haunter', 'Gengar', 'Drowzee',
-  'Hypno', 'Krabby', 'Kingler', 'Voltorb', 'Electrode', 'Exeggcute',
-  'Exeggutor', 'Cubone', 'Marowak', 'Hitmonlee', 'Hitmonchan', 'Lickitung',
-  'Koffing', 'Weezing', 'Rhyhorn', 'Rhydon', 'Chansey', 'Tangela',
-  'Kangaskhan', 'Horsea', 'Seadra', 'Goldeen', 'Seaking', 'Staryu',
-  'Starmie', 'Mr. Mime', 'Scyther', 'Jynx', 'Electabuzz', 'Magmar',
-  'Pinsir', 'Tauros', 'Magikarp', 'Gyarados', 'Lapras', 'Ditto',
-  'Vaporeon', 'Jolteon', 'Flareon', 'Omanyte', 'Omastar', 'Kabuto',
-  'Kabutops', 'Aerodactyl', 'Snorlax', 'Articuno', 'Zapdos', 'Moltres',
-  'Dratini', 'Dragonair', 'Dragonite', 'Mewtwo', 'Mew'
+  'Bulbasaur',
+  'Ivysaur',
+  'Venusaur',
+  'Charmander',
+  'Charmeleon',
+  'Charizard',
+  'Squirtle',
+  'Wartortle',
+  'Blastoise',
+  'Caterpie',
+  'Metapod',
+  'Butterfree',
+  'Weedle',
+  'Kakuna',
+  'Beedrill',
+  'Pidgey',
+  'Pidgeotto',
+  'Pidgeot',
+  'Rattata',
+  'Raticate',
+  'Spearow',
+  'Fearow',
+  'Ekans',
+  'Arbok',
+  'Pikachu',
+  'Raichu',
+  'Sandshrew',
+  'Sandslash',
+  'Nidoran♀',
+  'Nidorina',
+  'Nidoqueen',
+  'Nidoran♂',
+  'Nidorino',
+  'Nidoking',
+  'Cleffa',
+  'Clefairy',
+  'Clefable',
+  'Vulpix',
+  'Ninetales',
+  'Jigglypuff',
+  'Wigglytuff',
+  'Zubat',
+  'Golbat',
+  'Oddish',
+  'Gloom',
+  'Vileplume',
+  'Paras',
+  'Parasect',
+  'Venonat',
+  'Venomoth',
+  'Diglett',
+  'Dugtrio',
+  'Meowth',
+  'Persian',
+  'Psyduck',
+  'Golduck',
+  'Mankey',
+  'Primeape',
+  'Growlithe',
+  'Arcanine',
+  'Poliwag',
+  'Poliwhirl',
+  'Poliwrath',
+  'Abra',
+  'Kadabra',
+  'Alakazam',
+  'Machop',
+  'Machoke',
+  'Machamp',
+  'Bellsprout',
+  'Weepinbell',
+  'Victreebel',
+  'Tentacool',
+  'Tentacruel',
+  'Geodude',
+  'Graveler',
+  'Golem',
+  'Ponyta',
+  'Rapidash',
+  'Slowpoke',
+  'Slowbro',
+  'Magnemite',
+  'Magneton',
+  "Farfetch'd",
+  'Doduo',
+  'Dodrio',
+  'Seel',
+  'Dewgong',
+  'Grimer',
+  'Muk',
+  'Shellder',
+  'Cloyster',
+  'Gastly',
+  'Haunter',
+  'Gengar',
+  'Drowzee',
+  'Hypno',
+  'Krabby',
+  'Kingler',
+  'Voltorb',
+  'Electrode',
+  'Exeggcute',
+  'Exeggutor',
+  'Cubone',
+  'Marowak',
+  'Hitmonlee',
+  'Hitmonchan',
+  'Lickitung',
+  'Koffing',
+  'Weezing',
+  'Rhyhorn',
+  'Rhydon',
+  'Chansey',
+  'Tangela',
+  'Kangaskhan',
+  'Horsea',
+  'Seadra',
+  'Goldeen',
+  'Seaking',
+  'Staryu',
+  'Starmie',
+  'Mr. Mime',
+  'Scyther',
+  'Jynx',
+  'Electabuzz',
+  'Magmar',
+  'Pinsir',
+  'Tauros',
+  'Magikarp',
+  'Gyarados',
+  'Lapras',
+  'Ditto',
+  'Vaporeon',
+  'Jolteon',
+  'Flareon',
+  'Omanyte',
+  'Omastar',
+  'Kabuto',
+  'Kabutops',
+  'Aerodactyl',
+  'Snorlax',
+  'Articuno',
+  'Zapdos',
+  'Moltres',
+  'Dratini',
+  'Dragonair',
+  'Dragonite',
+  'Mewtwo',
+  'Mew',
 ]);
 
 /**
@@ -219,8 +343,6 @@ function generateFallbackDexStats(name: string, seed: number): string {
 
   return `Height: ${heights[heightIndex]} Weight: ${weights[weightIndex]} lbs`;
 }
-
-
 
 function generateFallbackMove(
   name: string,
@@ -428,16 +550,22 @@ function generateCompleteCardPrompt(pokemonName: string): string {
   const isUniquePokemon = !isCanonicalPokemonName(sanitizedName);
 
   return `
-Generate a complete Pokemon TCG card for "${sanitizedName}". ${isUniquePokemon ? 
-    `Since "${sanitizedName}" is a unique, newly discovered Pokemon, create imaginative and creative data based on its name characteristics and inferred type.` : 
-    `Use your knowledge of this Pokemon to create authentic data.`}
+Generate a complete Pokemon TCG card for "${sanitizedName}". ${
+    isUniquePokemon
+      ? `Since "${sanitizedName}" is a unique, newly discovered Pokemon, create imaginative and creative data based on its name characteristics and inferred type.`
+      : `Use your knowledge of this Pokemon to create authentic data.`
+  }
 
 IMPORTANT RESTRICTIONS:
 - NO ABILITIES: hasAbility must be false and ability must be null
 - Generate ONLY basic Pokemon with moves, no special abilities
 - POKEDEX ENTRY: Never use "this Pokemon" or "this creature" - always refer to ${sanitizedName} by name
 - ATTACK DESCRIPTIONS: Never reference the Pokemon's name in attack descriptions - use generic descriptions that don't mention the Pokemon at all
-- ${isUniquePokemon ? 'For unique Pokemon, create imaginative descriptions that feel authentic and specific to the creature.' : ''}
+- ${
+    isUniquePokemon
+      ? 'For unique Pokemon, create imaginative descriptions that feel authentic and specific to the creature.'
+      : ''
+  }
 
 FORBIDDEN VALUES - DO NOT USE THESE:
 - dexEntry: "When several of these Pokémon gather, their electricity can build and cause lightning storms."
@@ -498,13 +626,17 @@ Replace ALL VALUES with data appropriate for ${sanitizedName}:
 - totalInSet: Random number 150-200
 - dexStats: ${sanitizedName}'s actual height/weight
 
-- move1/move2: ${isUniquePokemon ? 
-    `Creative attacks that ${sanitizedName} would use based on its name and inferred abilities` : 
-    `Attacks ${pokemonName} would actually use`}
+- move1/move2: ${
+    isUniquePokemon
+      ? `Creative attacks that ${sanitizedName} would use based on its name and inferred abilities`
+      : `Attacks ${pokemonName} would actually use`
+  }
 
-${isUniquePokemon ? 
-    `For "${sanitizedName}", analyze the name to infer its type and characteristics, then create imaginative but believable Pokemon data.` : 
-    `Generate unique, accurate data for ${sanitizedName}!`}
+${
+  isUniquePokemon
+    ? `For "${sanitizedName}", analyze the name to infer its type and characteristics, then create imaginative but believable Pokemon data.`
+    : `Generate unique, accurate data for ${sanitizedName}!`
+}
 `;
 }
 
@@ -578,7 +710,7 @@ export async function generateSimpleCardData(
         cardNumber: '000',
         totalInSet: '100',
         dexStats: 'Height: 2\'00" Weight: 25.0 lbs',
-    
+
         description: 'Emergency fallback Pokemon.',
         hasAbility: false,
         ability: null,
@@ -807,7 +939,6 @@ async function generateCardDataWithAI(
 
     // Check if AI returned template/example data instead of generating new content
     const templateChecks = [
-
       cardData.dexStats === `Height: 1'04" Weight: 13.2 lbs`,
       cardData.dexStats === `Height: 3'07" Weight: 64.0 lbs`,
       cardData.cardNumber === '001',

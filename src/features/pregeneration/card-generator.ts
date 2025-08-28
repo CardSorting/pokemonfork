@@ -1,10 +1,7 @@
 import { generateSimpleCardData } from '../generation/card-service';
 import { generateAndStoreImages } from '../generation/image-service';
 import { generateImagePrompt as buildImagePrompt } from '../prompts/image-prompts';
-import {
-  UniquePokemonResult,
-  getRandomUniquePokemonWithOriginal,
-} from '../../utils/pokemon-pool';
+import { getRandomUniquePokemonWithOriginal } from '../../utils/pokemon-pool';
 import { robustAsync } from '../../utils/async-utils';
 
 type BoosterCardSlot = 'common' | 'uncommon' | 'rare';
@@ -21,10 +18,12 @@ export async function generateCompleteCard(
   baseUrl: string,
   raritySlot: BoosterCardSlot,
   packSlug: string,
-  workerId?: string
+  workerId?: string,
 ): Promise<GeneratedCardResult> {
   const logPrefix = `[PreGenCardGen${workerId ? `-${workerId}` : ''}]`;
-  console.log(`${logPrefix} Starting complete card generation for ${packSlug}/${raritySlot}`);
+  console.log(
+    `${logPrefix} Starting complete card generation for ${packSlug}/${raritySlot}`,
+  );
 
   // Step 1: Get unique Pokemon name with original reference
   const pokemonResult = await robustAsync(
@@ -39,14 +38,17 @@ export async function generateCompleteCard(
           originalName: 'Pikachu',
         };
       },
-      onTimeout: () => console.warn(`${logPrefix} Pokemon name generation timed out`),
-    }
+      onTimeout: () =>
+        console.warn(`${logPrefix} Pokemon name generation timed out`),
+    },
   );
 
   const pokemonName = pokemonResult.uniqueName;
   const originalName = pokemonResult.originalName;
 
-  console.log(`${logPrefix} Pokemon name resolved: ${pokemonName} (inspired by ${originalName})`);
+  console.log(
+    `${logPrefix} Pokemon name resolved: ${pokemonName} (inspired by ${originalName})`,
+  );
 
   // Step 2: Generate comprehensive card data
   const cardJson = await robustAsync(
@@ -54,14 +56,19 @@ export async function generateCompleteCard(
       // Try multiple times to get non-template data
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
-          console.log(`${logPrefix} Attempt ${attempt} to generate card data for ${originalName} -> ${pokemonName}`);
+          console.log(
+            `${logPrefix} Attempt ${attempt} to generate card data for ${originalName} -> ${pokemonName}`,
+          );
           // Generate card data based on the original Pokemon, then update the name
           const baseCardData = await generateSimpleCardData(originalName);
           // Replace the name with our unique name
           baseCardData.name = pokemonName;
           return baseCardData;
         } catch (error) {
-          console.warn(`${logPrefix} Attempt ${attempt} failed for ${originalName}:`, error);
+          console.warn(
+            `${logPrefix} Attempt ${attempt} failed for ${originalName}:`,
+            error,
+          );
           if (attempt === 3) throw error;
           // Wait a bit before retrying
           await new Promise(resolve => setTimeout(resolve, 2000));
@@ -72,9 +79,11 @@ export async function generateCompleteCard(
     {
       timeoutMs: 60000, // Increased timeout for multiple attempts
       maxRetries: 1,
-      fallback: async () => createFallbackCardData(pokemonName, raritySlot, logPrefix),
-      onTimeout: () => console.warn(`${logPrefix} Card data generation timed out`),
-    }
+      fallback: async () =>
+        createFallbackCardData(pokemonName, raritySlot, logPrefix),
+      onTimeout: () =>
+        console.warn(`${logPrefix} Card data generation timed out`),
+    },
   );
 
   console.log(`${logPrefix} Card data generated successfully`);
@@ -115,11 +124,14 @@ export async function generateCompleteCard(
         timeoutMs: 60000, // Longer timeout for image generation
         maxRetries: 1,
         fallback: async () => {
-          console.warn(`${logPrefix} Image generation failed, continuing without image`);
+          console.warn(
+            `${logPrefix} Image generation failed, continuing without image`,
+          );
           return { images: [], thumbs: [], stored: false, model: 'fallback' };
         },
-        onTimeout: () => console.warn(`${logPrefix} Image generation timed out`),
-      }
+        onTimeout: () =>
+          console.warn(`${logPrefix} Image generation timed out`),
+      },
     );
 
     generatedImages = imageResult.images;
@@ -133,16 +145,25 @@ export async function generateCompleteCard(
       };
     }
 
-    console.log(`${logPrefix} Image generation completed, got ${generatedImages.length} images`);
+    console.log(
+      `${logPrefix} Image generation completed, got ${generatedImages.length} images`,
+    );
   } catch (error) {
     console.error(`${logPrefix} Image generation failed:`, error);
     // Continue without image
   }
 
   // Step 5: Create comprehensive card editor state
-  const cardEditorState = createCardEditorState(cardJson, imageUrl, raritySlot, logPrefix);
+  const cardEditorState = createCardEditorState(
+    cardJson,
+    imageUrl,
+    raritySlot,
+    logPrefix,
+  );
 
-  console.log(`${logPrefix} Complete card generation finished for ${pokemonName}`);
+  console.log(
+    `${logPrefix} Complete card generation finished for ${pokemonName}`,
+  );
 
   return {
     name: pokemonName,
@@ -153,9 +174,13 @@ export async function generateCompleteCard(
   };
 }
 
-function createFallbackCardData(pokemonName: string, raritySlot: BoosterCardSlot, logPrefix: string): any {
+function createFallbackCardData(
+  pokemonName: string,
+  raritySlot: BoosterCardSlot,
+  logPrefix: string,
+): any {
   console.warn(`${logPrefix} Using improved fallback card data`);
-  
+
   // Create more varied fallback data
   const typeIds = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11]; // Exclude Lightning (4) to avoid template match
   const randomTypeId = typeIds[Math.floor(Math.random() * typeIds.length)];
@@ -212,7 +237,12 @@ function createFallbackCardData(pokemonName: string, raritySlot: BoosterCardSlot
   };
 }
 
-function createCardEditorState(cardJson: any, imageUrl: string | null, raritySlot: BoosterCardSlot, logPrefix: string): any {
+function createCardEditorState(
+  cardJson: any,
+  imageUrl: string | null,
+  raritySlot: BoosterCardSlot,
+  logPrefix: string,
+): any {
   try {
     console.log(`${logPrefix} Creating card editor state`);
 
@@ -277,7 +307,7 @@ function createCardEditorState(cardJson: any, imageUrl: string | null, raritySlo
       prevolveName: undefined,
       dexStats:
         typeof cardJson.dexStats === 'string' ? cardJson.dexStats.trim() : '',
-      
+
       description: 'Pre-generated card for booster packs',
       hasAbility: !!cardJson.ability,
       ability:
@@ -311,7 +341,14 @@ function createCardEditorState(cardJson: any, imageUrl: string | null, raritySlo
       typeId: safeTypeId,
       subtypeId:
         typeof cardJson.subtypeId === 'number' ? cardJson.subtypeId : 1,
-      rarityId: typeof cardJson.rarityId === 'number' ? cardJson.rarityId : (raritySlot === 'rare' ? 8 : raritySlot === 'uncommon' ? 4 : 1),
+      rarityId:
+        typeof cardJson.rarityId === 'number'
+          ? cardJson.rarityId
+          : raritySlot === 'rare'
+          ? 8
+          : raritySlot === 'uncommon'
+          ? 4
+          : 1,
       variationId:
         typeof cardJson.variationId === 'number' ? cardJson.variationId : 1,
       weaknessTypeId:
@@ -325,17 +362,29 @@ function createCardEditorState(cardJson: any, imageUrl: string | null, raritySlo
       setIconId: 1,
       rotationIconId: 1,
       rarityIconId:
-        typeof cardJson.rarityId === 'number' ? cardJson.rarityId : (raritySlot === 'rare' ? 8 : raritySlot === 'uncommon' ? 4 : 1),
+        typeof cardJson.rarityId === 'number'
+          ? cardJson.rarityId
+          : raritySlot === 'rare'
+          ? 8
+          : raritySlot === 'uncommon'
+          ? 4
+          : 1,
       typeImgId: safeTypeId,
     };
   } catch (error) {
     console.error(`${logPrefix} Error creating card editor state:`, error);
     // Use emergency fallback state
-    return createEmergencyFallbackState(cardJson?.name || 'Unknown Pokemon', raritySlot);
+    return createEmergencyFallbackState(
+      cardJson?.name || 'Unknown Pokemon',
+      raritySlot,
+    );
   }
 }
 
-function createEmergencyFallbackState(pokemonName: string, raritySlot: BoosterCardSlot): any {
+function createEmergencyFallbackState(
+  pokemonName: string,
+  raritySlot: BoosterCardSlot,
+): any {
   return {
     name: pokemonName,
     subname: '',
@@ -349,7 +398,7 @@ function createEmergencyFallbackState(pokemonName: string, raritySlot: BoosterCa
     resistanceAmount: 30,
     retreatCost: 1,
     dexStats: '',
-    
+
     description: 'Pre-generated card for booster packs',
     hasAbility: false,
     ability: { name: '', description: '' },

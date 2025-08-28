@@ -43,34 +43,34 @@ const SimpleAIGenerator: FC = () => {
   const [success, setSuccess] = useState(false);
   const [credits, setCredits] = useState<number | null>(null);
   const [isLoadingCredits, setIsLoadingCredits] = useState(true);
-  const [currentStep, setCurrentStep] = useState(-1);
-  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
-  const [generationStartTime, setGenerationStartTime] = useState<number | null>(
-    null,
-  );
+  // const [currentStep, setCurrentStep] = useState(-1);
+  // const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+  // const [generationStartTime, setGenerationStartTime] = useState<number | null>(
+  //   null,
+  // );
 
   const cardOptions = useCardOptions();
 
   // Helper functions for step management
-  const advanceToStep = useCallback((stepId: string) => {
-    const stepIndex = GENERATION_STEPS.findIndex(s => s.id === stepId);
-    setCurrentStep(stepIndex);
+  const advanceToStep = useCallback((_stepId: string) => {
+    // const stepIndex = GENERATION_STEPS.findIndex(s => s.id === stepId);
+    // setCurrentStep(stepIndex);
   }, []);
 
   const completeStep = useCallback((stepId: string) => {
-    setCompletedSteps(prev => [...prev, stepId]);
+    // setCompletedSteps(prev => [...prev, stepId]);
     setTimeout(() => {
       const stepIndex = GENERATION_STEPS.findIndex(s => s.id === stepId);
       if (stepIndex < GENERATION_STEPS.length - 1) {
-        setCurrentStep(stepIndex + 1);
+        // setCurrentStep(stepIndex + 1);
       }
     }, 500);
   }, []);
 
   const resetSteps = useCallback(() => {
-    setCurrentStep(-1);
-    setCompletedSteps([]);
-    setGenerationStartTime(null);
+    // setCurrentStep(-1);
+    // setCompletedSteps([]);
+    // setGenerationStartTime(null);
   }, []);
 
   // Fetch user credits
@@ -110,7 +110,7 @@ const SimpleAIGenerator: FC = () => {
     setIsGenerating(true);
     setError(undefined);
     setSuccess(false);
-    setGenerationStartTime(Date.now());
+    // setGenerationStartTime(Date.now());
     resetSteps();
 
     try {
@@ -174,9 +174,9 @@ const SimpleAIGenerator: FC = () => {
   const hasInsufficientCredits = credits !== null && credits < 25;
   const canGenerate =
     pokemonName.trim() && !isGenerating && !hasInsufficientCredits;
-  const generationProgress = isGenerating
-    ? ((currentStep + 1) / GENERATION_STEPS.length) * 100
-    : 0;
+  // const generationProgress = isGenerating
+  //   ? ((currentStep + 1) / GENERATION_STEPS.length) * 100
+  //   : 0;
 
   return (
     <AccordionForm slug="simpleAI" header="🤖 AI Card Generator">
