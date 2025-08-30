@@ -221,6 +221,6 @@ export const userQueries = {
       .update(users)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(users.userId, userId));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   },
 };

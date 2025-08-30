@@ -35,7 +35,7 @@ export const followQueries = {
           eq(follows.followingUserId, followingUserId),
         ),
       );
-    return res.rowCount > 0;
+    return (res.rowCount ?? 0) > 0;
   },
   isFollowing: async (
     followerUserId: string,
@@ -87,7 +87,7 @@ export const cardLikeQueries = {
     const res = await db
       .delete(cardLikes)
       .where(and(eq(cardLikes.cardId, cardId), eq(cardLikes.userId, userId)));
-    return res.rowCount > 0;
+    return (res.rowCount ?? 0) > 0;
   },
   isLiked: async (cardId: number, userId: string): Promise<boolean> => {
     const rows = await db
@@ -131,7 +131,7 @@ export const cardCommentQueries = {
       .where(
         and(eq(cardComments.id, commentId), eq(cardComments.userId, userId)),
       );
-    return res.rowCount > 0;
+    return (res.rowCount ?? 0) > 0;
   },
   count: async (cardId: number): Promise<number> => {
     const [row] = await db

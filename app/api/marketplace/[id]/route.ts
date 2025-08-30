@@ -96,7 +96,7 @@ export async function POST(
         .update(marketplaceListings)
         .set({ priceCredits, priceUsd: priceUsd.toFixed(2), updatedAt: new Date() })
         .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.sellerUserId, currentUser.id!)));
-      return NextResponse.json({ success: res.rowCount > 0 });
+      return NextResponse.json({ success: (res.rowCount ?? 0) > 0 });
     }
 
 
@@ -106,7 +106,7 @@ export async function POST(
         .update(marketplaceListings)
         .set({ status: 'canceled', updatedAt: new Date() })
         .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.sellerUserId, currentUser.id!)));
-      return NextResponse.json({ success: res.rowCount > 0 });
+      return NextResponse.json({ success: (res.rowCount ?? 0) > 0 });
     }
 
     // action === 'buy'

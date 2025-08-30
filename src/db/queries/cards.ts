@@ -314,7 +314,7 @@ export const cardQueries = {
   // Delete a card
   delete: async (id: number): Promise<boolean> => {
     const result = await db.delete(cards).where(eq(cards.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   },
 
   // Get cards by user
