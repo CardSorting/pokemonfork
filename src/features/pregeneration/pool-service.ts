@@ -50,6 +50,17 @@ export class PreGenerationPoolService {
     cacheDurationMs: 30000, // 30 second cache
   };
 
+  // Cache for simple total count (lighter cache)
+  private totalCountCache: {
+    count: number | null;
+    timestamp: number;
+    cacheDurationMs: number;
+  } = {
+    count: null,
+    timestamp: 0,
+    cacheDurationMs: 60000, // 60 second cache for simple count
+  };
+
   /**
    * Get current shared pool statistics (with caching)
    */
@@ -207,11 +218,48 @@ export class PreGenerationPoolService {
   }
 
   /**
-   * Invalidate the pool stats cache (call when cards are added/removed)
+   * Invalidate all caches (call when cards are added/removed)
    */
   invalidateCache(): void {
     this.statsCache.data = null;
     this.statsCache.timestamp = 0;
+    this.totalCountCache.count = null;
+    this.totalCountCache.timestamp = 0;
+  }
+
+  /**
+   * Ultra-lightweight check: just get total available cards
+   * For minimal overhead checking in worker (with aggressive caching)
+   */
+  async getTotalAvailableCards(): Promise<number> {
+    const now = Date.now();
+    
+    // Return cached count if valid
+    if (
+      this.totalCountCache.count !== null &&
+      (now - this.totalCountCache.timestamp) < this.totalCountCache.cacheDurationMs
+    ) {
+      return this.totalCountCache.count;
+    }
+
+    // Simple count query - much faster than groupBy
+    const result = await db
+      .select({ count: count() })
+      .from(cards)
+      .where(
+        and(
+          eq(cards.pregenerated, true),
+          isNull(cards.userId) // Available cards only
+        )
+      );
+    
+    const totalCount = result[0]?.count || 0;
+    
+    // Update cache
+    this.totalCountCache.count = totalCount;
+    this.totalCountCache.timestamp = now;
+    
+    return totalCount;
   }
 
   /**

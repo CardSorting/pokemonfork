@@ -11,6 +11,7 @@ export class PreGenerationWorker {
   private readonly maxConcurrentJobs = 3;
   private readonly baseUrl: string;
   private consecutiveEmptyCycles = 0; // Track cycles with no work needed
+  private cyclesSinceLastFullCheck = 0; // Track minimal checks vs full checks
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
@@ -30,15 +31,12 @@ export class PreGenerationWorker {
       while (!this.stopRequested) {
         await this.processGenerationCycle();
 
-        // Calculate cycle delay based on last known pool size (avoid extra DB query)
-        // Use the poolSize from the generation cycle
+        // Calculate cycle delay with minimal overhead
         let cycleDelay: number;
         let delayReason: string;
         
-        // Get fresh pool size only at end of cycle for next cycle planning
-        // Force refresh to ensure accurate delay calculation
-        const endCycleStats = await poolService.getPoolStats(true); // Force refresh
-        const endPoolSize = endCycleStats.total;
+        // Use ultra-lightweight check for delay calculation
+        const endPoolSize = await poolService.getTotalAvailableCards();
         
         if (endPoolSize === 0) {
           cycleDelay = 120000; // 2 minutes when completely empty
@@ -88,7 +86,26 @@ export class PreGenerationWorker {
 
   private async processGenerationCycle(): Promise<void> {
     try {
-      // Use cached stats for initial check, only refresh if needed
+      this.cyclesSinceLastFullCheck++;
+      
+      // Use minimal checking most of the time, full check only when needed
+      const useMinimalCheck = this.cyclesSinceLastFullCheck < 5 && this.consecutiveEmptyCycles > 0;
+      
+      if (useMinimalCheck) {
+        // Ultra-lightweight check: just get total count
+        const totalCards = await poolService.getTotalAvailableCards();
+        
+        if (totalCards >= 50) { // If we have reasonable cards, skip full check
+          this.consecutiveEmptyCycles++;
+          console.log(`[PreGenWorker] Minimal check: ${totalCards} cards available - skipping detailed check`);
+          return;
+        } else {
+          console.log(`[PreGenWorker] Minimal check shows low cards (${totalCards}) - doing full check`);
+        }
+      }
+
+      // Full detailed check (less frequent)
+      this.cyclesSinceLastFullCheck = 0;
       const currentStats = await poolService.getPoolStats(); // Uses cache if available
       const poolSize = currentStats.total;
       const { slotsNeeded } = await poolService.getSlotsNeedingGeneration();
@@ -98,7 +115,7 @@ export class PreGenerationWorker {
         slotsNeeded.common + slotsNeeded.uncommon + slotsNeeded.rare;
       if (totalNeeded === 0) {
         this.consecutiveEmptyCycles++;
-        console.log(`[PreGenWorker] Shared pool has sufficient cards (${poolSize} total) - ${this.consecutiveEmptyCycles} consecutive empty cycles`);
+        console.log(`[PreGenWorker] Full check: Pool has sufficient cards (${poolSize} total) - ${this.consecutiveEmptyCycles} consecutive empty cycles`);
         return;
       }
 
