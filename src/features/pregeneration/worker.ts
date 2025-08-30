@@ -12,6 +12,7 @@ export class PreGenerationWorker {
   private readonly baseUrl: string;
   private consecutiveEmptyCycles = 0; // Track cycles with no work needed
   private cyclesSinceLastFullCheck = 0; // Track minimal checks vs full checks
+  private lastKnownPoolSize = 0; // Cache pool size to avoid end-of-cycle queries
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
@@ -31,12 +32,17 @@ export class PreGenerationWorker {
       while (!this.stopRequested) {
         await this.processGenerationCycle();
 
-        // Calculate cycle delay with minimal overhead
+        // Calculate cycle delay with ZERO additional round trips
         let cycleDelay: number;
         let delayReason: string;
         
-        // Use ultra-lightweight check for delay calculation
-        const endPoolSize = await poolService.getTotalAvailableCards();
+        // Use cached pool size instead of making another query
+        // If we generated cards, estimate the new size
+        const estimatedPoolSize = this.consecutiveEmptyCycles > 0 
+          ? this.lastKnownPoolSize // No generation happened, use cached size
+          : this.lastKnownPoolSize + 1; // Rough estimate if we generated cards
+        
+        const endPoolSize = estimatedPoolSize;
         
         if (endPoolSize === 0) {
           cycleDelay = 120000; // 2 minutes when completely empty
@@ -61,7 +67,7 @@ export class PreGenerationWorker {
           }
         }
         
-        console.log(`[PreGenWorker] Pool size: ${endPoolSize} cards. Waiting ${cycleDelay/1000}s before next cycle ${delayReason}`);
+        console.log(`[PreGenWorker] Pool size: ${endPoolSize} cards (cached). Waiting ${cycleDelay/1000}s before next cycle ${delayReason}`);
         await new Promise(resolve => setTimeout(resolve, cycleDelay));
       }
     } catch (error) {
@@ -94,6 +100,7 @@ export class PreGenerationWorker {
       if (useMinimalCheck) {
         // Ultra-lightweight check: just get total count
         const totalCards = await poolService.getTotalAvailableCards();
+        this.lastKnownPoolSize = totalCards; // Update cached pool size
         
         if (totalCards >= 50) { // If we have reasonable cards, skip full check
           this.consecutiveEmptyCycles++;
@@ -104,18 +111,18 @@ export class PreGenerationWorker {
         }
       }
 
-      // Full detailed check (less frequent)
+      // Full detailed check (less frequent) - SINGLE ROUND TRIP
       this.cyclesSinceLastFullCheck = 0;
-      const currentStats = await poolService.getPoolStats(); // Uses cache if available
+      const { poolStats: currentStats, slotsNeeded } = await poolService.getPoolStatsAndNeeds();
       const poolSize = currentStats.total;
-      const { slotsNeeded } = await poolService.getSlotsNeedingGeneration();
+      this.lastKnownPoolSize = poolSize; // Update cached pool size
 
       // Check if any slots need cards
       const totalNeeded =
         slotsNeeded.common + slotsNeeded.uncommon + slotsNeeded.rare;
       if (totalNeeded === 0) {
         this.consecutiveEmptyCycles++;
-        console.log(`[PreGenWorker] Full check: Pool has sufficient cards (${poolSize} total) - ${this.consecutiveEmptyCycles} consecutive empty cycles`);
+        console.log(`[PreGenWorker] Single-query check: Pool has sufficient cards (${poolSize} total) - ${this.consecutiveEmptyCycles} consecutive empty cycles`);
         return;
       }
 
@@ -123,7 +130,7 @@ export class PreGenerationWorker {
       this.consecutiveEmptyCycles = 0;
 
       console.log(
-        `[PreGenWorker] Shared pool needs ${totalNeeded} cards (${slotsNeeded.common}c, ${slotsNeeded.uncommon}u, ${slotsNeeded.rare}r) - current pool: ${poolSize}`,
+        `[PreGenWorker] Single-query check: Pool needs ${totalNeeded} cards (${slotsNeeded.common}c, ${slotsNeeded.uncommon}u, ${slotsNeeded.rare}r) - current pool: ${poolSize}`,
       );
       
       // Generate cards sequentially for each rarity slot that's needed

@@ -263,6 +263,89 @@ export class PreGenerationPoolService {
   }
 
   /**
+   * Single round-trip: get both pool stats and generation needs
+   * Eliminates the redundant query in getSlotsNeedingGeneration
+   */
+  async getPoolStatsAndNeeds(config?: PoolConfig): Promise<{
+    poolStats: PoolStats;
+    slotsNeeded: { [K in BoosterCardSlot]: number };
+  }> {
+    const usedConfig = config || PreGenerationPoolService.DEFAULT_CONFIG;
+    
+    // Single query to get pool stats (not using cache here for accuracy)
+    const results = await db
+      .select({
+        raritySlot: cards.raritySlot,
+        count: count(),
+      })
+      .from(cards)
+      .where(
+        and(
+          eq(cards.pregenerated, true),
+          isNull(cards.userId), // Available cards (not assigned to users)
+        ),
+      )
+      .groupBy(cards.raritySlot);
+
+    const poolStats: PoolStats = {
+      common: 0,
+      uncommon: 0,
+      rare: 0,
+      total: 0,
+    };
+
+    for (const result of results) {
+      const slot = result.raritySlot as BoosterCardSlot;
+      if (slot && Object.prototype.hasOwnProperty.call(poolStats, slot)) {
+        poolStats[slot] = result.count;
+        poolStats.total += result.count;
+      }
+    }
+
+    // Calculate generation needs based on fresh stats
+    const totalCards = poolStats.total;
+    const slotsNeeded: { [K in BoosterCardSlot]: number } = {
+      common: 0,
+      uncommon: 0,
+      rare: 0,
+    };
+
+    // Adaptive targets based on current pool size for gradual ramp-up
+    let adaptiveConfig: PoolConfig;
+    
+    if (totalCards === 0) {
+      // Ultra conservative when empty - just aim for minimal viable pool
+      adaptiveConfig = {
+        targetQuantity: { common: 5, uncommon: 3, rare: 2 },
+        lowThreshold: { common: 0, uncommon: 0, rare: 0 }
+      };
+    } else if (totalCards < 10) {
+      // Very conservative when very low
+      adaptiveConfig = {
+        targetQuantity: { common: 15, uncommon: 8, rare: 3 },
+        lowThreshold: { common: 3, uncommon: 2, rare: 1 }
+      };
+    } else if (totalCards < 30) {
+      // Conservative when low
+      adaptiveConfig = {
+        targetQuantity: { common: 40, uncommon: 20, rare: 8 },
+        lowThreshold: { common: 10, uncommon: 5, rare: 2 }
+      };
+    } else {
+      // Use normal thresholds when pool is adequate
+      adaptiveConfig = usedConfig;
+    }
+
+    for (const slot of ['common', 'uncommon', 'rare'] as BoosterCardSlot[]) {
+      if (poolStats[slot] < adaptiveConfig.lowThreshold[slot]) {
+        slotsNeeded[slot] = adaptiveConfig.targetQuantity[slot] - poolStats[slot];
+      }
+    }
+
+    return { poolStats, slotsNeeded };
+  }
+
+  /**
    * Legacy method - check which packs need more cards generated
    */
   async getPacksNeedingGeneration(config?: PoolConfig): Promise<
@@ -420,6 +503,50 @@ export class PreGenerationPoolService {
     this.invalidateCache();
 
     return result[0].id;
+  }
+
+  /**
+   * Add multiple pre-generated cards in a single batch operation
+   * Reduces round trips when generating multiple cards
+   */
+  async addMultipleToPool(cardDataList: Array<{
+    name: string;
+    type: string;
+    supertype: string;
+    rarity: string;
+    hitpoints?: number;
+    illustrator?: string;
+    description?: string;
+    dexStats?: string;
+    moves?: any;
+    ability?: any;
+    retreatCost?: number;
+    weakness?: any;
+    resistance?: any;
+    imageData?: any;
+    cardEditorState?: any;
+    raritySlot: BoosterCardSlot;
+    packSlug: string;
+  }>): Promise<number[]> {
+    if (cardDataList.length === 0) return [];
+
+    const cardValues = cardDataList.map(cardData => ({
+      ...cardData,
+      pregenerated: true,
+      userId: null, // Available for assignment
+      isPublic: false, // Not public until assigned to user
+      source: 'pregenerated',
+    }));
+
+    const result = await db
+      .insert(cards)
+      .values(cardValues)
+      .returning({ id: cards.id });
+
+    // Invalidate cache since pool has changed
+    this.invalidateCache();
+
+    return result.map(r => r.id);
   }
 
   /**
