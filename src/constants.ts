@@ -14,7 +14,7 @@ export const siteDescription =
 
 // User and Credits Configuration
 export const WELCOME_CREDITS = parseInt(
-  process.env.WELCOME_CREDITS || '40',
+  process.env.WELCOME_CREDITS || '100',
   10,
 );
 export const BOOSTER_COST_CREDITS = 25;
