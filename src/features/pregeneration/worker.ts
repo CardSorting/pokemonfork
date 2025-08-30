@@ -35,15 +35,16 @@ export class PreGenerationWorker {
         // Calculate cycle delay with ZERO additional round trips
         let cycleDelay: number;
         let delayReason: string;
-        
+
         // Use cached pool size instead of making another query
         // If we generated cards, estimate the new size
-        const estimatedPoolSize = this.consecutiveEmptyCycles > 0 
-          ? this.lastKnownPoolSize // No generation happened, use cached size
-          : this.lastKnownPoolSize + 1; // Rough estimate if we generated cards
-        
+        const estimatedPoolSize =
+          this.consecutiveEmptyCycles > 0
+            ? this.lastKnownPoolSize // No generation happened, use cached size
+            : this.lastKnownPoolSize + 1; // Rough estimate if we generated cards
+
         const endPoolSize = estimatedPoolSize;
-        
+
         if (endPoolSize === 0) {
           cycleDelay = 120000; // 2 minutes when completely empty
           delayReason = '(empty pool - very passive)';
@@ -66,8 +67,12 @@ export class PreGenerationWorker {
             delayReason = '(normal pool)';
           }
         }
-        
-        console.log(`[PreGenWorker] Pool size: ${endPoolSize} cards (cached). Waiting ${cycleDelay/1000}s before next cycle ${delayReason}`);
+
+        console.log(
+          `[PreGenWorker] Pool size: ${endPoolSize} cards (cached). Waiting ${
+            cycleDelay / 1000
+          }s before next cycle ${delayReason}`,
+        );
         await new Promise(resolve => setTimeout(resolve, cycleDelay));
       }
     } catch (error) {
@@ -93,27 +98,34 @@ export class PreGenerationWorker {
   private async processGenerationCycle(): Promise<void> {
     try {
       this.cyclesSinceLastFullCheck++;
-      
+
       // Use minimal checking most of the time, full check only when needed
-      const useMinimalCheck = this.cyclesSinceLastFullCheck < 5 && this.consecutiveEmptyCycles > 0;
-      
+      const useMinimalCheck =
+        this.cyclesSinceLastFullCheck < 5 && this.consecutiveEmptyCycles > 0;
+
       if (useMinimalCheck) {
         // Ultra-lightweight check: just get total count
         const totalCards = await poolService.getTotalAvailableCards();
         this.lastKnownPoolSize = totalCards; // Update cached pool size
-        
-        if (totalCards >= 50) { // If we have reasonable cards, skip full check
+
+        if (totalCards >= 50) {
+          // If we have reasonable cards, skip full check
           this.consecutiveEmptyCycles++;
-          console.log(`[PreGenWorker] Minimal check: ${totalCards} cards available - skipping detailed check`);
+          console.log(
+            `[PreGenWorker] Minimal check: ${totalCards} cards available - skipping detailed check`,
+          );
           return;
         } else {
-          console.log(`[PreGenWorker] Minimal check shows low cards (${totalCards}) - doing full check`);
+          console.log(
+            `[PreGenWorker] Minimal check shows low cards (${totalCards}) - doing full check`,
+          );
         }
       }
 
       // Full detailed check (less frequent) - SINGLE ROUND TRIP
       this.cyclesSinceLastFullCheck = 0;
-      const { poolStats: currentStats, slotsNeeded } = await poolService.getPoolStatsAndNeeds();
+      const { poolStats: currentStats, slotsNeeded } =
+        await poolService.getPoolStatsAndNeeds();
       const poolSize = currentStats.total;
       this.lastKnownPoolSize = poolSize; // Update cached pool size
 
@@ -122,7 +134,9 @@ export class PreGenerationWorker {
         slotsNeeded.common + slotsNeeded.uncommon + slotsNeeded.rare;
       if (totalNeeded === 0) {
         this.consecutiveEmptyCycles++;
-        console.log(`[PreGenWorker] Single-query check: Pool has sufficient cards (${poolSize} total) - ${this.consecutiveEmptyCycles} consecutive empty cycles`);
+        console.log(
+          `[PreGenWorker] Single-query check: Pool has sufficient cards (${poolSize} total) - ${this.consecutiveEmptyCycles} consecutive empty cycles`,
+        );
         return;
       }
 
@@ -132,17 +146,17 @@ export class PreGenerationWorker {
       console.log(
         `[PreGenWorker] Single-query check: Pool needs ${totalNeeded} cards (${slotsNeeded.common}c, ${slotsNeeded.uncommon}u, ${slotsNeeded.rare}r) - current pool: ${poolSize}`,
       );
-      
+
       // Generate cards sequentially for each rarity slot that's needed
       for (const [slot, needed] of Object.entries(slotsNeeded)) {
         if (needed <= 0) continue;
 
         const raritySlot = slot as BoosterCardSlot;
-        
+
         // Very passive generation rates based on pool size
         let maxPerCycle: number;
         let generationMode: string;
-        
+
         if (poolSize === 0) {
           // Ultra passive when empty - only 1 card per cycle regardless of rarity
           maxPerCycle = 1;
@@ -157,10 +171,11 @@ export class PreGenerationWorker {
           generationMode = 'passive (low pool)';
         } else {
           // Normal rates when pool is adequate
-          maxPerCycle = raritySlot === 'common' ? 3 : raritySlot === 'uncommon' ? 2 : 1;
+          maxPerCycle =
+            raritySlot === 'common' ? 3 : raritySlot === 'uncommon' ? 2 : 1;
           generationMode = 'normal (adequate pool)';
         }
-        
+
         const cardsToGenerate = Math.min(needed, maxPerCycle);
 
         console.log(
@@ -193,7 +208,7 @@ export class PreGenerationWorker {
           // Add delay between individual card generations - very passive when pool is low
           if (i < cardsToGenerate - 1 && !this.stopRequested) {
             let cardDelay: number;
-            
+
             if (poolSize === 0) {
               cardDelay = 30000; // 30s between cards when empty
             } else if (poolSize < 10) {
@@ -203,8 +218,12 @@ export class PreGenerationWorker {
             } else {
               cardDelay = 5000; // 5s when adequate
             }
-            
-            console.log(`[PreGenWorker] Waiting ${cardDelay/1000}s before next card generation`);
+
+            console.log(
+              `[PreGenWorker] Waiting ${
+                cardDelay / 1000
+              }s before next card generation`,
+            );
             await new Promise(resolve => setTimeout(resolve, cardDelay));
           }
         }

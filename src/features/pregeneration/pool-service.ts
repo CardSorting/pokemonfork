@@ -66,12 +66,12 @@ export class PreGenerationPoolService {
    */
   async getPoolStats(forceRefresh = false): Promise<PoolStats> {
     const now = Date.now();
-    
+
     // Return cached data if valid and not forcing refresh
     if (
       !forceRefresh &&
       this.statsCache.data &&
-      (now - this.statsCache.timestamp) < this.statsCache.cacheDurationMs
+      now - this.statsCache.timestamp < this.statsCache.cacheDurationMs
     ) {
       return this.statsCache.data;
     }
@@ -184,24 +184,24 @@ export class PreGenerationPoolService {
 
     // Adaptive targets based on current pool size for gradual ramp-up
     let adaptiveConfig: PoolConfig;
-    
+
     if (totalCards === 0) {
       // Ultra conservative when empty - just aim for minimal viable pool
       adaptiveConfig = {
         targetQuantity: { common: 5, uncommon: 3, rare: 2 },
-        lowThreshold: { common: 0, uncommon: 0, rare: 0 }
+        lowThreshold: { common: 0, uncommon: 0, rare: 0 },
       };
     } else if (totalCards < 10) {
       // Very conservative when very low
       adaptiveConfig = {
         targetQuantity: { common: 15, uncommon: 8, rare: 3 },
-        lowThreshold: { common: 3, uncommon: 2, rare: 1 }
+        lowThreshold: { common: 3, uncommon: 2, rare: 1 },
       };
     } else if (totalCards < 30) {
       // Conservative when low
       adaptiveConfig = {
         targetQuantity: { common: 40, uncommon: 20, rare: 8 },
-        lowThreshold: { common: 10, uncommon: 5, rare: 2 }
+        lowThreshold: { common: 10, uncommon: 5, rare: 2 },
       };
     } else {
       // Use normal thresholds when pool is adequate
@@ -233,11 +233,12 @@ export class PreGenerationPoolService {
    */
   async getTotalAvailableCards(): Promise<number> {
     const now = Date.now();
-    
+
     // Return cached count if valid
     if (
       this.totalCountCache.count !== null &&
-      (now - this.totalCountCache.timestamp) < this.totalCountCache.cacheDurationMs
+      now - this.totalCountCache.timestamp <
+        this.totalCountCache.cacheDurationMs
     ) {
       return this.totalCountCache.count;
     }
@@ -249,16 +250,16 @@ export class PreGenerationPoolService {
       .where(
         and(
           eq(cards.pregenerated, true),
-          isNull(cards.userId) // Available cards only
-        )
+          isNull(cards.userId), // Available cards only
+        ),
       );
-    
+
     const totalCount = result[0]?.count || 0;
-    
+
     // Update cache
     this.totalCountCache.count = totalCount;
     this.totalCountCache.timestamp = now;
-    
+
     return totalCount;
   }
 
@@ -271,7 +272,7 @@ export class PreGenerationPoolService {
     slotsNeeded: { [K in BoosterCardSlot]: number };
   }> {
     const usedConfig = config || PreGenerationPoolService.DEFAULT_CONFIG;
-    
+
     // Single query to get pool stats (not using cache here for accuracy)
     const results = await db
       .select({
@@ -312,24 +313,24 @@ export class PreGenerationPoolService {
 
     // Adaptive targets based on current pool size for gradual ramp-up
     let adaptiveConfig: PoolConfig;
-    
+
     if (totalCards === 0) {
       // Ultra conservative when empty - just aim for minimal viable pool
       adaptiveConfig = {
         targetQuantity: { common: 5, uncommon: 3, rare: 2 },
-        lowThreshold: { common: 0, uncommon: 0, rare: 0 }
+        lowThreshold: { common: 0, uncommon: 0, rare: 0 },
       };
     } else if (totalCards < 10) {
       // Very conservative when very low
       adaptiveConfig = {
         targetQuantity: { common: 15, uncommon: 8, rare: 3 },
-        lowThreshold: { common: 3, uncommon: 2, rare: 1 }
+        lowThreshold: { common: 3, uncommon: 2, rare: 1 },
       };
     } else if (totalCards < 30) {
       // Conservative when low
       adaptiveConfig = {
         targetQuantity: { common: 40, uncommon: 20, rare: 8 },
-        lowThreshold: { common: 10, uncommon: 5, rare: 2 }
+        lowThreshold: { common: 10, uncommon: 5, rare: 2 },
       };
     } else {
       // Use normal thresholds when pool is adequate
@@ -338,7 +339,8 @@ export class PreGenerationPoolService {
 
     for (const slot of ['common', 'uncommon', 'rare'] as BoosterCardSlot[]) {
       if (poolStats[slot] < adaptiveConfig.lowThreshold[slot]) {
-        slotsNeeded[slot] = adaptiveConfig.targetQuantity[slot] - poolStats[slot];
+        slotsNeeded[slot] =
+          adaptiveConfig.targetQuantity[slot] - poolStats[slot];
       }
     }
 
@@ -509,25 +511,27 @@ export class PreGenerationPoolService {
    * Add multiple pre-generated cards in a single batch operation
    * Reduces round trips when generating multiple cards
    */
-  async addMultipleToPool(cardDataList: Array<{
-    name: string;
-    type: string;
-    supertype: string;
-    rarity: string;
-    hitpoints?: number;
-    illustrator?: string;
-    description?: string;
-    dexStats?: string;
-    moves?: any;
-    ability?: any;
-    retreatCost?: number;
-    weakness?: any;
-    resistance?: any;
-    imageData?: any;
-    cardEditorState?: any;
-    raritySlot: BoosterCardSlot;
-    packSlug: string;
-  }>): Promise<number[]> {
+  async addMultipleToPool(
+    cardDataList: Array<{
+      name: string;
+      type: string;
+      supertype: string;
+      rarity: string;
+      hitpoints?: number;
+      illustrator?: string;
+      description?: string;
+      dexStats?: string;
+      moves?: any;
+      ability?: any;
+      retreatCost?: number;
+      weakness?: any;
+      resistance?: any;
+      imageData?: any;
+      cardEditorState?: any;
+      raritySlot: BoosterCardSlot;
+      packSlug: string;
+    }>,
+  ): Promise<number[]> {
     if (cardDataList.length === 0) return [];
 
     const cardValues = cardDataList.map(cardData => ({

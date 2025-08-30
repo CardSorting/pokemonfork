@@ -7,7 +7,6 @@ import { dbUtils } from '../../../src/db/utils';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
-export const runtime = 'edge';
 
 export async function GET(request: NextRequest) {
   try {

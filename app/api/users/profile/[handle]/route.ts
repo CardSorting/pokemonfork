@@ -4,7 +4,6 @@ import { dbUtils } from '../../../../../src/db/utils';
 import { auth } from '../../../../../auth';
 import { notificationService } from '../../../../../src/services/notification-service';
 
-export const runtime = 'edge';
 
 // Helper function to convert URL-friendly username back to possible original formats
 const possibleUsernames = (handle: string): string[] => {

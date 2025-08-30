@@ -6,7 +6,6 @@ import { auth } from '../../../../auth';
 import { dbUtils } from '../../../../src/db/utils';
 import { notificationService } from '../../../../src/services/notification-service';
 
-export const runtime = 'edge';
 
 export async function GET(
   request: NextRequest,

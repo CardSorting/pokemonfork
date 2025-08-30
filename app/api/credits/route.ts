@@ -11,7 +11,6 @@ import { addSecurityHeaders } from '../../../src/middleware/credit-validation';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
-export const runtime = 'edge';
 
 export async function GET() {
   try {
