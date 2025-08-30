@@ -209,7 +209,7 @@ export class PreGenerationPoolService {
     }
 
     for (const slot of ['common', 'uncommon', 'rare'] as BoosterCardSlot[]) {
-      if (stats[slot] < adaptiveConfig.lowThreshold[slot]) {
+      if (stats[slot] <= adaptiveConfig.lowThreshold[slot]) {
         slotsNeeded[slot] = adaptiveConfig.targetQuantity[slot] - stats[slot];
       }
     }
@@ -338,7 +338,7 @@ export class PreGenerationPoolService {
     }
 
     for (const slot of ['common', 'uncommon', 'rare'] as BoosterCardSlot[]) {
-      if (poolStats[slot] < adaptiveConfig.lowThreshold[slot]) {
+      if (poolStats[slot] <= adaptiveConfig.lowThreshold[slot]) {
         slotsNeeded[slot] =
           adaptiveConfig.targetQuantity[slot] - poolStats[slot];
       }
@@ -373,7 +373,7 @@ export class PreGenerationPoolService {
       let needsGeneration = false;
 
       for (const slot of ['common', 'uncommon', 'rare'] as BoosterCardSlot[]) {
-        if (stats[slot] < usedConfig.lowThreshold[slot]) {
+        if (stats[slot] <= usedConfig.lowThreshold[slot]) {
           slotsNeeded[slot] = usedConfig.targetQuantity[slot] - stats[slot];
           needsGeneration = true;
         }
