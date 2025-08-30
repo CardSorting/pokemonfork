@@ -10,6 +10,7 @@ export class PreGenerationWorker {
   private currentJobCount = 0;
   private readonly maxConcurrentJobs = 3;
   private readonly baseUrl: string;
+  private consecutiveEmptyCycles = 0; // Track cycles with no work needed
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
@@ -29,29 +30,40 @@ export class PreGenerationWorker {
       while (!this.stopRequested) {
         await this.processGenerationCycle();
 
-        // Wait between cycles - very passive when pool is low
-        const currentStats = await poolService.getPoolStats();
-        const poolSize = currentStats.total;
-        
-        // Tiered delay system based on pool size
+        // Calculate cycle delay based on last known pool size (avoid extra DB query)
+        // Use the poolSize from the generation cycle
         let cycleDelay: number;
         let delayReason: string;
         
-        if (poolSize === 0) {
+        // Get fresh pool size only at end of cycle for next cycle planning
+        // Force refresh to ensure accurate delay calculation
+        const endCycleStats = await poolService.getPoolStats(true); // Force refresh
+        const endPoolSize = endCycleStats.total;
+        
+        if (endPoolSize === 0) {
           cycleDelay = 120000; // 2 minutes when completely empty
           delayReason = '(empty pool - very passive)';
-        } else if (poolSize < 10) {
+        } else if (endPoolSize < 10) {
           cycleDelay = 90000; // 1.5 minutes when very low
           delayReason = '(very low pool - passive)';
-        } else if (poolSize < 30) {
+        } else if (endPoolSize < 30) {
           cycleDelay = 60000; // 1 minute when low
           delayReason = '(low pool - conservative)';
         } else {
-          cycleDelay = 15000; // 15 seconds when adequate
-          delayReason = '(normal pool)';
+          // When pool is adequate, scale delay based on how long it's been adequate
+          if (this.consecutiveEmptyCycles > 5) {
+            cycleDelay = 120000; // 2 minutes if consistently full for a while
+            delayReason = '(pool consistently full - very passive checking)';
+          } else if (this.consecutiveEmptyCycles > 2) {
+            cycleDelay = 60000; // 1 minute if somewhat stable
+            delayReason = '(pool stable - reduced checking)';
+          } else {
+            cycleDelay = 15000; // 15 seconds for initial adequate state
+            delayReason = '(normal pool)';
+          }
         }
         
-        console.log(`[PreGenWorker] Pool size: ${poolSize} cards. Waiting ${cycleDelay/1000}s before next cycle ${delayReason}`);
+        console.log(`[PreGenWorker] Pool size: ${endPoolSize} cards. Waiting ${cycleDelay/1000}s before next cycle ${delayReason}`);
         await new Promise(resolve => setTimeout(resolve, cycleDelay));
       }
     } catch (error) {
@@ -76,23 +88,26 @@ export class PreGenerationWorker {
 
   private async processGenerationCycle(): Promise<void> {
     try {
+      // Use cached stats for initial check, only refresh if needed
+      const currentStats = await poolService.getPoolStats(); // Uses cache if available
+      const poolSize = currentStats.total;
       const { slotsNeeded } = await poolService.getSlotsNeedingGeneration();
 
       // Check if any slots need cards
       const totalNeeded =
         slotsNeeded.common + slotsNeeded.uncommon + slotsNeeded.rare;
       if (totalNeeded === 0) {
-        console.log('[PreGenWorker] Shared pool has sufficient cards');
+        this.consecutiveEmptyCycles++;
+        console.log(`[PreGenWorker] Shared pool has sufficient cards (${poolSize} total) - ${this.consecutiveEmptyCycles} consecutive empty cycles`);
         return;
       }
 
-      console.log(
-        `[PreGenWorker] Shared pool needs ${totalNeeded} cards (${slotsNeeded.common}c, ${slotsNeeded.uncommon}u, ${slotsNeeded.rare}r)`,
-      );
+      // Reset empty cycle counter since we have work to do
+      this.consecutiveEmptyCycles = 0;
 
-      // Get current pool stats to determine generation rate
-      const currentStats = await poolService.getPoolStats();
-      const poolSize = currentStats.total;
+      console.log(
+        `[PreGenWorker] Shared pool needs ${totalNeeded} cards (${slotsNeeded.common}c, ${slotsNeeded.uncommon}u, ${slotsNeeded.rare}r) - current pool: ${poolSize}`,
+      );
       
       // Generate cards sequentially for each rarity slot that's needed
       for (const [slot, needed] of Object.entries(slotsNeeded)) {

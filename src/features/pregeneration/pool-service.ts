@@ -39,10 +39,33 @@ export class PreGenerationPoolService {
     lowThreshold: { common: 30, uncommon: 15, rare: 5 },
   };
 
+  // Cache for pool stats to reduce database queries
+  private statsCache: {
+    data: PoolStats | null;
+    timestamp: number;
+    cacheDurationMs: number;
+  } = {
+    data: null,
+    timestamp: 0,
+    cacheDurationMs: 30000, // 30 second cache
+  };
+
   /**
-   * Get current shared pool statistics
+   * Get current shared pool statistics (with caching)
    */
-  async getPoolStats(): Promise<PoolStats> {
+  async getPoolStats(forceRefresh = false): Promise<PoolStats> {
+    const now = Date.now();
+    
+    // Return cached data if valid and not forcing refresh
+    if (
+      !forceRefresh &&
+      this.statsCache.data &&
+      (now - this.statsCache.timestamp) < this.statsCache.cacheDurationMs
+    ) {
+      return this.statsCache.data;
+    }
+
+    // Fetch fresh data from database
     const results = await db
       .select({
         raritySlot: cards.raritySlot,
@@ -71,6 +94,10 @@ export class PreGenerationPoolService {
         stats.total += result.count;
       }
     }
+
+    // Update cache
+    this.statsCache.data = stats;
+    this.statsCache.timestamp = now;
 
     return stats;
   }
@@ -177,6 +204,14 @@ export class PreGenerationPoolService {
     }
 
     return { slotsNeeded };
+  }
+
+  /**
+   * Invalidate the pool stats cache (call when cards are added/removed)
+   */
+  invalidateCache(): void {
+    this.statsCache.data = null;
+    this.statsCache.timestamp = 0;
   }
 
   /**
@@ -332,6 +367,9 @@ export class PreGenerationPoolService {
         source: 'pregenerated',
       })
       .returning({ id: cards.id });
+
+    // Invalidate cache since pool has changed
+    this.invalidateCache();
 
     return result[0].id;
   }
