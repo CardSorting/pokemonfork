@@ -29,8 +29,30 @@ export class PreGenerationWorker {
       while (!this.stopRequested) {
         await this.processGenerationCycle();
 
-        // Wait between cycles to avoid overwhelming the system
-        await new Promise(resolve => setTimeout(resolve, 10000));
+        // Wait between cycles - very passive when pool is low
+        const currentStats = await poolService.getPoolStats();
+        const poolSize = currentStats.total;
+        
+        // Tiered delay system based on pool size
+        let cycleDelay: number;
+        let delayReason: string;
+        
+        if (poolSize === 0) {
+          cycleDelay = 120000; // 2 minutes when completely empty
+          delayReason = '(empty pool - very passive)';
+        } else if (poolSize < 10) {
+          cycleDelay = 90000; // 1.5 minutes when very low
+          delayReason = '(very low pool - passive)';
+        } else if (poolSize < 30) {
+          cycleDelay = 60000; // 1 minute when low
+          delayReason = '(low pool - conservative)';
+        } else {
+          cycleDelay = 15000; // 15 seconds when adequate
+          delayReason = '(normal pool)';
+        }
+        
+        console.log(`[PreGenWorker] Pool size: ${poolSize} cards. Waiting ${cycleDelay/1000}s before next cycle ${delayReason}`);
+        await new Promise(resolve => setTimeout(resolve, cycleDelay));
       }
     } catch (error) {
       console.error('[PreGenWorker] Worker error:', error);
@@ -68,18 +90,42 @@ export class PreGenerationWorker {
         `[PreGenWorker] Shared pool needs ${totalNeeded} cards (${slotsNeeded.common}c, ${slotsNeeded.uncommon}u, ${slotsNeeded.rare}r)`,
       );
 
+      // Get current pool stats to determine generation rate
+      const currentStats = await poolService.getPoolStats();
+      const poolSize = currentStats.total;
+      
       // Generate cards sequentially for each rarity slot that's needed
       for (const [slot, needed] of Object.entries(slotsNeeded)) {
         if (needed <= 0) continue;
 
         const raritySlot = slot as BoosterCardSlot;
-        // Balance generation rate by rarity (more commons, fewer rares)
-        const maxPerCycle =
-          raritySlot === 'common' ? 3 : raritySlot === 'uncommon' ? 2 : 1;
+        
+        // Very passive generation rates based on pool size
+        let maxPerCycle: number;
+        let generationMode: string;
+        
+        if (poolSize === 0) {
+          // Ultra passive when empty - only 1 card per cycle regardless of rarity
+          maxPerCycle = 1;
+          generationMode = 'ultra passive (empty pool)';
+        } else if (poolSize < 10) {
+          // Very passive when very low
+          maxPerCycle = raritySlot === 'common' ? 1 : 1;
+          generationMode = 'very passive (very low pool)';
+        } else if (poolSize < 30) {
+          // Still passive when low
+          maxPerCycle = raritySlot === 'common' ? 2 : 1;
+          generationMode = 'passive (low pool)';
+        } else {
+          // Normal rates when pool is adequate
+          maxPerCycle = raritySlot === 'common' ? 3 : raritySlot === 'uncommon' ? 2 : 1;
+          generationMode = 'normal (adequate pool)';
+        }
+        
         const cardsToGenerate = Math.min(needed, maxPerCycle);
 
         console.log(
-          `[PreGenWorker] Generating ${cardsToGenerate} ${raritySlot} cards for shared pool (sequentially)`,
+          `[PreGenWorker] Generating ${cardsToGenerate} ${raritySlot} cards - ${generationMode}`,
         );
 
         // Generate cards one at a time to avoid overwhelming the system
@@ -105,9 +151,22 @@ export class PreGenerationWorker {
             this.currentJobCount--;
           }
 
-          // Add delay between individual card generations to avoid rate limits
+          // Add delay between individual card generations - very passive when pool is low
           if (i < cardsToGenerate - 1 && !this.stopRequested) {
-            await new Promise(resolve => setTimeout(resolve, 5000));
+            let cardDelay: number;
+            
+            if (poolSize === 0) {
+              cardDelay = 30000; // 30s between cards when empty
+            } else if (poolSize < 10) {
+              cardDelay = 20000; // 20s when very low
+            } else if (poolSize < 30) {
+              cardDelay = 10000; // 10s when low
+            } else {
+              cardDelay = 5000; // 5s when adequate
+            }
+            
+            console.log(`[PreGenWorker] Waiting ${cardDelay/1000}s before next card generation`);
+            await new Promise(resolve => setTimeout(resolve, cardDelay));
           }
         }
 

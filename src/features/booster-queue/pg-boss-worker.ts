@@ -33,7 +33,7 @@ async function initializePgBoss(): Promise<PgBoss> {
 
   const boss = new PgBoss({
     connectionString,
-    schema: 'pgboss',
+    schema: 'public',
     retryLimit: 3,
     retryDelay: 60,
     monitorStateIntervalSeconds: 60,

@@ -129,12 +129,14 @@ export class PreGenerationPoolService {
 
   /**
    * Check which rarity slots need more cards generated (shared pool)
+   * Uses adaptive thresholds based on current pool size for gradual ramp-up
    */
   async getSlotsNeedingGeneration(config?: PoolConfig): Promise<{
     slotsNeeded: { [K in BoosterCardSlot]: number };
   }> {
     const usedConfig = config || PreGenerationPoolService.DEFAULT_CONFIG;
     const stats = await this.getPoolStats();
+    const totalCards = stats.total;
 
     const slotsNeeded: { [K in BoosterCardSlot]: number } = {
       common: 0,
@@ -142,9 +144,35 @@ export class PreGenerationPoolService {
       rare: 0,
     };
 
+    // Adaptive targets based on current pool size for gradual ramp-up
+    let adaptiveConfig: PoolConfig;
+    
+    if (totalCards === 0) {
+      // Ultra conservative when empty - just aim for minimal viable pool
+      adaptiveConfig = {
+        targetQuantity: { common: 5, uncommon: 3, rare: 2 },
+        lowThreshold: { common: 0, uncommon: 0, rare: 0 }
+      };
+    } else if (totalCards < 10) {
+      // Very conservative when very low
+      adaptiveConfig = {
+        targetQuantity: { common: 15, uncommon: 8, rare: 3 },
+        lowThreshold: { common: 3, uncommon: 2, rare: 1 }
+      };
+    } else if (totalCards < 30) {
+      // Conservative when low
+      adaptiveConfig = {
+        targetQuantity: { common: 40, uncommon: 20, rare: 8 },
+        lowThreshold: { common: 10, uncommon: 5, rare: 2 }
+      };
+    } else {
+      // Use normal thresholds when pool is adequate
+      adaptiveConfig = usedConfig;
+    }
+
     for (const slot of ['common', 'uncommon', 'rare'] as BoosterCardSlot[]) {
-      if (stats[slot] < usedConfig.lowThreshold[slot]) {
-        slotsNeeded[slot] = usedConfig.targetQuantity[slot] - stats[slot];
+      if (stats[slot] < adaptiveConfig.lowThreshold[slot]) {
+        slotsNeeded[slot] = adaptiveConfig.targetQuantity[slot] - stats[slot];
       }
     }
 

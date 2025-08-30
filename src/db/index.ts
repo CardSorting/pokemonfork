@@ -1,16 +1,6 @@
-import { drizzle } from 'drizzle-orm/neon-http';
-import { neon, neonConfig } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
 import * as schema from './schema';
-
-// Optimize Neon HTTP behavior to reduce handshake/round-trip overhead
-// These settings reuse connections and enable HTTP/2 pipelining where supported
-if (
-  typeof neonConfig !== 'undefined' &&
-  neonConfig &&
-  'pipeline' in (neonConfig as { pipeline?: boolean })
-) {
-  (neonConfig as { pipeline?: boolean }).pipeline = true;
-}
 
 // Get the database URL from environment variables
 const databaseUrl = process.env.DATABASE_URL;
@@ -20,9 +10,12 @@ if (!databaseUrl) {
   );
 }
 
-const sql = neon(databaseUrl);
+// Create PostgreSQL connection pool
+const pool = new Pool({
+  connectionString: databaseUrl,
+});
 
 // Create the drizzle database instance
-export const db = drizzle(sql, { schema });
+export const db = drizzle(pool, { schema });
 
 export * from './schema';
