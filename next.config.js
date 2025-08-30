@@ -4,11 +4,26 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  serverExternalPackages: ['@neondatabase/serverless'],
-  webpack: (config) => {
+  serverExternalPackages: ['pg', 'pg-boss'],
+  webpack: (config, { isServer }) => {
     config.ignoreWarnings = [
       { module: /node_modules\/replicate\/lib\/util\.js/ },
     ];
+
+    // Exclude server-only modules from client bundle
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        path: false,
+        stream: false,
+        os: false,
+        crypto: false,
+        buffer: false,
+        util: false,
+      };
+    }
+
     return config;
   },
 };
