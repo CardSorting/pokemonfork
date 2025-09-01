@@ -47,7 +47,10 @@ import type { ReactElement } from 'react';
 
 interface PrintOrder {
   id: number;
-  cardId: number;
+  cardId: number | null;
+  specialCardId: number | null;
+  cardType: string;
+  cardName: string;
   userId: string;
   customerName: string;
   customerEmail: string;
@@ -70,7 +73,8 @@ interface PrintOrder {
   adminNotes: string | null;
   createdAt: string;
   updatedAt: string;
-  cardName: string | null;
+  regularCardName: string | null;
+  specialCardName: string | null;
   paypalOrderId: string | null;
   paypalCaptureId: string | null;
 }
@@ -302,9 +306,14 @@ export default function PrintOrdersAdmin() {
                     <Typography fontWeight={600}>#{order.id}</Typography>
                   </TableCell>
                   <TableCell>
-                    <Typography variant="body2">
-                      {order.cardName || `Card #${order.cardId}`}
-                    </Typography>
+                    <Box>
+                      <Typography variant="body2" fontWeight={600}>
+                        {order.cardName || order.regularCardName || order.specialCardName || 'Unknown Card'}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
+                        {order.cardType} Card {order.cardId ? `#${order.cardId}` : order.specialCardId ? `#${order.specialCardId}` : ''}
+                      </Typography>
+                    </Box>
                   </TableCell>
                   <TableCell>
                     <Box>
@@ -446,7 +455,10 @@ export default function PrintOrdersAdmin() {
                   <Grid item xs={12} md={6}>
                     <Typography variant="h6" gutterBottom>Order Information</Typography>
                     <Stack spacing={1}>
-                      <Typography><strong>Card:</strong> {selectedOrder.cardName || `Card #${selectedOrder.cardId}`}</Typography>
+                      <Typography>
+                        <strong>Card:</strong> {selectedOrder.cardName || selectedOrder.regularCardName || selectedOrder.specialCardName || 'Unknown Card'}
+                        {' '}({selectedOrder.cardType} #{selectedOrder.cardId || selectedOrder.specialCardId})
+                      </Typography>
                       <Typography><strong>Print Price:</strong> ${selectedOrder.printPrice}</Typography>
                       <Typography><strong>Shipping:</strong> ${selectedOrder.shippingPrice} ({selectedOrder.isInternational ? 'International' : 'Domestic'})</Typography>
                       <Typography><strong>Total:</strong> ${selectedOrder.totalPrice}</Typography>

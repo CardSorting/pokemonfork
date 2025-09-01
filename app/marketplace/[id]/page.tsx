@@ -21,8 +21,6 @@ import Routes from '@routes';
 import { useSession } from 'next-auth/react';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import PayPalProvider from '../../../src/components/PayPalProvider';
-import PayPalButton from '../../../src/components/PayPalButton';
 import { 
   CardDisplayWrapper, 
   LazyCardRenderer, 
@@ -38,7 +36,6 @@ export default function ListingDetailPage() {
   const authUser = session?.user;
   const id = params?.id as string;
   const [listing, setListing] = useState<any | null>(null);
-  const [buyDialog, setBuyDialog] = useState<{ open: boolean; busy: boolean }>({ open: false, busy: false });
   const [card, setCard] = useState<any | null>(null);
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
   const isMdUp = useMediaQuery('(min-width:900px)');
@@ -266,6 +263,17 @@ export default function ListingDetailPage() {
     setFaqExpanded(isExpanded ? panel : false);
   };
 
+  // Handle buy now - redirect to checkout page
+  const handleBuyNow = useCallback(() => {
+    if (!authUser) {
+      router.push(Routes.Login);
+      return;
+    }
+    if (listing?.id) {
+      router.push(`/checkout/marketplace/${listing.id}`);
+    }
+  }, [authUser, listing, router]);
+
   return (
     <>
       <SEO
@@ -288,7 +296,6 @@ export default function ListingDetailPage() {
         }}
       />
 
-      <PayPalProvider>
       <Container maxWidth="lg" sx={{ py: 4 }}>
         <Stack spacing={1} sx={{ mb: 2 }}>
           <Breadcrumbs aria-label="breadcrumb">
@@ -395,7 +402,7 @@ export default function ListingDetailPage() {
                   <Typography variant="h4" sx={{ fontWeight: 800 }}>${parseFloat(listing.priceUsd || listing.priceCredits / 100 || '0').toFixed(2)}</Typography>
                   <Chip size="small" color="error" label="Only 1 left in stock" sx={{ width: 'fit-content' }} />
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-                    <Button size="large" variant="contained" onClick={() => setBuyDialog({ open: true, busy: false })} startIcon={<BoltIcon />}>Buy Now</Button>
+                    <Button size="large" variant="contained" onClick={handleBuyNow} startIcon={<BoltIcon />}>Buy Now</Button>
                   </Stack>
                   <Chip icon={<LockIcon />} label="Secure checkout" variant="outlined" sx={{ alignSelf: 'flex-start' }} />
                   <Stack spacing={1} sx={{ mt: 1 }}>
@@ -553,40 +560,10 @@ export default function ListingDetailPage() {
             }}
           >
             <Typography variant="subtitle1" fontWeight={800}>${parseFloat(listing.priceUsd || listing.priceCredits / 100 || '0').toFixed(2)}</Typography>
-            <Button variant="contained" size="large" onClick={() => setBuyDialog({ open: true, busy: false })} startIcon={<BoltIcon />}>Buy Now</Button>
+            <Button variant="contained" size="large" onClick={handleBuyNow} startIcon={<BoltIcon />}>Buy Now</Button>
           </Box>
         )}
 
-        <Dialog open={buyDialog.open} onClose={() => !buyDialog.busy && setBuyDialog({ open: false, busy: false })} maxWidth="sm" fullWidth>
-          <DialogTitle>Complete Purchase</DialogTitle>
-          <DialogContent>
-            <Stack spacing={2}>
-              <Typography variant="body1">
-                Buy <strong>{listing?.name}</strong> for <strong>${listing ? parseFloat(listing.priceUsd || listing.priceCredits / 100 || '0').toFixed(2) : '0.00'}</strong>
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Pay securely with PayPal. You'll receive the card in your collection immediately after payment.
-              </Typography>
-              {listing && (
-                <PayPalButton
-                  amount={parseFloat(listing.priceUsd || listing.priceCredits / 100 || '0').toFixed(2)}
-                  listingId={listing.id}
-                  onSuccess={() => {
-                    setBuyDialog({ open: false, busy: false });
-                    router.push('/marketplace?purchase=success');
-                  }}
-                  onError={(error) => {
-                    console.error('Purchase error:', error);
-                    setBuyDialog({ open: false, busy: false });
-                  }}
-                />
-              )}
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setBuyDialog({ open: false, busy: false })} disabled={buyDialog.busy}>Cancel</Button>
-          </DialogActions>
-        </Dialog>
 
         {/* Image zoom dialog */}
         <Dialog open={imageDialogOpen} onClose={() => setImageDialogOpen(false)} maxWidth="md" fullWidth>
@@ -613,7 +590,6 @@ export default function ListingDetailPage() {
           </DialogContent>
         </Dialog>
       </Container>
-      </PayPalProvider>
     </>
   );
 }

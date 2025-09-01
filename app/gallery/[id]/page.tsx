@@ -66,7 +66,6 @@ import {
   CardData 
 } from '@components/CardDisplayWrapper';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
-import PrintOrderForm from '@components/PrintOrderForm';
 import { InsufficientCreditsDialog } from '@components/InsufficientCreditsDialog';
 
 const Transition = React.forwardRef(function Transition(
@@ -103,7 +102,6 @@ const CardDetailPage: FC = () => {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [showDetails, setShowDetails] = useState(true);
-  const [printOrderOpen, setPrintOrderOpen] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [animationJobId, setAnimationJobId] = useState<number | null>(null);
   const [userCredits, setUserCredits] = useState<number | null>(null);
@@ -300,20 +298,12 @@ const CardDetailPage: FC = () => {
   const isOwner = user?.id === card?.userId;
 
 
-  // Print order handlers
+  // Print order handler - redirect to checkout page
   const handlePrintOrderOpen = useCallback(() => {
-    setPrintOrderOpen(true);
-  }, []);
-
-  const handlePrintOrderClose = useCallback(() => {
-    setPrintOrderOpen(false);
-  }, []);
-
-  const handlePrintOrderSuccess = useCallback((orderId: string) => {
-    setPrintOrderOpen(false);
-    // Could show success message or redirect
-    console.log('Print order created:', orderId);
-  }, []);
+    if (card) {
+      router.push(`/checkout/print/${card.id}`);
+    }
+  }, [card, router]);
 
   const handleAnimate = useCallback(async () => {
     if (!card || !getPrimaryImageUrl()) return;
@@ -1151,17 +1141,6 @@ const CardDetailPage: FC = () => {
           </Box>
         </DialogContent>
       </Dialog>
-
-      {/* Print Order Form */}
-      {card && (
-        <PrintOrderForm
-          open={printOrderOpen}
-          onClose={handlePrintOrderClose}
-          cardId={parseInt(cardId)}
-          cardName={card.name}
-          onSuccess={handlePrintOrderSuccess}
-        />
-      )}
 
       {/* Insufficient Credits Dialog */}
       {insufficientCreditsInfo && (

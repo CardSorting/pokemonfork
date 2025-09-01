@@ -46,6 +46,7 @@ import {
   FlashOn as FlashIcon,
   RotateRight as RotateIcon,
   TrendingUp as BounceIcon,
+  Print as PrintIcon,
 } from '@mui/icons-material';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -310,6 +311,13 @@ export default function SpecialCardDetailPage() {
     setImageLoaded(true);
   }, []);
 
+  // Print order handler - redirect to checkout page
+  const handlePrintOrderOpen = useCallback(() => {
+    if (card) {
+      router.push(`/checkout/print/${card.id}`);
+    }
+  }, [card, router]);
+
   const getRarityColor = useCallback((rarity: string) => {
     switch (rarity.toLowerCase()) {
       case 'common': return '#9e9e9e';
@@ -434,6 +442,16 @@ export default function SpecialCardDetailPage() {
                   sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getRarityColor(card.rarity)}20` } }}
                 >
                   <DownloadIcon />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title="Order Print">
+                <IconButton
+                  onClick={handlePrintOrderOpen}
+                  disabled={!user}
+                  sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getRarityColor(card.rarity)}20` } }}
+                >
+                  <PrintIcon />
                 </IconButton>
               </Tooltip>
             </Stack>
@@ -612,6 +630,39 @@ export default function SpecialCardDetailPage() {
                 </Box>
               </Zoom>
             </Box>
+          </Paper>
+
+          {/* Quick Actions Panel */}
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3 }}>
+            <Typography variant="h6" fontWeight={700} gutterBottom sx={{ mb: 2 }}>
+              Quick Actions
+            </Typography>
+            <Stack spacing={2} sx={{ mb: 3 }}>
+              <Button
+                fullWidth
+                variant="contained"
+                size="large"
+                startIcon={<ShareIcon />}
+                onClick={handleShare}
+                sx={{ 
+                  backgroundColor: getRarityColor(card.rarity),
+                  '&:hover': { backgroundColor: `${getRarityColor(card.rarity)}DD` }
+                }}
+              >
+                Share Card
+              </Button>
+              
+              <Button
+                fullWidth
+                variant="outlined"
+                size="large"
+                startIcon={<PrintIcon />}
+                onClick={handlePrintOrderOpen}
+                disabled={!user}
+              >
+                Order Physical Print
+              </Button>
+            </Stack>
           </Paper>
 
           {/* Card Details Panel */}

@@ -13,6 +13,7 @@ import {
 import { users } from './users';
 import { cards } from './cards';
 import { paypalTransactions } from './paypal-transactions';
+import { claimedSpecialCards } from './special-collection';
 
 export const printOrders = pgTable(
   'print_orders',
@@ -21,9 +22,15 @@ export const printOrders = pgTable(
     userId: varchar('user_id', { length: 255 })
       .notNull()
       .references(() => users.userId),
-    cardId: integer('card_id')
-      .notNull()
-      .references(() => cards.id),
+    // Card reference - can be either regular card or special collection card
+    cardId: integer('card_id').references(() => cards.id),
+    specialCardId: integer('special_card_id').references(
+      () => claimedSpecialCards.id,
+    ),
+    cardType: varchar('card_type', { length: 20 }).notNull().default('regular'), // 'regular' | 'special'
+
+    // Card name (denormalized for easier admin access)
+    cardName: varchar('card_name', { length: 255 }).notNull(),
     paypalTransactionId: integer('paypal_transaction_id').references(
       () => paypalTransactions.id,
     ),
@@ -54,6 +61,10 @@ export const printOrders = pgTable(
   table => ({
     idxUserId: index('print_orders_user_id_idx').on(table.userId),
     idxCardId: index('print_orders_card_id_idx').on(table.cardId),
+    idxSpecialCardId: index('print_orders_special_card_id_idx').on(
+      table.specialCardId,
+    ),
+    idxCardType: index('print_orders_card_type_idx').on(table.cardType),
     idxStatus: index('print_orders_status_idx').on(table.status),
     idxCreatedAt: index('print_orders_created_at_idx').on(table.createdAt),
   }),

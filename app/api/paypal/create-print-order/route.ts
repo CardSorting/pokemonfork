@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
-import { cards, paypalTransactions } from '../../../../src/db/schema';
+import { cards, paypalTransactions, claimedSpecialCards } from '../../../../src/db/schema';
 import { eq } from 'drizzle-orm';
 
 const PAYPAL_CLIENT_ID = process.env.PAYPAL_CLIENT_ID;
@@ -43,21 +43,60 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { cardId, customerInfo, shippingAddress } = body;
+    const { cardId, specialCardId, customerInfo, shippingAddress } = body;
 
-    if (!cardId || !customerInfo || !shippingAddress) {
+    if ((!cardId && !specialCardId) || !customerInfo || !shippingAddress) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // Verify the card exists
-    const [card] = await db
-      .select()
-      .from(cards)
-      .where(eq(cards.id, cardId))
-      .limit(1);
+    if (cardId && specialCardId) {
+      return NextResponse.json({ error: 'Cannot specify both cardId and specialCardId' }, { status: 400 });
+    }
 
-    if (!card) {
-      return NextResponse.json({ error: 'Card not found' }, { status: 404 });
+    let card = null;
+    let cardType = 'regular';
+    let cardName = '';
+
+    if (cardId) {
+      // Verify regular card exists and belongs to user
+      const [regularCard] = await db
+        .select()
+        .from(cards)
+        .where(eq(cards.id, cardId))
+        .limit(1);
+
+      if (!regularCard) {
+        return NextResponse.json({ error: 'Card not found' }, { status: 404 });
+      }
+
+      // Check if user owns the card
+      if (regularCard.userId !== currentUser.id) {
+        return NextResponse.json({ error: 'Unauthorized - you do not own this card' }, { status: 403 });
+      }
+
+      card = regularCard;
+      cardType = 'regular';
+      cardName = regularCard.name;
+    } else if (specialCardId) {
+      // Verify special card exists and belongs to user
+      const [specialCard] = await db
+        .select()
+        .from(claimedSpecialCards)
+        .where(eq(claimedSpecialCards.id, specialCardId))
+        .limit(1);
+
+      if (!specialCard) {
+        return NextResponse.json({ error: 'Special card not found' }, { status: 404 });
+      }
+
+      // Check if user owns the special card
+      if (specialCard.ownerId !== currentUser.id) {
+        return NextResponse.json({ error: 'Unauthorized - you do not own this card' }, { status: 403 });
+      }
+
+      card = specialCard;
+      cardType = 'special';
+      cardName = specialCard.cardName;
     }
 
     // Calculate shipping cost based on country
@@ -86,8 +125,8 @@ export async function POST(request: NextRequest) {
           },
         },
         items: [{
-          name: `Physical Print: ${card.name}`,
-          description: `High-quality physical print of your custom ${card.name} Pokemon card`,
+          name: `Physical Print: ${cardName}`,
+          description: `High-quality physical print of your custom ${cardName} Pokemon card`,
           unit_amount: {
             currency_code: 'USD',
             value: PRINT_PRICE.toFixed(2),
@@ -110,8 +149,12 @@ export async function POST(request: NextRequest) {
         },
       }],
       application_context: {
-        return_url: `${request.nextUrl.origin}/gallery/${cardId}?print-order=success`,
-        cancel_url: `${request.nextUrl.origin}/gallery/${cardId}?print-order=cancelled`,
+        return_url: cardType === 'regular' 
+          ? `${request.nextUrl.origin}/gallery/${cardId}?print-order=success`
+          : `${request.nextUrl.origin}/special-collection/card/${specialCardId}?print-order=success`,
+        cancel_url: cardType === 'regular'
+          ? `${request.nextUrl.origin}/gallery/${cardId}?print-order=cancelled`
+          : `${request.nextUrl.origin}/special-collection/card/${specialCardId}?print-order=cancelled`,
         shipping_preference: 'SET_PROVIDED_ADDRESS',
       },
     };
@@ -147,6 +190,8 @@ export async function POST(request: NextRequest) {
       shippingPrice: shippingPrice,
       totalPrice: totalPrice,
       isInternational: isInternational,
+      cardType: cardType,
+      cardName: cardName,
     });
   } catch (error) {
     console.error('Error creating PayPal print order:', error);

@@ -43,10 +43,14 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { orderID, customerInfo, shippingAddress, cardId } = body;
+    const { orderID, customerInfo, shippingAddress, cardId, specialCardId, cardType, cardName } = body;
 
-    if (!orderID || !customerInfo || !shippingAddress || !cardId) {
+    if (!orderID || !customerInfo || !shippingAddress || (!cardId && !specialCardId)) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    if (cardId && specialCardId) {
+      return NextResponse.json({ error: 'Cannot specify both cardId and specialCardId' }, { status: 400 });
     }
 
     // Find the PayPal transaction
@@ -102,10 +106,13 @@ export async function POST(request: NextRequest) {
         })
         .where(eq(paypalTransactions.id, transaction.id));
 
-      // Create print order
+      // Create print order with support for both card types
       await tx.insert(printOrders).values({
         userId: currentUser.id!,
-        cardId: parseInt(cardId),
+        cardId: cardId ? parseInt(cardId) : null,
+        specialCardId: specialCardId ? parseInt(specialCardId) : null,
+        cardType: cardType || (cardId ? 'regular' : 'special'),
+        cardName: cardName || 'Unknown Card',
         paypalTransactionId: transaction.id,
         customerName: customerInfo.name,
         customerEmail: customerInfo.email,

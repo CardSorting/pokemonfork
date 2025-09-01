@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../../src/db';
-import { printOrders, cards, paypalTransactions } from '../../../../src/db/schema';
+import { printOrders, cards, paypalTransactions, claimedSpecialCards } from '../../../../src/db/schema';
 import { eq, desc, and, sql } from 'drizzle-orm';
 import { requireAdmin } from '../../../../src/utils/adminAuth';
 
@@ -14,11 +14,14 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(url.searchParams.get('limit') || '50');
     const offset = parseInt(url.searchParams.get('offset') || '0');
 
-    // Build the base query
+    // Build the base query with support for both regular and special cards
     const baseQuery = db
       .select({
         id: printOrders.id,
         cardId: printOrders.cardId,
+        specialCardId: printOrders.specialCardId,
+        cardType: printOrders.cardType,
+        cardName: printOrders.cardName,
         userId: printOrders.userId,
         customerName: printOrders.customerName,
         customerEmail: printOrders.customerEmail,
@@ -33,12 +36,14 @@ export async function GET(request: NextRequest) {
         adminNotes: printOrders.adminNotes,
         createdAt: printOrders.createdAt,
         updatedAt: printOrders.updatedAt,
-        cardName: cards.name,
+        regularCardName: cards.name,
+        specialCardName: claimedSpecialCards.cardName,
         paypalOrderId: paypalTransactions.paypalOrderId,
         paypalCaptureId: paypalTransactions.paypalCaptureId,
       })
       .from(printOrders)
       .leftJoin(cards, eq(printOrders.cardId, cards.id))
+      .leftJoin(claimedSpecialCards, eq(printOrders.specialCardId, claimedSpecialCards.id))
       .leftJoin(paypalTransactions, eq(printOrders.paypalTransactionId, paypalTransactions.id));
 
     // Apply filters
