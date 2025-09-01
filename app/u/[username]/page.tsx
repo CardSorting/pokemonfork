@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea, Skeleton, Tabs, Tab } from '@mui/material';
+import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea, CardMedia, Skeleton, Tabs, Tab } from '@mui/material';
 import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
@@ -37,6 +37,32 @@ type UserCard = CardData & {
   createdAt: string;
 };
 
+type SpecialCard = {
+  id: number;
+  cardName: string;
+  imageUrl: string;
+  rarity: string;
+  categoryId?: number | null;
+  categoryName?: string | null;
+  categoryColor?: string | null;
+  claimedAt: string;
+  originalSlotNumber: number;
+  packClaimId: number;
+};
+
+type SpecialPackClaim = {
+  id: number;
+  packDisplayName: string;
+  categoryId?: number | null;
+  categoryName?: string | null;
+  categoryColor?: string | null;
+  claimedAt: string;
+  totalCards: number;
+  cardsReceived: number;
+  status: string;
+  cards: SpecialCard[];
+};
+
 
 export default function UserProfilePage() {
   const params = useParams();
@@ -48,9 +74,11 @@ export default function UserProfilePage() {
   const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string; followers?: number; following?: number; isFollowing?: boolean; avatarUrl?: string } | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [collection, setCollection] = useState<UserCard[]>([]);
+  const [specialCollection, setSpecialCollection] = useState<SpecialPackClaim[]>([]);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [loadingListings, setLoadingListings] = useState(false);
   const [loadingCollection, setLoadingCollection] = useState(false);
+  const [loadingSpecialCollection, setLoadingSpecialCollection] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
   const [page, setPage] = useState(0);
@@ -60,12 +88,63 @@ export default function UserProfilePage() {
   const [totalListings, setTotalListings] = useState(0);
   const [totalCollection, setTotalCollection] = useState(0);
   const [totalSold, setTotalSold] = useState(0);
+  const [totalSpecialCards, setTotalSpecialCards] = useState(0);
   const [activeTab, setActiveTab] = useState(0);
   const observer = useRef<IntersectionObserver>();
   const collectionObserver = useRef<IntersectionObserver>();
   
   // Use the card loading hook for listings
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
+
+  // Organize special collection by categories
+  const specialCategories = useMemo(() => {
+    if (!specialCollection.length) return [];
+    
+    const categoryMap = new Map<string, { 
+      id: number | null; 
+      name: string; 
+      color: string | null; 
+      cards: SpecialCard[] 
+    }>();
+    
+    // Add uncategorized category
+    categoryMap.set('uncategorized', {
+      id: null,
+      name: 'Uncategorized',
+      color: null,
+      cards: []
+    });
+    
+    specialCollection.forEach(pack => {
+      pack.cards.forEach(card => {
+        const categoryKey = card.categoryId?.toString() || 'uncategorized';
+        const categoryName = card.categoryName || 'Uncategorized';
+        const categoryColor = card.categoryColor || '#1976d2';
+        
+        if (!categoryMap.has(categoryKey)) {
+          categoryMap.set(categoryKey, {
+            id: card.categoryId || null,
+            name: categoryName,
+            color: categoryColor,
+            cards: []
+          });
+        }
+        
+        categoryMap.get(categoryKey)!.cards.push(card);
+      });
+    });
+    
+    // Remove empty uncategorized category
+    if (categoryMap.get('uncategorized')?.cards.length === 0) {
+      categoryMap.delete('uncategorized');
+    }
+    
+    return Array.from(categoryMap.values()).sort((a, b) => {
+      if (a.name === 'Uncategorized') return 1;
+      if (b.name === 'Uncategorized') return -1;
+      return a.name.localeCompare(b.name);
+    });
+  }, [specialCollection]);
 
   const isOwnProfile = useMemo(() => authUser && profile && authUser.id === profile.userId, [authUser, profile]);
 
@@ -216,10 +295,31 @@ export default function UserProfilePage() {
     }
   }, [profile, collectionPage, collectionHasMore, redirecting]);
 
+  const fetchSpecialCollection = useCallback(async () => {
+    if (redirecting || !profile) return;
+    setLoadingSpecialCollection(true);
+    try {
+      const res = await fetch(`/api/users/${encodeURIComponent(profile.userId)}/special-collection`);
+      if (!res.ok) throw new Error('Failed to load special collection');
+      const json = await res.json();
+      const specialPacks: SpecialPackClaim[] = Array.isArray(json?.collection) ? json.collection : [];
+      setSpecialCollection(specialPacks);
+      
+      // Calculate total special cards
+      const totalCards = specialPacks.reduce((sum, pack) => sum + pack.cards.length, 0);
+      setTotalSpecialCards(totalCards);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load special collection');
+    } finally {
+      setLoadingSpecialCollection(false);
+    }
+  }, [profile, redirecting]);
+
   useEffect(() => {
     if (profile) {
       setListings([]);
       setCollection([]);
+      setSpecialCollection([]);
       setPage(0);
       setCollectionPage(0);
       setHasMore(true);
@@ -227,6 +327,7 @@ export default function UserProfilePage() {
       setTotalListings(0);
       setTotalCollection(0);
       setTotalSold(0);
+      setTotalSpecialCards(0);
     }
   }, [profile?.userId]);
 
@@ -237,6 +338,10 @@ export default function UserProfilePage() {
   useEffect(() => {
     if (!redirecting && profile && activeTab === 1) fetchCollection();
   }, [profile, redirecting, fetchCollection, activeTab]);
+
+  useEffect(() => {
+    if (!redirecting && profile && activeTab >= 2) fetchSpecialCollection();
+  }, [profile, redirecting, fetchSpecialCollection, activeTab]);
 
   // Fetch sold count metric
   useEffect(() => {
@@ -295,6 +400,7 @@ export default function UserProfilePage() {
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                 <Chip label={`${totalListings} listings`} size="small" />
                 <Chip label={`${totalCollection} cards`} size="small" />
+                {totalSpecialCards > 0 && <Chip label={`${totalSpecialCards} special cards`} size="small" color="secondary" />}
                 <Chip label={`${totalSold} sold`} size="small" />
                 {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
                 {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
@@ -336,9 +442,31 @@ export default function UserProfilePage() {
             value={activeTab} 
             onChange={(_, newValue) => setActiveTab(newValue)}
             aria-label="profile tabs"
+            variant="scrollable"
+            scrollButtons="auto"
           >
             <Tab label="Listings" />
             <Tab label="Collection" />
+            {specialCategories.map((category, index) => (
+              <Tab 
+                key={category.id || 'uncategorized'} 
+                label={
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    {category.color && (
+                      <Box
+                        sx={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          backgroundColor: category.color,
+                        }}
+                      />
+                    )}
+                    {category.name} ({category.cards.length})
+                  </Box>
+                }
+              />
+            ))}
             {isOwnProfile && <Tab label="Print Orders" />}
           </Tabs>
         </Container>
@@ -450,8 +578,94 @@ export default function UserProfilePage() {
           </>
         )}
 
+        {/* Special Collection Category Tabs */}
+        {specialCategories.map((category, index) => {
+          const tabIndex = 2 + index; // Special categories start at tab index 2
+          return activeTab === tabIndex && (
+            <Box key={category.id || 'uncategorized'}>
+              <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Typography variant="h5" fontWeight={700}>
+                  {category.name}
+                </Typography>
+                {category.color && (
+                  <Box
+                    sx={{
+                      width: 16,
+                      height: 16,
+                      borderRadius: '50%',
+                      backgroundColor: category.color,
+                    }}
+                  />
+                )}
+                <Chip label={`${category.cards.length} cards`} size="small" />
+              </Box>
+              
+              {loadingSpecialCollection ? (
+                <Box sx={{ textAlign: 'center', py: 4 }}>
+                  <Typography variant="body2" color="text.secondary">Loading special cards…</Typography>
+                </Box>
+              ) : (
+                <>
+                  <Grid container spacing={3}>
+                    {category.cards.map((card) => (
+                      <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+                        <Card sx={{ height: '100%' }}>
+                          <CardActionArea component={Link} href={`/special-collection/card/${card.id}`}>
+                            <Box sx={{ position: 'relative' }}>
+                              <CardMedia
+                                component="img"
+                                height="280"
+                                image={card.imageUrl}
+                                alt={card.cardName}
+                                sx={{ objectFit: 'cover' }}
+                              />
+                              {/* Rarity indicator */}
+                              <Box
+                                sx={{
+                                  position: 'absolute',
+                                  top: 8,
+                                  right: 8,
+                                  backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                                  borderRadius: 1,
+                                  px: 1,
+                                  py: 0.5,
+                                }}
+                              >
+                                <Typography variant="caption" color="white" fontWeight={600}>
+                                  {card.rarity}
+                                </Typography>
+                              </Box>
+                            </Box>
+                            <CardContent>
+                              <Typography variant="subtitle1" fontWeight={700} noWrap>
+                                {card.cardName}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                                Claimed {new Date(card.claimedAt).toLocaleDateString()}
+                              </Typography>
+                            </CardContent>
+                          </CardActionArea>
+                        </Card>
+                      </Grid>
+                    ))}
+                  </Grid>
+                  
+                  {category.cards.length === 0 && (
+                    <Box sx={{ textAlign: 'center', py: 8 }}>
+                      <Typography variant="h6" gutterBottom>No {category.name.toLowerCase()} cards</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {profileName || 'This user'} hasn't claimed any {category.name.toLowerCase()} cards yet.
+                      </Typography>
+                    </Box>
+                  )}
+                </>
+              )}
+            </Box>
+          );
+        })}
+
         {/* Print Orders Tab */}
-        {activeTab === 2 && (
+        {isOwnProfile && activeTab === 2 + specialCategories.length && (
           <Box>
             <iframe
               src={`/u/${username}/print-orders`}
