@@ -11,10 +11,12 @@ export async function register() {
     // Start persistent workers for dedicated server environment
     const { startWorkerProcess } = await import('./src/features/booster-queue/worker-manager');
     const { startAnimationWorkerProcess } = await import('./src/features/animation-queue/worker-manager');
+    const { startSpecialAnimationWorkerProcess } = await import('./src/features/special-animation/worker-manager');
     const { getPreGenerationManager } = await import('./src/features/pregeneration/manager');
     
     await startWorkerProcess();
     await startAnimationWorkerProcess();
+    await startSpecialAnimationWorkerProcess();
     
     // Start pre-generation manager
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';

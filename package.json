@@ -51,6 +51,7 @@
     "@emotion/react": "^11.11.4",
     "@emotion/server": "^11.11.0",
     "@emotion/styled": "^11.11.5",
+    "@fal-ai/client": "^1.6.2",
     "@google/genai": "^1.11.0",
     "@google/generative-ai": "^0.24.1",
     "@mui/icons-material": "^5.15.20",

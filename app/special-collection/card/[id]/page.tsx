@@ -20,6 +20,12 @@ import {
   Toolbar,
   Paper,
   Divider,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  Badge,
+  Snackbar,
 } from '@mui/material';
 import {
   Share as ShareIcon,
@@ -35,6 +41,11 @@ import {
   ArrowBack as ArrowBackIcon,
   Star as StarIcon,
   Category as CategoryIcon,
+  Animation as AnimationIcon,
+  AutoAwesome as SparkleIcon,
+  FlashOn as FlashIcon,
+  RotateRight as RotateIcon,
+  TrendingUp as BounceIcon,
 } from '@mui/icons-material';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -63,6 +74,31 @@ interface SpecialCard {
   claimMethod?: string;
 }
 
+interface AnimationJob {
+  jobId: string;
+  status: string;
+  animationType: string;
+  duration: number;
+  creditCost: number;
+  createdAt: string;
+  startedAt?: string;
+  completedAt?: string;
+  animationData?: any;
+  error?: string;
+}
+
+interface AnimationTemplate {
+  id: number;
+  name: string;
+  description?: string;
+  animationType: string;
+  duration: number;
+  creditCost: number;
+  rarityFilter?: string;
+  isPremium: boolean;
+  animationConfig: any;
+}
+
 export default function SpecialCardDetailPage() {
   const router = useRouter();
   const params = useParams();
@@ -76,13 +112,51 @@ export default function SpecialCardDetailPage() {
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imageLoaded, setImageLoaded] = useState(false);
+  
+  // Animation states
+  const [animationMenuAnchor, setAnimationMenuAnchor] = useState<null | HTMLElement>(null);
+  const [animationTemplates, setAnimationTemplates] = useState<AnimationTemplate[]>([]);
+  const [animationJobs, setAnimationJobs] = useState<AnimationJob[]>([]);
+  const [animationLoading, setAnimationLoading] = useState(false);
+  const [animationError, setAnimationError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [activeAnimation, setActiveAnimation] = useState<AnimationJob | null>(null);
 
   const backHref = '/special-collection';
 
   useEffect(() => {
     if (!cardId) return;
     loadCard();
+    loadAnimationTemplates();
   }, [cardId]);
+
+  // Poll for active animation status
+  useEffect(() => {
+    if (!activeAnimation || activeAnimation.status === 'completed' || activeAnimation.status === 'failed') return;
+
+    const pollInterval = setInterval(async () => {
+      try {
+        const response = await fetch(`/api/special-collection/animation/status/${activeAnimation.jobId}`);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            setActiveAnimation(data.job);
+            if (data.job.status === 'completed') {
+              setSuccessMessage(`Animation "${data.job.animationType}" completed successfully! ✨`);
+              clearInterval(pollInterval);
+            } else if (data.job.status === 'failed') {
+              setAnimationError(`Animation failed: ${data.job.error}`);
+              clearInterval(pollInterval);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Failed to poll animation status:', error);
+      }
+    }, 2000);
+
+    return () => clearInterval(pollInterval);
+  }, [activeAnimation]);
 
   const loadCard = async () => {
     setLoading(true);
@@ -99,6 +173,80 @@ export default function SpecialCardDetailPage() {
       setError(err instanceof Error ? err.message : 'Failed to load card');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadAnimationTemplates = async () => {
+    try {
+      const response = await fetch(`/api/special-collection/animation/templates?rarity=${card?.rarity || ''}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setAnimationTemplates(data.templates);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load animation templates:', error);
+    }
+  };
+
+  const handleAnimationMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnimationMenuAnchor(event.currentTarget);
+  };
+
+  const handleAnimationMenuClose = () => {
+    setAnimationMenuAnchor(null);
+  };
+
+  const startAnimation = async (animationType: string, template?: AnimationTemplate) => {
+    if (!card) return;
+
+    setAnimationLoading(true);
+    setAnimationError(null);
+    handleAnimationMenuClose();
+
+    try {
+      const response = await fetch('/api/special-collection/animation/queue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cardId: card.id,
+          animationType,
+          duration: template?.duration || 3000,
+          animationConfig: template?.animationConfig,
+        }),
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        setActiveAnimation({
+          jobId: data.jobId,
+          status: 'pending',
+          animationType,
+          duration: template?.duration || 3000,
+          creditCost: data.estimatedCost,
+          createdAt: new Date().toISOString(),
+        });
+        setSuccessMessage(`Animation "${animationType}" queued! Cost: ${data.estimatedCost} credits`);
+      } else {
+        setAnimationError(data.userMessage || data.error || 'Failed to start animation');
+      }
+    } catch (error) {
+      setAnimationError('Failed to start animation');
+      console.error('Animation start error:', error);
+    } finally {
+      setAnimationLoading(false);
+    }
+  };
+
+  const getAnimationIcon = (type: string) => {
+    switch (type) {
+      case 'sparkle': return <SparkleIcon />;
+      case 'glow': return <FlashIcon />;
+      case 'rotate': return <RotateIcon />;
+      case 'bounce': return <BounceIcon />;
+      default: return <AnimationIcon />;
     }
   };
 
@@ -249,6 +397,18 @@ export default function SpecialCardDetailPage() {
                 color="warning"
                 variant="filled"
               />
+
+              <Tooltip title="Animate Card">
+                <IconButton
+                  onClick={handleAnimationMenuOpen}
+                  disabled={animationLoading}
+                  sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getRarityColor(card.rarity)}20` } }}
+                >
+                  <Badge color="secondary" variant="dot" invisible={!activeAnimation || activeAnimation.status === 'completed'}>
+                    {animationLoading ? <CircularProgress size={20} /> : <AnimationIcon />}
+                  </Badge>
+                </IconButton>
+              </Tooltip>
 
               <Tooltip title="View Fullscreen">
                 <IconButton
@@ -573,6 +733,128 @@ export default function SpecialCardDetailPage() {
           </Box>
         </DialogContent>
       </Dialog>
+
+      {/* Animation Menu */}
+      <Menu
+        anchorEl={animationMenuAnchor}
+        open={Boolean(animationMenuAnchor)}
+        onClose={handleAnimationMenuClose}
+        transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+        anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+        PaperProps={{
+          sx: {
+            mt: 1,
+            minWidth: 200,
+            boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+            borderRadius: 2,
+          },
+        }}
+      >
+        {animationTemplates.length > 0 ? (
+          animationTemplates.map((template) => (
+            <MenuItem
+              key={template.id}
+              onClick={() => startAnimation(template.animationType, template)}
+              disabled={animationLoading}
+            >
+              <ListItemIcon>
+                {getAnimationIcon(template.animationType)}
+              </ListItemIcon>
+              <ListItemText
+                primary={template.name}
+                secondary={`${template.creditCost} credits • ${template.duration / 1000}s`}
+              />
+            </MenuItem>
+          ))
+        ) : (
+          [
+            <MenuItem key="sparkle" onClick={() => startAnimation('sparkle')} disabled={animationLoading}>
+              <ListItemIcon><SparkleIcon /></ListItemIcon>
+              <ListItemText primary="Sparkle Effect" secondary="5 credits • 3s" />
+            </MenuItem>,
+            <MenuItem key="glow" onClick={() => startAnimation('glow')} disabled={animationLoading}>
+              <ListItemIcon><FlashIcon /></ListItemIcon>
+              <ListItemText primary="Golden Glow" secondary="5 credits • 3s" />
+            </MenuItem>,
+            <MenuItem key="rotate" onClick={() => startAnimation('rotate')} disabled={animationLoading}>
+              <ListItemIcon><RotateIcon /></ListItemIcon>
+              <ListItemText primary="Rotate Animation" secondary="5 credits • 3s" />
+            </MenuItem>,
+            <MenuItem key="bounce" onClick={() => startAnimation('bounce')} disabled={animationLoading}>
+              <ListItemIcon><BounceIcon /></ListItemIcon>
+              <ListItemText primary="Bounce Effect" secondary="5 credits • 3s" />
+            </MenuItem>
+          ]
+        )}
+      </Menu>
+
+      {/* Active Animation Status */}
+      {activeAnimation && activeAnimation.status !== 'completed' && activeAnimation.status !== 'failed' && (
+        <Paper
+          sx={{
+            position: 'fixed',
+            bottom: 16,
+            right: 16,
+            p: 2,
+            minWidth: 280,
+            zIndex: 1300,
+            borderRadius: 2,
+            boxShadow: '0 8px 32px rgba(0,0,0,0.2)',
+            background: 'linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%)',
+          }}
+        >
+          <Stack direction="row" spacing={2} alignItems="center">
+            <Box>
+              {activeAnimation.status === 'pending' ? (
+                <CircularProgress size={24} color="primary" />
+              ) : (
+                <CircularProgress size={24} color="success" />
+              )}
+            </Box>
+            <Box flex={1}>
+              <Typography variant="subtitle2" fontWeight={600}>
+                {activeAnimation.animationType} Animation
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Status: {activeAnimation.status} • {activeAnimation.creditCost} credits
+              </Typography>
+            </Box>
+          </Stack>
+        </Paper>
+      )}
+
+      {/* Success Message */}
+      <Snackbar
+        open={Boolean(successMessage)}
+        autoHideDuration={4000}
+        onClose={() => setSuccessMessage(null)}
+        message={successMessage}
+        action={
+          <IconButton
+            size="small"
+            aria-label="close"
+            color="inherit"
+            onClick={() => setSuccessMessage(null)}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        }
+      />
+
+      {/* Error Message */}
+      <Snackbar
+        open={Boolean(animationError)}
+        autoHideDuration={6000}
+        onClose={() => setAnimationError(null)}
+      >
+        <Alert 
+          onClose={() => setAnimationError(null)} 
+          severity="error" 
+          sx={{ width: '100%' }}
+        >
+          {animationError}
+        </Alert>
+      </Snackbar>
     </>
   );
 }
