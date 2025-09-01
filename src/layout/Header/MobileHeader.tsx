@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import HamburgerIcon from '@mui/icons-material/Menu';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
@@ -142,6 +142,7 @@ const AuthenticatedMobileHeader: FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: session } = useSession();
   const user = session?.user;
+  const [username, setUsername] = useState<string | null>(null);
 
   const menuItems = useMemo(
     () => [
@@ -194,6 +195,29 @@ const AuthenticatedMobileHeader: FC = () => {
   const handleSignOut = async () => {
     await signOut({ callbackUrl: Routes.Home });
   };
+
+  // Load DB username for current user (to avoid fallback to email/displayName)
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        if (!user?.id) return;
+        const res = await fetch(
+          `/api/users/profile/${encodeURIComponent(user.id)}`,
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+        setUsername(data?.data?.username ?? null);
+      } catch {
+        if (active) setUsername(null);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   return (
     <>
@@ -351,13 +375,24 @@ const AuthenticatedMobileHeader: FC = () => {
               <Slide direction="right" in={menuOpen} timeout={300 + 300}>
                 <Box sx={{ px: 1, py: 1 }}>
                   <Box
+                    component={username ? Link : 'div'}
+                    href={username ? Routes.Profile(username) : undefined}
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
                       p: 2,
                       borderRadius: 2,
                       backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                      cursor: username ? 'pointer' : 'default',
+                      textDecoration: 'none',
+                      color: 'inherit',
+                      '&:hover': username
+                        ? {
+                            backgroundColor: 'rgba(0, 0, 0, 0.08)',
+                          }
+                        : {},
                     }}
+                    onClick={username ? () => setMenuOpen(false) : undefined}
                   >
                     <Avatar
                       src={user.image || undefined}
@@ -369,7 +404,7 @@ const AuthenticatedMobileHeader: FC = () => {
                         {user.name || 'User'}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        {user.email}
+                        {username ? `@${username}` : user.email}
                       </Typography>
                     </Box>
                   </Box>

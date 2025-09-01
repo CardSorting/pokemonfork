@@ -186,7 +186,22 @@ const AuthenticatedDesktopHeader: FC = () => {
               >
                 {user.name?.charAt(0) || user.email?.charAt(0) || 'U'}
               </Avatar>
-              <Typography variant="body2" color="inherit">
+              <Typography
+                variant="body2"
+                color="inherit"
+                component={username ? NextLink : 'span'}
+                href={username ? Routes.Profile(username) : undefined}
+                sx={{
+                  textDecoration: 'none',
+                  '&:hover': username ? { textDecoration: 'underline' } : {},
+                  cursor: username ? 'pointer' : 'default',
+                }}
+                onClick={
+                  username
+                    ? (e: React.MouseEvent) => e.stopPropagation()
+                    : undefined
+                }
+              >
                 {username ? `@${username}` : user.name || user.email}
               </Typography>
             </Button>
