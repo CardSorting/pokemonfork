@@ -1,0 +1,578 @@
+'use client';
+
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  Box,
+  Container,
+  Typography,
+  Button,
+  CircularProgress,
+  Alert,
+  Stack,
+  Chip,
+  IconButton,
+  Tooltip,
+  Slide,
+  Zoom,
+  Dialog,
+  DialogContent,
+  AppBar,
+  Toolbar,
+  Paper,
+  Divider,
+} from '@mui/material';
+import {
+  Share as ShareIcon,
+  Download as DownloadIcon,
+  Fullscreen as FullscreenIcon,
+  ZoomIn as ZoomInIcon,
+  ZoomOut as ZoomOutIcon,
+  Close as CloseIcon,
+  Visibility as VisibilityIcon,
+  Schedule as ScheduleIcon,
+  CollectionsBookmark as CollectionIcon,
+  Style as StyleIcon,
+  ArrowBack as ArrowBackIcon,
+  Star as StarIcon,
+  Category as CategoryIcon,
+} from '@mui/icons-material';
+import { useRouter, useParams } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import { SEO } from '@layout';
+import Link from 'next/link';
+
+const Transition = React.forwardRef(function Transition(
+  props: any,
+  ref: React.Ref<unknown>,
+) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
+
+interface SpecialCard {
+  id: number;
+  cardName: string;
+  imageUrl: string;
+  rarity: string;
+  categoryId?: number | null;
+  categoryName?: string | null;
+  categoryColor?: string | null;
+  claimedAt: string;
+  originalSlotNumber: number;
+  packClaimId: number;
+  packDisplayName?: string;
+  claimMethod?: string;
+}
+
+export default function SpecialCardDetailPage() {
+  const router = useRouter();
+  const params = useParams();
+  const { data: session } = useSession();
+  const user = session?.user;
+  const cardId = params?.id as string;
+
+  const [card, setCard] = useState<SpecialCard | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  const backHref = '/special-collection';
+
+  useEffect(() => {
+    if (!cardId) return;
+    loadCard();
+  }, [cardId]);
+
+  const loadCard = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/special-collection/card/${cardId}`);
+      if (!response.ok) {
+        setError(response.status === 404 ? 'Card not found' : 'Failed to fetch card');
+        return;
+      }
+      const data = await response.json();
+      setCard(data.card);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load card');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleShare = useCallback(() => {
+    if (navigator.share && card?.imageUrl) {
+      fetch(card.imageUrl)
+        .then((res) => res.blob())
+        .then((blob) => {
+          const file = new File([blob], `${card?.cardName || 'Card'}.png`, { type: 'image/png' });
+          navigator.share({
+            title: `Check out my ${card?.cardName} special card!`,
+            text: `I collected this ${card?.cardName} special card from my premium pack collection!`,
+            files: [file],
+          });
+        })
+        .catch(() => {
+          if (navigator.share) {
+            navigator.share({
+              title: `${card?.cardName} Special Card`,
+              text: `Check out my ${card?.cardName} special card from PlayMore TCG!`,
+              url: window.location.href,
+            });
+          }
+        });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      alert('Card link copied to clipboard!');
+    }
+  }, [card]);
+
+  const handleDownload = useCallback(() => {
+    if (card?.imageUrl) {
+      const link = document.createElement('a');
+      link.download = `${card?.cardName || 'Special-Card'}.png`;
+      link.href = card.imageUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  }, [card]);
+
+  const handleFullscreenOpen = useCallback(() => {
+    setFullscreenOpen(true);
+    setZoomLevel(1);
+  }, []);
+
+  const handleFullscreenClose = useCallback(() => {
+    setFullscreenOpen(false);
+    setZoomLevel(1);
+  }, []);
+
+  const handleZoomIn = useCallback(() => {
+    setZoomLevel((prev) => Math.min(prev + 0.5, 3));
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    setZoomLevel((prev) => Math.max(prev - 0.5, 0.5));
+  }, []);
+
+  const handleImageLoad = useCallback(() => {
+    setImageLoaded(true);
+  }, []);
+
+  const getRarityColor = useCallback((rarity: string) => {
+    switch (rarity.toLowerCase()) {
+      case 'common': return '#9e9e9e';
+      case 'uncommon': return '#4caf50';
+      case 'rare': return '#2196f3';
+      case 'epic': return '#9c27b0';
+      case 'legendary': return '#ff9800';
+      default: return '#1976d2';
+    }
+  }, []);
+
+  const getCategoryColor = useCallback((color: string | null | undefined) => {
+    return color || '#1976d2';
+  }, []);
+
+  const getRarityGradient = useCallback(
+    (rarity: string) => {
+      const color = getRarityColor(rarity);
+      return `linear-gradient(135deg, ${color}22, ${color}08)`;
+    },
+    [getRarityColor],
+  );
+
+  if (loading) {
+    return (
+      <Container maxWidth="lg" sx={{ py: 8, textAlign: 'center' }}>
+        <Stack spacing={2} alignItems="center">
+          <CircularProgress size={48} />
+          <Typography variant="body1" color="text.secondary">
+            Loading card...
+          </Typography>
+        </Stack>
+      </Container>
+    );
+  }
+
+  if (error || !card) {
+    return (
+      <Container maxWidth="lg" sx={{ py: 8 }}>
+        <Alert severity="error" sx={{ mb: 4 }}>
+          {error || 'Card not found'}
+        </Alert>
+        <Button component={Link} href={backHref} variant="outlined" startIcon={<ArrowBackIcon />}>
+          Back to Collection
+        </Button>
+      </Container>
+    );
+  }
+
+  return (
+    <>
+      <SEO
+        title={`${card.cardName} - Special Collection Card`}
+        description={`View ${card.cardName}, a premium ${card.rarity} card from my special collection.`}
+      />
+
+      <Box
+        sx={{
+          background: getRarityGradient(card.rarity),
+          borderBottom: `2px solid ${getRarityColor(card.rarity)}40`,
+          pb: 2,
+          pt: 1,
+        }}
+      >
+        <Container maxWidth="xl">
+          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 2 }}>
+            <Button
+              component={Link}
+              href={backHref}
+              variant="text"
+              startIcon={<ArrowBackIcon />}
+              sx={{
+                color: 'text.primary',
+                '&:hover': { backgroundColor: `${getRarityColor(card.rarity)}20` },
+              }}
+            >
+              Back to Collection
+            </Button>
+
+            <Stack direction="row" spacing={1}>
+              <Chip
+                icon={<StarIcon />}
+                label="Special Card"
+                size="small"
+                color="warning"
+                variant="filled"
+              />
+
+              <Tooltip title="View Fullscreen">
+                <IconButton
+                  onClick={handleFullscreenOpen}
+                  sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getRarityColor(card.rarity)}20` } }}
+                >
+                  <FullscreenIcon />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title="Share Card">
+                <IconButton 
+                  onClick={handleShare} 
+                  sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getRarityColor(card.rarity)}20` } }}
+                >
+                  <ShareIcon />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title="Download Card">
+                <IconButton
+                  onClick={handleDownload}
+                  sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getRarityColor(card.rarity)}20` } }}
+                >
+                  <DownloadIcon />
+                </IconButton>
+              </Tooltip>
+            </Stack>
+          </Stack>
+
+          <Box sx={{ pb: 2 }}>
+            <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'flex-start', md: 'flex-end' }} spacing={2} sx={{ mb: 2 }}>
+              <Box sx={{ flex: 1 }}>
+                <Typography
+                  variant="h2"
+                  component="h1"
+                  sx={{ 
+                    fontWeight: 800, 
+                    mb: 1, 
+                    fontSize: { xs: '2.5rem', md: '3.5rem' }, 
+                    textShadow: `2px 2px 4px ${getRarityColor(card.rarity)}40` 
+                  }}
+                >
+                  {card.cardName}
+                </Typography>
+
+                <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}>
+                  <Chip
+                    label="Special Card"
+                    size="medium"
+                    sx={{ backgroundColor: `${getRarityColor(card.rarity)}40`, color: 'text.primary', fontWeight: 600 }}
+                  />
+                  <Chip 
+                    label={card.rarity} 
+                    size="medium" 
+                    sx={{ 
+                      backgroundColor: getRarityColor(card.rarity), 
+                      color: 'white', 
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      letterSpacing: 1 
+                    }} 
+                  />
+                  {card.categoryName && (
+                    <Chip 
+                      label={card.categoryName} 
+                      size="medium" 
+                      sx={{
+                        backgroundColor: getCategoryColor(card.categoryColor),
+                        color: 'white',
+                        fontWeight: 600
+                      }}
+                    />
+                  )}
+                </Stack>
+              </Box>
+
+              <Box 
+                sx={{ 
+                  backgroundColor: `${getRarityColor(card.rarity)}20`, 
+                  border: `2px solid ${getRarityColor(card.rarity)}80`, 
+                  borderRadius: 2, 
+                  p: 2, 
+                  minWidth: 120, 
+                  textAlign: 'center' 
+                }}
+              >
+                <Typography variant="h3" component="div" sx={{ fontWeight: 800, color: getRarityColor(card.rarity) }}>
+                  #{card.originalSlotNumber}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                  Pack Position
+                </Typography>
+              </Box>
+            </Stack>
+
+            <Stack direction="row" spacing={3} alignItems="center" flexWrap="wrap">
+              <Stack direction="row" spacing={1} alignItems="center">
+                <ScheduleIcon color="action" />
+                <Typography variant="body2" color="text.secondary">
+                  Claimed {new Date(card.claimedAt).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  })}
+                </Typography>
+              </Stack>
+
+              {card.packDisplayName && (
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <CollectionIcon color="action" />
+                  <Typography variant="body2" color="text.secondary">
+                    From {card.packDisplayName}
+                  </Typography>
+                </Stack>
+              )}
+
+              {card.categoryName && (
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <CategoryIcon color="action" />
+                  <Typography variant="body2" color="text.secondary">
+                    {card.categoryName} Collection
+                  </Typography>
+                </Stack>
+              )}
+            </Stack>
+          </Box>
+        </Container>
+      </Box>
+
+      <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Stack spacing={3}>
+          <Paper
+            elevation={0}
+            sx={{
+              p: { xs: 2, md: 4 },
+              borderRadius: 4,
+              background: 'linear-gradient(145deg, #fafafa 0%, #f0f0f0 100%)',
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
+              <Typography variant="h5" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <VisibilityIcon color="primary" />
+                Card Preview
+              </Typography>
+
+              <Stack direction="row" spacing={1}>
+                <Tooltip title="Fullscreen View">
+                  <IconButton onClick={handleFullscreenOpen} size="small">
+                    <FullscreenIcon />
+                  </IconButton>
+                </Tooltip>
+              </Stack>
+            </Stack>
+
+            <Box sx={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              alignItems: 'center', 
+              minHeight: { xs: 400, md: 600 }, 
+              position: 'relative' 
+            }}>
+              {!imageLoaded && (
+                <Box sx={{ 
+                  width: '80%', 
+                  height: '100%', 
+                  borderRadius: 3, 
+                  position: 'absolute', 
+                  bgcolor: 'rgba(0,0,0,0.05)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}>
+                  <CircularProgress size={40} />
+                </Box>
+              )}
+
+              <Zoom in={true} timeout={600}>
+                <Box sx={{ 
+                  width: { xs: '100%', sm: '80%', md: '70%' }, 
+                  maxWidth: 500, 
+                  position: 'relative' 
+                }}>
+                  <img
+                    src={card.imageUrl}
+                    alt={card.cardName}
+                    onLoad={handleImageLoad}
+                    onClick={handleFullscreenOpen}
+                    style={{ 
+                      width: '100%', 
+                      height: 'auto', 
+                      borderRadius: '12px', 
+                      boxShadow: `0 20px 40px ${getRarityColor(card.rarity)}40`, 
+                      objectFit: 'contain', 
+                      cursor: 'pointer',
+                      border: `3px solid ${getRarityColor(card.rarity)}60`
+                    }}
+                  />
+                </Box>
+              </Zoom>
+            </Box>
+          </Paper>
+
+          {/* Card Details Panel */}
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3 }}>
+            <Typography variant="h6" fontWeight={700} gutterBottom sx={{ mb: 2 }}>
+              Card Details
+            </Typography>
+            <Divider sx={{ mb: 3 }} />
+            
+            <Stack spacing={2}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Typography variant="body1" color="text.secondary">Rarity</Typography>
+                <Chip 
+                  label={card.rarity} 
+                  sx={{
+                    backgroundColor: getRarityColor(card.rarity),
+                    color: 'white',
+                    fontWeight: 'bold',
+                    textTransform: 'uppercase'
+                  }}
+                />
+              </Stack>
+
+              {card.categoryName && (
+                <Stack direction="row" justifyContent="space-between" alignItems="center">
+                  <Typography variant="body1" color="text.secondary">Collection</Typography>
+                  <Chip 
+                    label={card.categoryName}
+                    sx={{
+                      backgroundColor: getCategoryColor(card.categoryColor),
+                      color: 'white',
+                      fontWeight: 'bold'
+                    }}
+                  />
+                </Stack>
+              )}
+
+              <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Typography variant="body1" color="text.secondary">Pack Position</Typography>
+                <Typography variant="body1" fontWeight={600}>#{card.originalSlotNumber}</Typography>
+              </Stack>
+
+              <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Typography variant="body1" color="text.secondary">Claim Method</Typography>
+                <Typography variant="body1" fontWeight={600} sx={{ textTransform: 'capitalize' }}>
+                  {card.claimMethod?.replace('_', ' ') || 'Pack Opening'}
+                </Typography>
+              </Stack>
+
+              <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Typography variant="body1" color="text.secondary">Claimed Date</Typography>
+                <Typography variant="body1" fontWeight={600}>
+                  {new Date(card.claimedAt).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </Typography>
+              </Stack>
+            </Stack>
+          </Paper>
+        </Stack>
+      </Container>
+
+      {/* Fullscreen Dialog */}
+      <Dialog fullScreen open={fullscreenOpen} onClose={handleFullscreenClose} TransitionComponent={Transition}>
+        <AppBar sx={{ position: 'relative', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(10px)' }}>
+          <Toolbar>
+            <IconButton edge="start" color="inherit" onClick={handleFullscreenClose}>
+              <CloseIcon />
+            </IconButton>
+            <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
+              {card.cardName} - Fullscreen View
+            </Typography>
+            <Stack direction="row" spacing={1}>
+              <IconButton color="inherit" onClick={handleZoomOut} disabled={zoomLevel <= 0.5}>
+                <ZoomOutIcon />
+              </IconButton>
+              <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', px: 1 }}>
+                {Math.round(zoomLevel * 100)}%
+              </Typography>
+              <IconButton color="inherit" onClick={handleZoomIn} disabled={zoomLevel >= 3}>
+                <ZoomInIcon />
+              </IconButton>
+              <IconButton color="inherit" onClick={handleDownload}>
+                <DownloadIcon />
+              </IconButton>
+            </Stack>
+          </Toolbar>
+        </AppBar>
+
+        <DialogContent sx={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          p: 0, 
+          overflow: 'hidden',
+          backgroundColor: '#000'
+        }}>
+          <Box sx={{ 
+            transform: `scale(${zoomLevel})`, 
+            transition: 'transform 0.2s ease', 
+            cursor: zoomLevel > 1 ? 'grab' : 'default', 
+            maxWidth: '100%', 
+            maxHeight: '100%' 
+          }}>
+            <img
+              src={card.imageUrl}
+              alt={card.cardName}
+              style={{
+                maxWidth: '90vw',
+                maxHeight: '90vh',
+                objectFit: 'contain',
+                borderRadius: '8px'
+              }}
+            />
+          </Box>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

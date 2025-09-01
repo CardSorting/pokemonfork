@@ -590,4 +590,44 @@ export class SpecialCollectionService {
       return [];
     }
   }
+
+  /**
+   * Get individual card by ID for detail view
+   */
+  static async getCardById(
+    userId: string,
+    cardId: number,
+  ): Promise<ClaimedCard | null> {
+    try {
+      const result = await db
+        .select({
+          id: claimedSpecialCards.id,
+          cardName: claimedSpecialCards.cardName,
+          imageUrl: claimedSpecialCards.imageUrl,
+          rarity: claimedSpecialCards.rarity,
+          categoryId: claimedSpecialCards.categoryId,
+          categoryName: claimedSpecialCards.categoryName,
+          categoryColor: claimedSpecialCards.categoryColor,
+          claimedAt: claimedSpecialCards.claimedAt,
+          originalSlotNumber: claimedSpecialCards.originalSlotNumber,
+          packClaimId: claimedSpecialCards.packClaimId,
+        })
+        .from(claimedSpecialCards)
+        .where(
+          and(
+            eq(claimedSpecialCards.id, cardId),
+            eq(claimedSpecialCards.ownerId, userId),
+          ),
+        )
+        .limit(1);
+
+      return result.length > 0 ? result[0] : null;
+    } catch (error) {
+      console.error(
+        '[SpecialCollectionService] Failed to get card by ID:',
+        error,
+      );
+      return null;
+    }
+  }
 }
