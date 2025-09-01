@@ -75,13 +75,15 @@ export class SpecialAnimationWorker {
     data: AnimationJobData,
   ): Promise<{ success: boolean; jobId?: string; error?: string }> {
     try {
-      // Validate user exists and card belongs to user
+      // Validate user exists and card belongs to user, also check for existing animation
       const cardCheck = await db
         .select({
           cardId: claimedSpecialCards.id,
           ownerId: claimedSpecialCards.ownerId,
           cardName: claimedSpecialCards.cardName,
           rarity: claimedSpecialCards.rarity,
+          animationUrl: claimedSpecialCards.animationUrl,
+          animatedAt: claimedSpecialCards.animatedAt,
         })
         .from(claimedSpecialCards)
         .where(
@@ -97,6 +99,14 @@ export class SpecialAnimationWorker {
       }
 
       const card = cardCheck[0];
+
+      // Check if card already has an animation
+      if (card.animationUrl) {
+        return {
+          success: false,
+          error: 'Card already has animation and cannot be re-animated',
+        };
+      }
 
       // Check user's animation limits
       const limitCheck = await this.checkAnimationLimits(data.userId);
@@ -229,6 +239,23 @@ export class SpecialAnimationWorker {
         animationConfig,
         cardId,
       );
+
+      // Update the special collection card with animation data
+      if (animationData.type === 'video_animation') {
+        await db
+          .update(claimedSpecialCards)
+          .set({
+            animationUrl: animationData.video_url,
+            animationKey: animationData.backblaze_key,
+            animationPrompt: animationData.prompt,
+            animatedAt: new Date(),
+          })
+          .where(eq(claimedSpecialCards.id, cardId));
+
+        console.log(
+          `[SpecialAnimationWorker] Updated card ${cardId} with animation data`,
+        );
+      }
 
       // Mark job as completed
       await db
@@ -652,6 +679,60 @@ export class SpecialAnimationWorker {
         '[SpecialAnimationWorker] Failed to update daily usage:',
         error,
       );
+    }
+  }
+
+  /**
+   * Check if a card can be animated (doesn't already have animation)
+   */
+  async canCardBeAnimated(
+    cardId: number,
+    userId: string,
+  ): Promise<{ canAnimate: boolean; reason?: string; animationUrl?: string }> {
+    try {
+      const cardCheck = await db
+        .select({
+          cardId: claimedSpecialCards.id,
+          ownerId: claimedSpecialCards.ownerId,
+          animationUrl: claimedSpecialCards.animationUrl,
+          animatedAt: claimedSpecialCards.animatedAt,
+        })
+        .from(claimedSpecialCards)
+        .where(
+          and(
+            eq(claimedSpecialCards.id, cardId),
+            eq(claimedSpecialCards.ownerId, userId),
+          ),
+        )
+        .limit(1);
+
+      if (cardCheck.length === 0) {
+        return {
+          canAnimate: false,
+          reason: 'Card not found or access denied',
+        };
+      }
+
+      const card = cardCheck[0];
+
+      if (card.animationUrl) {
+        return {
+          canAnimate: false,
+          reason: 'Card already has animation',
+          animationUrl: card.animationUrl,
+        };
+      }
+
+      return { canAnimate: true };
+    } catch (error) {
+      console.error(
+        '[SpecialAnimationWorker] Failed to check card animation status:',
+        error,
+      );
+      return {
+        canAnimate: false,
+        reason: 'Failed to check animation status',
+      };
     }
   }
 

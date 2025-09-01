@@ -89,6 +89,12 @@ export const claimedSpecialCards = pgTable('claimed_special_cards', {
   // Additional metadata
   metadata: jsonb('metadata'), // Any extra data about the card at claim time
 
+  // Animation fields
+  animationUrl: text('animation_url'), // URL to the animated video
+  animationKey: text('animation_key'), // Backblaze storage key for the video
+  animationPrompt: text('animation_prompt'), // Prompt used for animation generation
+  animatedAt: timestamp('animated_at'), // When the animation was completed
+
   // Timestamps
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
