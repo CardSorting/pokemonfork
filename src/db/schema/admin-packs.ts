@@ -40,6 +40,7 @@ export const adminPackCreations = pgTable('admin_pack_creations', {
   status: varchar('status', { length: 20 }).notNull().default('pending'), // 'pending', 'processing', 'completed', 'failed'
   cardsGenerated: integer('cards_generated').notNull().default(0),
   totalCards: integer('total_cards').notNull(),
+  creditCost: integer('credit_cost').notNull().default(38), // Cost to open the pack
   packData: jsonb('pack_data'), // Configuration used for this specific pack creation
   result: jsonb('result'), // Generated cards and metadata
   error: text('error'),

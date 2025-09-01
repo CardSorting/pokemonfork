@@ -27,12 +27,14 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import StyleIcon from '@mui/icons-material/Style';
 import GiftIcon from '@mui/icons-material/CardGiftcard';
 import StarIcon from '@mui/icons-material/Star';
+import CreditCardIcon from '@mui/icons-material/CreditCard';
 
 interface SpecialPack {
   id: number;
   categoryId?: number | null;
   categoryName?: string;
   categoryColor?: string | null;
+  creditCost?: number;
   cards: Array<{
     id: number;
     name: string;
@@ -51,7 +53,6 @@ export default function SpecialPackCategoryPage() {
   const [packs, setPacks] = useState<SpecialPack[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [claimingPackId, setClaimingPackId] = useState<number | null>(null);
   const [packDialog, setPackDialog] = useState<PackDialogState>({ open: false, pack: null });
   
   const router = useRouter();
@@ -86,36 +87,6 @@ export default function SpecialPackCategoryPage() {
     setPackDialog({ open: true, pack });
   };
 
-  const handleClaimPack = async (packId: number) => {
-    setClaimingPackId(packId);
-    try {
-      const response = await fetch(`/api/special-collection/claim/${packId}`, {
-        method: 'POST',
-      });
-
-      const data = await response.json();
-      
-      if (response.ok) {
-        // Redirect to special collection with highlighting
-        if (data.redirectUrl) {
-          router.push(data.redirectUrl);
-        } else {
-          router.push('/special-collection');
-        }
-      } else {
-        // If pack was already claimed, redirect to collection
-        if (response.status === 409 && data.redirectUrl) {
-          router.push(data.redirectUrl);
-        } else {
-          setError(data.error || 'Failed to claim pack');
-        }
-      }
-    } catch (err) {
-      setError('Failed to claim pack');
-    } finally {
-      setClaimingPackId(null);
-    }
-  };
 
   const getCategoryDisplayName = () => {
     if (category === 'special' || category === 'uncategorized') {
@@ -274,6 +245,15 @@ export default function SpecialPackCategoryPage() {
                         size="small"
                         variant="outlined"
                       />
+                      {pack.creditCost && (
+                        <Chip 
+                          icon={<CreditCardIcon />}
+                          label={`${pack.creditCost} credits`}
+                          size="small"
+                          color="secondary"
+                          variant="outlined"
+                        />
+                      )}
                       {Array.from(new Set(pack.cards.map(c => c.rarity))).map(rarity => (
                         <Chip
                           key={rarity}
@@ -309,11 +289,9 @@ export default function SpecialPackCategoryPage() {
                       <Button
                         variant="outlined"
                         fullWidth
-                        onClick={() => handleClaimPack(pack.id)}
-                        disabled={claimingPackId === pack.id}
-                        startIcon={claimingPackId === pack.id ? <CircularProgress size={16} /> : <GiftIcon />}
+                        onClick={() => router.push(`/special-packs/pack/${pack.id}`)}
                       >
-                        {claimingPackId === pack.id ? 'Claiming...' : 'Claim Pack'}
+                        Open Pack
                       </Button>
                     </Stack>
                   </Box>

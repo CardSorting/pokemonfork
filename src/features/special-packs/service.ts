@@ -19,6 +19,7 @@ export interface SpecialPack {
   categoryId?: number | null;
   categoryName?: string;
   categoryColor?: string | null;
+  creditCost?: number;
   cards: Array<{
     id: number;
     name: string;
@@ -143,6 +144,7 @@ export class SpecialPackService {
           categoryId: adminCreatedCards.categoryId,
           categoryName: adminPackCategories.name,
           categoryColor: adminPackCategories.color,
+          creditCost: adminPackCreations.creditCost,
           createdAt: adminPackCreations.createdAt,
         })
         .from(adminCreatedCards)
@@ -166,6 +168,7 @@ export class SpecialPackService {
             id: row.packCreationId,
             categoryId: row.categoryId,
             categoryName: row.categoryName || 'Special Cards',
+            creditCost: row.creditCost || undefined,
             categoryColor: row.categoryColor,
             cards: [],
             createdAt: row.createdAt || new Date(),
@@ -243,6 +246,75 @@ export class SpecialPackService {
         success: false,
         error: 'Failed to claim pack',
       };
+    }
+  }
+
+  /**
+   * Get individual pack details for viewing/opening
+   */
+  static async getPackDetails(userId: string, packId: number) {
+    try {
+      const packResult = await db
+        .select({
+          id: adminPackCreations.id,
+          categoryId: adminCreatedCards.categoryId,
+          categoryName: adminPackCategories.name,
+          categoryColor: adminPackCategories.color,
+          creditCost: adminPackCreations.creditCost,
+          totalCards: adminPackCreations.totalCards,
+          status: adminPackCreations.status,
+          createdAt: adminPackCreations.createdAt,
+        })
+        .from(adminPackCreations)
+        .leftJoin(
+          adminCreatedCards,
+          eq(adminCreatedCards.packCreationId, adminPackCreations.id),
+        )
+        .leftJoin(
+          adminPackCategories,
+          eq(adminCreatedCards.categoryId, adminPackCategories.id),
+        )
+        .where(
+          and(
+            eq(adminPackCreations.id, packId),
+            eq(adminPackCreations.recipientUserId, userId),
+            eq(adminPackCreations.status, 'completed'),
+          ),
+        )
+        .limit(1);
+
+      if (!packResult || packResult.length === 0) {
+        return null;
+      }
+
+      const pack = packResult[0];
+
+      // Get cards in the pack
+      const cards = await db
+        .select({
+          id: adminCreatedCards.id,
+          name: adminCreatedCards.cardName,
+          imageUrl: adminCreatedCards.imageUrl,
+          rarity: adminCreatedCards.rarity,
+        })
+        .from(adminCreatedCards)
+        .where(eq(adminCreatedCards.packCreationId, packId))
+        .orderBy(adminCreatedCards.slotNumber);
+
+      return {
+        id: pack.id,
+        categoryId: pack.categoryId,
+        categoryName: pack.categoryName,
+        categoryColor: pack.categoryColor,
+        creditCost: pack.creditCost,
+        totalCards: pack.totalCards,
+        status: pack.status,
+        createdAt: pack.createdAt,
+        cards: cards,
+      };
+    } catch (error) {
+      console.error('[SpecialPackService] Failed to get pack details:', error);
+      return null;
     }
   }
 
