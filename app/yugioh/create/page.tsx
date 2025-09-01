@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { YugiohEditor } from '../../../src/features/yugiohEditor';
+import { YugiohEditorNew } from '../../../src/features/yugiohEditor';
 
 export const metadata: Metadata = {
   title: 'YuGiOh Card Creator',
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function YugiohCreatePage() {
-  return <YugiohEditor />;
+  return <YugiohEditorNew />;
 }
