@@ -8,6 +8,7 @@ import {
 import { claimedSpecialCards } from '../../db/schema/special-collection';
 import { and, eq } from 'drizzle-orm';
 import { CreditService } from '../../services/credit-service';
+import { backblazeStorage } from '../../utils/storage/backblaze';
 
 export interface AnimationJobData {
   userId: string;
@@ -415,10 +416,51 @@ export class SpecialAnimationWorker {
         },
       });
 
+      // Upload video to Backblaze for permanent storage
+      const falVideoUrl = result.data.video.url;
+      let finalVideoUrl = falVideoUrl;
+      let backblazeKey: string | null = null;
+      let fileSize: number | undefined = undefined;
+
+      try {
+        console.log(
+          `[FAL Animation] Uploading video to Backblaze: ${falVideoUrl}`,
+        );
+
+        const uploadResult = await backblazeStorage.uploadVideoFromUrl(
+          falVideoUrl,
+          {
+            keyPrefix: `special-animations/${animationType}`,
+            contentType: 'video/mp4',
+          },
+        );
+
+        if (uploadResult.url) {
+          finalVideoUrl = uploadResult.url;
+          backblazeKey = uploadResult.key;
+          fileSize = uploadResult.size;
+          console.log(
+            `[FAL Animation] Video uploaded to Backblaze: ${uploadResult.url}`,
+          );
+        } else {
+          console.warn(
+            `[FAL Animation] Backblaze upload succeeded but no public URL returned, using FAL AI URL`,
+          );
+        }
+      } catch (uploadError) {
+        console.error(
+          `[FAL Animation] Failed to upload to Backblaze, using FAL AI URL:`,
+          uploadError,
+        );
+        // Continue with FAL AI URL as fallback
+      }
+
       return {
         type: 'video_animation',
         animationType,
-        video_url: result.data.video.url,
+        video_url: finalVideoUrl, // Use Backblaze URL if available, otherwise FAL AI URL
+        backblaze_key: backblazeKey,
+        fal_original_url: falVideoUrl, // Keep original for debugging
         prompt: result.data.prompt,
         seed: result.data.seed,
         originalImageUrl: cardImageUrl,
@@ -426,6 +468,8 @@ export class SpecialAnimationWorker {
           num_frames: baseConfig.num_frames || 81,
           frames_per_second: baseConfig.frames_per_second || 24,
           resolution: baseConfig.resolution || '720p',
+          file_size: fileSize,
+          storage_provider: backblazeKey ? 'backblaze' : 'fal-ai',
         },
       };
     } catch (error) {
