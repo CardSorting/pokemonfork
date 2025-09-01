@@ -16,3 +16,4 @@ export * from './generated-cards';
 export * from './custom-booster-packs';
 export * from './animation-jobs';
 export * from './admin-packs';
+export * from './special-collection';

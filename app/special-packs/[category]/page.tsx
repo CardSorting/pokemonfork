@@ -89,20 +89,29 @@ export default function SpecialPackCategoryPage() {
   const handleClaimPack = async (packId: number) => {
     setClaimingPackId(packId);
     try {
-      const response = await fetch(`/api/special-packs/claim/${packId}`, {
+      const response = await fetch(`/api/special-collection/claim/${packId}`, {
         method: 'POST',
       });
 
       const data = await response.json();
       
       if (response.ok) {
-        // For now, just show success - packs are already "claimed" when created
-        alert('Pack accessed successfully!');
+        // Redirect to special collection with highlighting
+        if (data.redirectUrl) {
+          router.push(data.redirectUrl);
+        } else {
+          router.push('/special-collection');
+        }
       } else {
-        setError(data.error || 'Failed to access pack');
+        // If pack was already claimed, redirect to collection
+        if (response.status === 409 && data.redirectUrl) {
+          router.push(data.redirectUrl);
+        } else {
+          setError(data.error || 'Failed to claim pack');
+        }
       }
     } catch (err) {
-      setError('Failed to access pack');
+      setError('Failed to claim pack');
     } finally {
       setClaimingPackId(null);
     }
@@ -304,7 +313,7 @@ export default function SpecialPackCategoryPage() {
                         disabled={claimingPackId === pack.id}
                         startIcon={claimingPackId === pack.id ? <CircularProgress size={16} /> : <GiftIcon />}
                       >
-                        {claimingPackId === pack.id ? 'Accessing...' : 'Access Pack'}
+                        {claimingPackId === pack.id ? 'Claiming...' : 'Claim Pack'}
                       </Button>
                     </Stack>
                   </Box>
