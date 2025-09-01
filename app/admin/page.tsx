@@ -17,11 +17,20 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import PeopleIcon from '@mui/icons-material/People';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import PrintIcon from '@mui/icons-material/Print';
+import StyleIcon from '@mui/icons-material/Style';
 
 export default function AdminDashboard() {
   const router = useRouter();
 
   const adminSections = [
+    {
+      title: 'Manual Pack Creation',
+      description: 'Create custom card packs with specific cards for users',
+      icon: <StyleIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
+      path: '/admin/manual-packs',
+      status: 'Active',
+      statusColor: 'success' as const
+    },
     {
       title: 'Print Orders',
       description: 'Manage physical card print orders and fulfillment',
