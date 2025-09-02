@@ -212,13 +212,6 @@ const AuthenticatedMobileHeader: FC = () => {
         primary: false,
         category: 'other',
       },
-      {
-        icon: <LocalPrintshopIcon />,
-        text: 'Print Orders',
-        href: username ? `/u/${username}/print-orders` : '/print-orders',
-        primary: false,
-        category: 'other',
-      },
     ],
     [username],
   );

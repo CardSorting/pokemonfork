@@ -16,6 +16,7 @@ import {
   normalizeCardData,
   type CardData
 } from '@components/CardDisplayWrapper';
+import PrintOrdersTable from '../../../src/components/PrintOrdersTable';
 
 type Listing = CardData & {
   cardId: number;
@@ -467,6 +468,7 @@ export default function UserProfilePage() {
                 }
               />
             ))}
+            {isOwnProfile && <Tab label="Print Orders" />}
           </Tabs>
         </Container>
       </Box>
@@ -663,6 +665,12 @@ export default function UserProfilePage() {
           );
         })}
 
+        {/* Print Orders Tab */}
+        {isOwnProfile && activeTab === 2 + specialCategories.length && (
+          <Box>
+            <PrintOrdersTable />
+          </Box>
+        )}
       </Container>
     </>
   );
