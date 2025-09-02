@@ -2,14 +2,13 @@
 
 import React from 'react';
 import {
-  Box,
   FormControl,
   Grid,
   InputLabel,
   MenuItem,
+  Paper,
   Select,
   Typography,
-  Paper,
 } from '@mui/material';
 import { UILanguage, YugiohCardData } from '../../types';
 
@@ -145,9 +144,7 @@ const CardTypeSection: React.FC<CardTypeSectionProps> = ({
                   <InputLabel>{currentUi.card_effect}</InputLabel>
                   <Select
                     value={cardData.cardEff1}
-                    onChange={e =>
-                      updateCardData({ cardEff1: e.target.value })
-                    }
+                    onChange={e => updateCardData({ cardEff1: e.target.value })}
                   >
                     {cardEffectOptions
                       .filter(
@@ -169,9 +166,7 @@ const CardTypeSection: React.FC<CardTypeSectionProps> = ({
                   <InputLabel>Secondary Effect</InputLabel>
                   <Select
                     value={cardData.cardEff2}
-                    onChange={e =>
-                      updateCardData({ cardEff2: e.target.value })
-                    }
+                    onChange={e => updateCardData({ cardEff2: e.target.value })}
                   >
                     {cardEffectOptions
                       .filter(

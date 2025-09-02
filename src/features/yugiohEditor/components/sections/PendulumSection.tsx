@@ -2,12 +2,12 @@
 
 import React from 'react';
 import {
-  Grid,
-  TextField,
-  Typography,
-  Paper,
   Box,
   Divider,
+  Grid,
+  Paper,
+  TextField,
+  Typography,
 } from '@mui/material';
 import { UILanguage, YugiohCardData } from '../../types';
 
@@ -103,9 +103,7 @@ const PendulumSection: React.FC<PendulumSectionProps> = ({
             size="small"
             label={currentUi.card_info_text}
             value={cardData.cardPendulumInfo}
-            onChange={e =>
-              updateCardData({ cardPendulumInfo: e.target.value })
-            }
+            onChange={e => updateCardData({ cardPendulumInfo: e.target.value })}
             placeholder="Enter pendulum effect description..."
           />
         </Grid>

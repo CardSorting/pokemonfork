@@ -1,12 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  Box,
-  Paper,
-  Typography,
-  Divider,
-} from '@mui/material';
+import { Box, Divider, Paper, Typography } from '@mui/material';
 import { LanguageConfig, UILanguage, YugiohCardData } from '../../types';
 
 // Import sections
@@ -38,9 +33,9 @@ const FormPanel: React.FC<FormPanelProps> = ({
   const currentUi = ui[cardData.uiLang] || ui.en;
 
   return (
-    <Paper 
-      elevation={2} 
-      sx={{ 
+    <Paper
+      elevation={2}
+      sx={{
         backgroundColor: 'rgba(45, 45, 45, 0.95)',
         backgroundImage: `
           linear-gradient(135deg, rgba(45, 45, 45, 0.9) 0%, rgba(25, 25, 25, 0.9) 100%),
@@ -54,20 +49,20 @@ const FormPanel: React.FC<FormPanelProps> = ({
     >
       <Box sx={{ p: 3 }}>
         <Box textAlign="center" mb={3}>
-          <Typography 
-            variant="h5" 
-            sx={{ 
+          <Typography
+            variant="h5"
+            sx={{
               color: 'gold',
               fontWeight: 'bold',
               textShadow: '2px 2px 4px rgba(0,0,0,0.7)',
-              mb: 1
+              mb: 1,
             }}
           >
             🎴 Card Editor
           </Typography>
-          <Typography 
-            variant="body2" 
-            sx={{ 
+          <Typography
+            variant="body2"
+            sx={{
               color: 'rgba(255, 255, 255, 0.7)',
             }}
           >
@@ -76,55 +71,57 @@ const FormPanel: React.FC<FormPanelProps> = ({
           <Divider sx={{ mt: 2, borderColor: 'rgba(255, 215, 0, 0.3)' }} />
         </Box>
 
-        <Box sx={{ 
-          '& .MuiPaper-root': {
-            backgroundColor: 'rgba(255, 255, 255, 0.08)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-          },
-          '& .MuiTextField-root .MuiOutlinedInput-root': {
-            backgroundColor: 'rgba(255, 255, 255, 0.05)',
-            '& fieldset': {
-              borderColor: 'rgba(255, 255, 255, 0.2)',
+        <Box
+          sx={{
+            '& .MuiPaper-root': {
+              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
             },
-            '&:hover fieldset': {
-              borderColor: 'rgba(255, 215, 0, 0.5)',
+            '& .MuiTextField-root .MuiOutlinedInput-root': {
+              backgroundColor: 'rgba(255, 255, 255, 0.05)',
+              '& fieldset': {
+                borderColor: 'rgba(255, 255, 255, 0.2)',
+              },
+              '&:hover fieldset': {
+                borderColor: 'rgba(255, 215, 0, 0.5)',
+              },
+              '&.Mui-focused fieldset': {
+                borderColor: 'gold',
+              },
             },
-            '&.Mui-focused fieldset': {
-              borderColor: 'gold',
+            '& .MuiSelect-root': {
+              backgroundColor: 'rgba(255, 255, 255, 0.05)',
+              '& .MuiOutlinedInput-notchedOutline': {
+                borderColor: 'rgba(255, 255, 255, 0.2)',
+              },
+              '&:hover .MuiOutlinedInput-notchedOutline': {
+                borderColor: 'rgba(255, 215, 0, 0.5)',
+              },
             },
-          },
-          '& .MuiSelect-root': {
-            backgroundColor: 'rgba(255, 255, 255, 0.05)',
-            '& .MuiOutlinedInput-notchedOutline': {
-              borderColor: 'rgba(255, 255, 255, 0.2)',
+            '& .MuiInputLabel-root': {
+              color: 'rgba(255, 255, 255, 0.7)',
+              '&.Mui-focused': {
+                color: 'gold',
+              },
             },
-            '&:hover .MuiOutlinedInput-notchedOutline': {
-              borderColor: 'rgba(255, 215, 0, 0.5)',
+            '& .MuiInputBase-input': {
+              color: 'white',
             },
-          },
-          '& .MuiInputLabel-root': {
-            color: 'rgba(255, 255, 255, 0.7)',
-            '&.Mui-focused': {
-              color: 'gold',
+            '& .MuiTypography-root': {
+              color: 'white',
             },
-          },
-          '& .MuiInputBase-input': {
-            color: 'white',
-          },
-          '& .MuiTypography-root': {
-            color: 'white',
-          },
-          '& .MuiFormControlLabel-label': {
-            color: 'rgba(255, 255, 255, 0.8)',
-          },
-          '& .MuiCheckbox-root': {
-            color: 'rgba(255, 255, 255, 0.7)',
-            '&.Mui-checked': {
-              color: 'gold',
+            '& .MuiFormControlLabel-label': {
+              color: 'rgba(255, 255, 255, 0.8)',
             },
-          },
-        }}>
+            '& .MuiCheckbox-root': {
+              color: 'rgba(255, 255, 255, 0.7)',
+              '&.Mui-checked': {
+                color: 'gold',
+              },
+            },
+          }}
+        >
           <BasicSettingsSection
             cardData={cardData}
             updateCardData={updateCardData}

@@ -3,16 +3,16 @@
 import React from 'react';
 import {
   Box,
+  Checkbox,
   FormControl,
   FormControlLabel,
   Grid,
   InputLabel,
   MenuItem,
+  Paper,
   Select,
   TextField,
   Typography,
-  Checkbox,
-  Paper,
 } from '@mui/material';
 import { LanguageConfig, UILanguage, YugiohCardData } from '../../types';
 
@@ -52,7 +52,7 @@ const BasicSettingsSection: React.FC<BasicSettingsSectionProps> = ({
       <Typography variant="h6" gutterBottom color="primary">
         Basic Settings
       </Typography>
-      
+
       <Grid container spacing={3}>
         {/* Language Settings Row */}
         <Grid item xs={12}>
@@ -215,14 +215,14 @@ const BasicSettingsSection: React.FC<BasicSettingsSectionProps> = ({
                   endAdornment: (
                     <Box
                       component="span"
-                      sx={{ 
+                      sx={{
                         cursor: 'pointer',
                         px: 1,
                         py: 0.5,
                         borderRadius: 1,
                         bgcolor: 'primary.main',
                         color: 'white',
-                        fontSize: '0.875rem'
+                        fontSize: '0.875rem',
                       }}
                     >
                       Browse

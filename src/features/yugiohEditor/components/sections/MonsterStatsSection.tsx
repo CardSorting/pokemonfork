@@ -3,20 +3,20 @@
 import React from 'react';
 import {
   Box,
+  Checkbox,
   FormControl,
   FormControlLabel,
   Grid,
   InputLabel,
   MenuItem,
-  Select,
-  TextField,
-  Typography,
   Paper,
-  Checkbox,
+  Select,
   Table,
   TableBody,
   TableCell,
   TableRow,
+  TextField,
+  Typography,
 } from '@mui/material';
 import { UILanguage, YugiohCardData } from '../../types';
 
@@ -60,7 +60,9 @@ const MonsterStatsSection: React.FC<MonsterStatsSectionProps> = ({
   }));
 
   const isLinkMonster = cardData.cardSubtype === 'Link';
-  const canPendulumEnabled = !['Slifer', 'Ra', 'Obelisk', 'LDragon'].includes(cardData.cardSubtype);
+  const canPendulumEnabled = !['Slifer', 'Ra', 'Obelisk', 'LDragon'].includes(
+    cardData.cardSubtype,
+  );
 
   const handleLinkChange = (linkIndex: number) => {
     const newLinks = {
@@ -81,9 +83,13 @@ const MonsterStatsSection: React.FC<MonsterStatsSectionProps> = ({
             {[1, 2, 3].map(col => {
               const linkIndex = row * 3 + col;
               if (linkIndex === 5) return <TableCell key={col} />;
-              
+
               return (
-                <TableCell key={col} align="center" sx={{ border: 'none', p: 0.5 }}>
+                <TableCell
+                  key={col}
+                  align="center"
+                  sx={{ border: 'none', p: 0.5 }}
+                >
                   <FormControlLabel
                     control={
                       <Checkbox
@@ -166,9 +172,7 @@ const MonsterStatsSection: React.FC<MonsterStatsSectionProps> = ({
                   <InputLabel>Race</InputLabel>
                   <Select
                     value={cardData.cardRace}
-                    onChange={e =>
-                      updateCardData({ cardRace: e.target.value })
-                    }
+                    onChange={e => updateCardData({ cardRace: e.target.value })}
                   >
                     {cardRaceOptions.map(option => (
                       <MenuItem key={option.value} value={option.value}>
@@ -252,9 +256,7 @@ const MonsterStatsSection: React.FC<MonsterStatsSectionProps> = ({
                 size="small"
                 label={currentUi.attack}
                 value={cardData.cardATK}
-                onChange={e =>
-                  updateCardData({ cardATK: e.target.value })
-                }
+                onChange={e => updateCardData({ cardATK: e.target.value })}
               />
             </Grid>
             {!isLinkMonster && (
@@ -264,9 +266,7 @@ const MonsterStatsSection: React.FC<MonsterStatsSectionProps> = ({
                   size="small"
                   label={currentUi.defence}
                   value={cardData.cardDEF}
-                  onChange={e =>
-                    updateCardData({ cardDEF: e.target.value })
-                  }
+                  onChange={e => updateCardData({ cardDEF: e.target.value })}
                 />
               </Grid>
             )}
@@ -277,9 +277,7 @@ const MonsterStatsSection: React.FC<MonsterStatsSectionProps> = ({
                 label={currentUi.text_size}
                 type="number"
                 value={cardData.infoSize}
-                onChange={e =>
-                  updateCardData({ infoSize: e.target.value })
-                }
+                onChange={e => updateCardData({ infoSize: e.target.value })}
               />
             </Grid>
           </Grid>

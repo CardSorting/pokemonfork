@@ -1,14 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  Grid,
-  TextField,
-  Typography,
-  Paper,
-  Button,
-  Box,
-} from '@mui/material';
+import { Box, Button, Grid, Paper, TextField, Typography } from '@mui/material';
 import { UILanguage, YugiohCardData } from '../../types';
 
 interface CardTextSectionProps {
@@ -57,27 +50,27 @@ const CardTextSection: React.FC<CardTextSectionProps> = ({
             Actions
           </Typography>
           <Box display="flex" gap={2} flexWrap="wrap">
-            <Button 
-              variant="contained" 
-              color="info" 
+            <Button
+              variant="contained"
+              color="info"
               onClick={onDrawCard}
               size="large"
               sx={{ minWidth: 120 }}
             >
               🎨 {currentUi.generate}
             </Button>
-            <Button 
-              variant="contained" 
-              color="success" 
+            <Button
+              variant="contained"
+              color="success"
               onClick={onDownload}
               size="large"
               sx={{ minWidth: 120 }}
             >
               💾 {currentUi.download}
             </Button>
-            <Button 
-              variant="outlined" 
-              color="error" 
+            <Button
+              variant="outlined"
+              color="error"
               onClick={onReset}
               size="large"
               sx={{ minWidth: 120 }}
@@ -85,9 +78,9 @@ const CardTextSection: React.FC<CardTextSectionProps> = ({
               🔄 {currentUi.reset_to_default}
             </Button>
           </Box>
-          <Typography 
-            variant="caption" 
-            color="text.secondary" 
+          <Typography
+            variant="caption"
+            color="text.secondary"
             sx={{ display: 'block', mt: 1 }}
           >
             {currentUi.auto_gen_note}

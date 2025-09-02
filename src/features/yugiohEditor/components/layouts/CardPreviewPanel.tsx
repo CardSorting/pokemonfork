@@ -3,12 +3,11 @@
 import React, { useRef } from 'react';
 import {
   Box,
-  Card,
   CardContent,
   CircularProgress,
-  Typography,
-  Paper,
   Fade,
+  Paper,
+  Typography,
 } from '@mui/material';
 import YugiohCardCanvas, { YugiohCardCanvasRef } from '../YugiohCardCanvas';
 import { LanguageConfig, YugiohCardData } from '../../types';
@@ -30,10 +29,10 @@ const CardPreviewPanel: React.FC<CardPreviewPanelProps> = ({
   const cardCanvasRef = useRef<YugiohCardCanvasRef>(null);
 
   return (
-    <Paper 
-      elevation={3} 
-      sx={{ 
-        position: 'sticky', 
+    <Paper
+      elevation={3}
+      sx={{
+        position: 'sticky',
         top: 24,
         backgroundColor: 'rgba(25, 25, 25, 0.95)',
         backgroundImage: `
@@ -47,19 +46,19 @@ const CardPreviewPanel: React.FC<CardPreviewPanelProps> = ({
       }}
     >
       <CardContent sx={{ p: 3 }}>
-        <Typography 
-          variant="h6" 
-          sx={{ 
-            color: 'gold', 
+        <Typography
+          variant="h6"
+          sx={{
+            color: 'gold',
             textAlign: 'center',
             mb: 2,
             fontWeight: 'bold',
-            textShadow: '2px 2px 4px rgba(0,0,0,0.7)'
+            textShadow: '2px 2px 4px rgba(0,0,0,0.7)',
           }}
         >
           📱 Card Preview
         </Typography>
-        
+
         <Box
           display="flex"
           justifyContent="center"
@@ -73,7 +72,7 @@ const CardPreviewPanel: React.FC<CardPreviewPanelProps> = ({
               borderRadius: 2,
               boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
               border: '1px solid rgba(255, 255, 255, 0.1)',
-            }
+            },
           }}
         >
           <Fade in={isLoading}>
@@ -92,16 +91,16 @@ const CardPreviewPanel: React.FC<CardPreviewPanelProps> = ({
                 borderRadius: 2,
               }}
             >
-              <CircularProgress 
-                size={60} 
-                sx={{ 
+              <CircularProgress
+                size={60}
+                sx={{
                   color: 'gold',
                   mb: 2,
-                }} 
+                }}
               />
-              <Typography 
-                variant="body2" 
-                sx={{ 
+              <Typography
+                variant="body2"
+                sx={{
                   color: 'gold',
                   fontWeight: 'medium',
                 }}
@@ -110,7 +109,7 @@ const CardPreviewPanel: React.FC<CardPreviewPanelProps> = ({
               </Typography>
             </Box>
           </Fade>
-          
+
           <YugiohCardCanvas
             ref={cardCanvasRef}
             cardData={cardData}
@@ -120,14 +119,14 @@ const CardPreviewPanel: React.FC<CardPreviewPanelProps> = ({
         </Box>
 
         <Box textAlign="center" mt={2}>
-          <Typography 
-            variant="caption" 
-            sx={{ 
+          <Typography
+            variant="caption"
+            sx={{
               color: 'rgba(255, 255, 255, 0.7)',
-              fontStyle: 'italic'
+              fontStyle: 'italic',
             }}
           >
-            {cardData.cardTitle || 'Untitled Card'} 
+            {cardData.cardTitle || 'Untitled Card'}
             {cardData.cardType && ` • ${cardData.cardType}`}
             {cardData.cardSubtype !== 'Normal' && ` ${cardData.cardSubtype}`}
           </Typography>
