@@ -595,97 +595,97 @@ export default function UserProfilePage() {
         )}
         
         {!redirecting && (
-
-        {/* Collection Tab */}
-        {activeTab === 0 && (
           <>
-            {loadingCollection && collection.length === 0 ? (
-              // Skeleton loading for initial load
-              <Grid container spacing={3}>
-                {Array.from({ length: 8 }).map((_, index) => (
-                  <Grid item xs={12} sm={6} md={4} lg={3} key={`skeleton-${index}`}>
-                    <Box sx={{ 
-                      border: '1px solid #e0e0e0', 
-                      borderRadius: 2, 
-                      overflow: 'hidden',
-                      bgcolor: 'background.paper'
-                    }}>
-                      <Box sx={{ p: 2, bgcolor: '#f8f9fa', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
-                      </Box>
-                      <Box sx={{ p: 2 }}>
-                        <Skeleton variant="text" width="80%" height={24} sx={{ mb: 1 }} />
-                        <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-                          <Skeleton variant="rounded" width={60} height={24} />
-                          <Skeleton variant="rounded" width={70} height={24} />
-                        </Stack>
-                        <Skeleton variant="text" width="60%" height={16} />
-                      </Box>
-                    </Box>
-                  </Grid>
-                ))}
-              </Grid>
-            ) : (
+            {/* Collection Tab */}
+            {activeTab === 0 && (
               <>
-                <Grid container spacing={3}>
-                  {collection.map((c, index) => (
-                    <Grid item xs={12} sm={6} md={4} lg={3} key={c.id} ref={index === collection.length - 1 ? (collectionLastItemRef as any) : undefined}>
-                      <LazyCardRenderer
-                        card={c}
-                        isLoaded={isCardLoaded(c.id)}
-                        onLoad={() => handleCardLoad(c.id)}
-                      >
-                        <Card>
-                          <CardActionArea component={Link} href={`/gallery/${c.id}`}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
-                              <CardDisplayWrapper 
-                                card={c} 
-                                width="responsive"
-                                fallbackContent={
-                                  <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
-                                }
-                              />
-                            </Box>
-                            <CardContent>
-                              <Typography variant="subtitle1" fontWeight={700} noWrap>{c.name}</Typography>
-                              <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
-                                <Chip size="small" label={c.type} />
-                                {c.rarity && <Chip size="small" variant="outlined" label={c.rarity} />}
-                              </Stack>
-                              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                                Created {new Date(c.createdAt).toLocaleDateString()}
-                              </Typography>
-                            </CardContent>
-                          </CardActionArea>
-                        </Card>
-                      </LazyCardRenderer>
+                {loadingCollection && collection.length === 0 ? (
+                  // Skeleton loading for initial load
+                  <Grid container spacing={3}>
+                    {Array.from({ length: 8 }).map((_, index) => (
+                      <Grid item xs={12} sm={6} md={4} lg={3} key={`skeleton-${index}`}>
+                        <Box sx={{ 
+                          border: '1px solid #e0e0e0', 
+                          borderRadius: 2, 
+                          overflow: 'hidden',
+                          bgcolor: 'background.paper'
+                        }}>
+                          <Box sx={{ p: 2, bgcolor: '#f8f9fa', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
+                          </Box>
+                          <Box sx={{ p: 2 }}>
+                            <Skeleton variant="text" width="80%" height={24} sx={{ mb: 1 }} />
+                            <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+                              <Skeleton variant="rounded" width={60} height={24} />
+                              <Skeleton variant="rounded" width={70} height={24} />
+                            </Stack>
+                            <Skeleton variant="text" width="60%" height={16} />
+                          </Box>
+                        </Box>
+                      </Grid>
+                    ))}
+                  </Grid>
+                ) : (
+                  <>
+                    <Grid container spacing={3}>
+                      {collection.map((c, index) => (
+                        <Grid item xs={12} sm={6} md={4} lg={3} key={c.id} ref={index === collection.length - 1 ? (collectionLastItemRef as any) : undefined}>
+                          <LazyCardRenderer
+                            card={c}
+                            isLoaded={isCardLoaded(c.id)}
+                            onLoad={() => handleCardLoad(c.id)}
+                          >
+                            <Card>
+                              <CardActionArea component={Link} href={`/gallery/${c.id}`}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
+                                  <CardDisplayWrapper 
+                                    card={c} 
+                                    width="responsive"
+                                    fallbackContent={
+                                      <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
+                                    }
+                                  />
+                                </Box>
+                                <CardContent>
+                                  <Typography variant="subtitle1" fontWeight={700} noWrap>{c.name}</Typography>
+                                  <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                                    <Chip size="small" label={c.type} />
+                                    {c.rarity && <Chip size="small" variant="outlined" label={c.rarity} />}
+                                  </Stack>
+                                  <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                                    Created {new Date(c.createdAt).toLocaleDateString()}
+                                  </Typography>
+                                </CardContent>
+                              </CardActionArea>
+                            </Card>
+                          </LazyCardRenderer>
+                        </Grid>
+                      ))}
                     </Grid>
-                  ))}
-                </Grid>
-                
-                {/* Loading more indicator */}
-                {loadingCollection && collection.length > 0 && (
-                  <Box sx={{ textAlign: 'center', py: 4 }}>
-                    <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
-                      <Skeleton variant="circular" width={20} height={20} />
-                      <Typography variant="body2" color="text.secondary">Loading more cards...</Typography>
-                    </Stack>
-                  </Box>
-                )}
-                
-                {!loadingCollection && collection.length === 0 && (
-                  <Box sx={{ textAlign: 'center', py: 8 }}>
-                    <Typography variant="h6" gutterBottom>No public cards</Typography>
-                    <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't shared any cards publicly yet.</Typography>
-                  </Box>
+                    
+                    {/* Loading more indicator */}
+                    {loadingCollection && collection.length > 0 && (
+                      <Box sx={{ textAlign: 'center', py: 4 }}>
+                        <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
+                          <Skeleton variant="circular" width={20} height={20} />
+                          <Typography variant="body2" color="text.secondary">Loading more cards...</Typography>
+                        </Stack>
+                      </Box>
+                    )}
+                    
+                    {!loadingCollection && collection.length === 0 && (
+                      <Box sx={{ textAlign: 'center', py: 8 }}>
+                        <Typography variant="h6" gutterBottom>No public cards</Typography>
+                        <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't shared any cards publicly yet.</Typography>
+                      </Box>
+                    )}
+                  </>
                 )}
               </>
             )}
-          </>
-        )}
 
-        {/* Yu-Gi-Oh Collection Tab */}
-        {activeTab === 1 && (
+            {/* Yu-Gi-Oh Collection Tab */}
+            {activeTab === 1 && (
           <>
             {loadingYugiohCollection && yugiohCollection.length === 0 ? (
               // Skeleton loading for initial load
@@ -757,8 +757,8 @@ export default function UserProfilePage() {
           </>
         )}
 
-        {/* PlayMore Collection Tab */}
-        {activeTab === 2 && (
+            {/* PlayMore Collection Tab */}
+            {activeTab === 2 && (
           <Box>
             <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
               <Typography variant="h5" fontWeight={700}>
@@ -900,12 +900,13 @@ export default function UserProfilePage() {
           </Box>
         )}
 
-        {/* Print Orders Tab */}
-        {isOwnProfile && activeTab === 3 && (
-          <Box>
-            <PrintOrdersTable />
-          </Box>
-        )}
+            {/* Print Orders Tab */}
+            {isOwnProfile && activeTab === 3 && (
+              <Box>
+                <PrintOrdersTable />
+              </Box>
+            )}
+          </>
         )}
       </Container>
     </>
