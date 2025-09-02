@@ -10,10 +10,8 @@ const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 // Rate limiting configuration
 const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
 const MAX_REQUESTS_PER_WINDOW = 5; // 5 cards per minute per user
-const MAX_REQUESTS_PER_DAY = 50; // 50 cards per day per user
-
-// Daily rate limiting store
-const dailyRateLimitStore = new Map<string, { count: number; resetTime: number }>();
+const MAX_REQUESTS_PER_HOUR = 30; // 30 cards per hour per user - reasonable burst capacity
+const MAX_REQUESTS_PER_DAY = 200; // 200 cards per day per user - more flexible for legitimate users
 
 function stringifyUnknownError(error: unknown): string {
   try {
@@ -207,34 +205,45 @@ function validateCardContent(cardData: CreateCardRequest): { isValid: boolean; e
 // Rate limiting function
 function checkRateLimit(userId: string): { allowed: boolean; remaining: number; resetTime: number } {
   const now = Date.now();
-  const windowKey = `${userId}:${Math.floor(now / RATE_LIMIT_WINDOW)}`;
-  const dailyKey = `${userId}:${Math.floor(now / (24 * 60 * 60 * 1000))}`;
+  const minuteKey = `${userId}:minute:${Math.floor(now / (60 * 1000))}`;
+  const hourKey = `${userId}:hour:${Math.floor(now / (60 * 60 * 1000))}`;
+  const dayKey = `${userId}:day:${Math.floor(now / (24 * 60 * 60 * 1000))}`;
 
   // Check per-minute rate limit
-  const windowLimit = rateLimitStore.get(windowKey);
-  if (!windowLimit || now > windowLimit.resetTime) {
-    rateLimitStore.set(windowKey, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
-  } else if (windowLimit.count >= MAX_REQUESTS_PER_WINDOW) {
-    return { allowed: false, remaining: 0, resetTime: windowLimit.resetTime };
+  const minuteLimit = rateLimitStore.get(minuteKey);
+  if (!minuteLimit || now > minuteLimit.resetTime) {
+    rateLimitStore.set(minuteKey, { count: 1, resetTime: now + (60 * 1000) });
+  } else if (minuteLimit.count >= MAX_REQUESTS_PER_WINDOW) {
+    return { allowed: false, remaining: 0, resetTime: minuteLimit.resetTime };
   } else {
-    windowLimit.count++;
+    minuteLimit.count++;
   }
 
-  // Check daily rate limit
-  const dailyLimit = dailyRateLimitStore.get(dailyKey);
-  if (!dailyLimit || now > dailyLimit.resetTime) {
-    dailyRateLimitStore.set(dailyKey, { count: 1, resetTime: now + (24 * 60 * 60 * 1000) });
-  } else if (dailyLimit.count >= MAX_REQUESTS_PER_DAY) {
-    return { allowed: false, remaining: 0, resetTime: dailyLimit.resetTime };
+  // Check per-hour rate limit
+  const hourLimit = rateLimitStore.get(hourKey);
+  if (!hourLimit || now > hourLimit.resetTime) {
+    rateLimitStore.set(hourKey, { count: 1, resetTime: now + (60 * 60 * 1000) });
+  } else if (hourLimit.count >= MAX_REQUESTS_PER_HOUR) {
+    return { allowed: false, remaining: 0, resetTime: hourLimit.resetTime };
   } else {
-    dailyLimit.count++;
+    hourLimit.count++;
   }
 
-  // Calculate remaining requests for the current window
-  const currentWindow = rateLimitStore.get(windowKey);
-  const remaining = currentWindow ? MAX_REQUESTS_PER_WINDOW - currentWindow.count : MAX_REQUESTS_PER_WINDOW;
+  // Check per-day rate limit
+  const dayLimit = rateLimitStore.get(dayKey);
+  if (!dayLimit || now > dayLimit.resetTime) {
+    rateLimitStore.set(dayKey, { count: 1, resetTime: now + (24 * 60 * 60 * 1000) });
+  } else if (dayLimit.count >= MAX_REQUESTS_PER_DAY) {
+    return { allowed: false, remaining: 0, resetTime: dayLimit.resetTime };
+  } else {
+    dayLimit.count++;
+  }
 
-  return { allowed: true, remaining, resetTime: now + RATE_LIMIT_WINDOW };
+  // Calculate remaining requests for the current minute
+  const currentMinute = rateLimitStore.get(minuteKey);
+  const remaining = currentMinute ? MAX_REQUESTS_PER_WINDOW - currentMinute.count : MAX_REQUESTS_PER_WINDOW;
+
+  return { allowed: true, remaining, resetTime: now + (60 * 1000) };
 }
 
 // Clean up old rate limit entries periodically
@@ -243,11 +252,6 @@ setInterval(() => {
   for (const [key, value] of rateLimitStore.entries()) {
     if (now > value.resetTime) {
       rateLimitStore.delete(key);
-    }
-  }
-  for (const [key, value] of dailyRateLimitStore.entries()) {
-    if (now > value.resetTime) {
-      dailyRateLimitStore.delete(key);
     }
   }
 }, 5 * 60 * 1000); // Clean up every 5 minutes

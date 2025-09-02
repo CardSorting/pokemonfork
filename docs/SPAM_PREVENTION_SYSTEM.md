@@ -67,8 +67,8 @@ This document describes the comprehensive spam prevention system implemented for
 #### Rate Limiting Configuration
 
 - **Per Minute**: 5 cards per minute per user
-- **Per Hour**: 50 cards per hour per user  
-- **Per Day**: 200 cards per day per user
+- **Per Hour**: 30 cards per hour per user (allows reasonable burst capacity)
+- **Per Day**: 200 cards per day per user (flexible for legitimate users)
 
 #### API Response Headers
 
@@ -222,9 +222,9 @@ export const POST = withSpamPrevention(
 // Adjust limits based on user feedback
 const cardSpamConfig = {
   ...defaultSpamConfig,
-  maxRequestsPerMinute: 5,  // Adjust based on usage
-  maxRequestsPerHour: 50,   // Consider user needs
-  maxRequestsPerDay: 200,   // Balance with abuse prevention
+  maxRequestsPerMinute: 5,  // 5 cards per minute - prevents rapid spam
+  maxRequestsPerHour: 30,   // 30 cards per hour - allows reasonable burst capacity
+  maxRequestsPerDay: 200,   // 200 cards per day - flexible for legitimate users
 };
 ```
 
