@@ -186,7 +186,7 @@ const AuthenticatedMobileHeader: FC = () => {
       {
         icon: <AutoAwesomeIcon />,
         text: 'Create Card',
-        href: Routes.Creator,
+        href: Routes.Create,
         primary: true,
       },
       {

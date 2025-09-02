@@ -14,6 +14,7 @@ const urlFriendlyUsername = (username: string): string => {
 
 const Routes = {
   Home: '/',
+  Create: '/create',
   Creator: '/creator',
   Booster: '/booster',
   BoosterPacks: '/booster/packs',

@@ -89,7 +89,7 @@ const AuthenticatedDesktopHeader: FC = () => {
         </Button>
         <Button
           component={NextLink}
-          href={Routes.Creator}
+          href={Routes.Create}
           variant="contained"
           color="primary"
           sx={{
