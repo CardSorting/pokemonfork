@@ -3,7 +3,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { useYugiohCardEditor } from '@features/yugiohEditor/hooks/useYugiohCardEditor';
-import { YugiohCardCanvas } from '@features/yugiohEditor/components/YugiohCardCanvas';
+import YugiohCardCanvas from '@features/yugiohEditor/components/YugiohCardCanvas';
 import { YugiohCardData } from '@features/yugiohEditor/types';
 
 export interface YugiohCardDisplayWrapperProps {
@@ -41,10 +41,6 @@ export const YugiohCardDisplayWrapper = ({
     isLoading,
     canvasRef,
     loadLanguageData,
-    loadDefaultData,
-    loadYgoProData,
-    downloadCard,
-    saveCard,
   } = useYugiohCardEditor();
 
   // Initialize card data if provided

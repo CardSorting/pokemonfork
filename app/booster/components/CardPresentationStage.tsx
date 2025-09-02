@@ -2,7 +2,7 @@
 
 import { FC } from 'react';
 import { Box, Chip } from '@mui/material';
-import { CardDisplayWrapper } from '@components/CardDisplayWrapper/CardDisplayWrapper';
+import { CardDisplayWrapper } from '@components/CardDisplayWrapper';
 import { CardData } from '@components/CardDisplayWrapper/types';
 import { BoosterPack } from '../../../src/features/booster/packs';
 

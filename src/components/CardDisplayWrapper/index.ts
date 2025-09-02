@@ -1,5 +1,6 @@
 // Main exports for the CardDisplayWrapper module
-export { CardDisplayWrapper } from './CardDisplayWrapper';
+export { CardDisplayWrapper } from './PokemonCardDisplayWrapper';
+export { YugiohCardDisplayWrapper } from './YugiohCardDisplayWrapper';
 export { LazyCardRenderer } from './LazyCardRenderer';
 export { useCardLoadingState, usePagination } from './hooks';
 export {

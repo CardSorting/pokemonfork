@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Box, Button, Typography, Card, CardContent, Stack, LinearProgress, Fade, Chip } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { CardDisplayWrapper } from '../../../src/components/CardDisplayWrapper/CardDisplayWrapper';
+import { CardDisplayWrapper } from '../../../src/components/CardDisplayWrapper';
 import { normalizeCardData } from '../../../src/components/CardDisplayWrapper/utils';
 import { CardData } from '../../../src/components/CardDisplayWrapper/types';
 import { useBoosterOpening } from '../hooks/useBoosterOpening';

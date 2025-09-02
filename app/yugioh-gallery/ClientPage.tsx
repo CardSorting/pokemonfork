@@ -33,7 +33,7 @@ import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { YugiohCardDisplayWrapper } from '@components/CardDisplayWrapper/CardDisplayWrapper';
+import { YugiohCardDisplayWrapper } from '@components/CardDisplayWrapper';
 import { YugiohCardData } from '@features/yugiohEditor/types';
 
 interface YugiohUserCard {

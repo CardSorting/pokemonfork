@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Routes from '@routes';
-import { CardDisplayWrapper } from '@components/CardDisplayWrapper/CardDisplayWrapper';
+import { CardDisplayWrapper } from '@components/CardDisplayWrapper';
 import { CardData } from '@components/CardDisplayWrapper/types';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { useBoosterOpening } from './hooks/useBoosterOpening';
