@@ -525,19 +525,6 @@ const YugiohCardForm: React.FC<YugiohCardFormProps> = ({
                       />
                     </Grid>
                   )}
-                  <Grid item xs={4}>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={cardData.Special}
-                          onChange={e =>
-                            updateCardData({ Special: e.target.checked })
-                          }
-                        />
-                      }
-                      label={currentUi.special_summon}
-                    />
-                  </Grid>
                   {!isLinkMonster && (
                     <Grid item xs={4}>
                       <FormControl fullWidth>

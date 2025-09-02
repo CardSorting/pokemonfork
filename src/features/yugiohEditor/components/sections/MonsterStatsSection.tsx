@@ -208,20 +208,6 @@ const MonsterStatsSection: React.FC<MonsterStatsSectionProps> = ({
                 />
               </Grid>
             )}
-            <Grid item xs={12} sm={4}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={cardData.Special}
-                    onChange={e =>
-                      updateCardData({ Special: e.target.checked })
-                    }
-                    size="small"
-                  />
-                }
-                label={currentUi.special_summon}
-              />
-            </Grid>
             {!isLinkMonster && (
               <Grid item xs={12} sm={4}>
                 <FormControl fullWidth size="small">

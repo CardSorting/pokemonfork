@@ -180,7 +180,6 @@ const MonsterStatsAccordion: React.FC<MonsterStatsAccordionProps> = ({
                   />
                 </Grid>
               )}
-              {/* Special summon checkbox hidden for better UX */}
               {!isLinkMonster && (
                 <Grid item xs={4}>
                   <FormControl fullWidth>
