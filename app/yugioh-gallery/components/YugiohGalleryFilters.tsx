@@ -111,7 +111,7 @@ export const YugiohGalleryFilters = ({
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-start">
             <Button
               component={Link}
-              href="/yugioh-creator"
+              href="/yugioh/create"
               variant="contained"
               size="small"
               startIcon={<AddIcon />}
