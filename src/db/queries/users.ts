@@ -6,24 +6,123 @@ import { WELCOME_CREDITS } from '../../constants';
 
 // Reserved usernames that cannot be used
 const RESERVED_USERNAMES = new Set([
-  'admin', 'administrator', 'root', 'system', 'api', 'www', 'mail', 'ftp',
-  'webmaster', 'postmaster', 'hostmaster', 'abuse', 'security', 'support',
-  'help', 'info', 'contact', 'sales', 'marketing', 'billing', 'legal',
-  'privacy', 'terms', 'about', 'blog', 'news', 'press', 'media',
-  'public', 'private', 'internal', 'external', 'static', 'assets',
-  'cdn', 'cache', 'backup', 'test', 'testing', 'dev', 'development',
-  'staging', 'prod', 'production', 'beta', 'alpha', 'demo',
-  'null', 'undefined', 'void', 'nil', 'none', 'empty', 'blank',
-  'anonymous', 'guest', 'user', 'users', 'account', 'accounts',
-  'profile', 'profiles', 'settings', 'config', 'configuration',
-  'dashboard', 'panel', 'console', 'control', 'manage', 'management',
-  'gallery', 'marketplace', 'cards', 'card', 'create', 'edit', 'delete',
-  'update', 'upload', 'download', 'share', 'export', 'import',
-  'search', 'browse', 'view', 'show', 'display', 'list', 'index',
-  'home', 'main', 'welcome', 'login', 'logout', 'signin', 'signup',
-  'register', 'auth', 'oauth', 'callback', 'verify', 'confirm',
-  'reset', 'forgot', 'password', 'email', 'phone', 'mobile',
-  'yugioh', 'pokemon', 'tcg', 'card-game', 'booster', 'pack', 'packs'
+  'admin',
+  'administrator',
+  'root',
+  'system',
+  'api',
+  'www',
+  'mail',
+  'ftp',
+  'webmaster',
+  'postmaster',
+  'hostmaster',
+  'abuse',
+  'security',
+  'support',
+  'help',
+  'info',
+  'contact',
+  'sales',
+  'marketing',
+  'billing',
+  'legal',
+  'privacy',
+  'terms',
+  'about',
+  'blog',
+  'news',
+  'press',
+  'media',
+  'public',
+  'private',
+  'internal',
+  'external',
+  'static',
+  'assets',
+  'cdn',
+  'cache',
+  'backup',
+  'test',
+  'testing',
+  'dev',
+  'development',
+  'staging',
+  'prod',
+  'production',
+  'beta',
+  'alpha',
+  'demo',
+  'null',
+  'undefined',
+  'void',
+  'nil',
+  'none',
+  'empty',
+  'blank',
+  'anonymous',
+  'guest',
+  'user',
+  'users',
+  'account',
+  'accounts',
+  'profile',
+  'profiles',
+  'settings',
+  'config',
+  'configuration',
+  'dashboard',
+  'panel',
+  'console',
+  'control',
+  'manage',
+  'management',
+  'gallery',
+  'marketplace',
+  'cards',
+  'card',
+  'create',
+  'edit',
+  'delete',
+  'update',
+  'upload',
+  'download',
+  'share',
+  'export',
+  'import',
+  'search',
+  'browse',
+  'view',
+  'show',
+  'display',
+  'list',
+  'index',
+  'home',
+  'main',
+  'welcome',
+  'login',
+  'logout',
+  'signin',
+  'signup',
+  'register',
+  'auth',
+  'oauth',
+  'callback',
+  'verify',
+  'confirm',
+  'reset',
+  'forgot',
+  'password',
+  'email',
+  'phone',
+  'mobile',
+  'yugioh',
+  'pokemon',
+  'tcg',
+  'card-game',
+  'booster',
+  'pack',
+  'packs',
 ]);
 
 // Check if username is reserved
@@ -158,55 +257,78 @@ export const userQueries = {
   },
 
   // Check if username is available (case-insensitive)
-  isUsernameAvailable: async (username: string, excludeUserId?: string): Promise<boolean> => {
+  isUsernameAvailable: async (
+    username: string,
+    excludeUserId?: string,
+  ): Promise<boolean> => {
     const normalizedUsername = normalizeUsername(username);
-    
+
     // Check if username is reserved
     if (isReservedUsername(normalizedUsername)) {
       return false;
     }
-    
+
     // Check for existing users with similar username (case-insensitive)
-    const query = db
-      .select({ userId: users.userId })
-      .from(users)
-      .where(ilike(users.username, normalizedUsername));
-    
+    let whereCondition = ilike(users.username, normalizedUsername);
+
     // Exclude current user if updating their own username
     if (excludeUserId) {
-      query.where(sql`${users.userId} != ${excludeUserId}`);
+      whereCondition = sql`${whereCondition} AND ${users.userId} != ${excludeUserId}`;
     }
-    
-    const existingUsers = await query.limit(1);
+
+    const existingUsers = await db
+      .select({ userId: users.userId })
+      .from(users)
+      .where(whereCondition)
+      .limit(1);
     return existingUsers.length === 0;
   },
 
   // Update username with atomic collision prevention
-  updateUsername: async (userId: string, newUsername: string): Promise<{ success: boolean; user?: User; error?: string }> => {
+  updateUsername: async (
+    userId: string,
+    newUsername: string,
+  ): Promise<{ success: boolean; user?: User; error?: string }> => {
     const normalizedUsername = normalizeUsername(newUsername);
-    
+
     // Validate username format
     if (!newUsername.trim()) {
       return { success: false, error: 'Username is required' };
     }
     if (newUsername.length < 3) {
-      return { success: false, error: 'Username must be at least 3 characters' };
+      return {
+        success: false,
+        error: 'Username must be at least 3 characters',
+      };
     }
     if (newUsername.length > 30) {
-      return { success: false, error: 'Username must be less than 30 characters' };
+      return {
+        success: false,
+        error: 'Username must be less than 30 characters',
+      };
     }
     if (!/^[a-zA-Z0-9\-_.]+$/.test(newUsername)) {
-      return { success: false, error: 'Username can only contain letters, numbers, hyphens, underscores, and periods' };
+      return {
+        success: false,
+        error:
+          'Username can only contain letters, numbers, hyphens, underscores, and periods',
+      };
     }
     if (/^[.\-_]/.test(newUsername) || /[.\-_]$/.test(newUsername)) {
-      return { success: false, error: 'Username cannot start or end with special characters' };
+      return {
+        success: false,
+        error: 'Username cannot start or end with special characters',
+      };
     }
-    
+
     // Check if username is reserved
     if (isReservedUsername(normalizedUsername)) {
-      return { success: false, error: 'This username is reserved and cannot be used' };
+      return {
+        success: false,
+        error: 'This username is reserved and cannot be used',
+      };
     }
-    
+
     try {
       // Use atomic operation with CTE to prevent race conditions
       const result = await db.execute(sql`
@@ -231,7 +353,7 @@ export const userQueries = {
       `);
 
       const row = result?.rows?.[0];
-      
+
       if (!row) {
         // Check if it was a collision or user not found
         const collisionCheck = await db.execute(sql`
@@ -240,14 +362,14 @@ export const userQueries = {
           AND user_id != ${userId}
           LIMIT 1
         `);
-        
+
         if (collisionCheck?.rows?.length > 0) {
           return { success: false, error: 'Username is already taken' };
         } else {
           return { success: false, error: 'User not found or update failed' };
         }
       }
-      
+
       if (row.status === 'collision') {
         return { success: false, error: 'Username is already taken' };
       }
@@ -266,10 +388,13 @@ export const userQueries = {
       return { success: true, user };
     } catch (error) {
       // Handle database constraint violations
-      if (error instanceof Error && error.message.includes('duplicate key value')) {
+      if (
+        error instanceof Error &&
+        error.message.includes('duplicate key value')
+      ) {
         return { success: false, error: 'Username is already taken' };
       }
-      
+
       console.error('Error updating username:', error);
       return { success: false, error: 'Failed to update username' };
     }

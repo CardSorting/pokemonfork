@@ -132,16 +132,16 @@ const AuthenticatedDesktopHeader: FC = () => {
           >
             Social
           </Button>
-          
+
           {/* Collections Group */}
-          <Box 
-            sx={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              ml: 2, 
-              px: 2, 
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              ml: 2,
+              px: 2,
               py: 1,
-              borderRadius: 2, 
+              borderRadius: 2,
               backgroundColor: 'rgba(255, 255, 255, 0.12)',
               border: '1px solid rgba(255, 255, 255, 0.15)',
               backdropFilter: 'blur(10px)',
@@ -151,18 +151,18 @@ const AuthenticatedDesktopHeader: FC = () => {
                 backgroundColor: 'rgba(255, 255, 255, 0.18)',
                 boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
                 transform: 'translateY(-1px)',
-              }
+              },
             }}
           >
-            <Typography 
-              variant="caption" 
-              sx={{ 
-                color: 'rgba(255, 255, 255, 0.9)', 
-                mr: 1.5, 
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'rgba(255, 255, 255, 0.9)',
+                mr: 1.5,
                 fontSize: '0.75rem',
                 fontWeight: 600,
                 letterSpacing: 0.5,
-                textTransform: 'uppercase'
+                textTransform: 'uppercase',
               }}
             >
               Collections
@@ -193,10 +193,11 @@ const AuthenticatedDesktopHeader: FC = () => {
                     left: '-100%',
                     width: '100%',
                     height: '100%',
-                    background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent)',
+                    background:
+                      'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent)',
                     transition: 'left 0.5s',
                   },
-                  '&:hover': { 
+                  '&:hover': {
                     backgroundColor: 'rgba(74, 144, 226, 0.3)',
                     borderColor: 'rgba(74, 144, 226, 0.6)',
                     transform: 'translateY(-2px) scale(1.02)',
@@ -237,10 +238,11 @@ const AuthenticatedDesktopHeader: FC = () => {
                     left: '-100%',
                     width: '100%',
                     height: '100%',
-                    background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent)',
+                    background:
+                      'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent)',
                     transition: 'left 0.5s',
                   },
-                  '&:hover': { 
+                  '&:hover': {
                     backgroundColor: 'rgba(139, 92, 246, 0.3)',
                     borderColor: 'rgba(139, 92, 246, 0.6)',
                     transform: 'translateY(-2px) scale(1.02)',
@@ -281,10 +283,11 @@ const AuthenticatedDesktopHeader: FC = () => {
                     left: '-100%',
                     width: '100%',
                     height: '100%',
-                    background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent)',
+                    background:
+                      'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent)',
                     transition: 'left 0.5s',
                   },
-                  '&:hover': { 
+                  '&:hover': {
                     backgroundColor: 'rgba(245, 158, 11, 0.3)',
                     borderColor: 'rgba(245, 158, 11, 0.6)',
                     transform: 'translateY(-2px) scale(1.02)',

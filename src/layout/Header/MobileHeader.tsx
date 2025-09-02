@@ -13,7 +13,6 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import PeopleIcon from '@mui/icons-material/People';
 import StarIcon from '@mui/icons-material/Star';
 import StyleIcon from '@mui/icons-material/Style';
-import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import {
   Avatar,
   Box,
@@ -341,8 +340,9 @@ const AuthenticatedMobileHeader: FC = () => {
           <List sx={{ py: 1, px: 1 }}>
             {menuItems.map((item, index) => {
               const prevItem = menuItems[index - 1];
-              const showDivider = prevItem && prevItem.category !== item.category;
-              
+              const showDivider =
+                prevItem && prevItem.category !== item.category;
+
               return (
                 <Slide
                   key={item.text}
@@ -353,8 +353,14 @@ const AuthenticatedMobileHeader: FC = () => {
                   <Box>
                     {showDivider && (
                       <Box sx={{ px: 1, py: 1 }}>
-                        <Typography variant="overline" color="text.secondary" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>
-                          {item.category === 'collections' ? 'My Collections' : 'Explore'}
+                        <Typography
+                          variant="overline"
+                          color="text.secondary"
+                          sx={{ fontSize: '0.75rem', fontWeight: 600 }}
+                        >
+                          {item.category === 'collections'
+                            ? 'My Collections'
+                            : 'Explore'}
                         </Typography>
                       </Box>
                     )}

@@ -98,7 +98,7 @@ export const YugiohCardDisplayWrapper = ({
             ref={canvasRef}
             cardData={cardData}
             cardMeta={cardMeta}
-            onLoadingChange={(loading) => {}}
+            onLoadingChange={loading => {}}
           />
         </Box>
       ) : (

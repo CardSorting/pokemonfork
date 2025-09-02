@@ -1,5 +1,4 @@
 import {
-  decimal,
   index,
   integer,
   pgTable,
@@ -7,7 +6,6 @@ import {
   timestamp,
   varchar,
 } from 'drizzle-orm/pg-core';
-import { cards } from './cards';
 import { users } from './users';
 
 export const marketplaceListings = pgTable(
@@ -15,7 +13,9 @@ export const marketplaceListings = pgTable(
   {
     id: serial('id').primaryKey(),
     cardId: integer('card_id').notNull(),
-    cardCategory: varchar('card_category', { length: 20 }).notNull().default('pokemon'), // pokemon | yugioh
+    cardCategory: varchar('card_category', { length: 20 })
+      .notNull()
+      .default('pokemon'), // pokemon | yugioh
     sellerUserId: varchar('seller_user_id', { length: 255 })
       .notNull()
       .references(() => users.userId),

@@ -40,7 +40,9 @@ export const CardDisplayWrapper = ({
       const predefinedWidths = getResponsiveCardWidths as any;
       if (predefinedWidths[width]) {
         if (typeof predefinedWidths[width] === 'string') {
-          return predefinedWidths[width] === 'responsive' ? '100%' : predefinedWidths[width];
+          return predefinedWidths[width] === 'responsive'
+            ? '100%'
+            : predefinedWidths[width];
         }
         return '100%'; // For responsive width objects
       }
@@ -51,28 +53,30 @@ export const CardDisplayWrapper = ({
 
   // Handle null cardState gracefully
   if (!cardState) {
-    return fallbackContent || (
-      <Box 
-        className={className}
-        sx={{
-          width: resolvedWidth,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          aspectRatio: '747/1038', // Use card's natural aspect ratio
-          backgroundColor: '#f0f0f0',
-          borderRadius: 2,
-          color: '#666',
-          fontSize: '0.875rem',
-        }}
-      >
-        Loading Card...
-      </Box>
+    return (
+      fallbackContent || (
+        <Box
+          className={className}
+          sx={{
+            width: resolvedWidth,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            aspectRatio: '747/1038', // Use card's natural aspect ratio
+            backgroundColor: '#f0f0f0',
+            borderRadius: 2,
+            color: '#666',
+            fontSize: '0.875rem',
+          }}
+        >
+          Loading Card...
+        </Box>
+      )
     );
   }
 
   const cardBox = (
-    <Box 
+    <Box
       className={className}
       sx={{
         width: resolvedWidth,
@@ -81,7 +85,7 @@ export const CardDisplayWrapper = ({
         position: 'relative',
       }}
     >
-      <CardOptionsProvider 
+      <CardOptionsProvider
         key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`}
         initialState={cardState}
       >

@@ -1,8 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Typography,
+  Alert,
+  Box,
+  Chip,
+  CircularProgress,
+  Link,
   Paper,
   Table,
   TableBody,
@@ -10,18 +14,14 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Chip,
-  Box,
-  Alert,
-  CircularProgress,
-  Link,
+  Typography,
 } from '@mui/material';
 import {
-  LocalShipping as ShippingIcon,
-  CheckCircle as CompletedIcon,
   Cancel as CancelledIcon,
+  CheckCircle as CompletedIcon,
   HourglassEmpty as PendingIcon,
   Build as ProcessingIcon,
+  LocalShipping as ShippingIcon,
 } from '@mui/icons-material';
 import type { ReactElement } from 'react';
 import NextLink from 'next/link';
@@ -36,7 +36,10 @@ interface PrintOrder {
   createdAt: string;
 }
 
-const statusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'> = {
+const statusColors: Record<
+  string,
+  'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'
+> = {
   pending: 'warning',
   processing: 'info',
   shipped: 'primary',
@@ -123,13 +126,17 @@ export default function PrintOrdersTable() {
           </TableRow>
         </TableHead>
         <TableBody>
-          {orders.map((order) => (
+          {orders.map(order => (
             <TableRow key={order.id} hover>
               <TableCell>
                 <Typography fontWeight={600}>#{order.id}</Typography>
               </TableCell>
               <TableCell>
-                <NextLink href={`/gallery/${order.cardId}`} passHref legacyBehavior>
+                <NextLink
+                  href={`/gallery/${order.cardId}`}
+                  passHref
+                  legacyBehavior
+                >
                   <Link underline="hover">
                     {order.cardName || `Card #${order.cardId}`}
                   </Link>
@@ -140,16 +147,18 @@ export default function PrintOrdersTable() {
               <TableCell>
                 <Chip
                   icon={statusIcons[order.status] ?? <PendingIcon />}
-                  label={order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                  label={
+                    order.status.charAt(0).toUpperCase() + order.status.slice(1)
+                  }
                   color={statusColors[order.status]}
                   size="small"
                 />
               </TableCell>
               <TableCell>
                 {order.trackingNumber ? (
-                  <Link 
-                    href={`https://www.google.com/search?q=${order.trackingNumber}`} 
-                    target="_blank" 
+                  <Link
+                    href={`https://www.google.com/search?q=${order.trackingNumber}`}
+                    target="_blank"
                     rel="noopener noreferrer"
                   >
                     {order.trackingNumber}
