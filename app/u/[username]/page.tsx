@@ -19,21 +19,6 @@ import {
 } from '@components/CardDisplayWrapper';
 import PrintOrdersTable from '../../../src/components/PrintOrdersTable';
 
-type Listing = CardData & {
-  cardId: number;
-  priceCredits: number;
-  priceUsd: string;
-  sellerUserId: string;
-  sellerUsername?: string;
-  cardName?: string;
-  cardType?: string;
-  cardSubtype?: string;
-  cardSupertype?: string;
-  cardRarity?: string;
-  primaryImage?: string;
-  primaryThumb?: string;
-};
-
 type UserCard = CardData & {
   isPublic: boolean;
   createdAt: string;
@@ -86,31 +71,24 @@ export default function UserProfilePage() {
   const username = (params?.username as string) || '';
 
   const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string; followers?: number; following?: number; isFollowing?: boolean; avatarUrl?: string } | null>(null);
-  const [listings, setListings] = useState<Listing[]>([]);
   const [collection, setCollection] = useState<UserCard[]>([]);
   const [yugiohCollection, setYugiohCollection] = useState<YugiohUserCard[]>([]);
   const [specialCollection, setSpecialCollection] = useState<SpecialPackClaim[]>([]);
   const [loadingProfile, setLoadingProfile] = useState(true);
-  const [loadingListings, setLoadingListings] = useState(false);
   const [loadingCollection, setLoadingCollection] = useState(false);
   const [loadingYugiohCollection, setLoadingYugiohCollection] = useState(false);
   const [loadingSpecialCollection, setLoadingSpecialCollection] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
-  const [page, setPage] = useState(0);
   const [collectionPage, setCollectionPage] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
   const [collectionHasMore, setCollectionHasMore] = useState(true);
-  const [totalListings, setTotalListings] = useState(0);
   const [totalCollection, setTotalCollection] = useState(0);
   const [totalYugiohCards, setTotalYugiohCards] = useState(0);
-  const [totalSold, setTotalSold] = useState(0);
   const [totalSpecialCards, setTotalSpecialCards] = useState(0);
   const [activeTab, setActiveTab] = useState(0);
-  const observer = useRef<IntersectionObserver>();
   const collectionObserver = useRef<IntersectionObserver>();
   
-  // Use the card loading hook for listings
+  // Use the card loading hook for cards
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
 
   // Organize special collection by categories
@@ -243,40 +221,6 @@ export default function UserProfilePage() {
     return () => { active = false; };
   }, [username]);
 
-  const fetchListings = useCallback(async () => {
-    if (redirecting || !profile || !hasMore) return;
-    setLoadingListings(true);
-    try {
-      const limit = 24;
-      const res = await fetch(`/api/marketplace?seller=${encodeURIComponent(profile.userId)}&limit=${limit}&offset=${page * limit}`);
-      if (!res.ok) throw new Error('Failed to load listings');
-      const json = await res.json();
-      const rows: Listing[] = Array.isArray(json?.data) ? json.data.map((item: any) => {
-        const normalized = normalizeCardData(item);
-        // Ensure required fields for CardData compatibility
-        return {
-          ...normalized,
-          id: item.id, // Preserve the original listing ID, not the card ID
-          supertype: normalized.supertype || normalized.cardSupertype || 'Pokémon',
-          type: normalized.type || normalized.cardType || 'Colorless',
-          name: normalized.name || normalized.cardName || 'Unknown Card'
-        };
-      }) : [];
-      setListings(prev => {
-        const existing = new Set(prev.map(l => l.id));
-        const fresh = rows.filter(l => !existing.has(l.id));
-        return [...prev, ...fresh];
-      });
-      setTotalListings(Number(json?.total || 0));
-      setHasMore(rows.length === limit);
-      setPage(p => p + 1);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load listings');
-    } finally {
-      setLoadingListings(false);
-    }
-  }, [profile, page, hasMore, redirecting]);
-
   const fetchCollection = useCallback(async () => {
     if (redirecting || !profile || !collectionHasMore) return;
     setLoadingCollection(true);
@@ -351,67 +295,31 @@ export default function UserProfilePage() {
 
   useEffect(() => {
     if (profile) {
-      setListings([]);
       setCollection([]);
       setYugiohCollection([]);
       setSpecialCollection([]);
-      setPage(0);
       setCollectionPage(0);
-      setHasMore(true);
       setCollectionHasMore(true);
-      setTotalListings(0);
       setTotalCollection(0);
       setTotalYugiohCards(0);
-      setTotalSold(0);
       setTotalSpecialCards(0);
     }
   }, [profile?.userId]);
 
   useEffect(() => {
-    if (!redirecting && profile && activeTab === 0) fetchListings();
-  }, [profile, redirecting, fetchListings, activeTab]);
-
-  useEffect(() => {
-    if (!redirecting && profile && activeTab === 1) fetchCollection();
+    if (!redirecting && profile && activeTab === 0) fetchCollection();
   }, [profile, redirecting, fetchCollection, activeTab]);
 
   useEffect(() => {
-    if (!redirecting && profile && activeTab === 2) fetchYugiohCollection();
+    if (!redirecting && profile && activeTab === 1) fetchYugiohCollection();
   }, [profile, redirecting, fetchYugiohCollection, activeTab]);
 
   useEffect(() => {
-    if (!redirecting && profile && activeTab === 3) fetchSpecialCollection();
+    if (!redirecting && profile && activeTab === 2) fetchSpecialCollection();
   }, [profile, redirecting, fetchSpecialCollection, activeTab]);
-
-  // Fetch sold count metric
-  useEffect(() => {
-    let active = true;
-    async function loadSold() {
-      if (!profile?.userId) return;
-      try {
-        const res = await fetch(`/api/marketplace?seller=${encodeURIComponent(profile.userId)}&status=sold&limit=1&offset=0`);
-        if (!res.ok) return;
-        const json = await res.json();
-        if (active) setTotalSold(Number(json?.total || 0));
-      } catch {}
-    }
-    loadSold();
-    return () => { active = false; };
-  }, [profile?.userId]);
 
   // Canonicalize URL: if handle is a userId and username exists, redirect to /u/username
   // Note: canonical redirect is handled immediately after profile load above
-
-  const lastItemRef = useCallback((node: HTMLElement | null) => {
-    if (loadingListings) return;
-    if (observer.current) observer.current.disconnect();
-    observer.current = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && hasMore) {
-        fetchListings();
-      }
-    });
-    if (node) observer.current.observe(node);
-  }, [loadingListings, hasMore, fetchListings]);
 
   const collectionLastItemRef = useCallback((node: HTMLElement | null) => {
     if (loadingCollection) return;
@@ -438,11 +346,9 @@ export default function UserProfilePage() {
                 {profileName || (loadingProfile ? 'Loading…' : username ? `@${username}` : 'Profile')}
               </Typography>
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-                <Chip label={`${totalListings} listings`} size="small" />
                 <Chip label={`${totalCollection} pokemon cards`} size="small" />
                 {totalYugiohCards > 0 && <Chip label={`${totalYugiohCards} yugioh cards`} size="small" color="primary" />}
                 {totalSpecialCards > 0 && <Chip label={`${totalSpecialCards} special cards`} size="small" color="secondary" />}
-                <Chip label={`${totalSold} sold`} size="small" />
                 {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
                 {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
                 {profile?.following !== undefined && <Chip label={`${profile.following} following`} size="small" />}
@@ -486,7 +392,6 @@ export default function UserProfilePage() {
             variant="scrollable"
             scrollButtons="auto"
           >
-            <Tab label="Listings" />
             <Tab label="Pokemon Collection" />
             <Tab label="Yu-Gi-Oh Collection" />
             <Tab 
@@ -509,57 +414,8 @@ export default function UserProfilePage() {
           <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>
         )}
 
-        {/* Listings Tab */}
-        {activeTab === 0 && (
-          <>
-            <Grid container spacing={3}>
-              {listings.map((l, index) => (
-                <Grid item xs={12} sm={6} md={4} lg={3} key={l.id} ref={index === listings.length - 1 ? (lastItemRef as any) : undefined}>
-                  <LazyCardRenderer
-                    card={l}
-                    isLoaded={isCardLoaded(l.id)}
-                    onLoad={() => handleCardLoad(l.id)}
-                  >
-                    <Card>
-                      <CardActionArea component={Link} href={`/marketplace/${l.id}`}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
-                          <CardDisplayWrapper 
-                            card={l} 
-                            width="responsive"
-                            fallbackContent={
-                              <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
-                            }
-                          />
-                        </Box>
-                        <CardContent>
-                          <Typography variant="subtitle1" fontWeight={700} noWrap>{l.name || l.cardName}</Typography>
-                          <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
-                            <Chip size="small" label={l.type || l.cardType} />
-                            <Chip size="small" color="success" label={`$${parseFloat(l.priceUsd || '0').toFixed(2)}`} />
-                          </Stack>
-                        </CardContent>
-                      </CardActionArea>
-                    </Card>
-                  </LazyCardRenderer>
-                </Grid>
-              ))}
-            </Grid>
-            {loadingListings && (
-              <Box sx={{ textAlign: 'center', py: 4 }}>
-                <Typography variant="body2" color="text.secondary">Loading…</Typography>
-              </Box>
-            )}
-            {!loadingListings && listings.length === 0 && (
-              <Box sx={{ textAlign: 'center', py: 8 }}>
-                <Typography variant="h6" gutterBottom>No active listings</Typography>
-                <Typography variant="body2" color="text.secondary">Once {profileName || 'this user'} lists items for sale, they will appear here.</Typography>
-              </Box>
-            )}
-          </>
-        )}
-
         {/* Collection Tab */}
-        {activeTab === 1 && (
+        {activeTab === 0 && (
           <>
             <Grid container spacing={3}>
               {collection.map((c, index) => (
@@ -611,7 +467,7 @@ export default function UserProfilePage() {
         )}
 
         {/* Yu-Gi-Oh Collection Tab */}
-        {activeTab === 2 && (
+        {activeTab === 1 && (
           <>
             <Grid container spacing={3}>
               {yugiohCollection.map((card) => (
@@ -658,7 +514,7 @@ export default function UserProfilePage() {
         )}
 
         {/* PlayMore Collection Tab */}
-        {activeTab === 3 && (
+        {activeTab === 2 && (
           <Box>
             <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
               <Typography variant="h5" fontWeight={700}>
@@ -766,7 +622,7 @@ export default function UserProfilePage() {
         )}
 
         {/* Print Orders Tab */}
-        {isOwnProfile && activeTab === 4 && (
+        {isOwnProfile && activeTab === 3 && (
           <Box>
             <PrintOrdersTable />
           </Box>
