@@ -35,6 +35,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { YugiohCardDisplayWrapper } from '@components/CardDisplayWrapper';
 import { YugiohCardData } from '@features/yugiohEditor/types';
+import { YugiohGalleryHeader, YugiohGalleryControls, YugiohGalleryFilters } from './components';
 
 interface YugiohUserCard {
   id: number;
@@ -206,6 +207,9 @@ const YugiohGalleryClientPage: FC = () => {
   const [sortBy, setSortBy] = useState<'name' | 'date' | 'likes'>('date');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [filterType, setFilterType] = useState<string>('all');
+  const [showFilters, setShowFilters] = useState(false);
+  const [showEditMenu, setShowEditMenu] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   
   // Pagination
   const itemsPerPage = 20;
@@ -252,7 +256,8 @@ const YugiohGalleryClientPage: FC = () => {
       filtered = filtered.filter(card => 
         card.cardData.cardTitle?.toLowerCase().includes(query) ||
         card.cardData.cardType?.toLowerCase().includes(query) ||
-        card.cardData.cardSubtype?.toLowerCase().includes(query)
+        card.cardData.cardSubtype?.toLowerCase().includes(query) ||
+        card.cardData.cardAttr?.toLowerCase().includes(query)
       );
     }
 
@@ -304,6 +309,26 @@ const YugiohGalleryClientPage: FC = () => {
     [...new Set(allCards.map(card => card.cardData.cardType).filter(Boolean))].sort(),
     [allCards]
   );
+
+  // Collection stats
+  const stats = useMemo(() => {
+    const thisMonth = allCards.filter(card => {
+      const cardDate = new Date(card.createdAt);
+      const now = new Date();
+      return cardDate.getMonth() === now.getMonth() && cardDate.getFullYear() === now.getFullYear();
+    }).length;
+
+    const mostLikedCard = allCards.reduce((max, card) => 
+      (card.likes || 0) > (max.likes || 0) ? card : max, 
+      allCards[0] || { likes: 0, cardData: { cardTitle: 'None' } }
+    );
+
+    return {
+      total: allCards.length,
+      thisMonth,
+      mostLiked: mostLikedCard.cardData?.cardTitle || 'None'
+    };
+  }, [allCards]);
 
   useEffect(() => {
     fetchYugiohCards();
@@ -380,39 +405,42 @@ const YugiohGalleryClientPage: FC = () => {
       <Container maxWidth="xl" sx={{ py: 4 }}>
         {/* Header Section */}
         <Box sx={{ mb: 4 }}>
-          <Typography variant="h3" component="h1" gutterBottom>
-            My Yu-Gi-Oh Gallery
-          </Typography>
-          <Typography variant="h6" color="text.secondary" gutterBottom>
-            Your personal collection of custom Yu-Gi-Oh cards
-          </Typography>
+          <YugiohGalleryHeader stats={stats} showStats={allCards.length > 0} />
 
-          {/* Simple Controls */}
-          <Paper elevation={1} sx={{ p: 3, borderRadius: 3, border: '1px solid rgba(0,0,0,0.08)' }}>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="center">
-              <Box sx={{ flexGrow: 1 }}>
-                <Typography variant="body1">
-                  {allCards.length} cards in collection
-                </Typography>
-              </Box>
-              
-              {/* Filter by type */}
-              <Stack direction="row" spacing={1} flexWrap="wrap">
-                <Chip 
-                  label="All" 
-                  variant={filterType === 'all' ? 'filled' : 'outlined'} 
-                  onClick={() => setFilterType('all')} 
-                />
-                {uniqueTypes.map(type => (
-                  <Chip 
-                    key={type}
-                    label={type} 
-                    variant={filterType === type ? 'filled' : 'outlined'} 
-                    onClick={() => setFilterType(type)} 
-                  />
-                ))}
-              </Stack>
-            </Stack>
+          {/* Control Panel */}
+          <Paper 
+            elevation={1} 
+            sx={{ 
+              p: 3, 
+              borderRadius: 3,
+              border: '1px solid rgba(0,0,0,0.08)'
+            }}
+          >
+            <YugiohGalleryControls
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              sortOrder={sortOrder}
+              setSortOrder={setSortOrder}
+              viewMode={viewMode}
+              setViewMode={setViewMode}
+              showFilters={showFilters}
+              setShowFilters={setShowFilters}
+              showEditMenu={showEditMenu}
+              setShowEditMenu={setShowEditMenu}
+            />
+            
+            <YugiohGalleryFilters
+              showFilters={showFilters}
+              showEditMenu={showEditMenu}
+              filterType={filterType}
+              setFilterType={setFilterType}
+              uniqueTypes={uniqueTypes}
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              totalPublic={filteredAndSortedCards.length}
+            />
           </Paper>
         </Box>
 
@@ -510,9 +538,12 @@ const YugiohGalleryClientPage: FC = () => {
               </Typography>
               <Button
                 variant="outlined"
-                onClick={() => setFilterType('all')}
+                onClick={() => {
+                  setFilterType('all');
+                  setSearchQuery('');
+                }}
               >
-                Show All Cards
+                Clear All Filters
               </Button>
             </Box>
           </Fade>
