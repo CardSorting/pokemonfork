@@ -42,10 +42,10 @@ export async function GET(
     return NextResponse.json({ 
       packs,
       category: categoryParam,
-      message: packs.length === 0 ? 'No special packs available in this category' : undefined
+      message: packs.length === 0 ? 'No PlayMore packs available in this category' : undefined
     });
   } catch (error) {
-    console.error('[Special Packs] GET category packs error:', error);
-    return NextResponse.json({ error: 'Failed to fetch special packs' }, { status: 500 });
+    console.error('[PlayMore Packs] GET category packs error:', error);
+    return NextResponse.json({ error: 'Failed to fetch PlayMore packs' }, { status: 500 });
   }
 }

@@ -267,7 +267,7 @@ export default function SpecialPackDetailPage() {
           onClick={() => router.push('/special-packs')}
           sx={{ mt: 2 }}
         >
-          Back to Special Packs
+          Back to PlayMore Packs
         </Button>
       </Container>
     );
@@ -283,7 +283,7 @@ export default function SpecialPackDetailPage() {
             onClick={() => router.push('/special-packs')}
             sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
           >
-            Special Packs
+            PlayMore Packs
           </Link>
           {pack.categoryName && (
             <Link 
@@ -361,7 +361,7 @@ export default function SpecialPackDetailPage() {
                   <StyleIcon sx={{ fontSize: 80, mb: 2, opacity: 0.9 }} />
                   
                   <Typography variant="h3" fontWeight={800} gutterBottom>
-                    Special Pack
+                    PlayMore Pack
                   </Typography>
                   
                   <Typography variant="h5" sx={{ opacity: 0.9 }}>

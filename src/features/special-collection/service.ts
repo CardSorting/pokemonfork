@@ -152,7 +152,7 @@ export class SpecialCollectionService {
           .values({
             userId,
             originalPackCreationId: packId,
-            packDisplayName: `Special Pack #${packId}`,
+            packDisplayName: `PlayMore Pack #${packId}`,
             categoryId: pack.categoryId,
             categoryName: pack.categoryName,
             categoryColor: pack.categoryColor,
@@ -285,7 +285,7 @@ export class SpecialCollectionService {
         const creditResult = await CreditService.deductCredits({
           userId,
           amount: pack.creditCost,
-          reason: `Opened Special Pack #${packId}`,
+          reason: `Opened PlayMore Pack #${packId}`,
           metadata: { packId, packType: 'special_pack' },
         });
 
@@ -343,7 +343,7 @@ export class SpecialCollectionService {
           .values({
             userId,
             originalPackCreationId: packId,
-            packDisplayName: `Special Pack #${packId}`,
+            packDisplayName: `PlayMore Pack #${packId}`,
             categoryId: pack.categoryId,
             categoryName: pack.categoryName,
             categoryColor: pack.categoryColor,

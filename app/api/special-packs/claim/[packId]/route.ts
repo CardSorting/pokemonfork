@@ -32,7 +32,7 @@ export async function POST(
       return NextResponse.json({ error: result.error }, { status: 400 });
     }
   } catch (error) {
-    console.error('[Special Packs] POST claim pack error:', error);
+    console.error('[PlayMore Packs] POST claim pack error:', error);
     return NextResponse.json({ error: 'Failed to claim pack' }, { status: 500 });
   }
 }

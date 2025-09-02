@@ -29,7 +29,7 @@ export async function GET(
 
     return NextResponse.json({ pack });
   } catch (error) {
-    console.error('[Special Packs] GET pack details error:', error);
+    console.error('[PlayMore Packs] GET pack details error:', error);
     return NextResponse.json({ error: 'Failed to fetch pack details' }, { status: 500 });
   }
 }

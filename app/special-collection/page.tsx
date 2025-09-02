@@ -185,7 +185,7 @@ export default function SpecialCollectionPage() {
             ✨ Special Collection
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto' }}>
-            Your exclusive collection of claimed special packs and premium cards
+            Your exclusive collection of claimed PlayMore packs and premium cards
           </Typography>
         </Box>
 
@@ -263,14 +263,14 @@ export default function SpecialCollectionPage() {
                       No Special Cards Claimed Yet
                     </Typography>
                     <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-                      Start collecting by claiming special packs from your available collections!
+                      Start collecting by claiming PlayMore packs from your available collections!
                     </Typography>
                     <Button
                       variant="contained"
                       onClick={() => router.push('/special-packs')}
                       size="large"
                     >
-                      Browse Special Packs
+                      Browse PlayMore Packs
                     </Button>
                   </CardContent>
                 </Card>

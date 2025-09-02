@@ -57,7 +57,7 @@ export default function BoosterPacksPage() {
           setSpecialCategories(data.categories || []);
         }
       } catch (error) {
-        console.error('Failed to fetch special packs:', error);
+        console.error('Failed to fetch PlayMore packs:', error);
       } finally {
         setLoadingSpecial(false);
       }
@@ -86,7 +86,7 @@ export default function BoosterPacksPage() {
 
   const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
     setSpecialPage(value);
-    // Scroll to top of special packs section for better UX
+    // Scroll to top of PlayMore packs section for better UX
     const element = document.querySelector('[data-special-packs-section]');
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -217,7 +217,7 @@ export default function BoosterPacksPage() {
             Loading your exclusive collections...
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            Discovering special packs curated just for you
+            Discovering PlayMore packs curated just for you
           </Typography>
         </Box>
       );
@@ -257,7 +257,7 @@ export default function BoosterPacksPage() {
                 No Special Collections Yet
               </Typography>
               <Typography variant="h6" color="text.secondary" sx={{ lineHeight: 1.6 }}>
-                Your exclusive special packs haven't arrived yet, but when they do, 
+                Your exclusive PlayMore packs haven't arrived yet, but when they do, 
                 you'll find them organized by unique themes and categories right here.
               </Typography>
               <Box sx={{ mt: 3 }}>
@@ -282,7 +282,7 @@ export default function BoosterPacksPage() {
 
     return (
       <Stack spacing={4} data-special-packs-section>
-        {/* Header section for special packs */}
+        {/* Header section for PlayMore packs */}
         <Paper 
           elevation={1} 
           sx={{ 
@@ -575,20 +575,20 @@ export default function BoosterPacksPage() {
       <Stack spacing={2} sx={{ mb: 3 }}>
         <Typography variant="h4" sx={{ fontWeight: 800 }}>Choose a Booster Pack</Typography>
         <Typography variant="body1" color="text.secondary">
-          Pick a pack from our regular booster collection or check out your exclusive special packs.
+          Pick a pack from our regular booster collection or check out your exclusive PlayMore packs.
         </Typography>
       </Stack>
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
         <Tabs value={activeTab} onChange={(_, newValue) => {
           setActiveTab(newValue);
-          // Reset pagination when switching to special packs tab
+          // Reset pagination when switching to PlayMore packs tab
           if (newValue === 1) {
             setSpecialPage(1);
           }
         }}>
           <Tab label="Regular Packs" />
-          <Tab label="Special Packs" />
+          <Tab label="PlayMore Packs" />
         </Tabs>
       </Box>
 

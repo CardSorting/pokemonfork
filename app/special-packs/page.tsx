@@ -46,7 +46,7 @@ export default function SpecialPacksPage() {
         setCategories(data.categories || []);
         setError(null);
       } else {
-        setError(data.error || 'Failed to load special packs');
+        setError(data.error || 'Failed to load PlayMore packs');
       }
     } catch (err) {
       setError('Failed to connect to server');
@@ -71,7 +71,7 @@ export default function SpecialPacksPage() {
       <Container maxWidth="lg" sx={{ py: 4, textAlign: 'center' }}>
         <CircularProgress size={60} />
         <Typography variant="h6" sx={{ mt: 2 }}>
-          Loading your special packs...
+          Loading your PlayMore packs...
         </Typography>
       </Container>
     );
@@ -82,7 +82,7 @@ export default function SpecialPacksPage() {
       <Stack spacing={4}>
         <Box textAlign="center">
           <Typography variant="h3" fontWeight={800} gutterBottom>
-            🎁 Special Packs
+            🎁 PlayMore Packs
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto' }}>
             Discover exclusive card collections created just for you! 
@@ -101,10 +101,10 @@ export default function SpecialPacksPage() {
             <CardContent>
               <GiftIcon sx={{ fontSize: 80, color: 'text.secondary', mb: 2 }} />
               <Typography variant="h5" gutterBottom>
-                No Special Packs Available
+                No PlayMore Packs Available
               </Typography>
               <Typography variant="body1" color="text.secondary">
-                Special packs haven't been created for your account yet. 
+                PlayMore packs haven't been created for your account yet. 
                 Check back soon for exclusive card collections!
               </Typography>
             </CardContent>
@@ -196,10 +196,10 @@ export default function SpecialPacksPage() {
 
         <Box textAlign="center" sx={{ mt: 6, p: 4, bgcolor: 'background.paper', borderRadius: 2 }}>
           <Typography variant="h6" gutterBottom>
-            What are Special Packs?
+            What are PlayMore Packs?
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 800, mx: 'auto' }}>
-            Special packs are curated card collections featuring unique artwork, themes, and rarities. 
+            PlayMore packs are curated card collections featuring unique artwork, themes, and rarities. 
             Each pack is carefully crafted and assigned to specific players, making them truly exclusive. 
             Unlike regular booster packs, these collections are pre-made with specific cards chosen for their quality and theme.
           </Typography>

@@ -115,7 +115,20 @@ const AuthenticatedDesktopHeader: FC = () => {
               '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
             }}
           >
-            Collection
+            My Cards
+          </Button>
+          <Button
+            component={NextLink}
+            href={'/special-collection'}
+            color="inherit"
+            size="small"
+            sx={{
+              textTransform: 'none',
+              px: 1.5,
+              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+            }}
+          >
+            PlayMore Collection
           </Button>
           <Button
             component={NextLink}

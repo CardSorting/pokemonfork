@@ -74,7 +74,7 @@ export default function SpecialPackCategoryPage() {
         setPacks(data.packs || []);
         setError(null);
       } else {
-        setError(data.error || 'Failed to load special packs');
+        setError(data.error || 'Failed to load PlayMore packs');
       }
     } catch (err) {
       setError('Failed to connect to server');
@@ -131,7 +131,7 @@ export default function SpecialPackCategoryPage() {
             onClick={() => router.push('/special-packs')}
             sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
           >
-            Special Packs
+            PlayMore Packs
           </Link>
           <Typography color="text.primary">{getCategoryDisplayName()}</Typography>
         </Breadcrumbs>
@@ -232,7 +232,7 @@ export default function SpecialPackCategoryPage() {
 
                   <CardContent sx={{ flexGrow: 1, p: 3 }}>
                     <Typography variant="h6" fontWeight={700} gutterBottom>
-                      Special Pack #{index + 1}
+                      PlayMore Pack #{index + 1}
                     </Typography>
                     
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -313,7 +313,7 @@ export default function SpecialPackCategoryPage() {
         <DialogTitle>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <StyleIcon sx={{ mr: 1, color: getCategoryColor(packDialog.pack?.categoryColor) }} />
-            Special Pack Cards
+            PlayMore Pack Cards
           </Box>
         </DialogTitle>
         <DialogContent>
