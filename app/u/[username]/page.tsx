@@ -11,6 +11,7 @@ import Routes from '@routes';
 import Link from 'next/link';
 import { 
   CardDisplayWrapper, 
+  YugiohCardDisplayWrapper,
   LazyCardRenderer, 
   useCardLoadingState, 
   normalizeCardData,
@@ -36,6 +37,18 @@ type Listing = CardData & {
 type UserCard = CardData & {
   isPublic: boolean;
   createdAt: string;
+};
+
+type YugiohUserCard = {
+  id: number;
+  cardData: any; // Yugioh card data structure
+  imageData?: {
+    dataUrl?: string;
+    width?: number;
+    height?: number;
+  };
+  createdAt: string;
+  isPublic?: boolean;
 };
 
 type SpecialCard = {
@@ -75,10 +88,12 @@ export default function UserProfilePage() {
   const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string; followers?: number; following?: number; isFollowing?: boolean; avatarUrl?: string } | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [collection, setCollection] = useState<UserCard[]>([]);
+  const [yugiohCollection, setYugiohCollection] = useState<YugiohUserCard[]>([]);
   const [specialCollection, setSpecialCollection] = useState<SpecialPackClaim[]>([]);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [loadingListings, setLoadingListings] = useState(false);
   const [loadingCollection, setLoadingCollection] = useState(false);
+  const [loadingYugiohCollection, setLoadingYugiohCollection] = useState(false);
   const [loadingSpecialCollection, setLoadingSpecialCollection] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
@@ -88,6 +103,7 @@ export default function UserProfilePage() {
   const [collectionHasMore, setCollectionHasMore] = useState(true);
   const [totalListings, setTotalListings] = useState(0);
   const [totalCollection, setTotalCollection] = useState(0);
+  const [totalYugiohCards, setTotalYugiohCards] = useState(0);
   const [totalSold, setTotalSold] = useState(0);
   const [totalSpecialCards, setTotalSpecialCards] = useState(0);
   const [activeTab, setActiveTab] = useState(0);
@@ -296,6 +312,23 @@ export default function UserProfilePage() {
     }
   }, [profile, collectionPage, collectionHasMore, redirecting]);
 
+  const fetchYugiohCollection = useCallback(async () => {
+    if (redirecting || !profile) return;
+    setLoadingYugiohCollection(true);
+    try {
+      const res = await fetch(`/api/yugioh-cards?userId=${encodeURIComponent(profile.userId)}&limit=100`);
+      if (!res.ok) throw new Error('Failed to load Yugioh collection');
+      const json = await res.json();
+      const cards: YugiohUserCard[] = Array.isArray(json?.cards) ? json.cards : [];
+      setYugiohCollection(cards);
+      setTotalYugiohCards(cards.length);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load Yugioh collection');
+    } finally {
+      setLoadingYugiohCollection(false);
+    }
+  }, [profile, redirecting]);
+
   const fetchSpecialCollection = useCallback(async () => {
     if (redirecting || !profile) return;
     setLoadingSpecialCollection(true);
@@ -320,6 +353,7 @@ export default function UserProfilePage() {
     if (profile) {
       setListings([]);
       setCollection([]);
+      setYugiohCollection([]);
       setSpecialCollection([]);
       setPage(0);
       setCollectionPage(0);
@@ -327,6 +361,7 @@ export default function UserProfilePage() {
       setCollectionHasMore(true);
       setTotalListings(0);
       setTotalCollection(0);
+      setTotalYugiohCards(0);
       setTotalSold(0);
       setTotalSpecialCards(0);
     }
@@ -341,7 +376,11 @@ export default function UserProfilePage() {
   }, [profile, redirecting, fetchCollection, activeTab]);
 
   useEffect(() => {
-    if (!redirecting && profile && activeTab >= 2) fetchSpecialCollection();
+    if (!redirecting && profile && activeTab === 2) fetchYugiohCollection();
+  }, [profile, redirecting, fetchYugiohCollection, activeTab]);
+
+  useEffect(() => {
+    if (!redirecting && profile && activeTab === 3) fetchSpecialCollection();
   }, [profile, redirecting, fetchSpecialCollection, activeTab]);
 
   // Fetch sold count metric
@@ -400,7 +439,8 @@ export default function UserProfilePage() {
               </Typography>
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                 <Chip label={`${totalListings} listings`} size="small" />
-                <Chip label={`${totalCollection} cards`} size="small" />
+                <Chip label={`${totalCollection} pokemon cards`} size="small" />
+                {totalYugiohCards > 0 && <Chip label={`${totalYugiohCards} yugioh cards`} size="small" color="primary" />}
                 {totalSpecialCards > 0 && <Chip label={`${totalSpecialCards} special cards`} size="small" color="secondary" />}
                 <Chip label={`${totalSold} sold`} size="small" />
                 {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
@@ -447,27 +487,18 @@ export default function UserProfilePage() {
             scrollButtons="auto"
           >
             <Tab label="Listings" />
-            <Tab label="Collection" />
-            {specialCategories.map((category, index) => (
-              <Tab 
-                key={category.id || 'uncategorized'} 
-                label={
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    {category.color && (
-                      <Box
-                        sx={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: '50%',
-                          backgroundColor: category.color,
-                        }}
-                      />
-                    )}
-                    {category.name} ({category.cards.length})
-                  </Box>
-                }
-              />
-            ))}
+            <Tab label="Pokemon Collection" />
+            <Tab label="Yu-Gi-Oh Collection" />
+            <Tab 
+              label={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  PlayMore Collection
+                  {totalSpecialCards > 0 && (
+                    <Chip label={totalSpecialCards} size="small" color="secondary" />
+                  )}
+                </Box>
+              }
+            />
             {isOwnProfile && <Tab label="Print Orders" />}
           </Tabs>
         </Container>
@@ -579,94 +610,163 @@ export default function UserProfilePage() {
           </>
         )}
 
-        {/* Special Collection Category Tabs */}
-        {specialCategories.map((category, index) => {
-          const tabIndex = 2 + index; // Special categories start at tab index 2
-          return activeTab === tabIndex && (
-            <Box key={category.id || 'uncategorized'}>
-              <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Typography variant="h5" fontWeight={700}>
-                  {category.name}
-                </Typography>
-                {category.color && (
-                  <Box
-                    sx={{
-                      width: 16,
-                      height: 16,
-                      borderRadius: '50%',
-                      backgroundColor: category.color,
-                    }}
-                  />
-                )}
-                <Chip label={`${category.cards.length} cards`} size="small" />
+        {/* Yu-Gi-Oh Collection Tab */}
+        {activeTab === 2 && (
+          <>
+            <Grid container spacing={3}>
+              {yugiohCollection.map((card) => (
+                <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+                  <Card>
+                    <CardActionArea component={Link} href={`/yugioh-gallery/${card.id}`}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
+                        <YugiohCardDisplayWrapper 
+                          cardData={card.cardData}
+                          width={280}
+                          height={390}
+                          showFrame={true}
+                        />
+                      </Box>
+                      <CardContent>
+                        <Typography variant="subtitle1" fontWeight={700} noWrap>
+                          {card.cardData?.cardTitle || 'Untitled Card'}
+                        </Typography>
+                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                          <Chip size="small" label={card.cardData?.cardType || 'Unknown'} />
+                          {card.cardData?.cardSubtype && <Chip size="small" variant="outlined" label={card.cardData.cardSubtype} />}
+                        </Stack>
+                        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                          Created {new Date(card.createdAt).toLocaleDateString()}
+                        </Typography>
+                      </CardContent>
+                    </CardActionArea>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+            {loadingYugiohCollection && (
+              <Box sx={{ textAlign: 'center', py: 4 }}>
+                <Typography variant="body2" color="text.secondary">Loading Yu-Gi-Oh cards…</Typography>
               </Box>
-              
-              {loadingSpecialCollection ? (
-                <Box sx={{ textAlign: 'center', py: 4 }}>
-                  <Typography variant="body2" color="text.secondary">Loading special cards…</Typography>
-                </Box>
-              ) : (
-                <>
-                  <Grid container spacing={3}>
-                    {category.cards.map((card) => (
-                      <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-                        <Card sx={{ height: '100%' }}>
-                          <CardActionArea component={Link} href={`/special-collection/card/${card.id}`}>
-                            <Box sx={{ position: 'relative' }}>
-                              <CardMedia
-                                component="img"
-                                height="280"
-                                image={card.imageUrl}
-                                alt={card.cardName}
-                                sx={{ objectFit: 'cover' }}
-                              />
-                              {/* Rarity indicator */}
-                              <Box
-                                sx={{
-                                  position: 'absolute',
-                                  top: 8,
-                                  right: 8,
-                                  backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                                  borderRadius: 1,
-                                  px: 1,
-                                  py: 0.5,
-                                }}
-                              >
-                                <Typography variant="caption" color="white" fontWeight={600}>
-                                  {card.rarity}
-                                </Typography>
-                              </Box>
-                            </Box>
-                            <CardContent>
-                              <Typography variant="subtitle1" fontWeight={700} noWrap>
-                                {card.cardName}
-                              </Typography>
-                              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                                Claimed {new Date(card.claimedAt).toLocaleDateString()}
-                              </Typography>
-                            </CardContent>
-                          </CardActionArea>
-                        </Card>
-                      </Grid>
-                    ))}
-                  </Grid>
-                  
-                  {category.cards.length === 0 && (
-                    <Box sx={{ textAlign: 'center', py: 8 }}>
-                      <Typography variant="h6" gutterBottom>No {category.name.toLowerCase()} cards</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {profileName || 'This user'} hasn't claimed any {category.name.toLowerCase()} cards yet.
-                      </Typography>
-                    </Box>
-                  )}
-                </>
-              )}
+            )}
+            {!loadingYugiohCollection && yugiohCollection.length === 0 && (
+              <Box sx={{ textAlign: 'center', py: 8 }}>
+                <Typography variant="h6" gutterBottom>No Yu-Gi-Oh cards</Typography>
+                <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't created any Yu-Gi-Oh cards yet.</Typography>
+              </Box>
+            )}
+          </>
+        )}
+
+        {/* PlayMore Collection Tab */}
+        {activeTab === 3 && (
+          <Box>
+            <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Typography variant="h5" fontWeight={700}>
+                PlayMore Collection
+              </Typography>
+              <Chip label={`${totalSpecialCards} cards`} size="small" color="secondary" />
             </Box>
-          );
-        })}
+            
+            {loadingSpecialCollection ? (
+              <Box sx={{ textAlign: 'center', py: 4 }}>
+                <Typography variant="body2" color="text.secondary">Loading PlayMore collection…</Typography>
+              </Box>
+            ) : (
+              <>
+                {specialCategories.map((category) => (
+                  <Box key={category.id || 'uncategorized'} sx={{ mb: 4 }}>
+                    <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 2 }}>
+                      <Typography variant="h6" fontWeight={600}>
+                        {category.name}
+                      </Typography>
+                      {category.color && (
+                        <Box
+                          sx={{
+                            width: 12,
+                            height: 12,
+                            borderRadius: '50%',
+                            backgroundColor: category.color,
+                          }}
+                        />
+                      )}
+                      <Chip label={`${category.cards.length} cards`} size="small" variant="outlined" />
+                    </Box>
+                    
+                    <Grid container spacing={2}>
+                      {category.cards.map((card) => (
+                        <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+                          <Card sx={{ height: '100%' }}>
+                            <CardActionArea component={Link} href={`/special-collection/card/${card.id}`}>
+                              <Box sx={{ position: 'relative' }}>
+                                <CardMedia
+                                  component="img"
+                                  height="200"
+                                  image={card.imageUrl}
+                                  alt={card.cardName}
+                                  sx={{ objectFit: 'cover' }}
+                                />
+                                {/* Rarity indicator */}
+                                <Box
+                                  sx={{
+                                    position: 'absolute',
+                                    top: 8,
+                                    right: 8,
+                                    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                                    borderRadius: 1,
+                                    px: 1,
+                                    py: 0.5,
+                                  }}
+                                >
+                                  <Typography variant="caption" color="white" fontWeight={600}>
+                                    {card.rarity}
+                                  </Typography>
+                                </Box>
+                              </Box>
+                              <CardContent sx={{ pb: 1 }}>
+                                <Typography variant="subtitle2" fontWeight={700} noWrap>
+                                  {card.cardName}
+                                </Typography>
+                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                  Claimed {new Date(card.claimedAt).toLocaleDateString()}
+                                </Typography>
+                              </CardContent>
+                            </CardActionArea>
+                          </Card>
+                        </Grid>
+                      ))}
+                    </Grid>
+                    
+                    {category.cards.length === 0 && (
+                      <Box sx={{ textAlign: 'center', py: 4, color: 'text.secondary' }}>
+                        <Typography variant="body2">
+                          No {category.name.toLowerCase()} cards claimed yet.
+                        </Typography>
+                      </Box>
+                    )}
+                  </Box>
+                ))}
+                
+                {specialCategories.length === 0 && !loadingSpecialCollection && (
+                  <Box sx={{ textAlign: 'center', py: 8 }}>
+                    <Typography variant="h6" gutterBottom>No PlayMore Collection Cards</Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                      {isOwnProfile 
+                        ? "You haven't claimed any special PlayMore collection cards yet." 
+                        : `${profileName || 'This user'} hasn't claimed any PlayMore collection cards yet.`
+                      }
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      PlayMore collection cards are special limited cards that can be claimed through special pack openings and events.
+                    </Typography>
+                  </Box>
+                )}
+              </>
+            )}
+          </Box>
+        )}
 
         {/* Print Orders Tab */}
-        {isOwnProfile && activeTab === 2 + specialCategories.length && (
+        {isOwnProfile && activeTab === 4 && (
           <Box>
             <PrintOrdersTable />
           </Box>
