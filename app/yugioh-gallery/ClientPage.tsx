@@ -209,7 +209,6 @@ const YugiohGalleryClientPage: FC = () => {
   const [filterType, setFilterType] = useState<string>('all');
   const [showFilters, setShowFilters] = useState(false);
   const [showEditMenu, setShowEditMenu] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   
   // Pagination
   const itemsPerPage = 20;
@@ -423,8 +422,6 @@ const YugiohGalleryClientPage: FC = () => {
               setSortBy={setSortBy}
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
-              viewMode={viewMode}
-              setViewMode={setViewMode}
               showFilters={showFilters}
               setShowFilters={setShowFilters}
               showEditMenu={showEditMenu}

@@ -18,8 +18,6 @@ interface YugiohGalleryControlsProps {
   setSortBy: (value: 'name' | 'date' | 'likes') => void;
   sortOrder: 'asc' | 'desc';
   setSortOrder: (value: 'asc' | 'desc') => void;
-  viewMode: 'grid' | 'list';
-  setViewMode: (value: 'grid' | 'list') => void;
   showFilters: boolean;
   setShowFilters: (value: boolean) => void;
   showEditMenu: boolean;
@@ -33,8 +31,6 @@ export const YugiohGalleryControls = ({
   setSortBy,
   sortOrder,
   setSortOrder,
-  viewMode,
-  setViewMode,
   showFilters,
   setShowFilters,
   showEditMenu,
@@ -110,43 +106,6 @@ export const YugiohGalleryControls = ({
             </FormControl>
           </Box>
 
-          <Box sx={{ minWidth: { xs: '100%', sm: 130 } }}>
-            <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
-              View
-            </Typography>
-            <Stack direction="row" spacing={0.5}>
-              <Button
-                variant={viewMode === 'grid' ? 'contained' : 'outlined'}
-                onClick={() => setViewMode('grid')}
-                size="small"
-                sx={{ 
-                  flex: 1,
-                  height: 40,
-                  borderRadius: 2,
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  minWidth: 0
-                }}
-              >
-                Grid
-              </Button>
-              <Button
-                variant={viewMode === 'list' ? 'contained' : 'outlined'}
-                onClick={() => setViewMode('list')}
-                size="small"
-                sx={{ 
-                  flex: 1,
-                  height: 40,
-                  borderRadius: 2,
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  minWidth: 0
-                }}
-              >
-                List
-              </Button>
-            </Stack>
-          </Box>
         </Stack>
       </Stack>
 

@@ -195,7 +195,6 @@ const ClientGalleryPage: FC = () => {
   const [filterRarity, setFilterRarity] = useState<string>('all');
   const [showFilters, setShowFilters] = useState(false);
   const [showEditMenu, setShowEditMenu] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   
   // Use the new hooks from CardDisplayWrapper
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
@@ -439,8 +438,6 @@ const ClientGalleryPage: FC = () => {
               setSortBy={setSortBy}
               sortOrder={sortOrder}
               setSortOrder={setSortOrder}
-              viewMode={viewMode}
-              setViewMode={setViewMode}
               showFilters={showFilters}
               setShowFilters={setShowFilters}
               showEditMenu={showEditMenu}
