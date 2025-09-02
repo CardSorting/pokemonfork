@@ -256,7 +256,6 @@ const YugiohCardCanvas = forwardRef<YugiohCardCanvasRef, YugiohCardCanvasProps>(
         const raceText = cardData.cardCustomRaceEnabled
           ? cardData.cardCustomRace
           : langStr.Race[cardData.cardRace];
-        const specialText = cardData.Special ? langStr.M_SPECIAL : '';
         const subtypeText = !cardSubtypeFilter.includes(cardData.cardSubtype)
           ? langStr.Subtype[cardData.cardSubtype]
           : '';
@@ -270,7 +269,6 @@ const YugiohCardCanvas = forwardRef<YugiohCardCanvasRef, YugiohCardCanvasProps>(
 
         const typeText =
           raceText +
-          specialText +
           subtypeText +
           eff1Text +
           eff2Text +
