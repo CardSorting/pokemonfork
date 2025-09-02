@@ -3,7 +3,8 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea, CardMedia, Skeleton, Tabs, Tab } from '@mui/material';
+import { Avatar, Box, Button, Chip, Container, Grid, Stack, Typography, Alert, Card, CardContent, CardActionArea, CardMedia, Skeleton, Tabs, Tab, TextField, IconButton, CircularProgress } from '@mui/material';
+import { Edit as EditIcon, Check as CheckIcon, Close as CloseIcon } from '@mui/icons-material';
 import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
@@ -86,6 +87,10 @@ export default function UserProfilePage() {
   const [totalYugiohCards, setTotalYugiohCards] = useState(0);
   const [totalSpecialCards, setTotalSpecialCards] = useState(0);
   const [activeTab, setActiveTab] = useState(0);
+  const [isEditingUsername, setIsEditingUsername] = useState(false);
+  const [newUsername, setNewUsername] = useState('');
+  const [usernameError, setUsernameError] = useState('');
+  const [updatingUsername, setUpdatingUsername] = useState(false);
   const collectionObserver = useRef<IntersectionObserver>();
   
   // Use the card loading hook for cards
@@ -188,6 +193,67 @@ export default function UserProfilePage() {
       // Ignore user cancel or share errors silently
     }
   }, [shareUrl, profile?.username]);
+
+  const validateUsername = useCallback((username: string): string => {
+    if (!username.trim()) return 'Username is required';
+    if (username.length < 3) return 'Username must be at least 3 characters';
+    if (username.length > 30) return 'Username must be less than 30 characters';
+    if (!/^[a-zA-Z0-9\-_.]+$/.test(username)) return 'Username can only contain letters, numbers, hyphens, underscores, and periods';
+    if (/^[.\-_]/.test(username) || /[.\-_]$/.test(username)) return 'Username cannot start or end with special characters';
+    return '';
+  }, []);
+
+  const startEditingUsername = useCallback(() => {
+    setNewUsername(profile?.username || '');
+    setUsernameError('');
+    setIsEditingUsername(true);
+  }, [profile?.username]);
+
+  const cancelEditingUsername = useCallback(() => {
+    setIsEditingUsername(false);
+    setNewUsername('');
+    setUsernameError('');
+  }, []);
+
+  const updateUsername = useCallback(async () => {
+    if (!profile || !newUsername.trim()) return;
+    
+    const validationError = validateUsername(newUsername.trim());
+    if (validationError) {
+      setUsernameError(validationError);
+      return;
+    }
+
+    setUpdatingUsername(true);
+    setUsernameError('');
+    
+    try {
+      const res = await fetch(`/api/users/profile/${encodeURIComponent(profile.username || profile.userId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: newUsername.trim() }),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Failed to update username');
+      }
+
+      const data = await res.json();
+      setProfile(prev => prev ? { ...prev, username: data.data.username } : prev);
+      setIsEditingUsername(false);
+      setNewUsername('');
+      
+      // Redirect to new username URL
+      if (data.data.username && data.data.username !== username) {
+        router.push(Routes.Profile(data.data.username));
+      }
+    } catch (e) {
+      setUsernameError(e instanceof Error ? e.message : 'Failed to update username');
+    } finally {
+      setUpdatingUsername(false);
+    }
+  }, [profile, newUsername, validateUsername, username, router]);
 
   // Fetch profile by username or id
   useEffect(() => {
@@ -342,9 +408,59 @@ export default function UserProfilePage() {
               {avatarLetter}
             </Avatar>
             <Box sx={{ flex: 1 }}>
-              <Typography variant="h4" sx={{ fontWeight: 800 }}>
-                {profileName || (loadingProfile ? 'Loading…' : username ? `@${username}` : 'Profile')}
-              </Typography>
+              {isOwnProfile && isEditingUsername ? (
+                <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+                  <TextField
+                    value={newUsername}
+                    onChange={(e) => {
+                      setNewUsername(e.target.value);
+                      if (usernameError) setUsernameError('');
+                    }}
+                    placeholder="Enter username"
+                    size="small"
+                    error={!!usernameError}
+                    helperText={usernameError}
+                    disabled={updatingUsername}
+                    sx={{ minWidth: 200 }}
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') updateUsername();
+                      if (e.key === 'Escape') cancelEditingUsername();
+                    }}
+                    autoFocus
+                  />
+                  <IconButton
+                    onClick={updateUsername}
+                    disabled={updatingUsername || !newUsername.trim()}
+                    color="primary"
+                    size="small"
+                  >
+                    {updatingUsername ? <CircularProgress size={20} /> : <CheckIcon />}
+                  </IconButton>
+                  <IconButton
+                    onClick={cancelEditingUsername}
+                    disabled={updatingUsername}
+                    color="secondary"
+                    size="small"
+                  >
+                    <CloseIcon />
+                  </IconButton>
+                </Stack>
+              ) : (
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <Typography variant="h4" sx={{ fontWeight: 800 }}>
+                    {profileName || (loadingProfile ? 'Loading…' : username ? `@${username}` : 'Profile')}
+                  </Typography>
+                  {isOwnProfile && !loadingProfile && (
+                    <IconButton
+                      onClick={startEditingUsername}
+                      size="small"
+                      sx={{ ml: 1 }}
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
+                  )}
+                </Stack>
+              )}
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                 <Chip label={`${totalCollection} pokemon cards`} size="small" />
                 {totalYugiohCards > 0 && <Chip label={`${totalYugiohCards} yugioh cards`} size="small" color="primary" />}

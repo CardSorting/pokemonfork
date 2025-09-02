@@ -111,6 +111,92 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ha
 }
 
 
+export async function PATCH(request: NextRequest, context: { params: Promise<{ handle: string }> }) {
+  try {
+    dbUtils.validateEnv();
+    const session = await auth();
+    const currentUser = session?.user;
+    if (!currentUser) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+
+    const { handle: rawHandle } = await context.params;
+    const body = await request.json().catch(() => ({}));
+    const newUsername = (body?.username || '').toString().trim();
+
+    if (!newUsername) {
+      return NextResponse.json({ success: false, error: 'Username is required' }, { status: 400 });
+    }
+
+    // Validate username format
+    if (newUsername.length < 3) {
+      return NextResponse.json({ success: false, error: 'Username must be at least 3 characters' }, { status: 400 });
+    }
+    if (newUsername.length > 30) {
+      return NextResponse.json({ success: false, error: 'Username must be less than 30 characters' }, { status: 400 });
+    }
+    if (!/^[a-zA-Z0-9\-_.]+$/.test(newUsername)) {
+      return NextResponse.json({ success: false, error: 'Username can only contain letters, numbers, hyphens, underscores, and periods' }, { status: 400 });
+    }
+    if (/^[.\-_]/.test(newUsername) || /[.\-_]$/.test(newUsername)) {
+      return NextResponse.json({ success: false, error: 'Username cannot start or end with special characters' }, { status: 400 });
+    }
+
+    // Decode the handle to handle URL-encoded usernames
+    const handle = decodeURIComponent(rawHandle);
+
+    // Find the target user (must be the current user)
+    let user = null;
+    const usernameCandidates = possibleUsernames(handle);
+    
+    for (const candidate of usernameCandidates) {
+      user = await userQueries.getByUsername(candidate);
+      if (user) break;
+    }
+    
+    // If no username match, try as userId
+    if (!user) {
+      user = await userQueries.getByUserId(handle);
+    }
+
+    if (!user) {
+      return NextResponse.json({ success: false, error: 'User not found' }, { status: 404 });
+    }
+
+    // Ensure user can only update their own profile
+    if (user.userId !== currentUser.id!) {
+      return NextResponse.json({ success: false, error: 'You can only update your own profile' }, { status: 403 });
+    }
+
+    // Check if username is already taken by another user
+    const existingUser = await userQueries.getByUsername(newUsername);
+    if (existingUser && existingUser.userId !== currentUser.id!) {
+      return NextResponse.json({ success: false, error: 'Username is already taken' }, { status: 409 });
+    }
+
+    // Update the username
+    const updatedUser = await userQueries.updateUsername(currentUser.id!, newUsername);
+    
+    if (!updatedUser) {
+      return NextResponse.json({ success: false, error: 'Failed to update username' }, { status: 500 });
+    }
+
+    // Build avatar URL with new username
+    const avatarUrl = `https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(newUsername)}&backgroundType=gradientLinear&fontWeight=700`;
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        userId: updatedUser.userId,
+        username: updatedUser.username,
+        createdAt: updatedUser.createdAt,
+        avatarUrl,
+      },
+    });
+  } catch (error) {
+    console.error('Error updating username:', error);
+    return NextResponse.json({ success: false, error: 'Failed to update username' }, { status: 500 });
+  }
+}
+
 export async function POST(request: NextRequest, context: { params: Promise<{ handle: string }> }) {
   try {
     dbUtils.validateEnv();

@@ -125,6 +125,41 @@ export const userQueries = {
     };
   },
 
+  // Update username specifically
+  updateUsername: async (userId: string, newUsername: string): Promise<User | null> => {
+    const result = await db
+      .update(users)
+      .set({ 
+        username: newUsername,
+        updatedAt: sql`CURRENT_TIMESTAMP`
+      })
+      .where(eq(users.userId, userId))
+      .returning({
+        id: users.id,
+        userId: users.userId,
+        email: users.email,
+        username: users.username,
+        credits: users.credits,
+        createdAt: users.createdAt,
+        updatedAt: users.updatedAt,
+        isActive: users.isActive,
+      });
+
+    const row = result[0];
+    if (!row) return null;
+
+    return {
+      id: row.id,
+      userId: row.userId,
+      email: row.email,
+      username: row.username,
+      credits: row.credits || 0,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      isActive: row.isActive,
+    };
+  },
+
   // Create or update user (upsert)
   upsert: async (userData: NewUser): Promise<User> => {
     // Use raw SQL for upsert to avoid default value issues
