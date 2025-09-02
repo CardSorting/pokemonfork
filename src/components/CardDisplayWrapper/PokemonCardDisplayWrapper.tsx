@@ -16,8 +16,8 @@ export const CardDisplayWrapper = ({
   showFrame = true,
   disableParallax = false,
   width = 'responsive',
-  height,
-  aspectRatio = '4/3',
+  height, // Not used - CardDisplay calculates its own height
+  aspectRatio, // Not used - CardDisplay uses cardImgAspect internally
   className,
   children,
   fallbackContent,
@@ -49,53 +49,42 @@ export const CardDisplayWrapper = ({
     return '100%';
   }, [width]);
 
-  const getSxStyles = () => {
-    const baseStyles = {
-      aspectRatio: height ? 'auto' : aspectRatio,
-      width: resolvedWidth,
-      height: height || 'auto',
-      position: 'relative',
-      minWidth: 0,
-      flexShrink: 1,
-      overflow: 'hidden',
-    } as const;
-
-    if (resolvedWidth === '100%') {
-      return {
-        ...baseStyles,
-        maxWidth: '100%',
-      };
-    }
-
-    return baseStyles;
-  };
-
   // Handle null cardState gracefully
   if (!cardState) {
     return fallbackContent || (
-      <Box className={className} sx={getSxStyles()}>
-        <Box
-          sx={{
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: '#f0f0f0',
-            borderRadius: 2,
-            color: '#666',
-            fontSize: '0.875rem',
-          }}
-        >
-          Loading Card...
-        </Box>
+      <Box 
+        className={className}
+        sx={{
+          width: resolvedWidth,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          aspectRatio: '747/1038', // Use card's natural aspect ratio
+          backgroundColor: '#f0f0f0',
+          borderRadius: 2,
+          color: '#666',
+          fontSize: '0.875rem',
+        }}
+      >
+        Loading Card...
       </Box>
     );
   }
 
   const cardBox = (
-    <Box className={className} sx={getSxStyles()}>
-      <CardOptionsProvider initialState={cardState}>
+    <Box 
+      className={className}
+      sx={{
+        width: resolvedWidth,
+        // Let CardDisplay handle its own sizing completely
+        // The CardDisplay component will set its own height based on width
+        position: 'relative',
+      }}
+    >
+      <CardOptionsProvider 
+        key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`}
+        initialState={cardState}
+      >
         <CardStylesProvider>
           <CardDisplay
             showFrame={showFrame}
