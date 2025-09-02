@@ -497,7 +497,7 @@ export default function BoosterPacksPage() {
                 </Box>
               </Card>
             </Grid>
-            );
+            )
           })}
         </Grid>
 
