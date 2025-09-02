@@ -6,7 +6,7 @@ import { CardDisplayWrapperProps } from './types';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
 import { CardOptionsProvider } from '@cardEditor/cardOptions';
 import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
-import { generateCardState, getResponsiveCardWidths, createResponsiveWidth } from './utils';
+import { generateCardState, getResponsiveCardWidths } from './utils';
 
 /**
  * Reusable card display wrapper that handles card state generation and providers for regular Pokemon cards
@@ -25,22 +25,34 @@ export const CardDisplayWrapper = ({
   // Generate card state from the card data
   const cardState = React.useMemo(() => generateCardState(card), [card]);
 
-  // Calculate responsive width
-  const responsiveWidth = React.useMemo(() => {
-    if (typeof width === 'number') return width;
-    if (typeof width === 'object') return createResponsiveWidth(width);
-    // Handle string width options
-    if (typeof width === 'string') {
-      const predefinedWidths = getResponsiveCardWidths as any;
-      return predefinedWidths[width] || width;
+  // Calculate responsive width - handle different width options
+  const resolvedWidth = React.useMemo(() => {
+    if (typeof width === 'number') return `${width}px`;
+    if (typeof width === 'object') {
+      // Handle ResponsiveWidth object - convert to CSS responsive behavior
+      return '100%'; // Let the container handle responsive sizing
     }
-    return width;
+    if (typeof width === 'string') {
+      // Handle preset width options
+      if (width === 'responsive' || width === 'fluid') return '100%';
+      if (width === 'constrained') return '100%';
+      // Check if it's a predefined width key
+      const predefinedWidths = getResponsiveCardWidths as any;
+      if (predefinedWidths[width]) {
+        if (typeof predefinedWidths[width] === 'string') {
+          return predefinedWidths[width] === 'responsive' ? '100%' : predefinedWidths[width];
+        }
+        return '100%'; // For responsive width objects
+      }
+      return width; // Return as-is for custom CSS values
+    }
+    return '100%';
   }, [width]);
 
   const getSxStyles = () => {
     const baseStyles = {
       aspectRatio: height ? 'auto' : aspectRatio,
-      width: responsiveWidth,
+      width: resolvedWidth,
       height: height || 'auto',
       position: 'relative',
       minWidth: 0,
@@ -48,7 +60,7 @@ export const CardDisplayWrapper = ({
       overflow: 'hidden',
     } as const;
 
-    if (typeof responsiveWidth === 'string' && responsiveWidth.includes('%')) {
+    if (resolvedWidth === '100%') {
       return {
         ...baseStyles,
         maxWidth: '100%',
@@ -58,6 +70,29 @@ export const CardDisplayWrapper = ({
     return baseStyles;
   };
 
+  // Handle null cardState gracefully
+  if (!cardState) {
+    return fallbackContent || (
+      <Box className={className} sx={getSxStyles()}>
+        <Box
+          sx={{
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: '#f0f0f0',
+            borderRadius: 2,
+            color: '#666',
+            fontSize: '0.875rem',
+          }}
+        >
+          Loading Card...
+        </Box>
+      </Box>
+    );
+  }
+
   const cardBox = (
     <Box className={className} sx={getSxStyles()}>
       <CardOptionsProvider initialState={cardState}>
@@ -65,10 +100,6 @@ export const CardDisplayWrapper = ({
           <CardDisplay
             showFrame={showFrame}
             disableParallax={disableParallax}
-            style={{
-              width: '100%',
-              height: '100%',
-            }}
           />
         </CardStylesProvider>
       </CardOptionsProvider>
