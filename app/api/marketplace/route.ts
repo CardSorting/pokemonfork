@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
-import { marketplaceListings, cards, users } from '../../../src/db';
+import { marketplaceListings, cards, users, yugiohCards } from '../../../src/db';
 import { and, desc, eq, sql, gte, lte } from 'drizzle-orm';
 import { auth } from '../../../auth';
 import { dbUtils } from '../../../src/db/utils';
@@ -25,73 +25,132 @@ export async function GET(request: NextRequest) {
     const minPrice = minPriceParam ? Math.max(0, parseInt(minPriceParam, 10) || 0) : undefined;
     const maxPrice = maxPriceParam ? Math.max(0, parseInt(maxPriceParam, 10) || 0) : undefined;
     const typeFilter = url.searchParams.get('type');
+    const category = (url.searchParams.get('category') || 'pokemon').toLowerCase(); // pokemon | yugioh
 
-    let where: any = eq(
-      marketplaceListings.status,
-      statusParam === 'sold' || statusParam === 'canceled' ? (statusParam as any) : 'active'
+    // Base marketplace filters
+    let where: any = and(
+      eq(marketplaceListings.status, statusParam === 'sold' || statusParam === 'canceled' ? (statusParam as any) : 'active'),
+      eq(marketplaceListings.cardCategory, category)
     );
+    
     if (seller) where = and(where, eq(marketplaceListings.sellerUserId, seller));
     if (Number.isFinite(cardId as any)) where = and(where, eq(marketplaceListings.cardId, cardId as any));
     if (Number.isFinite(minPrice as any)) where = and(where, gte(marketplaceListings.priceCredits, minPrice as any));
     if (Number.isFinite(maxPrice as any)) where = and(where, lte(marketplaceListings.priceCredits, maxPrice as any));
-    if (typeFilter) where = and(where, eq(cards.type, typeFilter));
-    if (search) where = and(where, sql`${cards.name} ILIKE ${'%' + search + '%'}`);
 
-    const rows = await db
-      .select({
-        id: marketplaceListings.id,
-        cardId: marketplaceListings.cardId,
-        priceCredits: marketplaceListings.priceCredits,
-        status: marketplaceListings.status,
-        soldAt: marketplaceListings.soldAt,
-        createdAt: marketplaceListings.createdAt,
-        sellerUserId: marketplaceListings.sellerUserId,
-        sellerUsername: users.username,
-        cardName: cards.name,
-        cardType: cards.type,
-        cardSubtype: cards.subtype,
-        cardSupertype: cards.supertype,
-        cardRarity: cards.rarity,
-        // Additional card fields for display
-        name: cards.name,
-        type: cards.type,
-        subtype: cards.subtype,
-        supertype: cards.supertype,
-        rarity: cards.rarity,
-        hitpoints: cards.hitpoints,
-        isPublic: cards.isPublic,
-        imageData: cards.imageData,
-        cardEditorState: cards.cardEditorState,
-        illustrator: cards.illustrator,
-        description: cards.description,
-        dexStats: cards.dexStats,
-        ability: cards.ability,
-        moves: cards.moves,
-        primaryImage: sql<string>`(COALESCE((${cards.imageData} -> 'generated' ->> 0), NULL))`,
-        primaryThumb: sql<string>`(COALESCE((${cards.imageData} -> 'thumbs' ->> 0), NULL))`,
-      })
-      .from(marketplaceListings)
-      .innerJoin(cards, eq(cards.id, marketplaceListings.cardId))
-      .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
-      .where(where)
-      .orderBy(
-        sort === 'price_asc' ? marketplaceListings.priceCredits :
-        sort === 'price_desc' ? desc(marketplaceListings.priceCredits) :
-        desc(marketplaceListings.createdAt)
-      )
-      .limit(limit)
-      .offset(offset);
+    let rows: any[] = [];
+    let total = 0;
 
-    const totalRows = await db
-      .select({ count: sql<number>`COUNT(*)` })
-      .from(marketplaceListings)
-      .innerJoin(cards, eq(cards.id, marketplaceListings.cardId))
-      .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
-      .where(where);
-    const total = totalRows?.[0]?.count ?? 0;
+    if (category === 'pokemon') {
+      // Pokemon cards query
+      if (typeFilter) where = and(where, eq(cards.type, typeFilter));
+      if (search) where = and(where, sql`${cards.name} ILIKE ${'%' + search + '%'}`);
+
+      rows = await db
+        .select({
+          id: marketplaceListings.id,
+          cardId: marketplaceListings.cardId,
+          priceCredits: marketplaceListings.priceCredits,
+          status: marketplaceListings.status,
+          soldAt: marketplaceListings.soldAt,
+          createdAt: marketplaceListings.createdAt,
+          sellerUserId: marketplaceListings.sellerUserId,
+          sellerUsername: users.username,
+          cardName: cards.name,
+          cardType: cards.type,
+          cardSubtype: cards.subtype,
+          cardSupertype: cards.supertype,
+          cardRarity: cards.rarity,
+          // Additional card fields for display
+          name: cards.name,
+          type: cards.type,
+          subtype: cards.subtype,
+          supertype: cards.supertype,
+          rarity: cards.rarity,
+          hitpoints: cards.hitpoints,
+          isPublic: cards.isPublic,
+          imageData: cards.imageData,
+          cardEditorState: cards.cardEditorState,
+          illustrator: cards.illustrator,
+          description: cards.description,
+          dexStats: cards.dexStats,
+          ability: cards.ability,
+          moves: cards.moves,
+          primaryImage: sql<string>`(COALESCE((${cards.imageData} -> 'generated' ->> 0), NULL))`,
+          primaryThumb: sql<string>`(COALESCE((${cards.imageData} -> 'thumbs' ->> 0), NULL))`,
+        })
+        .from(marketplaceListings)
+        .innerJoin(cards, eq(cards.id, marketplaceListings.cardId))
+        .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
+        .where(where)
+        .orderBy(
+          sort === 'price_asc' ? marketplaceListings.priceCredits :
+          sort === 'price_desc' ? desc(marketplaceListings.priceCredits) :
+          desc(marketplaceListings.createdAt)
+        )
+        .limit(limit)
+        .offset(offset);
+
+      const totalRows = await db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(marketplaceListings)
+        .innerJoin(cards, eq(cards.id, marketplaceListings.cardId))
+        .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
+        .where(where);
+      total = totalRows?.[0]?.count ?? 0;
+
+    } else if (category === 'yugioh') {
+      // YuGiOh cards query
+      if (typeFilter) where = and(where, eq(yugiohCards.cardType, typeFilter));
+      if (search) where = and(where, sql`${yugiohCards.name} ILIKE ${'%' + search + '%'}`);
+
+      rows = await db
+        .select({
+          id: marketplaceListings.id,
+          cardId: marketplaceListings.cardId,
+          priceCredits: marketplaceListings.priceCredits,
+          status: marketplaceListings.status,
+          soldAt: marketplaceListings.soldAt,
+          createdAt: marketplaceListings.createdAt,
+          sellerUserId: marketplaceListings.sellerUserId,
+          sellerUsername: users.username,
+          // YuGiOh card fields
+          name: yugiohCards.name,
+          cardType: yugiohCards.cardType,
+          cardSubtype: yugiohCards.cardSubtype,
+          cardRare: yugiohCards.cardRare,
+          cardAttr: yugiohCards.cardAttr,
+          cardRace: yugiohCards.cardRace,
+          cardLevel: yugiohCards.cardLevel,
+          cardATK: yugiohCards.cardATK,
+          cardDEF: yugiohCards.cardDEF,
+          description: yugiohCards.description,
+          isPendulum: yugiohCards.isPendulum,
+          cardPendulumInfo: yugiohCards.cardPendulumInfo,
+        })
+        .from(marketplaceListings)
+        .innerJoin(yugiohCards, eq(yugiohCards.id, marketplaceListings.cardId))
+        .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
+        .where(where)
+        .orderBy(
+          sort === 'price_asc' ? marketplaceListings.priceCredits :
+          sort === 'price_desc' ? desc(marketplaceListings.priceCredits) :
+          desc(marketplaceListings.createdAt)
+        )
+        .limit(limit)
+        .offset(offset);
+
+      const totalRows = await db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(marketplaceListings)
+        .innerJoin(yugiohCards, eq(yugiohCards.id, marketplaceListings.cardId))
+        .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
+        .where(where);
+      total = totalRows?.[0]?.count ?? 0;
+    }
 
     return NextResponse.json(
-      { data: rows, total, limit, page: Math.floor(offset / limit) + 1 },
+      { data: rows, total, limit, page: Math.floor(offset / limit) + 1, category },
       { headers: { 'Cache-Control': 'public, max-age=30, s-maxage=60, stale-while-revalidate=120' } }
     );
   } catch (e) {
@@ -115,20 +174,36 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
-    const [card] = await db.select().from(cards).where(and(eq(cards.id, cardId), eq(cards.userId, currentUser.id!))).limit(1);
-    if (!card) return NextResponse.json({ error: 'Card not found or not owned' }, { status: 404 });
+    // Check if it's a Pokemon card
+    const [pokemonCard] = await db.select().from(cards).where(and(eq(cards.id, cardId), eq(cards.userId, currentUser.id!))).limit(1);
+    
+    // Check if it's a YuGiOh card  
+    const [yugiohCard] = await db.select().from(yugiohCards).where(and(eq(yugiohCards.id, cardId), eq(yugiohCards.userId, currentUser.id!))).limit(1);
+    
+    let cardCategory: string;
+    if (pokemonCard) {
+      cardCategory = 'pokemon';
+    } else if (yugiohCard) {
+      cardCategory = 'yugioh';
+    } else {
+      return NextResponse.json({ error: 'Card not found or not owned' }, { status: 404 });
+    }
 
     // Prevent duplicate active listing for same card (1 of 1 per card instance)
     const existing = await db
       .select({ id: marketplaceListings.id })
       .from(marketplaceListings)
-      .where(and(eq(marketplaceListings.cardId, cardId), eq(marketplaceListings.status, 'active')))
+      .where(and(
+        eq(marketplaceListings.cardId, cardId), 
+        eq(marketplaceListings.cardCategory, cardCategory),
+        eq(marketplaceListings.status, 'active')
+      ))
       .limit(1);
     if (existing[0]) return NextResponse.json({ error: 'This card is already listed on the marketplace' }, { status: 409 });
 
     const [row] = await db
       .insert(marketplaceListings)
-      .values({ cardId, sellerUserId: currentUser.id!, priceCredits })
+      .values({ cardId, cardCategory, sellerUserId: currentUser.id!, priceCredits })
       .returning();
 
     return NextResponse.json({ data: row }, { status: 201 });

@@ -14,9 +14,8 @@ export const marketplaceListings = pgTable(
   'marketplace_listings',
   {
     id: serial('id').primaryKey(),
-    cardId: integer('card_id')
-      .notNull()
-      .references(() => cards.id),
+    cardId: integer('card_id').notNull(),
+    cardCategory: varchar('card_category', { length: 20 }).notNull().default('pokemon'), // pokemon | yugioh
     sellerUserId: varchar('seller_user_id', { length: 255 })
       .notNull()
       .references(() => users.userId),
@@ -37,6 +36,13 @@ export const marketplaceListings = pgTable(
     idxCardId: index('marketplace_listings_card_id_idx').on(table.cardId),
     idxSellerUserId: index('marketplace_listings_seller_user_id_idx').on(
       table.sellerUserId,
+    ),
+    idxCardCategory: index('marketplace_listings_card_category_idx').on(
+      table.cardCategory,
+    ),
+    idxCategoryStatus: index('marketplace_listings_category_status_idx').on(
+      table.cardCategory,
+      table.status,
     ),
     // Compound index for 1 of 1 marketplace constraint checks
     idxSellerStatusForDuplicateCheck: index(
