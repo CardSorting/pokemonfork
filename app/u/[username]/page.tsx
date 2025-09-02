@@ -427,11 +427,20 @@ export default function UserProfilePage() {
       <Box sx={{ background: 'linear-gradient(135deg, #f6f9fc, #eef2f7)', borderBottom: '1px solid #e5eaf2' }}>
         <Container maxWidth="xl" sx={{ py: 4 }}>
           <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'flex-start', md: 'center' }} spacing={3}>
-            <Avatar sx={{ width: 80, height: 80, fontSize: 32 }} src={avatarSrc || undefined}>
-              {avatarLetter}
-            </Avatar>
+            {loadingProfile ? (
+              <Skeleton variant="circular" width={80} height={80} />
+            ) : (
+              <Avatar sx={{ width: 80, height: 80, fontSize: 32 }} src={avatarSrc || undefined}>
+                {avatarLetter}
+              </Avatar>
+            )}
             <Box sx={{ flex: 1 }}>
-              {isOwnProfile && isEditingUsername ? (
+              {loadingProfile ? (
+                // Profile header skeleton while loading
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <Skeleton variant="text" width={200} height={48} />
+                </Stack>
+              ) : isOwnProfile && isEditingUsername ? (
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
                   <TextField
                     value={newUsername}
@@ -471,7 +480,7 @@ export default function UserProfilePage() {
               ) : (
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <Typography variant="h4" sx={{ fontWeight: 800 }}>
-                    {profileName || (loadingProfile ? 'Loading…' : username ? `@${username}` : 'Profile')}
+                    {profileName || (username ? `@${username}` : 'Profile')}
                   </Typography>
                   {isOwnProfile && !loadingProfile && (
                     <IconButton
@@ -485,15 +494,28 @@ export default function UserProfilePage() {
                 </Stack>
               )}
               <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-                <Chip label={`${totalCollection} pokemon cards`} size="small" />
-                {totalYugiohCards > 0 && <Chip label={`${totalYugiohCards} yugioh cards`} size="small" color="primary" />}
-                {totalSpecialCards > 0 && <Chip label={`${totalSpecialCards} special cards`} size="small" color="secondary" />}
-                {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
-                {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
-                {profile?.following !== undefined && <Chip label={`${profile.following} following`} size="small" />}
+                {loadingProfile ? (
+                  // Stats skeleton while loading
+                  <>
+                    <Skeleton variant="rounded" width={120} height={24} />
+                    <Skeleton variant="rounded" width={140} height={24} />
+                    <Skeleton variant="rounded" width={130} height={24} />
+                  </>
+                ) : (
+                  <>
+                    <Chip label={`${totalCollection} pokemon cards`} size="small" />
+                    {totalYugiohCards > 0 && <Chip label={`${totalYugiohCards} yugioh cards`} size="small" color="primary" />}
+                    {totalSpecialCards > 0 && <Chip label={`${totalSpecialCards} special cards`} size="small" color="secondary" />}
+                    {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
+                    {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
+                    {profile?.following !== undefined && <Chip label={`${profile.following} following`} size="small" />}
+                  </>
+                )}
               </Stack>
             </Box>
-            {isOwnProfile ? (
+            {loadingProfile ? (
+              <Skeleton variant="rounded" width={120} height={36} />
+            ) : isOwnProfile ? (
               <Button variant="contained" onClick={shareProfile}>
                 Share Profile
               </Button>
@@ -524,83 +546,140 @@ export default function UserProfilePage() {
       {/* Tabs */}
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Container maxWidth="xl">
-          <Tabs 
-            value={activeTab} 
-            onChange={(_, newValue) => setActiveTab(newValue)}
-            aria-label="profile tabs"
-            variant="scrollable"
-            scrollButtons="auto"
-          >
-            <Tab label="Pokemon Collection" />
-            <Tab label="Yu-Gi-Oh Collection" />
-            <Tab 
-              label={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  PlayMore Collection
-                  {totalSpecialCards > 0 && (
-                    <Chip label={totalSpecialCards} size="small" color="secondary" />
-                  )}
-                </Box>
-              }
-            />
-            {isOwnProfile && <Tab label="Print Orders" />}
-          </Tabs>
+          {loadingProfile ? (
+            // Tabs skeleton while loading
+            <Stack direction="row" spacing={3} sx={{ py: 1 }}>
+              <Skeleton variant="text" width={120} height={48} />
+              <Skeleton variant="text" width={140} height={48} />
+              <Skeleton variant="text" width={160} height={48} />
+              <Skeleton variant="text" width={100} height={48} />
+            </Stack>
+          ) : (
+            <Tabs 
+              value={activeTab} 
+              onChange={(_, newValue) => setActiveTab(newValue)}
+              aria-label="profile tabs"
+              variant="scrollable"
+              scrollButtons="auto"
+            >
+              <Tab label="Pokemon Collection" />
+              <Tab label="Yu-Gi-Oh Collection" />
+              <Tab 
+                label={
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    PlayMore Collection
+                    {totalSpecialCards > 0 && (
+                      <Chip label={totalSpecialCards} size="small" color="secondary" />
+                    )}
+                  </Box>
+                }
+              />
+              {isOwnProfile && <Tab label="Print Orders" />}
+            </Tabs>
+          )}
         </Container>
       </Box>
 
       <Container maxWidth="xl" sx={{ py: 4 }}>
-        {error && (
+        {redirecting && (
+          <Box sx={{ textAlign: 'center', py: 8 }}>
+            <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
+              <CircularProgress size={24} />
+              <Typography variant="h6">Redirecting to profile...</Typography>
+            </Stack>
+          </Box>
+        )}
+        
+        {error && !redirecting && (
           <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>
         )}
+        
+        {!redirecting && (
 
         {/* Collection Tab */}
         {activeTab === 0 && (
           <>
-            <Grid container spacing={3}>
-              {collection.map((c, index) => (
-                <Grid item xs={12} sm={6} md={4} lg={3} key={c.id} ref={index === collection.length - 1 ? (collectionLastItemRef as any) : undefined}>
-                  <LazyCardRenderer
-                    card={c}
-                    isLoaded={isCardLoaded(c.id)}
-                    onLoad={() => handleCardLoad(c.id)}
-                  >
-                    <Card>
-                      <CardActionArea component={Link} href={`/gallery/${c.id}`}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
-                          <CardDisplayWrapper 
-                            card={c} 
-                            width="responsive"
-                            fallbackContent={
-                              <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
-                            }
-                          />
-                        </Box>
-                        <CardContent>
-                          <Typography variant="subtitle1" fontWeight={700} noWrap>{c.name}</Typography>
-                          <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
-                            <Chip size="small" label={c.type} />
-                            {c.rarity && <Chip size="small" variant="outlined" label={c.rarity} />}
-                          </Stack>
-                          <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                            Created {new Date(c.createdAt).toLocaleDateString()}
-                          </Typography>
-                        </CardContent>
-                      </CardActionArea>
-                    </Card>
-                  </LazyCardRenderer>
+            {loadingCollection && collection.length === 0 ? (
+              // Skeleton loading for initial load
+              <Grid container spacing={3}>
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <Grid item xs={12} sm={6} md={4} lg={3} key={`skeleton-${index}`}>
+                    <Box sx={{ 
+                      border: '1px solid #e0e0e0', 
+                      borderRadius: 2, 
+                      overflow: 'hidden',
+                      bgcolor: 'background.paper'
+                    }}>
+                      <Box sx={{ p: 2, bgcolor: '#f8f9fa', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
+                      </Box>
+                      <Box sx={{ p: 2 }}>
+                        <Skeleton variant="text" width="80%" height={24} sx={{ mb: 1 }} />
+                        <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+                          <Skeleton variant="rounded" width={60} height={24} />
+                          <Skeleton variant="rounded" width={70} height={24} />
+                        </Stack>
+                        <Skeleton variant="text" width="60%" height={16} />
+                      </Box>
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
+            ) : (
+              <>
+                <Grid container spacing={3}>
+                  {collection.map((c, index) => (
+                    <Grid item xs={12} sm={6} md={4} lg={3} key={c.id} ref={index === collection.length - 1 ? (collectionLastItemRef as any) : undefined}>
+                      <LazyCardRenderer
+                        card={c}
+                        isLoaded={isCardLoaded(c.id)}
+                        onLoad={() => handleCardLoad(c.id)}
+                      >
+                        <Card>
+                          <CardActionArea component={Link} href={`/gallery/${c.id}`}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
+                              <CardDisplayWrapper 
+                                card={c} 
+                                width="responsive"
+                                fallbackContent={
+                                  <Skeleton variant="rectangular" width="100%" height={280} sx={{ borderRadius: 1 }} />
+                                }
+                              />
+                            </Box>
+                            <CardContent>
+                              <Typography variant="subtitle1" fontWeight={700} noWrap>{c.name}</Typography>
+                              <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                                <Chip size="small" label={c.type} />
+                                {c.rarity && <Chip size="small" variant="outlined" label={c.rarity} />}
+                              </Stack>
+                              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                                Created {new Date(c.createdAt).toLocaleDateString()}
+                              </Typography>
+                            </CardContent>
+                          </CardActionArea>
+                        </Card>
+                      </LazyCardRenderer>
+                    </Grid>
+                  ))}
                 </Grid>
-              ))}
-            </Grid>
-            {loadingCollection && (
-              <Box sx={{ textAlign: 'center', py: 4 }}>
-                <Typography variant="body2" color="text.secondary">Loading…</Typography>
-              </Box>
-            )}
-            {!loadingCollection && collection.length === 0 && (
-              <Box sx={{ textAlign: 'center', py: 8 }}>
-                <Typography variant="h6" gutterBottom>No public cards</Typography>
-                <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't shared any cards publicly yet.</Typography>
-              </Box>
+                
+                {/* Loading more indicator */}
+                {loadingCollection && collection.length > 0 && (
+                  <Box sx={{ textAlign: 'center', py: 4 }}>
+                    <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
+                      <Skeleton variant="circular" width={20} height={20} />
+                      <Typography variant="body2" color="text.secondary">Loading more cards...</Typography>
+                    </Stack>
+                  </Box>
+                )}
+                
+                {!loadingCollection && collection.length === 0 && (
+                  <Box sx={{ textAlign: 'center', py: 8 }}>
+                    <Typography variant="h6" gutterBottom>No public cards</Typography>
+                    <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't shared any cards publicly yet.</Typography>
+                  </Box>
+                )}
+              </>
             )}
           </>
         )}
@@ -608,46 +687,72 @@ export default function UserProfilePage() {
         {/* Yu-Gi-Oh Collection Tab */}
         {activeTab === 1 && (
           <>
-            <Grid container spacing={3}>
-              {yugiohCollection.map((card) => (
-                <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-                  <Card>
-                    <CardActionArea component={Link} href={`/yugioh-gallery/${card.id}`}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
-                        <YugiohCardDisplayWrapper 
-                          cardData={card.cardData}
-                          width={280}
-                          height={390}
-                          showFrame={true}
-                        />
+            {loadingYugiohCollection && yugiohCollection.length === 0 ? (
+              // Skeleton loading for initial load
+              <Grid container spacing={3}>
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <Grid item xs={12} sm={6} md={4} lg={3} key={`yugioh-skeleton-${index}`}>
+                    <Box sx={{ 
+                      border: '1px solid #e0e0e0', 
+                      borderRadius: 2, 
+                      overflow: 'hidden',
+                      bgcolor: 'background.paper'
+                    }}>
+                      <Box sx={{ p: 2, bgcolor: '#f8f9fa', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Skeleton variant="rectangular" width={280} height={390} sx={{ borderRadius: 1 }} />
                       </Box>
-                      <CardContent>
-                        <Typography variant="subtitle1" fontWeight={700} noWrap>
-                          {card.cardData?.cardTitle || 'Untitled Card'}
-                        </Typography>
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
-                          <Chip size="small" label={card.cardData?.cardType || 'Unknown'} />
-                          {card.cardData?.cardSubtype && <Chip size="small" variant="outlined" label={card.cardData.cardSubtype} />}
+                      <Box sx={{ p: 2 }}>
+                        <Skeleton variant="text" width="80%" height={24} sx={{ mb: 1 }} />
+                        <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+                          <Skeleton variant="rounded" width={80} height={24} />
+                          <Skeleton variant="rounded" width={90} height={24} />
                         </Stack>
-                        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                          Created {new Date(card.createdAt).toLocaleDateString()}
-                        </Typography>
-                      </CardContent>
-                    </CardActionArea>
-                  </Card>
+                        <Skeleton variant="text" width="60%" height={16} />
+                      </Box>
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
+            ) : (
+              <>
+                <Grid container spacing={3}>
+                  {yugiohCollection.map((card) => (
+                    <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+                      <Card>
+                        <CardActionArea component={Link} href={`/yugioh-gallery/${card.id}`}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
+                            <YugiohCardDisplayWrapper 
+                              cardData={card.cardData}
+                              width={280}
+                              height={390}
+                              showFrame={true}
+                            />
+                          </Box>
+                          <CardContent>
+                            <Typography variant="subtitle1" fontWeight={700} noWrap>
+                              {card.cardData?.cardTitle || 'Untitled Card'}
+                            </Typography>
+                            <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                              <Chip size="small" label={card.cardData?.cardType || 'Unknown'} />
+                              {card.cardData?.cardSubtype && <Chip size="small" variant="outlined" label={card.cardData.cardSubtype} />}
+                            </Stack>
+                            <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                              Created {new Date(card.createdAt).toLocaleDateString()}
+                            </Typography>
+                          </CardContent>
+                        </CardActionArea>
+                      </Card>
+                    </Grid>
+                  ))}
                 </Grid>
-              ))}
-            </Grid>
-            {loadingYugiohCollection && (
-              <Box sx={{ textAlign: 'center', py: 4 }}>
-                <Typography variant="body2" color="text.secondary">Loading Yu-Gi-Oh cards…</Typography>
-              </Box>
-            )}
-            {!loadingYugiohCollection && yugiohCollection.length === 0 && (
-              <Box sx={{ textAlign: 'center', py: 8 }}>
-                <Typography variant="h6" gutterBottom>No Yu-Gi-Oh cards</Typography>
-                <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't created any Yu-Gi-Oh cards yet.</Typography>
-              </Box>
+                
+                {!loadingYugiohCollection && yugiohCollection.length === 0 && (
+                  <Box sx={{ textAlign: 'center', py: 8 }}>
+                    <Typography variant="h6" gutterBottom>No Yu-Gi-Oh cards</Typography>
+                    <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't created any Yu-Gi-Oh cards yet.</Typography>
+                  </Box>
+                )}
+              </>
             )}
           </>
         )}
@@ -663,8 +768,43 @@ export default function UserProfilePage() {
             </Box>
             
             {loadingSpecialCollection ? (
-              <Box sx={{ textAlign: 'center', py: 4 }}>
-                <Typography variant="body2" color="text.secondary">Loading PlayMore collection…</Typography>
+              // Skeleton loading for PlayMore collection
+              <Box>
+                <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Skeleton variant="text" width={200} height={32} />
+                  <Skeleton variant="rounded" width={80} height={24} />
+                </Box>
+                
+                {/* Category skeletons */}
+                {Array.from({ length: 2 }).map((_, categoryIndex) => (
+                  <Box key={`category-skeleton-${categoryIndex}`} sx={{ mb: 4 }}>
+                    <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 2 }}>
+                      <Skeleton variant="text" width={150} height={24} />
+                      <Skeleton variant="circular" width={12} height={12} />
+                      <Skeleton variant="rounded" width={60} height={24} />
+                    </Box>
+                    
+                    <Grid container spacing={2}>
+                      {Array.from({ length: 4 }).map((_, cardIndex) => (
+                        <Grid item xs={12} sm={6} md={4} lg={3} key={`card-skeleton-${categoryIndex}-${cardIndex}`}>
+                          <Box sx={{ 
+                            border: '1px solid #e0e0e0', 
+                            borderRadius: 2, 
+                            overflow: 'hidden',
+                            bgcolor: 'background.paper',
+                            height: '100%'
+                          }}>
+                            <Skeleton variant="rectangular" width="100%" height={200} />
+                            <Box sx={{ p: 2 }}>
+                              <Skeleton variant="text" width="80%" height={20} sx={{ mb: 1 }} />
+                              <Skeleton variant="text" width="60%" height={16} />
+                            </Box>
+                          </Box>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </Box>
+                ))}
               </Box>
             ) : (
               <>
@@ -765,6 +905,7 @@ export default function UserProfilePage() {
           <Box>
             <PrintOrdersTable />
           </Box>
+        )}
         )}
       </Container>
     </>
