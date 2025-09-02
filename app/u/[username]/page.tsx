@@ -194,12 +194,35 @@ export default function UserProfilePage() {
     }
   }, [shareUrl, profile?.username]);
 
+  // Reserved usernames (should match backend list)
+  const RESERVED_USERNAMES = new Set([
+    'admin', 'administrator', 'root', 'system', 'api', 'www', 'mail', 'ftp',
+    'webmaster', 'postmaster', 'hostmaster', 'abuse', 'security', 'support',
+    'help', 'info', 'contact', 'sales', 'marketing', 'billing', 'legal',
+    'privacy', 'terms', 'about', 'blog', 'news', 'press', 'media',
+    'public', 'private', 'internal', 'external', 'static', 'assets',
+    'cdn', 'cache', 'backup', 'test', 'testing', 'dev', 'development',
+    'staging', 'prod', 'production', 'beta', 'alpha', 'demo',
+    'null', 'undefined', 'void', 'nil', 'none', 'empty', 'blank',
+    'anonymous', 'guest', 'user', 'users', 'account', 'accounts',
+    'profile', 'profiles', 'settings', 'config', 'configuration',
+    'dashboard', 'panel', 'console', 'control', 'manage', 'management',
+    'gallery', 'marketplace', 'cards', 'card', 'create', 'edit', 'delete',
+    'update', 'upload', 'download', 'share', 'export', 'import',
+    'search', 'browse', 'view', 'show', 'display', 'list', 'index',
+    'home', 'main', 'welcome', 'login', 'logout', 'signin', 'signup',
+    'register', 'auth', 'oauth', 'callback', 'verify', 'confirm',
+    'reset', 'forgot', 'password', 'email', 'phone', 'mobile',
+    'yugioh', 'pokemon', 'tcg', 'card-game', 'booster', 'pack', 'packs'
+  ]);
+
   const validateUsername = useCallback((username: string): string => {
     if (!username.trim()) return 'Username is required';
     if (username.length < 3) return 'Username must be at least 3 characters';
     if (username.length > 30) return 'Username must be less than 30 characters';
     if (!/^[a-zA-Z0-9\-_.]+$/.test(username)) return 'Username can only contain letters, numbers, hyphens, underscores, and periods';
     if (/^[.\-_]/.test(username) || /[.\-_]$/.test(username)) return 'Username cannot start or end with special characters';
+    if (RESERVED_USERNAMES.has(username.toLowerCase())) return 'This username is reserved and cannot be used';
     return '';
   }, []);
 

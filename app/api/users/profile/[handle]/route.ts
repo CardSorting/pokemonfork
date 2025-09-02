@@ -126,20 +126,6 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ h
       return NextResponse.json({ success: false, error: 'Username is required' }, { status: 400 });
     }
 
-    // Validate username format
-    if (newUsername.length < 3) {
-      return NextResponse.json({ success: false, error: 'Username must be at least 3 characters' }, { status: 400 });
-    }
-    if (newUsername.length > 30) {
-      return NextResponse.json({ success: false, error: 'Username must be less than 30 characters' }, { status: 400 });
-    }
-    if (!/^[a-zA-Z0-9\-_.]+$/.test(newUsername)) {
-      return NextResponse.json({ success: false, error: 'Username can only contain letters, numbers, hyphens, underscores, and periods' }, { status: 400 });
-    }
-    if (/^[.\-_]/.test(newUsername) || /[.\-_]$/.test(newUsername)) {
-      return NextResponse.json({ success: false, error: 'Username cannot start or end with special characters' }, { status: 400 });
-    }
-
     // Decode the handle to handle URL-encoded usernames
     const handle = decodeURIComponent(rawHandle);
 
@@ -166,16 +152,24 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ h
       return NextResponse.json({ success: false, error: 'You can only update your own profile' }, { status: 403 });
     }
 
-    // Check if username is already taken by another user
-    const existingUser = await userQueries.getByUsername(newUsername);
-    if (existingUser && existingUser.userId !== currentUser.id!) {
-      return NextResponse.json({ success: false, error: 'Username is already taken' }, { status: 409 });
+    // Use the secure atomic username update function
+    const updateResult = await userQueries.updateUsername(currentUser.id!, newUsername);
+    
+    if (!updateResult.success) {
+      // Return appropriate HTTP status based on error type
+      let status = 400;
+      if (updateResult.error?.includes('already taken')) status = 409;
+      else if (updateResult.error?.includes('reserved')) status = 400;
+      else if (updateResult.error?.includes('not found')) status = 404;
+      else status = 500;
+      
+      return NextResponse.json({ 
+        success: false, 
+        error: updateResult.error 
+      }, { status });
     }
 
-    // Update the username
-    const updatedUser = await userQueries.updateUsername(currentUser.id!, newUsername);
-    
-    if (!updatedUser) {
+    if (!updateResult.user) {
       return NextResponse.json({ success: false, error: 'Failed to update username' }, { status: 500 });
     }
 
@@ -185,9 +179,9 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ h
     return NextResponse.json({
       success: true,
       data: {
-        userId: updatedUser.userId,
-        username: updatedUser.username,
-        createdAt: updatedUser.createdAt,
+        userId: updateResult.user.userId,
+        username: updateResult.user.username,
+        createdAt: updateResult.user.createdAt,
         avatarUrl,
       },
     });

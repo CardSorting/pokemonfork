@@ -1,8 +1,40 @@
-import { eq } from 'drizzle-orm';
+import { eq, ilike } from 'drizzle-orm';
 import { db } from '../index';
 import { type NewUser, type User, users } from '../schema';
 import { sql } from 'drizzle-orm';
 import { WELCOME_CREDITS } from '../../constants';
+
+// Reserved usernames that cannot be used
+const RESERVED_USERNAMES = new Set([
+  'admin', 'administrator', 'root', 'system', 'api', 'www', 'mail', 'ftp',
+  'webmaster', 'postmaster', 'hostmaster', 'abuse', 'security', 'support',
+  'help', 'info', 'contact', 'sales', 'marketing', 'billing', 'legal',
+  'privacy', 'terms', 'about', 'blog', 'news', 'press', 'media',
+  'public', 'private', 'internal', 'external', 'static', 'assets',
+  'cdn', 'cache', 'backup', 'test', 'testing', 'dev', 'development',
+  'staging', 'prod', 'production', 'beta', 'alpha', 'demo',
+  'null', 'undefined', 'void', 'nil', 'none', 'empty', 'blank',
+  'anonymous', 'guest', 'user', 'users', 'account', 'accounts',
+  'profile', 'profiles', 'settings', 'config', 'configuration',
+  'dashboard', 'panel', 'console', 'control', 'manage', 'management',
+  'gallery', 'marketplace', 'cards', 'card', 'create', 'edit', 'delete',
+  'update', 'upload', 'download', 'share', 'export', 'import',
+  'search', 'browse', 'view', 'show', 'display', 'list', 'index',
+  'home', 'main', 'welcome', 'login', 'logout', 'signin', 'signup',
+  'register', 'auth', 'oauth', 'callback', 'verify', 'confirm',
+  'reset', 'forgot', 'password', 'email', 'phone', 'mobile',
+  'yugioh', 'pokemon', 'tcg', 'card-game', 'booster', 'pack', 'packs'
+]);
+
+// Check if username is reserved
+const isReservedUsername = (username: string): boolean => {
+  return RESERVED_USERNAMES.has(username.toLowerCase());
+};
+
+// Normalize username for comparison (lowercase, trim)
+const normalizeUsername = (username: string): string => {
+  return username.toLowerCase().trim();
+};
 
 export const userQueries = {
   // Create a new user
@@ -125,39 +157,122 @@ export const userQueries = {
     };
   },
 
-  // Update username specifically
-  updateUsername: async (userId: string, newUsername: string): Promise<User | null> => {
-    const result = await db
-      .update(users)
-      .set({ 
-        username: newUsername,
-        updatedAt: sql`CURRENT_TIMESTAMP`
-      })
-      .where(eq(users.userId, userId))
-      .returning({
-        id: users.id,
-        userId: users.userId,
-        email: users.email,
-        username: users.username,
-        credits: users.credits,
-        createdAt: users.createdAt,
-        updatedAt: users.updatedAt,
-        isActive: users.isActive,
-      });
+  // Check if username is available (case-insensitive)
+  isUsernameAvailable: async (username: string, excludeUserId?: string): Promise<boolean> => {
+    const normalizedUsername = normalizeUsername(username);
+    
+    // Check if username is reserved
+    if (isReservedUsername(normalizedUsername)) {
+      return false;
+    }
+    
+    // Check for existing users with similar username (case-insensitive)
+    const query = db
+      .select({ userId: users.userId })
+      .from(users)
+      .where(ilike(users.username, normalizedUsername));
+    
+    // Exclude current user if updating their own username
+    if (excludeUserId) {
+      query.where(sql`${users.userId} != ${excludeUserId}`);
+    }
+    
+    const existingUsers = await query.limit(1);
+    return existingUsers.length === 0;
+  },
 
-    const row = result[0];
-    if (!row) return null;
+  // Update username with atomic collision prevention
+  updateUsername: async (userId: string, newUsername: string): Promise<{ success: boolean; user?: User; error?: string }> => {
+    const normalizedUsername = normalizeUsername(newUsername);
+    
+    // Validate username format
+    if (!newUsername.trim()) {
+      return { success: false, error: 'Username is required' };
+    }
+    if (newUsername.length < 3) {
+      return { success: false, error: 'Username must be at least 3 characters' };
+    }
+    if (newUsername.length > 30) {
+      return { success: false, error: 'Username must be less than 30 characters' };
+    }
+    if (!/^[a-zA-Z0-9\-_.]+$/.test(newUsername)) {
+      return { success: false, error: 'Username can only contain letters, numbers, hyphens, underscores, and periods' };
+    }
+    if (/^[.\-_]/.test(newUsername) || /[.\-_]$/.test(newUsername)) {
+      return { success: false, error: 'Username cannot start or end with special characters' };
+    }
+    
+    // Check if username is reserved
+    if (isReservedUsername(normalizedUsername)) {
+      return { success: false, error: 'This username is reserved and cannot be used' };
+    }
+    
+    try {
+      // Use atomic operation with CTE to prevent race conditions
+      const result = await db.execute(sql`
+        WITH username_check AS (
+          SELECT user_id FROM users 
+          WHERE LOWER(TRIM(username)) = ${normalizedUsername} 
+          AND user_id != ${userId}
+          LIMIT 1
+        ),
+        user_update AS (
+          UPDATE users 
+          SET username = ${newUsername}, updated_at = CURRENT_TIMESTAMP
+          WHERE user_id = ${userId} 
+          AND NOT EXISTS (SELECT 1 FROM username_check)
+          RETURNING id, user_id, email, username, credits, created_at, updated_at, is_active
+        )
+        SELECT 
+          u.*,
+          CASE WHEN c.user_id IS NOT NULL THEN 'collision' ELSE 'success' END as status
+        FROM user_update u
+        FULL OUTER JOIN username_check c ON true;
+      `);
 
-    return {
-      id: row.id,
-      userId: row.userId,
-      email: row.email,
-      username: row.username,
-      credits: row.credits || 0,
-      createdAt: row.createdAt,
-      updatedAt: row.updatedAt,
-      isActive: row.isActive,
-    };
+      const row = result?.rows?.[0];
+      
+      if (!row) {
+        // Check if it was a collision or user not found
+        const collisionCheck = await db.execute(sql`
+          SELECT user_id FROM users 
+          WHERE LOWER(TRIM(username)) = ${normalizedUsername} 
+          AND user_id != ${userId}
+          LIMIT 1
+        `);
+        
+        if (collisionCheck?.rows?.length > 0) {
+          return { success: false, error: 'Username is already taken' };
+        } else {
+          return { success: false, error: 'User not found or update failed' };
+        }
+      }
+      
+      if (row.status === 'collision') {
+        return { success: false, error: 'Username is already taken' };
+      }
+
+      const user: User = {
+        id: Number(row.id),
+        userId: String(row.user_id),
+        email: row.email ? String(row.email) : null,
+        username: row.username ? String(row.username) : null,
+        credits: Number(row.credits || 0),
+        createdAt: row.created_at ? new Date(String(row.created_at)) : null,
+        updatedAt: row.updated_at ? new Date(String(row.updated_at)) : null,
+        isActive: Boolean(row.is_active),
+      };
+
+      return { success: true, user };
+    } catch (error) {
+      // Handle database constraint violations
+      if (error instanceof Error && error.message.includes('duplicate key value')) {
+        return { success: false, error: 'Username is already taken' };
+      }
+      
+      console.error('Error updating username:', error);
+      return { success: false, error: 'Failed to update username' };
+    }
   },
 
   // Create or update user (upsert)
