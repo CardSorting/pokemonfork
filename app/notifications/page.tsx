@@ -238,7 +238,7 @@ export default function NotificationsPage() {
                   <ListItemText
                     primary={
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                        <Typography variant="subtitle1" fontWeight={notification.isRead ? 'normal' : 'bold'}>
+                        <Typography variant="subtitle1" fontWeight={notification.isRead ? 'normal' : 'bold'} component="span">
                           {notification.title}
                         </Typography>
                         <Chip
@@ -254,14 +254,14 @@ export default function NotificationsPage() {
                     }
                     secondary={
                       <Box>
-                        <Typography variant="body2" color="text.primary" sx={{ mb: 0.5 }}>
+                        <Typography variant="body2" color="text.primary" sx={{ mb: 0.5 }} component="span">
                           {notification.message}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" color="text.secondary" component="span">
                           {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
                         </Typography>
                         {notification.fromUsername && (
-                          <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>
+                          <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }} component="span">
                             • from {notification.fromUsername}
                           </Typography>
                         )}
