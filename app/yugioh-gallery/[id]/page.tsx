@@ -71,12 +71,20 @@ const Transition = React.forwardRef(function Transition(
 });
 
 interface UserYugiohCard extends YugiohCardData {
+  id: number;
+  name: string;
   isPublic: boolean;
   cardNumber?: string;
   totalInSet?: string;
   createdAt: string;
   updatedAt?: string;
   userId?: string;
+  attribute?: string;
+  level?: number;
+  rank?: number;
+  atk?: number;
+  def?: number;
+  description?: string;
 }
 
 const YugiohCardDetailPage: FC = () => {

@@ -17,6 +17,7 @@ interface YugiohCardCanvasProps {
 
 export interface YugiohCardCanvasRef {
   drawCard: () => void;
+  toDataURL: (type?: string) => string;
 }
 
 const YugiohCardCanvas = forwardRef<YugiohCardCanvasRef, YugiohCardCanvasProps>(
@@ -27,6 +28,9 @@ const YugiohCardCanvas = forwardRef<YugiohCardCanvasRef, YugiohCardCanvasProps>(
     useImperativeHandle(ref, () => ({
       drawCard: () => {
         drawCard();
+      },
+      toDataURL: (type?: string) => {
+        return canvasRef.current?.toDataURL(type || 'image/png') || '';
       },
     }));
 

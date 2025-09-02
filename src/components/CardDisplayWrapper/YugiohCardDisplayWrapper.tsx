@@ -86,19 +86,21 @@ export const YugiohCardDisplayWrapper = ({
   const cardBox = (
     <Box className={className} sx={getSxStyles()}>
       {!isLoading ? (
-        <YugiohCardCanvas
-          ref={canvasRef}
-          cardData={cardData}
-          ui={ui}
-          cardMeta={cardMeta}
-          ygoproData={ygoproData}
-          style={{
+        <Box
+          sx={{
             width: '100%',
             height: '100%',
             border: showFrame ? '1px solid #ddd' : 'none',
             borderRadius: showFrame ? '8px' : '0',
           }}
-        />
+        >
+          <YugiohCardCanvas
+            ref={canvasRef}
+            cardData={cardData}
+            cardMeta={cardMeta}
+            onLoadingChange={(loading) => {}}
+          />
+        </Box>
       ) : (
         fallbackContent || (
           <Box

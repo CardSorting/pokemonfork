@@ -2,9 +2,10 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { LanguageConfig, UILanguage, YugiohCardData } from '../types';
+import { YugiohCardCanvasRef } from '../components/YugiohCardCanvas';
 
 export const useYugiohCardEditor = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<YugiohCardCanvasRef>(null);
 
   const [cardData, setCardData] = useState<YugiohCardData>({
     uiLang: 'en',
