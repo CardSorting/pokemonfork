@@ -467,7 +467,6 @@ export default function UserProfilePage() {
                 }
               />
             ))}
-            {isOwnProfile && <Tab label="Print Orders" />}
           </Tabs>
         </Container>
       </Box>
@@ -664,21 +663,6 @@ export default function UserProfilePage() {
           );
         })}
 
-        {/* Print Orders Tab */}
-        {isOwnProfile && activeTab === 2 + specialCategories.length && (
-          <Box>
-            <iframe
-              src={`/u/${username}/print-orders`}
-              style={{
-                width: '100%',
-                height: '80vh',
-                border: 'none',
-                borderRadius: '8px',
-              }}
-              title="Print Orders"
-            />
-          </Box>
-        )}
       </Container>
     </>
   );

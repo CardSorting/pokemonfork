@@ -384,6 +384,13 @@ const AuthenticatedDesktopHeader: FC = () => {
               >
                 <Typography variant="body2">Buy Credits</Typography>
               </MenuItem>
+              <MenuItem
+                component={NextLink}
+                href={username ? `/u/${username}/print-orders` : '/print-orders'}
+                onClick={handleClose}
+              >
+                <Typography variant="body2">Print Orders</Typography>
+              </MenuItem>
               {isAdmin && (
                 <MenuItem
                   component={NextLink}

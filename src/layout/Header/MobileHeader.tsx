@@ -13,6 +13,7 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import PeopleIcon from '@mui/icons-material/People';
 import StarIcon from '@mui/icons-material/Star';
 import StyleIcon from '@mui/icons-material/Style';
+import LocalPrintshopIcon from '@mui/icons-material/LocalPrintshop';
 import {
   Avatar,
   Box,
@@ -211,8 +212,15 @@ const AuthenticatedMobileHeader: FC = () => {
         primary: false,
         category: 'other',
       },
+      {
+        icon: <LocalPrintshopIcon />,
+        text: 'Print Orders',
+        href: username ? `/u/${username}/print-orders` : '/print-orders',
+        primary: false,
+        category: 'other',
+      },
     ],
-    [],
+    [username],
   );
 
   const handleSignOut = async () => {
