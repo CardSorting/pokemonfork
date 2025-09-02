@@ -74,20 +74,6 @@ const PendulumSection: React.FC<PendulumSectionProps> = ({
                 }
               />
             </Grid>
-            <Grid item xs={4}>
-              <TextField
-                fullWidth
-                size="small"
-                label={currentUi.text_size}
-                type="number"
-                value={cardData.pendulumSize}
-                onChange={e =>
-                  updateCardData({
-                    pendulumSize: parseInt(e.target.value) || 23,
-                  })
-                }
-              />
-            </Grid>
           </Grid>
         </Grid>
 

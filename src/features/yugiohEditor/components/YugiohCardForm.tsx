@@ -28,8 +28,7 @@ interface YugiohCardFormProps {
   ui: Record<string, UILanguage>;
   cardMeta: Record<string, LanguageConfig>;
   onDrawCard: () => void;
-  onDownload: () => void;
-  onReset: () => void;
+  onSaveCard: () => Promise<void>;
 }
 
 const YugiohCardForm: React.FC<YugiohCardFormProps> = ({
@@ -38,8 +37,7 @@ const YugiohCardForm: React.FC<YugiohCardFormProps> = ({
   ui,
   cardMeta,
   onDrawCard,
-  onDownload,
-  onReset,
+  onSaveCard,
 }) => {
   const currentUi = ui[cardData.uiLang] || ui.en;
   const currentMeta = cardMeta[cardData.cardLang] || cardMeta.en;
@@ -677,22 +675,17 @@ const YugiohCardForm: React.FC<YugiohCardFormProps> = ({
           <Grid item xs={12}>
             <Grid container spacing={2}>
               <Grid item>
-                <Button variant="contained" color="info" onClick={onDrawCard}>
-                  {currentUi.generate}
-                </Button>
-              </Grid>
-              <Grid item>
                 <Button
                   variant="contained"
-                  color="success"
-                  onClick={onDownload}
+                  color="primary"
+                  onClick={onSaveCard}
                 >
-                  {currentUi.download}
+                  Save Card
                 </Button>
               </Grid>
               <Grid item>
-                <Button variant="contained" color="error" onClick={onReset}>
-                  {currentUi.reset_to_default}
+                <Button variant="contained" color="info" onClick={onDrawCard}>
+                  {currentUi.generate}
                 </Button>
               </Grid>
             </Grid>

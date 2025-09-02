@@ -194,3 +194,14 @@ export function generateImageFileName(
 
   return `cards/${userId}/${type}_${sanitizedName}_${timestamp}_${randomId}.jpg`;
 }
+
+export function generateYugiohCardFileName(
+  userId: string,
+  cardName: string,
+): string {
+  const timestamp = Date.now();
+  const randomId = crypto.randomBytes(8).toString('hex');
+  const sanitizedName = cardName.replace(/[^a-zA-Z0-9-_]/g, '_').toLowerCase();
+
+  return `yugioh-cards/${userId}/yugioh_${sanitizedName}_${timestamp}_${randomId}.png`;
+}

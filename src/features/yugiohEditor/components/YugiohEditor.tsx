@@ -29,7 +29,7 @@ const YugiohEditor: React.FC = () => {
     loadLanguageData,
     loadDefaultData,
     loadYgoProData,
-    downloadCard,
+    saveCard,
   } = useYugiohCardEditor();
 
   const cardCanvasRef = useRef<YugiohCardCanvasRef>(null);
@@ -59,8 +59,26 @@ const YugiohEditor: React.FC = () => {
     cardCanvasRef.current?.drawCard();
   };
 
-  const handleReset = () => {
-    loadDefaultData();
+  const handleSaveCard = async () => {
+    try {
+      // First ensure the card is rendered
+      cardCanvasRef.current?.drawCard();
+
+      // Give canvas time to render before capturing
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      await saveCard();
+
+      // Show success message (you could add a toast notification here)
+      alert('Card saved successfully!');
+    } catch (error) {
+      console.error('Failed to save card:', error);
+      alert(
+        `Failed to save card: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
+    }
   };
 
   const currentUi = ui[cardData.uiLang] || ui.en || {};
@@ -162,8 +180,7 @@ const YugiohEditor: React.FC = () => {
                   ui={ui}
                   cardMeta={cardMeta}
                   onDrawCard={handleDrawCard}
-                  onDownload={downloadCard}
-                  onReset={handleReset}
+                  onSaveCard={handleSaveCard}
                 />
               </CardContent>
             </Card>

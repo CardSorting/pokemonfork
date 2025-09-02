@@ -181,6 +181,49 @@ export const useYugiohCardEditor = () => {
     link.click();
   }, []);
 
+  const saveCard = useCallback(async () => {
+    if (!canvasRef.current) {
+      throw new Error('Card canvas not ready');
+    }
+
+    try {
+      setIsLoading(true);
+
+      // Get the canvas image data
+      const canvas = canvasRef.current;
+      const imageDataUrl = canvas.toDataURL('image/png');
+
+      // Save to database
+      const response = await fetch('/api/yugioh-cards', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          cardData,
+          imageDataUrl,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to save card');
+      }
+
+      const result = await response.json();
+
+      return {
+        success: true,
+        card: result.card,
+      };
+    } catch (error) {
+      console.error('Error saving card:', error);
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [cardData]);
+
   return {
     cardData,
     updateCardData,
@@ -194,5 +237,6 @@ export const useYugiohCardEditor = () => {
     loadDefaultData,
     loadYgoProData,
     downloadCard,
+    saveCard,
   };
 };
