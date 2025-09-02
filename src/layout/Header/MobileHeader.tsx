@@ -12,6 +12,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import PeopleIcon from '@mui/icons-material/People';
 import StarIcon from '@mui/icons-material/Star';
+import StyleIcon from '@mui/icons-material/Style';
 import {
   Avatar,
   Box,
@@ -152,48 +153,63 @@ const AuthenticatedMobileHeader: FC = () => {
         text: 'Home',
         href: Routes.Home,
         primary: false,
+        category: 'main',
       },
       {
         icon: <CollectionsIcon />,
-        text: 'My Cards',
+        text: 'Pokémon Cards',
         href: Routes.Gallery,
         primary: false,
+        category: 'collections',
+      },
+      {
+        icon: <StyleIcon />,
+        text: 'Yu-Gi-Oh Cards',
+        href: '/yugioh-gallery',
+        primary: false,
+        category: 'collections',
       },
       {
         icon: <StarIcon />,
         text: 'PlayMore Collection',
         href: '/special-collection',
         primary: false,
+        category: 'collections',
       },
       {
         icon: <LocalOfferIcon />,
         text: 'Browse Packs',
         href: Routes.BoosterPacks,
         primary: false,
+        category: 'other',
       },
       {
         icon: <StorefrontIcon />,
         text: 'Marketplace',
         href: '/marketplace',
         primary: false,
+        category: 'other',
       },
       {
         icon: <PeopleIcon />,
         text: 'Social',
         href: Routes.Feed,
         primary: false,
+        category: 'other',
       },
       {
         icon: <AutoAwesomeIcon />,
         text: 'Create Card',
         href: Routes.Create,
         primary: true,
+        category: 'create',
       },
       {
         icon: <PaymentIcon />,
         text: 'Buy Credits',
         href: '/credits',
         primary: false,
+        category: 'other',
       },
     ],
     [],
@@ -322,58 +338,70 @@ const AuthenticatedMobileHeader: FC = () => {
           </MenuHeader>
 
           <List sx={{ py: 1, px: 1 }}>
-            {menuItems.map((item, index) => (
-              <Slide
-                key={item.text}
-                direction="right"
-                in={menuOpen}
-                timeout={300 + index * 100}
-              >
-                <Box>
-                  {item.primary ? (
-                    <PrimaryActionButton
-                      component={Link}
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <ListItemIcon sx={{ minWidth: 48, color: 'white' }}>
-                        {item.icon}
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={
-                          <Typography
-                            fontWeight={700}
-                            color="white"
-                            sx={{ fontSize: '1rem' }}
-                          >
-                            {item.text}
-                          </Typography>
-                        }
-                      />
-                    </PrimaryActionButton>
-                  ) : (
-                    <EnhancedListItemButton
-                      component={Link}
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <ListItemIcon sx={{ minWidth: 48 }}>
-                        {item.icon}
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={
-                          <Typography
-                            sx={{ fontSize: '1rem', fontWeight: 500 }}
-                          >
-                            {item.text}
-                          </Typography>
-                        }
-                      />
-                    </EnhancedListItemButton>
-                  )}
-                </Box>
-              </Slide>
-            ))}
+            {menuItems.map((item, index) => {
+              const prevItem = menuItems[index - 1];
+              const showDivider = prevItem && prevItem.category !== item.category;
+              
+              return (
+                <Slide
+                  key={item.text}
+                  direction="right"
+                  in={menuOpen}
+                  timeout={300 + index * 100}
+                >
+                  <Box>
+                    {showDivider && (
+                      <Box sx={{ px: 1, py: 1 }}>
+                        <Typography variant="overline" color="text.secondary" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>
+                          {item.category === 'collections' ? 'My Collections' : 'Explore'}
+                        </Typography>
+                      </Box>
+                    )}
+                    {item.primary ? (
+                      <PrimaryActionButton
+                        component={Link}
+                        href={item.href}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        <ListItemIcon sx={{ minWidth: 48, color: 'white' }}>
+                          {item.icon}
+                        </ListItemIcon>
+                        <ListItemText
+                          primary={
+                            <Typography
+                              fontWeight={700}
+                              color="white"
+                              sx={{ fontSize: '1rem' }}
+                            >
+                              {item.text}
+                            </Typography>
+                          }
+                        />
+                      </PrimaryActionButton>
+                    ) : (
+                      <EnhancedListItemButton
+                        component={Link}
+                        href={item.href}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        <ListItemIcon sx={{ minWidth: 48 }}>
+                          {item.icon}
+                        </ListItemIcon>
+                        <ListItemText
+                          primary={
+                            <Typography
+                              sx={{ fontSize: '1rem', fontWeight: 500 }}
+                            >
+                              {item.text}
+                            </Typography>
+                          }
+                        />
+                      </EnhancedListItemButton>
+                    )}
+                  </Box>
+                </Slide>
+              );
+            })}
 
             <Divider sx={{ my: 2, mx: 1 }} />
 

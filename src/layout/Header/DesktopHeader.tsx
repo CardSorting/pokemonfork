@@ -2,6 +2,7 @@
 
 import {
   Avatar,
+  Box,
   Button,
   Chip,
   Menu,
@@ -104,32 +105,7 @@ const AuthenticatedDesktopHeader: FC = () => {
           Create Card
         </Button>
         <Stack direction="row" spacing={0} sx={{ ml: 1 }}>
-          <Button
-            component={NextLink}
-            href={Routes.Gallery}
-            color="inherit"
-            size="small"
-            sx={{
-              textTransform: 'none',
-              px: 1.5,
-              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
-            }}
-          >
-            My Cards
-          </Button>
-          <Button
-            component={NextLink}
-            href={'/special-collection'}
-            color="inherit"
-            size="small"
-            sx={{
-              textTransform: 'none',
-              px: 1.5,
-              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
-            }}
-          >
-            PlayMore Collection
-          </Button>
+          {/* Other Navigation */}
           <Button
             component={NextLink}
             href={'/marketplace'}
@@ -156,6 +132,52 @@ const AuthenticatedDesktopHeader: FC = () => {
           >
             Social
           </Button>
+          
+          {/* Collections Group */}
+          <Box sx={{ display: 'flex', alignItems: 'center', ml: 1, px: 1, borderRadius: 1, backgroundColor: 'rgba(255, 255, 255, 0.08)' }}>
+            <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.7)', mr: 1, fontSize: '0.75rem' }}>
+              Your Card Collections:
+            </Typography>
+            <Button
+              component={NextLink}
+              href={Routes.Gallery}
+              color="inherit"
+              size="small"
+              sx={{
+                textTransform: 'none',
+                px: 1.5,
+                '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+              }}
+            >
+              Pokémon
+            </Button>
+            <Button
+              component={NextLink}
+              href="/yugioh-gallery"
+              color="inherit"
+              size="small"
+              sx={{
+                textTransform: 'none',
+                px: 1.5,
+                '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+              }}
+            >
+              Yu-Gi-Oh
+            </Button>
+            <Button
+              component={NextLink}
+              href={'/special-collection'}
+              color="inherit"
+              size="small"
+              sx={{
+                textTransform: 'none',
+                px: 1.5,
+                '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+              }}
+            >
+              PlayMore
+            </Button>
+          </Box>
         </Stack>
         {user ? (
           <>

@@ -1,112 +1,108 @@
 'use client';
 
+import React from 'react';
 import { Box } from '@mui/material';
-import { CardOptionsProvider } from '@cardEditor/cardOptions';
-import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
-import { AnimationProvider } from '@cardEditor/cardStyles/contexts/AnimationContext';
-import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
-import { CardDisplayWrapperProps } from './types';
-import { generateCardState } from './utils';
+import { useYugiohCardEditor } from '@features/yugiohEditor/hooks/useYugiohCardEditor';
+import { YugiohCardCanvas } from '@features/yugiohEditor/components/YugiohCardCanvas';
+import { YugiohCardData } from '@features/yugiohEditor/types';
+
+export interface YugiohCardDisplayWrapperProps {
+  cardData?: Partial<YugiohCardData>;
+  showFrame?: boolean;
+  width?: number | string;
+  height?: number | string;
+  aspectRatio?: string;
+  className?: string;
+  children?: React.ReactNode;
+  fallbackContent?: React.ReactNode;
+  onCardDataChange?: (cardData: YugiohCardData) => void;
+}
 
 /**
- * Reusable card display wrapper that handles card state generation and providers
- * Can be used across multiple pages for consistent card rendering
+ * Reusable card display wrapper that handles card state generation and providers specifically for the card data of yugiohEditor
  */
-export const CardDisplayWrapper = ({
-  card,
+export const YugiohCardDisplayWrapper = ({
+  cardData: initialCardData,
   showFrame = true,
-  disableParallax = true,
-  width = 'responsive',
-  height,
-  aspectRatio = '747/1038',
-  fallbackContent,
+  width = '100%',
+  height = 'auto',
+  aspectRatio = '4/3',
   className,
   children,
-}: CardDisplayWrapperProps) => {
-  const cardState = generateCardState(card);
+  fallbackContent,
+  onCardDataChange,
+}: YugiohCardDisplayWrapperProps) => {
+  const {
+    cardData,
+    updateCardData,
+    ui,
+    cardMeta,
+    ygoproData,
+    isLoading,
+    canvasRef,
+    loadLanguageData,
+    loadDefaultData,
+    loadYgoProData,
+    downloadCard,
+    saveCard,
+  } = useYugiohCardEditor();
 
-  const animationData = {
-    animationUrl: card.animationUrl,
-    animationKey: card.animationKey,
-    animationPrompt: card.animationPrompt,
-    animatedAt: card.animatedAt,
-  };
+  // Initialize card data if provided
+  React.useEffect(() => {
+    if (initialCardData) {
+      updateCardData(initialCardData);
+    }
+  }, [initialCardData, updateCardData]);
+
+  // Notify parent of card data changes
+  React.useEffect(() => {
+    if (onCardDataChange) {
+      onCardDataChange(cardData);
+    }
+  }, [cardData, onCardDataChange]);
+
+  // Load language data on mount
+  React.useEffect(() => {
+    loadLanguageData();
+  }, [loadLanguageData]);
 
   const getSxStyles = () => {
     const baseStyles = {
-      aspectRatio: height ? 'auto' : aspectRatio,
+      aspectRatio: height === 'auto' ? aspectRatio : 'auto',
+      width,
       height,
       position: 'relative',
-      // Ensure card doesn't overflow container on any screen size
       minWidth: 0,
       flexShrink: 1,
-      // Prevent horizontal overflow
       overflow: 'hidden',
     } as const;
 
-    // Handle different width configurations
-    if (width === 'responsive' || width === 'fluid') {
-      // Fully responsive - takes up available container space
+    if (typeof width === 'string' && width.includes('%')) {
       return {
         ...baseStyles,
-        width: '100%',
         maxWidth: '100%',
       };
     }
 
-    if (width === 'constrained') {
-      // Responsive but with max widths to maintain readability
-      return {
-        ...baseStyles,
-        width: '100%',
-        maxWidth: {
-          xs: 180,
-          sm: 220,
-          md: 260,
-          lg: 300,
-        },
-      };
-    }
-
-    if (typeof width === 'object') {
-      // Custom responsive object
-      return {
-        ...baseStyles,
-        width: {
-          xs: width.xs || 150,
-          sm: width.sm || 180,
-          md: width.md || 200,
-          lg: width.lg || 220,
-          xl: width.xl || 240,
-        },
-        maxWidth: '100%',
-      };
-    }
-
-    // Fixed width (legacy support)
-    return {
-      ...baseStyles,
-      width: width,
-      maxWidth: '100%',
-    };
+    return baseStyles;
   };
 
   const cardBox = (
     <Box className={className} sx={getSxStyles()}>
-      {cardState ? (
-        <CardOptionsProvider
-          key={`card-provider-${card.id}`}
-          initialState={cardState}
-        >
-          <CardStylesProvider>
-            <AnimationProvider animationData={animationData}>
-              <CardDisplay
-                showFrame={showFrame}
-                disableParallax={disableParallax}
-              />
-            </AnimationProvider>
-          </CardStylesProvider>
-        </CardOptionsProvider>
+      {!isLoading ? (
+        <YugiohCardCanvas
+          ref={canvasRef}
+          cardData={cardData}
+          ui={ui}
+          cardMeta={cardMeta}
+          ygoproData={ygoproData}
+          style={{
+            width: '100%',
+            height: '100%',
+            border: showFrame ? '1px solid #ddd' : 'none',
+            borderRadius: showFrame ? '8px' : '0',
+          }}
+        />
       ) : (
         fallbackContent || (
           <Box
@@ -122,7 +118,7 @@ export const CardDisplayWrapper = ({
               fontSize: '0.875rem',
             }}
           >
-            Card Preview Unavailable
+            Loading Card Preview...
           </Box>
         )
       )}
@@ -141,3 +137,5 @@ export const CardDisplayWrapper = ({
 
   return cardBox;
 };
+
+export default YugiohCardDisplayWrapper;
