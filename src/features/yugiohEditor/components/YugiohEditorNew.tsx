@@ -68,6 +68,11 @@ const YugiohEditorNew: React.FC = () => {
       <Box
         sx={{
           minHeight: '100vh',
+          width: '100vw',
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
@@ -77,15 +82,16 @@ const YugiohEditorNew: React.FC = () => {
             linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(25,25,25,0.8) 50%, rgba(0,0,0,0.9) 100%)
           `,
           backgroundBlendMode: 'multiply',
+          backgroundSize: 'auto, cover',
+          backgroundAttachment: 'fixed',
+          zIndex: 1000,
         }}
       >
         <CircularProgress size={80} sx={{ color: 'gold', mb: 3 }} />
         <Typography
           variant="h4"
           sx={{ color: 'gold', mb: 1, fontWeight: 'bold' }}
-        >
-          遊戯王カード製造機
-        </Typography>
+        />
         <Typography variant="h6" sx={{ color: 'rgba(255,255,255,0.8)' }}>
           Loading YuGiOh Card Editor...
         </Typography>
@@ -97,11 +103,15 @@ const YugiohEditorNew: React.FC = () => {
     <Box
       sx={{
         minHeight: '100vh',
+        width: '100%',
         background: `
           url('/assets/yugioh/Screentone.png') repeat,
           linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(25,25,25,0.8) 50%, rgba(0,0,0,0.9) 100%)
         `,
         backgroundBlendMode: 'multiply',
+        backgroundSize: 'auto, cover',
+        backgroundAttachment: 'fixed',
+        position: 'relative',
       }}
     >
       {/* Header */}
@@ -109,10 +119,12 @@ const YugiohEditorNew: React.FC = () => {
         position="static"
         elevation={0}
         sx={{
+          width: '100%',
           background:
             'linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(25,25,25,0.9) 100%)',
           borderBottom: '2px solid rgba(255, 215, 0, 0.3)',
           mb: 3,
+          backgroundAttachment: 'local',
         }}
       >
         <Toolbar sx={{ justifyContent: 'center', py: 2 }}>
@@ -126,9 +138,7 @@ const YugiohEditorNew: React.FC = () => {
                 textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
                 letterSpacing: '0.5px',
               }}
-            >
-              遊戯王カード製造機
-            </Typography>
+            />
             <Typography
               variant={isMobile ? 'subtitle2' : 'subtitle1'}
               sx={{
@@ -136,19 +146,19 @@ const YugiohEditorNew: React.FC = () => {
                 fontWeight: 'medium',
                 mt: 0.5,
               }}
-            >
-              YuGiOh Card Maker
-            </Typography>
+            />
           </Box>
         </Toolbar>
       </AppBar>
 
       {/* Main Content */}
       <Container
-        maxWidth="xl"
+        maxWidth={false}
         sx={{
           pb: 4,
           px: isMobile ? 1 : 3,
+          width: '100%',
+          maxWidth: 'none',
         }}
       >
         <Grid
@@ -193,28 +203,10 @@ const YugiohEditorNew: React.FC = () => {
           py: 3,
           borderTop: '1px solid rgba(255, 255, 255, 0.1)',
           mt: 4,
+          width: '100%',
+          background: 'rgba(0, 0, 0, 0.3)',
         }}
-      >
-        <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.6)' }}>
-          Original by{' '}
-          <Box
-            component="a"
-            href="https://github.com/linziyou0601/yugioh-card-maker"
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{
-              color: 'gold',
-              textDecoration: 'none',
-              '&:hover': {
-                textDecoration: 'underline',
-              },
-            }}
-          >
-            Linziyou
-          </Box>
-          {' • '}Migrated to React/TypeScript
-        </Typography>
-      </Box>
+      />
     </Box>
   );
 };

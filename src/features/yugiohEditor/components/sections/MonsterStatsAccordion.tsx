@@ -142,47 +142,19 @@ const MonsterStatsAccordion: React.FC<MonsterStatsAccordionProps> = ({
                 </FormControl>
               </Grid>
               <Grid item xs={6}>
-                <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={cardData.cardCustomRaceEnabled}
-                        onChange={e =>
-                          updateCardData({
-                            cardCustomRaceEnabled: e.target.checked,
-                          })
-                        }
-                      />
-                    }
-                    label={currentUi.custom}
-                  />
-                  {cardData.cardCustomRaceEnabled ? (
-                    <TextField
-                      fullWidth
-                      label={currentUi.plz_input_race_type}
-                      value={cardData.cardCustomRace}
-                      onChange={e =>
-                        updateCardData({ cardCustomRace: e.target.value })
-                      }
-                    />
-                  ) : (
-                    <FormControl fullWidth>
-                      <InputLabel>Race</InputLabel>
-                      <Select
-                        value={cardData.cardRace}
-                        onChange={e =>
-                          updateCardData({ cardRace: e.target.value })
-                        }
-                      >
-                        {cardRaceOptions.map(option => (
-                          <MenuItem key={option.value} value={option.value}>
-                            {option.label}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                  )}
-                </Box>
+                <FormControl fullWidth>
+                  <InputLabel>Race</InputLabel>
+                  <Select
+                    value={cardData.cardRace}
+                    onChange={e => updateCardData({ cardRace: e.target.value })}
+                  >
+                    {cardRaceOptions.map(option => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Grid>
             </Grid>
           </Box>
@@ -208,19 +180,7 @@ const MonsterStatsAccordion: React.FC<MonsterStatsAccordionProps> = ({
                   />
                 </Grid>
               )}
-              <Grid item xs={4}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={cardData.Special}
-                      onChange={e =>
-                        updateCardData({ Special: e.target.checked })
-                      }
-                    />
-                  }
-                  label={currentUi.special_summon}
-                />
-              </Grid>
+              {/* Special summon checkbox hidden for better UX */}
               {!isLinkMonster && (
                 <Grid item xs={4}>
                   <FormControl fullWidth>

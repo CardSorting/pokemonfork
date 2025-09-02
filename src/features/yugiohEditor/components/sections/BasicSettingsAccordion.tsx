@@ -6,9 +6,7 @@ import {
   AccordionDetails,
   AccordionSummary,
   Box,
-  Checkbox,
   FormControl,
-  FormControlLabel,
   Grid,
   InputLabel,
   MenuItem,
@@ -44,11 +42,11 @@ const BasicSettingsAccordion: React.FC<BasicSettingsAccordionProps> = ({
     label: cardMeta[key]?.name || key,
   }));
 
-  const cardRareOptions = [
-    { value: '0', label: 'N' },
-    { value: '1', label: 'R' },
-    { value: '2', label: 'UR' },
-  ];
+  // const cardRareOptions = [
+  //   { value: '0', label: 'N' },
+  //   { value: '1', label: 'R' },
+  //   { value: '2', label: 'UR' },
+  // ];
 
   return (
     <Accordion defaultExpanded disableGutters>
@@ -108,78 +106,9 @@ const BasicSettingsAccordion: React.FC<BasicSettingsAccordionProps> = ({
             onChange={e => updateCardData({ cardTitle: e.target.value })}
           />
 
-          {/* Card Properties */}
-          <Box>
-            <Typography variant="subtitle2" gutterBottom>
-              Card Properties
-            </Typography>
-            <Grid container spacing={2} alignItems="center">
-              <Grid item xs={6}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={cardData.holo}
-                      onChange={e => updateCardData({ holo: e.target.checked })}
-                    />
-                  }
-                  label={currentUi.square_foil_stamp}
-                />
-              </Grid>
-              <Grid item xs={6}>
-                <FormControl fullWidth>
-                  <InputLabel>{currentUi.rarity}</InputLabel>
-                  <Select
-                    value={cardData.cardRare}
-                    onChange={e => updateCardData({ cardRare: e.target.value })}
-                  >
-                    {cardRareOptions.map(option => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid item xs={12}>
-                <TextField
-                  fullWidth
-                  label={currentUi.title_color}
-                  type="color"
-                  value={cardData.titleColor}
-                  onChange={e => updateCardData({ titleColor: e.target.value })}
-                />
-              </Grid>
-            </Grid>
-          </Box>
+          {/* Card Properties - Hidden for better UX */}
 
-          {/* YGO Pro Database */}
-          <Box>
-            <Typography variant="subtitle2" gutterBottom>
-              Database Integration
-            </Typography>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={cardData.cardLoadYgoProEnabled}
-                  onChange={e =>
-                    updateCardData({
-                      cardLoadYgoProEnabled: e.target.checked,
-                    })
-                  }
-                />
-              }
-              label={currentUi.auto_fill_card_data}
-              sx={{ mb: 2 }}
-            />
-            <TextField
-              fullWidth
-              label={currentUi.card_secret}
-              type="number"
-              value={cardData.cardKey}
-              onChange={e => updateCardData({ cardKey: e.target.value })}
-              placeholder={currentUi.plz_input_card_secret}
-            />
-          </Box>
+          {/* YGO Pro Database - Hidden for better UX */}
 
           {/* Card Image Upload */}
           <Box>

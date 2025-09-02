@@ -47,16 +47,7 @@ const CardTextAccordion: React.FC<CardTextAccordionProps> = ({
             placeholder="Enter card description and effects..."
           />
 
-          {/* Text Size Control */}
-          <TextField
-            fullWidth
-            label={currentUi.text_size}
-            type="number"
-            value={cardData.infoSize}
-            onChange={e => updateCardData({ infoSize: e.target.value })}
-            inputProps={{ min: 10, max: 30 }}
-            helperText="Adjust the size of the card text"
-          />
+          {/* Text Size Control - Hidden for better UX */}
         </Box>
       </AccordionDetails>
     </Accordion>
