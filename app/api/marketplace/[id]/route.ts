@@ -5,6 +5,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { auth } from '../../../../auth';
 import { dbUtils } from '../../../../src/db/utils';
 import { notificationService } from '../../../../src/services/notification-service';
+import { CreditService } from '../../../../src/services/credit-service';
 
 
 export async function GET(
@@ -22,7 +23,6 @@ export async function GET(
         id: marketplaceListings.id,
         cardId: marketplaceListings.cardId,
         priceCredits: marketplaceListings.priceCredits,
-        priceUsd: marketplaceListings.priceUsd,
         status: marketplaceListings.status,
         sellerUserId: marketplaceListings.sellerUserId,
         buyerUserId: marketplaceListings.buyerUserId,
@@ -88,12 +88,11 @@ export async function POST(
     if (action !== 'update_price' && listing.status !== 'active') return NextResponse.json({ error: 'Listing is not active' }, { status: 409 });
     if (action === 'update_price') {
       if (listing.sellerUserId !== currentUser.id!) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-      const priceUsd = parseFloat(body?.priceUsd || body?.priceCredits); // Support both USD and legacy credits
-      const priceCredits = Math.round(priceUsd * 100); // Convert USD to credits for backward compatibility
-      if (!Number.isFinite(priceUsd) || priceUsd <= 0) return NextResponse.json({ error: 'Invalid price' }, { status: 400 });
+      const priceCredits = parseInt(body?.priceCredits || '0', 10);
+      if (!Number.isFinite(priceCredits) || priceCredits <= 0) return NextResponse.json({ error: 'Invalid price' }, { status: 400 });
       const res = await db
         .update(marketplaceListings)
-        .set({ priceCredits, priceUsd: priceUsd.toFixed(2), updatedAt: new Date() })
+        .set({ priceCredits, updatedAt: new Date() })
         .where(and(eq(marketplaceListings.id, listingId), eq(marketplaceListings.sellerUserId, currentUser.id!)));
       return NextResponse.json({ success: (res.rowCount ?? 0) > 0 });
     }
@@ -111,67 +110,64 @@ export async function POST(
     // action === 'buy'
     if (listing.sellerUserId === currentUser.id!) return NextResponse.json({ error: 'Cannot buy your own listing' }, { status: 400 });
 
-    // Atomic purchase: lock listing, deduct buyer credits, mark listing sold, add seller credits (less 10% fee), transfer card ownership
-    const result = await db.execute(sql`
-      WITH listing_row AS (
-        SELECT id, card_id, seller_user_id, price_credits
-        FROM marketplace_listings
-        WHERE id = ${listingId} AND status = 'active'
-        FOR UPDATE
-      ),
-      buyer_check AS (
-        UPDATE users AS u
-        SET credits = u.credits - lr.price_credits, updated_at = CURRENT_TIMESTAMP
-        FROM listing_row AS lr
-        WHERE u.user_id = ${currentUser.id} AND u.credits >= lr.price_credits
-        RETURNING u.user_id
-      ),
-      mark_sold AS (
-        UPDATE marketplace_listings AS ml
-        SET status = 'sold', buyer_user_id = ${currentUser.id}, sold_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
-        FROM listing_row AS lr
-        WHERE ml.id = lr.id AND EXISTS (SELECT 1 FROM buyer_check)
-        RETURNING ml.card_id, lr.seller_user_id, lr.price_credits
-      ),
-      add_seller AS (
-        UPDATE users AS su
-        SET credits = su.credits + (ms.price_credits - FLOOR(ms.price_credits * 0.10)), updated_at = CURRENT_TIMESTAMP
-        FROM mark_sold AS ms
-        WHERE su.user_id = ms.seller_user_id
-        RETURNING su.user_id
-      ),
-      tx_buyer AS (
-        INSERT INTO credit_transactions (user_id, delta, reason, created_at)
-        SELECT ${currentUser.id}, -(ms.price_credits), 'market_buy', CURRENT_TIMESTAMP
-        FROM mark_sold AS ms
-        WHERE EXISTS (SELECT 1 FROM buyer_check)
-        RETURNING 1
-      ),
-      tx_seller AS (
-        INSERT INTO credit_transactions (user_id, delta, reason, created_at)
-        SELECT ms.seller_user_id, (ms.price_credits - FLOOR(ms.price_credits * 0.10)), 'market_sale', CURRENT_TIMESTAMP
-        FROM mark_sold AS ms
-        WHERE EXISTS (SELECT 1 FROM add_seller)
-        RETURNING 1
-      ),
-      transfer_card AS (
-        UPDATE cards AS c
-        SET user_id = ${currentUser.id}, updated_at = CURRENT_TIMESTAMP
-        FROM mark_sold AS ms
-        WHERE c.id = ms.card_id
-        RETURNING c.id
-      )
-      SELECT
-        (SELECT 1 FROM listing_row) as listing_exists,
-        (SELECT 1 FROM buyer_check) as buyer_ok,
-        (SELECT 1 FROM mark_sold) as sold_ok,
-        (SELECT 1 FROM add_seller) as seller_ok,
-        (SELECT 1 FROM transfer_card) as transfer_ok;
-    `);
+    // Use CreditService for secure transaction handling
+    const deductResult = await CreditService.deductCredits({
+      userId: currentUser.id!,
+      amount: listing.priceCredits,
+      reason: 'market_buy'
+    });
 
-    const ok = result?.rows?.[0];
-    if (!ok || !ok.listing_exists || !ok.buyer_ok || !ok.sold_ok || !ok.transfer_ok) {
-      return NextResponse.json({ error: 'Purchase failed' }, { status: 409 });
+    if (!deductResult.success) {
+      return NextResponse.json({ error: deductResult.error || 'Purchase failed' }, { status: 409 });
+    }
+
+    try {
+      // Update listing status and transfer card atomically
+      const result = await db.execute(sql`
+        WITH mark_sold AS (
+          UPDATE marketplace_listings
+          SET status = 'sold', buyer_user_id = ${currentUser.id}, sold_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+          WHERE id = ${listingId} AND status = 'active'
+          RETURNING card_id, seller_user_id, price_credits
+        ),
+        transfer_card AS (
+          UPDATE cards
+          SET user_id = ${currentUser.id}, updated_at = CURRENT_TIMESTAMP
+          FROM mark_sold
+          WHERE cards.id = mark_sold.card_id
+          RETURNING cards.id
+        )
+        SELECT 
+          mark_sold.card_id,
+          mark_sold.seller_user_id,
+          mark_sold.price_credits,
+          (transfer_card.id IS NOT NULL) as transfer_ok
+        FROM mark_sold
+        LEFT JOIN transfer_card ON transfer_card.id = mark_sold.card_id
+      `);
+
+      const purchaseResult = result?.rows?.[0];
+      if (!purchaseResult?.transfer_ok) {
+        // Refund the buyer if listing update/card transfer failed
+        await CreditService.refundTransaction(currentUser.id!, deductResult.transactionId!, 'purchase_failed');
+        return NextResponse.json({ error: 'Purchase failed' }, { status: 409 });
+      }
+
+      // Add credits to seller (minus 10% fee)
+      const sellerAmount = Math.floor(listing.priceCredits * 0.9);
+      await CreditService.addCredits({
+        userId: listing.sellerUserId,
+        amount: sellerAmount,
+        reason: 'market_sale'
+      });
+
+    } catch (error) {
+      console.error('Purchase transaction failed:', error);
+      // Refund the buyer on any failure
+      if (deductResult.transactionId) {
+        await CreditService.refundTransaction(currentUser.id!, deductResult.transactionId, 'purchase_failed');
+      }
+      return NextResponse.json({ error: 'Purchase failed' }, { status: 500 });
     }
 
     // Create notification for the seller

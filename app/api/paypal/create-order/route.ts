@@ -55,8 +55,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Listing not found or no longer available' }, { status: 404 });
     }
 
-    // Verify the amount matches the listing price
-    const expectedAmount = parseFloat(listing.priceUsd);
+    // Verify the amount matches the listing price (convert credits to USD)
+    const expectedAmount = listing.priceCredits / 100;
     const requestedAmount = parseFloat(amount);
     
     if (Math.abs(expectedAmount - requestedAmount) > 0.01) {

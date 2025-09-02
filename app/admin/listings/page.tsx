@@ -233,7 +233,7 @@ export default function ListingsAdmin() {
                   </TableCell>
                   <TableCell>
                     <Typography variant="body2" fontWeight={600}>
-                      ${listing.priceUsd} / {listing.priceCredits} Credits
+                      {listing.priceCredits} Credits
                     </Typography>
                   </TableCell>
                   <TableCell>
@@ -324,8 +324,7 @@ export default function ListingsAdmin() {
               <Stack spacing={3} sx={{ mt: 1 }}>
                 <Typography><strong>Card ID:</strong> {selectedListing.cardId}</Typography>
                 <Typography><strong>Seller ID:</strong> {selectedListing.sellerUserId}</Typography>
-                <Typography><strong>Price (USD):</strong> ${selectedListing.priceUsd}</Typography>
-                <Typography><strong>Price (Credits):</strong> {selectedListing.priceCredits}</Typography>
+                <Typography><strong>Price:</strong> {selectedListing.priceCredits} Credits</Typography>
                 <Typography><strong>Status:</strong> {selectedListing.status}</Typography>
                 <Typography><strong>Created At:</strong> {formatDate(selectedListing.createdAt.toISOString())}</Typography>
                 <Typography><strong>Updated At:</strong> {formatDate(selectedListing.updatedAt.toISOString())}</Typography>

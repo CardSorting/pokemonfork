@@ -198,7 +198,7 @@ async function handleMarketplacePurchase(transaction: any, orderId: string, capt
       .select({
         cardName: cards.name,
         sellerUserId: marketplaceListings.sellerUserId,
-        priceUsd: marketplaceListings.priceUsd,
+        priceCredits: marketplaceListings.priceCredits,
       })
       .from(marketplaceListings)
       .innerJoin(cards, eq(marketplaceListings.cardId, cards.id))
@@ -218,7 +218,7 @@ async function handleMarketplacePurchase(transaction: any, orderId: string, capt
         listingId,
         cardInfo.cardName,
         buyer.username || buyer.email || 'Someone',
-        parseFloat(cardInfo.priceUsd)
+        cardInfo.priceCredits
       );
     }
   } catch (error) {

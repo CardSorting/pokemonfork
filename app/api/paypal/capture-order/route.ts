@@ -172,7 +172,7 @@ export async function POST(request: NextRequest) {
         .select({
           cardName: cards.name,
           sellerUserId: marketplaceListings.sellerUserId,
-          priceUsd: marketplaceListings.priceUsd,
+          priceCredits: marketplaceListings.priceCredits,
         })
         .from(marketplaceListings)
         .innerJoin(cards, eq(marketplaceListings.cardId, cards.id))
@@ -186,7 +186,7 @@ export async function POST(request: NextRequest) {
           listingId,
           cardInfo.cardName,
           currentUser.name || currentUser.email || 'Someone',
-          parseFloat(cardInfo.priceUsd)
+          cardInfo.priceCredits
         );
       }
     } catch (error) {

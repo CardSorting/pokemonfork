@@ -31,7 +31,6 @@ export async function POST(request: NextRequest) {
         id: marketplaceListings.id,
         cardId: marketplaceListings.cardId,
         status: marketplaceListings.status,
-        priceUsd: marketplaceListings.priceUsd,
         priceCredits: marketplaceListings.priceCredits,
         createdAt: marketplaceListings.createdAt
       })

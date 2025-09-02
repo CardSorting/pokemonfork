@@ -27,7 +27,6 @@ interface Listing extends CardData {
   // Marketplace-specific fields
   id: number; // listing ID
   priceCredits: number;
-  priceUsd: string;
   sellerUserId: string;
   sellerUsername?: string;
   createdAt: string;
@@ -91,7 +90,7 @@ function FilterContent({
             {debouncedMin && (
               <Chip
                 size="small"
-                label={`Min: $${debouncedMin}`}
+                label={`Min: ${debouncedMin} credits`}
                 onDelete={() => setMinPrice('')}
                 color="primary"
                 variant="outlined"
@@ -100,7 +99,7 @@ function FilterContent({
             {debouncedMax && (
               <Chip
                 size="small"
-                label={`Max: $${debouncedMax}`}
+                label={`Max: ${debouncedMax} credits`}
                 onDelete={() => setMaxPrice('')}
                 color="primary"
                 variant="outlined"
@@ -147,30 +146,30 @@ function FilterContent({
 
       {/* Price Range Filter */}
       <Box>
-        <Typography variant="subtitle2" sx={{ mb: 2 }}>Price Range</Typography>
+        <Typography variant="subtitle2" sx={{ mb: 2 }}>Price Range (Credits)</Typography>
         <Stack spacing={2}>
           <TextField
             fullWidth
             size={isSmallMobile ? 'medium' : 'small'}
-            label="Minimum Price"
+            label="Minimum Credits"
             type="number"
-            inputProps={{ min: 0, step: 0.01 }}
+            inputProps={{ min: 0, step: 1 }}
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
             InputProps={{
-              startAdornment: <Typography variant="body2" sx={{ mr: 1 }}>$</Typography>
+              endAdornment: <Typography variant="body2" sx={{ ml: 1 }}>credits</Typography>
             }}
           />
           <TextField
             fullWidth
             size={isSmallMobile ? 'medium' : 'small'}
-            label="Maximum Price"
+            label="Maximum Credits"
             type="number"
-            inputProps={{ min: 0, step: 0.01 }}
+            inputProps={{ min: 0, step: 1 }}
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
             InputProps={{
-              startAdornment: <Typography variant="body2" sx={{ mr: 1 }}>$</Typography>
+              endAdornment: <Typography variant="body2" sx={{ ml: 1 }}>credits</Typography>
             }}
           />
         </Stack>
@@ -270,7 +269,6 @@ export default function MarketplacePage() {
               // Keep marketplace-specific fields
               id: listing.id,
               priceCredits: listing.priceCredits,
-              priceUsd: listing.priceUsd,
               sellerUserId: listing.sellerUserId,
               sellerUsername: listing.sellerUsername,
               createdAt: listing.createdAt
@@ -703,7 +701,7 @@ export default function MarketplacePage() {
                               transition: 'transform 0.2s ease'
                             }}
                           >
-                            ${parseFloat(listing.priceUsd || String(listing.priceCredits / 100) || '0').toFixed(2)}
+                            {listing.priceCredits} credits
                           </Box>
                         </Zoom>
 
@@ -784,7 +782,7 @@ export default function MarketplacePage() {
                               color="success.main"
                               sx={{ fontSize: { xs: '0.9rem', sm: '1rem', md: '1.1rem' } }}
                             >
-                              ${parseFloat(listing.priceUsd || String(listing.priceCredits / 100) || '0').toFixed(2)}
+                              {listing.priceCredits} credits
                             </Typography>
                           </Stack>
 

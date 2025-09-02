@@ -21,7 +21,6 @@ export const marketplaceListings = pgTable(
       .notNull()
       .references(() => users.userId),
     priceCredits: integer('price_credits').notNull(),
-    priceUsd: decimal('price_usd', { precision: 10, scale: 2 }).notNull(),
     status: varchar('status', { length: 32 }).notNull().default('active'), // active | sold | canceled
     buyerUserId: varchar('buyer_user_id', { length: 255 }).references(
       () => users.userId,

@@ -22,20 +22,18 @@ import {
   LocalShipping as LocalShippingIcon,
   ShoppingCart as ShoppingCartIcon,
   Verified as VerifiedIcon,
+  AccountBalanceWallet as CreditIcon,
 } from '@mui/icons-material';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
-import PayPalProvider from '../../../../src/components/PayPalProvider';
-import PayPalButton from '../../../../src/components/PayPalButton';
 import { CardDisplayWrapper, normalizeCardData } from '@components/CardDisplayWrapper';
 
 interface MarketplaceListing {
   id: number;
   name: string;
-  priceUsd?: string;
-  priceCredits?: number;
+  priceCredits: number;
   type: string;
   rarity: string;
   supertype?: string;
@@ -72,6 +70,7 @@ export default function MarketplaceCheckoutPage() {
 
   const [listing, setListing] = useState<MarketplaceListing | null>(null);
   const [sellerProfile, setSellerProfile] = useState<SellerProfile | null>(null);
+  const [userCredits, setUserCredits] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [purchasing, setPurchasing] = useState(false);
@@ -130,17 +129,61 @@ export default function MarketplaceCheckoutPage() {
     loadSeller();
   }, [listing]);
 
+  // Load user credits
+  useEffect(() => {
+    const loadUserCredits = async () => {
+      if (!session?.user) return;
+      
+      try {
+        const response = await fetch(`/api/users/profile/${encodeURIComponent(session.user.id!)}`);
+        if (!response.ok) return;
+        
+        const data = await response.json();
+        setUserCredits(data?.data?.credits || 0);
+      } catch (err) {
+        console.error('Failed to load user credits:', err);
+      }
+    };
+
+    loadUserCredits();
+  }, [session]);
+
   const handlePurchaseSuccess = useCallback(() => {
     router.push('/marketplace?purchase=success');
   }, [router]);
 
   const handlePurchaseError = useCallback((error: any) => {
     console.error('Purchase error:', error);
-    setError('Payment failed. Please try again.');
+    setError('Purchase failed. Please try again.');
     setPurchasing(false);
   }, []);
 
-  const price = listing ? parseFloat(listing.priceUsd || String((listing.priceCredits || 0) / 100) || '0').toFixed(2) : '0.00';
+  const handleCreditPurchase = useCallback(async () => {
+    if (!listing) return;
+    
+    setPurchasing(true);
+    setError(null);
+
+    try {
+      const response = await fetch(`/api/marketplace/${listing.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'buy' })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Purchase failed');
+      }
+
+      handlePurchaseSuccess();
+    } catch (err) {
+      handlePurchaseError(err);
+    }
+  }, [listing, handlePurchaseSuccess, handlePurchaseError]);
+
+  const priceCredits = listing?.priceCredits || 0;
+  const hasEnoughCredits = userCredits >= priceCredits;
   const sellerUsername = sellerProfile?.username || listing?.sellerUsername || null;
   const sellerUserId = sellerProfile?.userId || String(listing?.sellerUserId || '') || null;
   const sellerDisplay = sellerUsername ? `@${sellerUsername}` : (sellerUserId ? `User ${String(sellerUserId).slice(0, 8)}` : '');
@@ -189,31 +232,30 @@ export default function MarketplaceCheckoutPage() {
     <>
       <SEO
         title={`Checkout - ${listing.name} | PlayMore TCG Marketplace`}
-        description={`Complete your purchase of ${listing.name} for $${price}. Secure checkout with PayPal.`}
+        description={`Complete your purchase of ${listing.name} for ${priceCredits} credits. Secure checkout with your credit balance.`}
       />
 
-      <PayPalProvider>
-        <Container maxWidth="md" sx={{ py: 4 }}>
-          <Stack spacing={4}>
-            {/* Header */}
-            <Box>
-              <Button
-                component={Link}
-                href={`/marketplace/${listingId}`}
-                variant="text"
-                startIcon={<ArrowBackIcon />}
-                sx={{ mb: 2 }}
-              >
-                Back to Listing
-              </Button>
-              
-              <Typography variant="h3" fontWeight={800} gutterBottom>
-                Complete Purchase
-              </Typography>
-              <Typography variant="body1" color="text.secondary">
-                Review your order and complete payment securely with PayPal
-              </Typography>
-            </Box>
+      <Container maxWidth="md" sx={{ py: 4 }}>
+        <Stack spacing={4}>
+          {/* Header */}
+          <Box>
+            <Button
+              component={Link}
+              href={`/marketplace/${listingId}`}
+              variant="text"
+              startIcon={<ArrowBackIcon />}
+              sx={{ mb: 2 }}
+            >
+              Back to Listing
+            </Button>
+            
+            <Typography variant="h3" fontWeight={800} gutterBottom>
+              Complete Purchase
+            </Typography>
+            <Typography variant="body1" color="text.secondary">
+              Review your order and complete purchase using your credit balance
+            </Typography>
+          </Box>
 
             <Grid container spacing={4}>
               {/* Product Details */}
@@ -341,11 +383,11 @@ export default function MarketplaceCheckoutPage() {
                       <Paper sx={{ p: 3, bgcolor: 'background.default', borderRadius: 2 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                           <Typography>Card Price</Typography>
-                          <Typography fontWeight={600}>${price}</Typography>
+                          <Typography fontWeight={600}>{priceCredits} credits</Typography>
                         </Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                           <Typography>Transaction Fee</Typography>
-                          <Typography fontWeight={600}>$0.00</Typography>
+                          <Typography fontWeight={600}>0 credits</Typography>
                         </Box>
                         <Divider sx={{ my: 2 }} />
                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -353,7 +395,16 @@ export default function MarketplaceCheckoutPage() {
                             Total
                           </Typography>
                           <Typography variant="h6" fontWeight={700} color="primary">
-                            ${price}
+                            {priceCredits} credits
+                          </Typography>
+                        </Box>
+                        <Divider sx={{ my: 2 }} />
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <Typography variant="body2" color="text.secondary">
+                            Your Balance
+                          </Typography>
+                          <Typography variant="body2" fontWeight={600} color={hasEnoughCredits ? 'success.main' : 'error.main'}>
+                            {userCredits} credits
                           </Typography>
                         </Box>
                       </Paper>
@@ -379,29 +430,61 @@ export default function MarketplaceCheckoutPage() {
                       </Stack>
                     </Box>
 
-                    {/* Payment Security Notice */}
-                    <Paper sx={{ p: 2, bgcolor: 'info.light', borderRadius: 2 }}>
+                    {/* Credit Balance Notice */}
+                    <Paper sx={{ p: 2, bgcolor: hasEnoughCredits ? 'success.light' : 'warning.light', borderRadius: 2 }}>
                       <Stack direction="row" alignItems="center" spacing={1}>
-                        <SecurityIcon color="info" />
+                        <CreditIcon color={hasEnoughCredits ? 'success' : 'warning'} />
                         <Box>
-                          <Typography variant="body2" fontWeight={600} color="info.dark">
-                            Secure Payment with PayPal
+                          <Typography variant="body2" fontWeight={600} color={hasEnoughCredits ? 'success.dark' : 'warning.dark'}>
+                            {hasEnoughCredits ? 'Sufficient Credit Balance' : 'Insufficient Credits'}
                           </Typography>
-                          <Typography variant="caption" color="info.dark">
-                            Your payment is processed securely. We never store your payment information.
+                          <Typography variant="caption" color={hasEnoughCredits ? 'success.dark' : 'warning.dark'}>
+                            {hasEnoughCredits 
+                              ? 'You have enough credits to complete this purchase.'
+                              : `You need ${priceCredits - userCredits} more credits to purchase this card.`
+                            }
                           </Typography>
                         </Box>
                       </Stack>
                     </Paper>
 
-                    {/* Payment Button */}
+                    {/* Purchase Button */}
                     <Box sx={{ pt: 2 }}>
-                      <PayPalButton
-                        amount={price}
-                        listingId={listing.id}
-                        onSuccess={handlePurchaseSuccess}
-                        onError={handlePurchaseError}
-                      />
+                      {hasEnoughCredits ? (
+                        <Button
+                          variant="contained"
+                          size="large"
+                          fullWidth
+                          onClick={handleCreditPurchase}
+                          disabled={purchasing}
+                          startIcon={purchasing ? <CircularProgress size={20} /> : <CreditIcon />}
+                          sx={{ py: 1.5, fontSize: '1.1rem', fontWeight: 600 }}
+                        >
+                          {purchasing ? 'Processing Purchase...' : `Purchase for ${priceCredits} Credits`}
+                        </Button>
+                      ) : (
+                        <Stack spacing={2}>
+                          <Button
+                            variant="contained"
+                            size="large"
+                            fullWidth
+                            disabled
+                            sx={{ py: 1.5, fontSize: '1.1rem', fontWeight: 600 }}
+                          >
+                            Insufficient Credits
+                          </Button>
+                          <Button
+                            component={Link}
+                            href="/credits"
+                            variant="outlined"
+                            size="large"
+                            fullWidth
+                            startIcon={<CreditIcon />}
+                          >
+                            Buy More Credits
+                          </Button>
+                        </Stack>
+                      )}
                       
                       <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block', textAlign: 'center' }}>
                         By completing this purchase, you agree to our Terms of Service and Privacy Policy
@@ -417,7 +500,7 @@ export default function MarketplaceCheckoutPage() {
                         <Stack direction="row" spacing={1} alignItems="center">
                           <SecurityIcon color="action" sx={{ fontSize: 16 }} />
                           <Typography variant="caption" color="text.secondary">
-                            Secure payment processing with PayPal
+                            Secure credit-based transaction processing
                           </Typography>
                         </Stack>
                         <Stack direction="row" spacing={1} alignItems="center">
@@ -437,10 +520,9 @@ export default function MarketplaceCheckoutPage() {
                   </Stack>
                 </Paper>
               </Grid>
-            </Grid>
-          </Stack>
-        </Container>
-      </PayPalProvider>
+          </Grid>
+        </Stack>
+      </Container>
     </>
   );
 }

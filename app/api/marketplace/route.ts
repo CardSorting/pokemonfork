@@ -32,8 +32,8 @@ export async function GET(request: NextRequest) {
     );
     if (seller) where = and(where, eq(marketplaceListings.sellerUserId, seller));
     if (Number.isFinite(cardId as any)) where = and(where, eq(marketplaceListings.cardId, cardId as any));
-    if (Number.isFinite(minPrice as any)) where = and(where, gte(marketplaceListings.priceUsd, minPrice as any));
-    if (Number.isFinite(maxPrice as any)) where = and(where, lte(marketplaceListings.priceUsd, maxPrice as any));
+    if (Number.isFinite(minPrice as any)) where = and(where, gte(marketplaceListings.priceCredits, minPrice as any));
+    if (Number.isFinite(maxPrice as any)) where = and(where, lte(marketplaceListings.priceCredits, maxPrice as any));
     if (typeFilter) where = and(where, eq(cards.type, typeFilter));
     if (search) where = and(where, sql`${cards.name} ILIKE ${'%' + search + '%'}`);
 
@@ -42,7 +42,6 @@ export async function GET(request: NextRequest) {
         id: marketplaceListings.id,
         cardId: marketplaceListings.cardId,
         priceCredits: marketplaceListings.priceCredits,
-        priceUsd: marketplaceListings.priceUsd,
         status: marketplaceListings.status,
         soldAt: marketplaceListings.soldAt,
         createdAt: marketplaceListings.createdAt,
@@ -76,8 +75,8 @@ export async function GET(request: NextRequest) {
       .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
       .where(where)
       .orderBy(
-        sort === 'price_asc' ? sql`price_usd ASC` :
-        sort === 'price_desc' ? sql`price_usd DESC` :
+        sort === 'price_asc' ? marketplaceListings.priceCredits :
+        sort === 'price_desc' ? desc(marketplaceListings.priceCredits) :
         desc(marketplaceListings.createdAt)
       )
       .limit(limit)
@@ -111,9 +110,8 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json().catch(() => ({} as any));
     const cardId = parseInt(body?.cardId, 10);
-    const priceUsd = parseFloat(body?.priceUsd);
-    const priceCredits = Math.round(priceUsd * 100); // Convert USD to credits for backward compatibility
-    if (!Number.isFinite(cardId) || !Number.isFinite(priceUsd) || priceUsd <= 0) {
+    const priceCredits = parseInt(body?.priceCredits, 10);
+    if (!Number.isFinite(cardId) || !Number.isFinite(priceCredits) || priceCredits <= 0) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
@@ -130,7 +128,7 @@ export async function POST(request: NextRequest) {
 
     const [row] = await db
       .insert(marketplaceListings)
-      .values({ cardId, sellerUserId: currentUser.id!, priceCredits, priceUsd: priceUsd.toFixed(2) })
+      .values({ cardId, sellerUserId: currentUser.id!, priceCredits })
       .returning();
 
     return NextResponse.json({ data: row }, { status: 201 });

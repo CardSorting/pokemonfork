@@ -21,12 +21,11 @@ async function main() {
   const examples = await db.select({
     id: marketplaceListings.id,
     priceCredits: marketplaceListings.priceCredits,
-    priceUsd: marketplaceListings.priceUsd,
   }).from(marketplaceListings).limit(5);
   
   console.log('Example conversions:');
   examples.forEach(listing => {
-    console.log(`Listing ${listing.id}: ${listing.priceCredits} credits = $${listing.priceUsd}`);
+    console.log(`Listing ${listing.id}: ${listing.priceCredits} credits`);
   });
 }
 

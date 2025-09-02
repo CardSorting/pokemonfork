@@ -55,7 +55,7 @@ import {
   ArrowForward as ArrowForwardIcon,
   KeyboardArrowUp as KeyboardArrowUpIcon,
   KeyboardArrowDown as KeyboardArrowDownIcon,
-  AttachMoney as AttachMoneyIcon,
+  AccountBalanceWallet as CreditIcon,
   ShoppingCart as ShoppingCartIcon
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
@@ -208,7 +208,7 @@ export default function CreateListingPage() {
           ...card,
           listingStatus: listing ? (listing.status as 'active' | 'sold' | 'canceled') : ('unlisted' as const),
           currentListingId: listing?.id,
-          currentPrice: listing?.priceUsd ? parseFloat(listing.priceUsd) : undefined
+          currentPrice: listing?.priceCredits || undefined
         };
       });
     } catch {
@@ -249,11 +249,11 @@ export default function CreateListingPage() {
 
 
   // Mobile listing flow functions
-  const startMobileListingFlow = (cards: UserCard[], defaultPrice: string = '1.00') => {
+  const startMobileListingFlow = (cards: UserCard[], defaultPrice: string = '100') => {
     const steps: ListingStep[] = cards.map(card => ({
       card,
       price: defaultPrice,
-      isValid: !!(defaultPrice && parseFloat(defaultPrice) > 0)
+      isValid: !!(defaultPrice && parseInt(defaultPrice, 10) > 0)
     }));
     
     setListingSteps(steps);
@@ -264,7 +264,7 @@ export default function CreateListingPage() {
   const updateStepPrice = (stepIndex: number, price: string) => {
     setListingSteps(prev => prev.map((step, index) => 
       index === stepIndex 
-        ? { ...step, price, isValid: !!(price && parseFloat(price) > 0) }
+        ? { ...step, price, isValid: !!(price && parseInt(price, 10) > 0) }
         : step
     ));
   };
@@ -290,7 +290,7 @@ export default function CreateListingPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             cardId: step.card.id,
-            priceUsd: parseFloat(step.price)
+            priceCredits: parseInt(step.price, 10)
           })
         })
       );
@@ -476,7 +476,7 @@ export default function CreateListingPage() {
                       )}
                       <TextField
                         size={isSmallMobile ? 'medium' : 'small'}
-                        label="Bulk Price ($)"
+                        label="Bulk Price (Credits)"
                         type="number"
                         value={bulkPrice}
                         onChange={(e) => setBulkPrice(e.target.value)}
@@ -1042,12 +1042,12 @@ export default function CreateListingPage() {
                   
                   <TextField
                     fullWidth
-                    label="Price (USD)"
+                    label="Price (Credits)"
                     type="number"
                     value={listingSteps[currentStepIndex].price}
                     onChange={(e) => updateStepPrice(currentStepIndex, e.target.value)}
-                    placeholder="e.g. 5.99"
-                    helperText="Enter the price you want to sell this card for"
+                    placeholder="e.g. 500"
+                    helperText="Enter the price in credits you want to sell this card for"
                                          size="medium"
                     InputProps={{
                       startAdornment: (
@@ -1057,7 +1057,7 @@ export default function CreateListingPage() {
                           mr: 1,
                           color: 'text.secondary'
                         }}>
-                          <AttachMoneyIcon />
+                          <CreditIcon />
                         </Box>
                       )
                     }}
@@ -1118,10 +1118,10 @@ export default function CreateListingPage() {
                     Popular price points:
                   </Typography>
                   <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
-                    {['1.99', '4.99', '9.99', '19.99'].map((price) => (
+                    {['100', '500', '1000', '2000'].map((price) => (
                       <Chip
                         key={price}
-                        label={`$${price}`}
+                        label={`${price} credits`}
                         onClick={() => updateStepPrice(currentStepIndex, price)}
                         variant={listingSteps[currentStepIndex].price === price ? 'filled' : 'outlined'}
                         color={listingSteps[currentStepIndex].price === price ? 'primary' : 'default'}

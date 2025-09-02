@@ -10,7 +10,6 @@ export const marketplaceQueries = {
         id: marketplaceListings.id,
         cardId: marketplaceListings.cardId,
         priceCredits: marketplaceListings.priceCredits,
-        priceUsd: marketplaceListings.priceUsd,
         status: marketplaceListings.status,
         sellerUserId: marketplaceListings.sellerUserId,
         buyerUserId: marketplaceListings.buyerUserId,
@@ -203,7 +202,7 @@ export const marketplaceQueries = {
       .select({
         id: marketplaceListings.id,
         cardId: marketplaceListings.cardId,
-        priceUsd: marketplaceListings.priceUsd,
+        priceCredits: marketplaceListings.priceCredits,
         name: cards.name,
         type: cards.type,
         rarity: cards.rarity,
