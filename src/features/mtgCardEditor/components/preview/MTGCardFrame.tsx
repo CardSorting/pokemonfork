@@ -54,8 +54,8 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
       position: 'relative',
       overflow: 'hidden',
       boxShadow: card.isToken 
-        ? '0 3px 8px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2), 0 0 0 2px rgba(200,200,200,0.4)'
-        : '0 4px 12px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.1)',
+        ? '0 4px 12px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.3), 0 0 0 3px rgba(200,200,200,0.6)'
+        : '0 6px 20px rgba(0,0,0,0.6), 0 3px 10px rgba(0,0,0,0.4), 0 0 0 2px rgba(0,0,0,0.2)',
       fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
       cursor: 'default',
       userSelect: 'none',
@@ -286,17 +286,19 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           inset: 0,
           background: `linear-gradient(135deg, #1a1a1a 0%, #000 50%, #1a1a1a 100%)`,
           borderRadius: '13px',
+          border: '0.5px solid #000',
+          boxShadow: '0 0 0 0.5px #000',
         }}
       />
       
-      {/* Color accent border */}
+      {/* Color accent border - now extends to the very edge */}
       <Box
         sx={{
           position: 'absolute',
-          inset: '1px',
+          inset: '0px',
           background: frameColors[frameColor] || frameColors.colorless,
-          borderRadius: '12px',
-          opacity: 0.6,
+          borderRadius: '13px',
+          opacity: 0.95,
         }}
       />
       
@@ -354,20 +356,20 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
         }}
       />
       
-      {/* Inner frame with enhanced background */}
+      {/* Inner frame with enhanced background - now positioned to show the color frame properly */}
       <Box
         sx={{
           position: 'absolute',
-          top: '4px',
-          left: '4px',
-          right: '4px',
-          bottom: '4px',
-          borderRadius: '10px',
-          background: frameColors[frameColor] || frameColors.colorless,
+          top: '8px',
+          left: '8px',
+          right: '8px',
+          bottom: '8px',
+          borderRadius: '8px',
+          background: 'rgba(255,255,255,0.95)',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.2), inset 0 0 0 2px rgba(0,0,0,0.4)',
-          border: '1px solid rgba(255,255,255,0.2)',
+          boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.2), inset 0 0 0 2px rgba(0,0,0,0.3)',
+          border: '1px solid rgba(0,0,0,0.4)',
         }}
       >
         {/* Enhanced Name and Mana Cost Bar */}
