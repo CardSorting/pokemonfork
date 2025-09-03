@@ -3,15 +3,23 @@ import { cardQueries } from '../../../src/db/queries';
 import { dbUtils } from '../../../src/db/utils';
 import { auth } from '../../../auth';
 import type { CreateCardRequest, CardFilters } from '../../../src/db/types';
+import { withSpamPrevention, defaultSpamConfig } from '../../../src/middleware/spam-prevention';
 
-// In-memory rate limiting store (in production, use Redis or similar)
-const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
-
-// Rate limiting configuration
-const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
-const MAX_REQUESTS_PER_WINDOW = 5; // 5 cards per minute per user
-const MAX_REQUESTS_PER_HOUR = 30; // 30 cards per hour per user - reasonable burst capacity
-const MAX_REQUESTS_PER_DAY = 200; // 200 cards per day per user - more flexible for legitimate users
+// Custom spam configuration for card creation with intelligent features
+const cardSpamConfig = {
+  ...defaultSpamConfig,
+  maxRequestsPerMinute: 5, // 5 cards per minute
+  maxRequestsPerHour: 30,  // 30 cards per hour
+  maxRequestsPerDay: 200,  // 200 cards per day
+  minContentLength: 10,    // Minimum description length
+  maxContentLength: 1000,  // Maximum description length
+  // Enable all intelligent features
+  enableAdaptiveThresholds: true,
+  enableUserReputation: true,
+  enableContentQualityScoring: true,
+  enableBehavioralAnalysis: true,
+  enableAnomalyDetection: true,
+};
 
 function stringifyUnknownError(error: unknown): string {
   try {
@@ -202,60 +210,6 @@ function validateCardContent(cardData: CreateCardRequest): { isValid: boolean; e
   };
 }
 
-// Rate limiting function
-function checkRateLimit(userId: string): { allowed: boolean; remaining: number; resetTime: number } {
-  const now = Date.now();
-  const minuteKey = `${userId}:minute:${Math.floor(now / (60 * 1000))}`;
-  const hourKey = `${userId}:hour:${Math.floor(now / (60 * 60 * 1000))}`;
-  const dayKey = `${userId}:day:${Math.floor(now / (24 * 60 * 60 * 1000))}`;
-
-  // Check per-minute rate limit
-  const minuteLimit = rateLimitStore.get(minuteKey);
-  if (!minuteLimit || now > minuteLimit.resetTime) {
-    rateLimitStore.set(minuteKey, { count: 1, resetTime: now + (60 * 1000) });
-  } else if (minuteLimit.count >= MAX_REQUESTS_PER_WINDOW) {
-    return { allowed: false, remaining: 0, resetTime: minuteLimit.resetTime };
-  } else {
-    minuteLimit.count++;
-  }
-
-  // Check per-hour rate limit
-  const hourLimit = rateLimitStore.get(hourKey);
-  if (!hourLimit || now > hourLimit.resetTime) {
-    rateLimitStore.set(hourKey, { count: 1, resetTime: now + (60 * 60 * 1000) });
-  } else if (hourLimit.count >= MAX_REQUESTS_PER_HOUR) {
-    return { allowed: false, remaining: 0, resetTime: hourLimit.resetTime };
-  } else {
-    hourLimit.count++;
-  }
-
-  // Check per-day rate limit
-  const dayLimit = rateLimitStore.get(dayKey);
-  if (!dayLimit || now > dayLimit.resetTime) {
-    rateLimitStore.set(dayKey, { count: 1, resetTime: now + (24 * 60 * 60 * 1000) });
-  } else if (dayLimit.count >= MAX_REQUESTS_PER_DAY) {
-    return { allowed: false, remaining: 0, resetTime: dayLimit.resetTime };
-  } else {
-    dayLimit.count++;
-  }
-
-  // Calculate remaining requests for the current minute
-  const currentMinute = rateLimitStore.get(minuteKey);
-  const remaining = currentMinute ? MAX_REQUESTS_PER_WINDOW - currentMinute.count : MAX_REQUESTS_PER_WINDOW;
-
-  return { allowed: true, remaining, resetTime: now + (60 * 1000) };
-}
-
-// Clean up old rate limit entries periodically
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, value] of rateLimitStore.entries()) {
-    if (now > value.resetTime) {
-      rateLimitStore.delete(key);
-    }
-  }
-}, 5 * 60 * 1000); // Clean up every 5 minutes
-
 export async function GET(request: NextRequest) {
   try {
     // Validate database connection
@@ -340,41 +294,9 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+// Card creation handler wrapped with intelligent spam prevention
+async function handleCardCreation(request: NextRequest, user: any): Promise<NextResponse> {
   try {
-    // Validate database connection
-    dbUtils.validateEnv();
-
-    // Authentication check
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
-
-    const userId = session.user.id;
-
-    // Rate limiting check
-    const rateLimit = checkRateLimit(userId);
-    if (!rateLimit.allowed) {
-      return NextResponse.json(
-        {
-          error: 'Rate limit exceeded',
-          message: 'Too many card creation requests. Please wait before creating more cards.',
-          resetTime: rateLimit.resetTime,
-        },
-        { 
-          status: 429,
-          headers: {
-            'X-RateLimit-Reset': rateLimit.resetTime.toString(),
-            'Retry-After': Math.ceil((rateLimit.resetTime - Date.now()) / 1000).toString(),
-          }
-        }
-      );
-    }
-
     const cardData: CreateCardRequest = await request.json();
 
     // Basic validation
@@ -462,7 +384,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Add user ID to card data
-    cardData.userId = userId;
+    cardData.userId = user.id;
 
     const newCard = await cardQueries.create(cardData as any);
 
@@ -470,18 +392,8 @@ export async function POST(request: NextRequest) {
       {
         success: true,
         data: newCard,
-        rateLimit: {
-          remaining: rateLimit.remaining,
-          resetTime: rateLimit.resetTime,
-        },
       },
-      { 
-        status: 201,
-        headers: {
-          'X-RateLimit-Remaining': rateLimit.remaining.toString(),
-          'X-RateLimit-Reset': rateLimit.resetTime.toString(),
-        }
-      }
+      { status: 201 }
     );
   } catch (error) {
     console.error('Error creating card:', error);
@@ -494,3 +406,14 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+// Export the POST endpoint wrapped with intelligent spam prevention
+export const POST = withSpamPrevention(
+  handleCardCreation,
+  cardSpamConfig,
+  {
+    requireAuth: true,
+    validateContent: true,
+    contentField: 'description'
+  }
+);
