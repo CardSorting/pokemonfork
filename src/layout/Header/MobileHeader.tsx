@@ -205,13 +205,6 @@ const AuthenticatedMobileHeader: FC = () => {
         category: 'create',
       },
       {
-        icon: <AutoAwesomeIcon />,
-        text: 'MTG Creator',
-        href: Routes.MTGCreator,
-        primary: false,
-        category: 'create',
-      },
-      {
         icon: <PaymentIcon />,
         text: 'Buy Credits',
         href: '/credits',

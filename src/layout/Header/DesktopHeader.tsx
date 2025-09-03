@@ -104,22 +104,6 @@ const AuthenticatedDesktopHeader: FC = () => {
         >
           Create Card
         </Button>
-        <Button
-          component={NextLink}
-          href={Routes.MTGCreator}
-          variant="outlined"
-          color="secondary"
-          sx={{
-            textTransform: 'none',
-            borderRadius: 999,
-            px: 2.5,
-            fontWeight: 600,
-            borderWidth: 2,
-            '&:hover': { borderWidth: 2 },
-          }}
-        >
-          MTG Creator
-        </Button>
         <Stack direction="row" spacing={0} sx={{ ml: 1 }}>
           {/* Other Navigation */}
           <Button
