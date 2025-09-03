@@ -16,6 +16,7 @@ const Routes = {
   Home: '/',
   Create: '/create',
   Creator: '/creator',
+  MTGCreator: '/mtg-creator',
   Booster: '/booster',
   BoosterPacks: '/booster/packs',
   Gallery: '/gallery',
