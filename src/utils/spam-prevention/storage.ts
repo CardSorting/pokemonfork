@@ -14,7 +14,8 @@ setInterval(() => {
     }
   }
   for (const [key, value] of userBehaviorStore.entries()) {
-    if (now > value.lastActivity + (24 * 60 * 60 * 1000)) { // 24 hours
+    if (now > value.lastActivity + 24 * 60 * 60 * 1000) {
+      // 24 hours
       userBehaviorStore.delete(key);
     }
   }
@@ -25,7 +26,7 @@ setInterval(() => {
  */
 export function getUserProfile(userId: string): UserBehaviorProfile {
   let profile = userBehaviorStore.get(userId);
-  
+
   if (!profile) {
     profile = {
       userId,
@@ -40,17 +41,17 @@ export function getUserProfile(userId: string): UserBehaviorProfile {
         requestTiming: [],
         contentVariety: 0,
         errorPatterns: [],
-        suspiciousActions: []
+        suspiciousActions: [],
       },
       adaptiveThresholds: {
         rateLimitMultiplier: 1.0,
         contentQualityThreshold: 30,
-        suspiciousFlagThreshold: 5
-      }
+        suspiciousFlagThreshold: 5,
+      },
     };
     userBehaviorStore.set(userId, profile);
   }
-  
+
   return profile;
 }
 
@@ -58,23 +59,23 @@ export function getUserProfile(userId: string): UserBehaviorProfile {
  * Update user profile with new activity
  */
 export function updateUserProfile(
-  userId: string, 
-  success: boolean, 
+  userId: string,
+  success: boolean,
   contentQuality?: number,
-  suspiciousAction?: string
+  suspiciousAction?: string,
 ): void {
   const profile = getUserProfile(userId);
   const now = Date.now();
-  
+
   profile.totalRequests++;
   profile.lastActivity = now;
-  
+
   if (success) {
     profile.successfulRequests++;
   } else {
     profile.failedRequests++;
   }
-  
+
   if (contentQuality !== undefined) {
     profile.contentQualityScores.push(contentQuality);
     // Keep only last 20 scores for rolling average
@@ -82,15 +83,15 @@ export function updateUserProfile(
       profile.contentQualityScores.shift();
     }
   }
-  
+
   if (suspiciousAction) {
     profile.suspiciousFlags++;
     profile.behavioralPatterns.suspiciousActions.push(suspiciousAction);
   }
-  
+
   // Update reputation score
   profile.reputationScore = calculateUserReputation(profile);
-  
+
   // Update adaptive thresholds based on reputation
   if (profile.reputationScore > 80) {
     profile.adaptiveThresholds.rateLimitMultiplier = 1.5; // Trusted users get higher limits
@@ -102,7 +103,7 @@ export function updateUserProfile(
     profile.adaptiveThresholds.rateLimitMultiplier = 1.0; // Default for average users
     profile.adaptiveThresholds.contentQualityThreshold = 30;
   }
-  
+
   userBehaviorStore.set(userId, profile);
 }
 
@@ -110,26 +111,34 @@ export function updateUserProfile(
  * Calculate user reputation score based on behavior
  */
 function calculateUserReputation(profile: UserBehaviorProfile): number {
-  const successRate = profile.totalRequests > 0 ? profile.successfulRequests / profile.totalRequests : 0;
+  const successRate =
+    profile.totalRequests > 0
+      ? profile.successfulRequests / profile.totalRequests
+      : 0;
   const suspiciousPenalty = profile.suspiciousFlags * 10;
-  const qualityBonus = profile.contentQualityScores.length > 0 ? 
-    profile.contentQualityScores.reduce((a, b) => a + b, 0) / profile.contentQualityScores.length / 2 : 0;
-  
+  const qualityBonus =
+    profile.contentQualityScores.length > 0
+      ? profile.contentQualityScores.reduce((a, b) => a + b, 0) /
+        profile.contentQualityScores.length /
+        2
+      : 0;
+
   let reputation = 50; // Base score
-  
+
   // Success rate impact
   reputation += successRate * 30;
-  
+
   // Suspicious behavior penalty
   reputation -= suspiciousPenalty;
-  
+
   // Content quality bonus
   reputation += qualityBonus;
-  
+
   // Activity bonus (active users get slight bonus)
-  const daysSinceLastActivity = (Date.now() - profile.lastActivity) / (24 * 60 * 60 * 1000);
+  const daysSinceLastActivity =
+    (Date.now() - profile.lastActivity) / (24 * 60 * 60 * 1000);
   if (daysSinceLastActivity < 7) reputation += 5;
-  
+
   return Math.max(0, Math.min(100, reputation));
 }
 

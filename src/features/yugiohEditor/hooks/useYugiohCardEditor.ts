@@ -11,7 +11,10 @@ import { useYugiohCardYgoPro } from './useYugiohCardYgoPro';
 /**
  * Validate Yu-Gi-Oh card data for spam prevention and quality
  */
-function validateYugiohCardData(cardData: YugiohCardData): { isValid: boolean; errors: string[] } {
+function validateYugiohCardData(cardData: YugiohCardData): {
+  isValid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
 
   // Validate card title
@@ -25,26 +28,29 @@ function validateYugiohCardData(cardData: YugiohCardData): { isValid: boolean; e
   // Check for spam patterns in title
   if (cardData.cardTitle) {
     const title = cardData.cardTitle.trim();
-    
+
     // Check for repetitive characters (spam pattern)
     if (/(.)\1{4,}/.test(title)) {
       errors.push('Card title contains too many repeated characters');
     }
-    
+
     // Check for suspicious patterns
     const suspiciousPatterns = [
       /^[a-z]+$/i, // All letters (too generic)
       /^[0-9]+$/, // All numbers
       /^(test|spam|fake|dummy|temp|tmp|asdf|qwerty|123|abc)+$/i, // Common spam words
     ];
-    
+
     if (suspiciousPatterns.some(pattern => pattern.test(title))) {
       errors.push('Card title appears to be a test or spam entry');
     }
   }
 
   // Validate card type
-  if (!cardData.cardType || !['Monster', 'Spell', 'Trap'].includes(cardData.cardType)) {
+  if (
+    !cardData.cardType ||
+    !['Monster', 'Spell', 'Trap'].includes(cardData.cardType)
+  ) {
     errors.push('Valid card type is required (Monster, Spell, or Trap)');
   }
 
@@ -56,23 +62,38 @@ function validateYugiohCardData(cardData: YugiohCardData): { isValid: boolean; e
     if (cardData.cardInfo.length > 2000) {
       errors.push('Card description must be 2000 characters or less');
     }
-    
+
     // Check for repetitive content
     const words = cardData.cardInfo.trim().split(/\s+/);
     const uniqueWords = new Set(words.map(w => w.toLowerCase()));
     const uniqueRatio = words.length > 0 ? uniqueWords.size / words.length : 1;
-    
+
     if (words.length > 20 && uniqueRatio < 0.4) {
       errors.push('Card description appears to contain repetitive words');
     }
 
     // Check for spam keywords in description
-    const spamKeywords = ['test', 'spam', 'fake', 'dummy', 'temp', 'tmp', 'asdf', 'qwerty', '123', 'abc'];
+    const spamKeywords = [
+      'test',
+      'spam',
+      'fake',
+      'dummy',
+      'temp',
+      'tmp',
+      'asdf',
+      'qwerty',
+      '123',
+      'abc',
+    ];
     const contentLower = cardData.cardInfo.toLowerCase();
-    const foundSpamKeywords = spamKeywords.filter(keyword => contentLower.includes(keyword));
-    
+    const foundSpamKeywords = spamKeywords.filter(keyword =>
+      contentLower.includes(keyword),
+    );
+
     if (foundSpamKeywords.length >= 2) {
-      errors.push(`Description contains spam keywords: ${foundSpamKeywords.join(', ')}`);
+      errors.push(
+        `Description contains spam keywords: ${foundSpamKeywords.join(', ')}`,
+      );
     }
   }
 
@@ -85,7 +106,7 @@ function validateYugiohCardData(cardData: YugiohCardData): { isValid: boolean; e
         errors.push('ATK value must be between 0 and 9999');
       }
     }
-    
+
     if (cardData.cardDEF !== undefined && cardData.cardDEF !== null) {
       const def = parseInt(cardData.cardDEF.toString());
       if (isNaN(def) || def < 0 || def > 9999) {
@@ -109,7 +130,7 @@ function validateYugiohCardData(cardData: YugiohCardData): { isValid: boolean; e
           errors.push('Pendulum scale (Blue) must be between 1 and 13');
         }
       }
-      
+
       if (cardData.cardRED !== undefined && cardData.cardRED !== null) {
         const red = parseInt(cardData.cardRED.toString());
         if (isNaN(red) || red < 1 || red > 13) {
@@ -126,15 +147,28 @@ function validateYugiohCardData(cardData: YugiohCardData): { isValid: boolean; e
       if (cardData.cardCustomRace.length > 50) {
         errors.push('Custom race must be 50 characters or less');
       }
-      
+
       // Check for spam patterns in custom race
       const customRace = cardData.cardCustomRace.trim();
       if (/(.)\1{4,}/.test(customRace)) {
         errors.push('Custom race contains too many repeated characters');
       }
-      
-      const spamKeywords = ['test', 'spam', 'fake', 'dummy', 'temp', 'tmp', 'asdf', 'qwerty', '123', 'abc'];
-      if (spamKeywords.some(keyword => customRace.toLowerCase().includes(keyword))) {
+
+      const spamKeywords = [
+        'test',
+        'spam',
+        'fake',
+        'dummy',
+        'temp',
+        'tmp',
+        'asdf',
+        'qwerty',
+        '123',
+        'abc',
+      ];
+      if (
+        spamKeywords.some(keyword => customRace.toLowerCase().includes(keyword))
+      ) {
         errors.push('Custom race contains spam keywords');
       }
     }
@@ -152,7 +186,7 @@ function validateYugiohCardData(cardData: YugiohCardData): { isValid: boolean; e
 
   return {
     isValid: errors.length === 0,
-    errors
+    errors,
   };
 }
 
@@ -160,22 +194,12 @@ export const useYugiohCardEditor = () => {
   const canvasRef = useRef<YugiohCardCanvasRef>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const {
-    cardData,
-    updateCardData,
-  } = useYugiohCardData();
+  const { cardData, updateCardData } = useYugiohCardData();
 
-  const {
-    ui,
-    cardMeta,
-    loadLanguageData,
-    loadDefaultData,
-  } = useYugiohCardMeta();
+  const { ui, cardMeta, loadLanguageData, loadDefaultData } =
+    useYugiohCardMeta();
 
-  const {
-    ygoproData,
-    loadYgoProData,
-  } = useYugiohCardYgoPro();
+  const { ygoproData, loadYgoProData } = useYugiohCardYgoPro();
 
   const { downloadCard } = useYugiohCardUI(canvasRef);
 
@@ -188,7 +212,9 @@ export const useYugiohCardEditor = () => {
       // Frontend validation before submission
       const validation = validateYugiohCardData(cardData);
       if (!validation.isValid) {
-        const errorMessage = `Validation failed:\n${validation.errors.join('\n')}`;
+        const errorMessage = `Validation failed:\n${validation.errors.join(
+          '\n',
+        )}`;
         throw new Error(errorMessage);
       }
 

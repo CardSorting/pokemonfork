@@ -3,8 +3,7 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 import { MTGCard } from '../../types';
-import { MTG_COLORS, MTG_RARITIES } from '../../types/constants';
-import { parseCardType, getFrameColorFromCard } from '../../utils/cardUtils';
+import { getFrameColorFromCard, parseCardType } from '../../utils/cardUtils';
 
 interface MTGCardFrameProps {
   card: MTGCard;
@@ -19,31 +18,48 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
   const isLand = cardType.types.includes('Land');
   const isArtifact = cardType.types.includes('Artifact');
   const isFullArt = card.layout === 'full_art';
-  
+
   // Authentic MTG frame colors based on real cards
   const frameColors: Record<string, string> = {
-    white: 'linear-gradient(180deg, #FFFBD5 0%, #FFF2C7 15%, #F5E6A3 35%, #E6D077 65%, #D4B94A 85%, #C4A532 100%)',
+    white:
+      'linear-gradient(180deg, #FFFBD5 0%, #FFF2C7 15%, #F5E6A3 35%, #E6D077 65%, #D4B94A 85%, #C4A532 100%)',
     blue: 'linear-gradient(180deg, #B5CDE3 0%, #9DC5E0 15%, #7FB8DC 35%, #5BA8D6 65%, #3B98D0 85%, #1B88CA 100%)',
-    black: 'linear-gradient(180deg, #C9BDB0 0%, #B8ADA0 15%, #A69C90 35%, #938B80 65%, #7A7A70 85%, #616960 100%)',
+    black:
+      'linear-gradient(180deg, #C9BDB0 0%, #B8ADA0 15%, #A69C90 35%, #938B80 65%, #7A7A70 85%, #616960 100%)',
     red: 'linear-gradient(180deg, #F4D5D0 0%, #F0C3BD 15%, #ECB0AA 35%, #E79D97 65%, #E28A84 85%, #DD7771 100%)',
-    green: 'linear-gradient(180deg, #C5D4AA 0%, #B8C99C 15%, #AABF8E 35%, #9CB480 65%, #8EAA72 85%, #80A064 100%)',
-    colorless: 'linear-gradient(180deg, #D3D3D3 0%, #C5C5C5 15%, #B7B7B7 35%, #A9A9A9 65%, #9B9B9B 85%, #8D8D8D 100%)',
-    multicolor: 'linear-gradient(45deg, #FFD700 0%, #E6C200 25%, #CCAD00 50%, #B39900 75%, #998400 100%)',
-    artifact: 'linear-gradient(180deg, #D8CDD6 0%, #CFC4CD 15%, #C6BAC4 35%, #BDB1BB 65%, #B4A7B2 85%, #AB9EA9 100%)',
+    green:
+      'linear-gradient(180deg, #C5D4AA 0%, #B8C99C 15%, #AABF8E 35%, #9CB480 65%, #8EAA72 85%, #80A064 100%)',
+    colorless:
+      'linear-gradient(180deg, #D3D3D3 0%, #C5C5C5 15%, #B7B7B7 35%, #A9A9A9 65%, #9B9B9B 85%, #8D8D8D 100%)',
+    multicolor:
+      'linear-gradient(45deg, #FFD700 0%, #E6C200 25%, #CCAD00 50%, #B39900 75%, #998400 100%)',
+    artifact:
+      'linear-gradient(180deg, #D8CDD6 0%, #CFC4CD 15%, #C6BAC4 35%, #BDB1BB 65%, #B4A7B2 85%, #AB9EA9 100%)',
     land: 'linear-gradient(180deg, #C4B5A0 0%, #B8A994 15%, #AC9D88 35%, #A0917C 65%, #948570 85%, #887964 100%)',
     // Token frame (slightly different styling)
-    token: 'linear-gradient(180deg, #F5F5F5 0%, #EDEDED 15%, #E5E5E5 35%, #DDDDDD 65%, #D5D5D5 85%, #CDCDCD 100%)',
+    token:
+      'linear-gradient(180deg, #F5F5F5 0%, #EDEDED 15%, #E5E5E5 35%, #DDDDDD 65%, #D5D5D5 85%, #CDCDCD 100%)',
     // Hybrid colors for multicolor cards
-    'hybrid-wu': 'linear-gradient(135deg, #FFFBD5 0%, #FFF2C7 25%, #B5CDE3 50%, #9DC5E0 75%, #7FB8DC 100%)',
-    'hybrid-wb': 'linear-gradient(135deg, #FFFBD5 0%, #FFF2C7 25%, #C9BDB0 50%, #B8ADA0 75%, #A69C90 100%)',
-    'hybrid-wr': 'linear-gradient(135deg, #FFFBD5 0%, #FFF2C7 25%, #F4D5D0 50%, #F0C3BD 75%, #ECB0AA 100%)',
-    'hybrid-wg': 'linear-gradient(135deg, #FFFBD5 0%, #FFF2C7 25%, #C5D4AA 50%, #B8C99C 75%, #AABF8E 100%)',
-    'hybrid-ub': 'linear-gradient(135deg, #B5CDE3 0%, #9DC5E0 25%, #C9BDB0 50%, #B8ADA0 75%, #A69C90 100%)',
-    'hybrid-ur': 'linear-gradient(135deg, #B5CDE3 0%, #9DC5E0 25%, #F4D5D0 50%, #F0C3BD 75%, #ECB0AA 100%)',
-    'hybrid-ug': 'linear-gradient(135deg, #B5CDE3 0%, #9DC5E0 25%, #C5D4AA 50%, #B8C99C 75%, #AABF8E 100%)',
-    'hybrid-br': 'linear-gradient(135deg, #C9BDB0 0%, #B8ADA0 25%, #F4D5D0 50%, #F0C3BD 75%, #ECB0AA 100%)',
-    'hybrid-bg': 'linear-gradient(135deg, #C9BDB0 0%, #B8ADA0 25%, #C5D4AA 50%, #B8C99C 75%, #AABF8E 100%)',
-    'hybrid-rg': 'linear-gradient(135deg, #F4D5D0 0%, #F0C3BD 25%, #C5D4AA 50%, #B8C99C 75%, #AABF8E 100%)',
+    'hybrid-wu':
+      'linear-gradient(135deg, #FFFBD5 0%, #FFF2C7 25%, #B5CDE3 50%, #9DC5E0 75%, #7FB8DC 100%)',
+    'hybrid-wb':
+      'linear-gradient(135deg, #FFFBD5 0%, #FFF2C7 25%, #C9BDB0 50%, #B8ADA0 75%, #A69C90 100%)',
+    'hybrid-wr':
+      'linear-gradient(135deg, #FFFBD5 0%, #FFF2C7 25%, #F4D5D0 50%, #F0C3BD 75%, #ECB0AA 100%)',
+    'hybrid-wg':
+      'linear-gradient(135deg, #FFFBD5 0%, #FFF2C7 25%, #C5D4AA 50%, #B8C99C 75%, #AABF8E 100%)',
+    'hybrid-ub':
+      'linear-gradient(135deg, #B5CDE3 0%, #9DC5E0 25%, #C9BDB0 50%, #B8ADA0 75%, #A69C90 100%)',
+    'hybrid-ur':
+      'linear-gradient(135deg, #B5CDE3 0%, #9DC5E0 25%, #F4D5D0 50%, #F0C3BD 75%, #ECB0AA 100%)',
+    'hybrid-ug':
+      'linear-gradient(135deg, #B5CDE3 0%, #9DC5E0 25%, #C5D4AA 50%, #B8C99C 75%, #AABF8E 100%)',
+    'hybrid-br':
+      'linear-gradient(135deg, #C9BDB0 0%, #B8ADA0 25%, #F4D5D0 50%, #F0C3BD 75%, #ECB0AA 100%)',
+    'hybrid-bg':
+      'linear-gradient(135deg, #C9BDB0 0%, #B8ADA0 25%, #C5D4AA 50%, #B8C99C 75%, #AABF8E 100%)',
+    'hybrid-rg':
+      'linear-gradient(135deg, #F4D5D0 0%, #F0C3BD 25%, #C5D4AA 50%, #B8C99C 75%, #AABF8E 100%)',
   };
 
   const getFrameStyles = () => {
@@ -54,7 +70,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
       borderRadius: '13px',
       position: 'relative',
       overflow: 'hidden',
-      boxShadow: card.isToken 
+      boxShadow: card.isToken
         ? '0 4px 12px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.3), 0 0 0 3px rgba(200,200,200,0.6)'
         : '0 6px 20px rgba(0,0,0,0.6), 0 3px 10px rgba(0,0,0,0.4), 0 0 0 2px rgba(0,0,0,0.2)',
       fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
@@ -63,7 +79,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
     };
 
     const selectedFrameColor = card.isToken ? 'token' : frameColor;
-    
+
     return {
       ...baseStyles,
       background: frameColors[selectedFrameColor] || frameColors.colorless,
@@ -74,59 +90,62 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
   };
 
   const renderManaSymbol = (symbol: string) => {
-    const symbolData: Record<string, { bg: string; color: string; border?: string; textShadow?: string }> = {
-      'W': { 
-        bg: 'radial-gradient(circle at 30% 30%, #FFFBD5 20%, #F5E6A3 50%, #D4B94A 80%)', 
-        color: '#2C1810', 
+    const symbolData: Record<
+      string,
+      { bg: string; color: string; border?: string; textShadow?: string }
+    > = {
+      W: {
+        bg: 'radial-gradient(circle at 30% 30%, #FFFBD5 20%, #F5E6A3 50%, #D4B94A 80%)',
+        color: '#2C1810',
         border: '#B8860B',
-        textShadow: '0 1px 1px rgba(255,255,255,0.6)'
+        textShadow: '0 1px 1px rgba(255,255,255,0.6)',
       },
-      'U': { 
-        bg: 'radial-gradient(circle at 30% 30%, #B5CDE3 20%, #7FB8DC 50%, #3B98D0 80%)', 
-        color: '#FFFFFF', 
+      U: {
+        bg: 'radial-gradient(circle at 30% 30%, #B5CDE3 20%, #7FB8DC 50%, #3B98D0 80%)',
+        color: '#FFFFFF',
         border: '#1B88CA',
-        textShadow: '0 1px 1px rgba(0,0,0,0.8)'
+        textShadow: '0 1px 1px rgba(0,0,0,0.8)',
       },
-      'B': { 
-        bg: 'radial-gradient(circle at 30% 30%, #C9BDB0 20%, #A69C90 50%, #7A7A70 80%)', 
-        color: '#FFFFFF', 
+      B: {
+        bg: 'radial-gradient(circle at 30% 30%, #C9BDB0 20%, #A69C90 50%, #7A7A70 80%)',
+        color: '#FFFFFF',
         border: '#616960',
-        textShadow: '0 1px 1px rgba(0,0,0,0.8)'
+        textShadow: '0 1px 1px rgba(0,0,0,0.8)',
       },
-      'R': { 
-        bg: 'radial-gradient(circle at 30% 30%, #F4D5D0 20%, #ECB0AA 50%, #E28A84 80%)', 
-        color: '#FFFFFF', 
+      R: {
+        bg: 'radial-gradient(circle at 30% 30%, #F4D5D0 20%, #ECB0AA 50%, #E28A84 80%)',
+        color: '#FFFFFF',
         border: '#DD7771',
-        textShadow: '0 1px 1px rgba(0,0,0,0.8)'
+        textShadow: '0 1px 1px rgba(0,0,0,0.8)',
       },
-      'G': { 
-        bg: 'radial-gradient(circle at 30% 30%, #C5D4AA 20%, #AABF8E 50%, #8EAA72 80%)', 
-        color: '#FFFFFF', 
+      G: {
+        bg: 'radial-gradient(circle at 30% 30%, #C5D4AA 20%, #AABF8E 50%, #8EAA72 80%)',
+        color: '#FFFFFF',
         border: '#80A064',
-        textShadow: '0 1px 1px rgba(0,0,0,0.8)'
+        textShadow: '0 1px 1px rgba(0,0,0,0.8)',
       },
-      'C': { 
-        bg: 'radial-gradient(circle at 30% 30%, #D3D3D3 20%, #B7B7B7 50%, #9B9B9B 80%)', 
-        color: '#2C2C2C', 
+      C: {
+        bg: 'radial-gradient(circle at 30% 30%, #D3D3D3 20%, #B7B7B7 50%, #9B9B9B 80%)',
+        color: '#2C2C2C',
         border: '#8D8D8D',
-        textShadow: '0 1px 1px rgba(255,255,255,0.6)'
+        textShadow: '0 1px 1px rgba(255,255,255,0.6)',
       },
-      'X': { 
-        bg: 'radial-gradient(circle at 30% 30%, #D3D3D3 20%, #B7B7B7 50%, #9B9B9B 80%)', 
-        color: '#2C2C2C', 
+      X: {
+        bg: 'radial-gradient(circle at 30% 30%, #D3D3D3 20%, #B7B7B7 50%, #9B9B9B 80%)',
+        color: '#2C2C2C',
         border: '#8D8D8D',
-        textShadow: '0 1px 1px rgba(255,255,255,0.6)'
+        textShadow: '0 1px 1px rgba(255,255,255,0.6)',
       },
-      'T': { 
-        bg: 'radial-gradient(circle at 30% 30%, #D3D3D3 20%, #B7B7B7 50%, #9B9B9B 80%)', 
-        color: '#2C2C2C', 
+      T: {
+        bg: 'radial-gradient(circle at 30% 30%, #D3D3D3 20%, #B7B7B7 50%, #9B9B9B 80%)',
+        color: '#2C2C2C',
         border: '#8D8D8D',
-        textShadow: '0 1px 1px rgba(255,255,255,0.6)'
+        textShadow: '0 1px 1px rgba(255,255,255,0.6)',
       },
     };
 
     const data = symbolData[symbol] || symbolData['C'];
-    
+
     // Generic mana (numbers)
     if (/^\d+$/.test(symbol)) {
       return (
@@ -136,15 +155,18 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             width: '22px',
             height: '22px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle at 35% 35%, #F8F8F8 15%, #E8E8E8 40%, #D0D0D0 65%, #B0B0B0 85%, #909090 100%)',
+            background:
+              'radial-gradient(circle at 35% 35%, #F8F8F8 15%, #E8E8E8 40%, #D0D0D0 65%, #B0B0B0 85%, #909090 100%)',
             color: '#000',
             fontSize: '13px',
             fontWeight: '900',
             margin: '0 2px',
             border: '2px solid #555',
-            boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
+            boxShadow:
+              'inset 0 2px 4px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
             fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-            textShadow: '0 1px 2px rgba(255,255,255,0.8), 0 0 3px rgba(176, 176, 176, 0.4)',
+            textShadow:
+              '0 1px 2px rgba(255,255,255,0.8), 0 0 3px rgba(176, 176, 176, 0.4)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -170,9 +192,11 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             fontWeight: '900',
             margin: '0 2px',
             border: `2px solid ${data.border}`,
-            boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
+            boxShadow:
+              'inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
             fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-            textShadow: '0 1px 2px rgba(255,255,255,0.8), 0 0 3px rgba(255,255,255,0.6)',
+            textShadow:
+              '0 1px 2px rgba(255,255,255,0.8), 0 0 3px rgba(255,255,255,0.6)',
             transform: 'rotate(90deg)',
             display: 'flex',
             alignItems: 'center',
@@ -198,9 +222,11 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           fontWeight: '900',
           margin: '0 2px',
           border: `2px solid ${data.border}`,
-          boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
+          boxShadow:
+            'inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
           fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-          textShadow: '0 1px 2px rgba(255,255,255,0.8), 0 0 3px rgba(255,255,255,0.6)',
+          textShadow:
+            '0 1px 2px rgba(255,255,255,0.8), 0 0 3px rgba(255,255,255,0.6)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -225,17 +251,19 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
 
   const renderCardText = (text: string) => {
     const paragraphs = text.split('\n\n');
-    
+
     return paragraphs.map((paragraph, index) => {
       // Check if this is a keyword ability (starts with a capital word followed by dash)
-      const isKeywordAbility = paragraph.match(/^[A-Z][a-z]+(\s[A-Z][a-z]+)*\s*—/);
+      const isKeywordAbility = paragraph.match(
+        /^[A-Z][a-z]+(\s[A-Z][a-z]+)*\s*—/,
+      );
       // Check if this is flavor text (italic style)
       const isFlavorText = paragraph.match(/^[a-z]/) && paragraph.length < 80;
-      
+
       return (
-        <Typography 
-          key={index} 
-          sx={{ 
+        <Typography
+          key={index}
+          sx={{
             fontSize: isKeywordAbility ? '16px' : '15px',
             lineHeight: isKeywordAbility ? 1.3 : 1.4,
             mb: index < paragraphs.length - 1 ? 1.5 : 0,
@@ -270,10 +298,10 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             if (part.match(/^\{[^}]+\}$/)) {
               const symbol = part.slice(1, -1);
               return (
-                <Box 
-                  key={partIndex} 
-                  component="span" 
-                  sx={{ 
+                <Box
+                  key={partIndex}
+                  component="span"
+                  sx={{
                     display: 'inline-block',
                     transform: 'translateY(-0.5px)',
                     mx: 0.3,
@@ -295,7 +323,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
   const getColorAccents = () => {
     const accentColors: Record<string, string> = {
       white: 'rgba(255, 215, 0, 0.3)',
-      blue: 'rgba(33, 150, 243, 0.4)', 
+      blue: 'rgba(33, 150, 243, 0.4)',
       black: 'rgba(97, 97, 97, 0.4)',
       red: 'rgba(244, 67, 54, 0.4)',
       green: 'rgba(76, 175, 80, 0.4)',
@@ -416,24 +444,28 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             }}
           >
             {card.text ? (
-              <Box sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 0.5,
-                width: '100%',
-              }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 0.5,
+                  width: '100%',
+                }}
+              >
                 {renderCardText(card.text)}
               </Box>
             ) : (
-              <Typography sx={{ 
-                fontSize: '18px', 
-                color: '#FFFFFF', 
-                fontStyle: 'italic',
-                textAlign: 'center',
-                fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-                WebkitTextStroke: 'none',
-                textShadow: 'none',
-              }}>
+              <Typography
+                sx={{
+                  fontSize: '18px',
+                  color: '#FFFFFF',
+                  fontStyle: 'italic',
+                  textAlign: 'center',
+                  fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
+                  WebkitTextStroke: 'none',
+                  textShadow: 'none',
+                }}
+              >
                 [Rules text]
               </Typography>
             )}
@@ -464,7 +496,8 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                   color: '#FFFFFF',
                   textAlign: 'center',
                   width: '100%',
-                  fontFamily: 'var(--mtg-flavor-font), "Times New Roman", serif',
+                  fontFamily:
+                    'var(--mtg-flavor-font), "Times New Roman", serif',
                   lineHeight: 1.5,
                   marginTop: '2px',
                   marginBottom: '2px',
@@ -513,10 +546,9 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                   }),
                 }}
               >
-                {isPlaneswalker 
-                  ? (card.loyalty || '3')
-                  : `${card.power || '1'}/${card.toughness || '1'}`
-                }
+                {isPlaneswalker
+                  ? card.loyalty || '3'
+                  : `${card.power || '1'}/${card.toughness || '1'}`}
               </Typography>
             </Box>
           )}
@@ -574,23 +606,27 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                   border: '1px solid #000',
                   boxShadow: '0 1px 2px rgba(0,0,0,0.3)',
                   ...(card.rarity === 'mythic' && {
-                    background: 'conic-gradient(from 45deg, #BF4F27 0%, #D4AF37 25%, #FF6B35 50%, #D4AF37 75%, #BF4F27 100%)',
+                    background:
+                      'conic-gradient(from 45deg, #BF4F27 0%, #D4AF37 25%, #FF6B35 50%, #D4AF37 75%, #BF4F27 100%)',
                     borderRadius: '2px',
                     transform: 'rotate(45deg)',
                     boxShadow: '0 0 8px rgba(191, 79, 39, 0.6)',
                   }),
                   ...(card.rarity === 'rare' && {
-                    background: 'radial-gradient(circle, #FFD700 20%, #FFC107 50%, #DAA520 80%, #B8860B 100%)',
+                    background:
+                      'radial-gradient(circle, #FFD700 20%, #FFC107 50%, #DAA520 80%, #B8860B 100%)',
                     borderRadius: '2px',
                     boxShadow: '0 0 6px rgba(255, 215, 0, 0.5)',
                   }),
                   ...(card.rarity === 'uncommon' && {
-                    background: 'radial-gradient(circle, #F5F5F5 20%, #E0E0E0 50%, #C0C0C0 80%, #A0A0A0 100%)',
+                    background:
+                      'radial-gradient(circle, #F5F5F5 20%, #E0E0E0 50%, #C0C0C0 80%, #A0A0A0 100%)',
                     borderRadius: '50%',
                     boxShadow: '0 0 4px rgba(192, 192, 192, 0.4)',
                   }),
                   ...(card.rarity === 'common' && {
-                    background: 'radial-gradient(circle, #6A6A6A 20%, #4A4A4A 50%, #2A2A2A 80%, #1A1A1A 100%)',
+                    background:
+                      'radial-gradient(circle, #6A6A6A 20%, #4A4A4A 50%, #2A2A2A 80%, #1A1A1A 100%)',
                     borderRadius: '50%',
                     boxShadow: '0 0 3px rgba(74, 74, 74, 0.3)',
                   }),
@@ -666,10 +702,13 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               height: '205px',
               position: 'relative',
               backgroundColor: card.imageUrl ? 'transparent' : '#1a1a1a',
-              backgroundImage: card.imageUrl ? `url(${card.imageUrl})` : 
-                'linear-gradient(45deg, #333 25%, transparent 25%), linear-gradient(-45deg, #333 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #333 75%), linear-gradient(-45deg, transparent 75%, #333 75%)',
+              backgroundImage: card.imageUrl
+                ? `url(${card.imageUrl})`
+                : 'linear-gradient(45deg, #333 25%, transparent 25%), linear-gradient(-45deg, #333 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #333 75%), linear-gradient(-45deg, transparent 75%, #333 75%)',
               backgroundSize: card.imageUrl ? 'cover' : '16px 16px',
-              backgroundPosition: card.imageUrl ? 'center' : '0 0, 0 8px, 8px -8px, -8px 0px',
+              backgroundPosition: card.imageUrl
+                ? 'center'
+                : '0 0, 0 8px, 8px -8px, -8px 0px',
               border: '2.5px solid rgba(0,0,0,0.8)',
               borderTop: 'none',
               borderBottom: '2px solid rgba(0,0,0,0.6)',
@@ -684,13 +723,15 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             }}
           >
             {!card.imageUrl && (
-              <Typography sx={{ 
-                color: '#888', 
-                fontSize: '18px', 
-                fontStyle: 'italic',
-                textShadow: '1px 1px 2px rgba(0,0,0,0.8)',
-                fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-              }}>
+              <Typography
+                sx={{
+                  color: '#888',
+                  fontSize: '18px',
+                  fontStyle: 'italic',
+                  textShadow: '1px 1px 2px rgba(0,0,0,0.8)',
+                  fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
+                }}
+              >
                 [Artwork]
               </Typography>
             )}
@@ -766,7 +807,9 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             `,
             border: '1.5px solid #8B6914',
             borderTop: 'none',
-            borderBottom: card.flavorText ? '1px solid #6B5411' : '1.5px solid #8B6914',
+            borderBottom: card.flavorText
+              ? '1px solid #6B5411'
+              : '1.5px solid #8B6914',
             marginTop: '12px',
             overflow: 'hidden',
             display: 'flex',
@@ -787,27 +830,33 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               `,
               border: '1.5px solid #999999',
               borderTop: 'none',
-              borderBottom: card.flavorText ? '1px solid #777777' : '1.5px solid #999999',
+              borderBottom: card.flavorText
+                ? '1px solid #777777'
+                : '1.5px solid #999999',
             }),
           }}
         >
           {card.text ? (
-            <Box sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 0.5,
-              width: '100%',
-            }}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0.5,
+                width: '100%',
+              }}
+            >
               {renderCardText(card.text)}
             </Box>
           ) : (
-            <Typography sx={{ 
-              fontSize: '16px', 
-              color: '#aaa', 
-              fontStyle: 'italic',
-              textAlign: 'center',
-              fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-            }}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                color: '#aaa',
+                fontStyle: 'italic',
+                textAlign: 'center',
+                fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
+              }}
+            >
               [Rules text]
             </Typography>
           )}
@@ -909,7 +958,8 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                 fontWeight: 'bold',
                 color: '#000',
                 fontFamily: 'var(--mtg-title-font), "Times New Roman", serif',
-                textShadow: '0 1px 3px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.6)',
+                textShadow:
+                  '0 1px 3px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.6)',
                 position: 'relative',
                 zIndex: 2,
                 letterSpacing: '0.5px',
@@ -919,10 +969,9 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                 }),
               }}
             >
-              {isPlaneswalker 
-                ? (card.loyalty || '3')
-                : `${card.power || '1'}/${card.toughness || '1'}`
-              }
+              {isPlaneswalker
+                ? card.loyalty || '3'
+                : `${card.power || '1'}/${card.toughness || '1'}`}
             </Typography>
           </Box>
         )}
@@ -978,23 +1027,27 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                 border: '1px solid #000',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.3)',
                 ...(card.rarity === 'mythic' && {
-                  background: 'conic-gradient(from 45deg, #BF4F27 0%, #D4AF37 25%, #FF6B35 50%, #D4AF37 75%, #BF4F27 100%)',
+                  background:
+                    'conic-gradient(from 45deg, #BF4F27 0%, #D4AF37 25%, #FF6B35 50%, #D4AF37 75%, #BF4F27 100%)',
                   borderRadius: '2px',
                   transform: 'rotate(45deg)',
                   boxShadow: '0 0 8px rgba(191, 79, 39, 0.6)',
                 }),
                 ...(card.rarity === 'rare' && {
-                  background: 'radial-gradient(circle, #FFD700 20%, #FFC107 50%, #DAA520 80%, #B8860B 100%)',
+                  background:
+                    'radial-gradient(circle, #FFD700 20%, #FFC107 50%, #DAA520 80%, #B8860B 100%)',
                   borderRadius: '2px',
                   boxShadow: '0 0 6px rgba(255, 215, 0, 0.5)',
                 }),
                 ...(card.rarity === 'uncommon' && {
-                  background: 'radial-gradient(circle, #F5F5F5 20%, #E0E0E0 50%, #C0C0C0 80%, #A0A0A0 100%)',
+                  background:
+                    'radial-gradient(circle, #F5F5F5 20%, #E0E0E0 50%, #C0C0C0 80%, #A0A0A0 100%)',
                   borderRadius: '50%',
                   boxShadow: '0 0 4px rgba(192, 192, 192, 0.4)',
                 }),
                 ...(card.rarity === 'common' && {
-                  background: 'radial-gradient(circle, #6A6A6A 20%, #4A4A4A 50%, #2A2A2A 80%, #1A1A1A 100%)',
+                  background:
+                    'radial-gradient(circle, #6A6A6A 20%, #4A4A4A 50%, #2A2A2A 80%, #1A1A1A 100%)',
                   borderRadius: '50%',
                   boxShadow: '0 0 3px rgba(74, 74, 74, 0.3)',
                 }),
@@ -1021,7 +1074,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           }}
         />
       )}
-      
+
       {/* Color accent border - only for normal layout */}
       {!isFullArt && (
         <Box
@@ -1034,7 +1087,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           }}
         />
       )}
-      
+
       {/* Decorative corner accents - only for normal layout */}
       {!isFullArt && (
         <>
@@ -1092,7 +1145,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           />
         </>
       )}
-      
+
       {/* Inner frame with enhanced background - only for normal layout */}
       {!isFullArt ? (
         <Box
@@ -1106,7 +1159,8 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             background: 'rgba(255,255,255,0.95)',
             display: 'flex',
             flexDirection: 'column',
-            boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.2), inset 0 0 0 2px rgba(0,0,0,0.3)',
+            boxShadow:
+              'inset 0 2px 8px rgba(0,0,0,0.2), inset 0 0 0 2px rgba(0,0,0,0.3)',
             border: '1px solid rgba(0,0,0,0.4)',
           }}
         >
@@ -1123,7 +1177,9 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             bottom: '0px',
             borderRadius: '13px',
             overflow: 'hidden',
-            background: card.imageUrl ? `url(${card.imageUrl})` : 'linear-gradient(45deg, #333 25%, transparent 25%), linear-gradient(-45deg, #333 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #333 75%), linear-gradient(-45deg, transparent 75%, #333 75%)',
+            background: card.imageUrl
+              ? `url(${card.imageUrl})`
+              : 'linear-gradient(45deg, #333 25%, transparent 25%), linear-gradient(-45deg, #333 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #333 75%), linear-gradient(-45deg, transparent 75%, #333 75%)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}

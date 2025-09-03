@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export const useYugiohCardMeta = () => {
   const [ui, setUi] = useState<Record<string, any>>({});
@@ -24,6 +24,6 @@ export const useYugiohCardMeta = () => {
     ui,
     cardMeta,
     loadLanguageData,
-    loadDefaultData
+    loadDefaultData,
   };
 };

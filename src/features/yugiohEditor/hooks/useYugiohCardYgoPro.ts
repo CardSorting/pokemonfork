@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 export const useYugiohCardYgoPro = () => {
   const [ygoproData, setYgoproData] = useState(null);
@@ -12,6 +12,6 @@ export const useYugiohCardYgoPro = () => {
 
   return {
     ygoproData,
-    loadYgoProData
+    loadYgoProData,
   };
 };

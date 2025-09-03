@@ -1,8 +1,9 @@
 'use client';
 
-import React, { createContext, useContext, useReducer, ReactNode } from 'react';
+import React, { ReactNode, createContext, useContext, useReducer } from 'react';
 import { MTGCard, MTGCardEditor, MTGCardValidation } from '../types';
 import { DEFAULT_MTG_CARD } from '../types/constants';
+import { useContentValidation } from '../hooks/useContentValidation';
 
 interface MTGCardState extends MTGCardEditor {
   validation: MTGCardValidation;
@@ -30,7 +31,10 @@ const initialState: MTGCardState = {
   },
 };
 
-function validateCard(card: MTGCard): MTGCardValidation {
+function validateCard(
+  card: MTGCard,
+  contentValidator?: ReturnType<typeof useContentValidation>,
+): MTGCardValidation {
   const errors: Record<string, string> = {};
   const warnings: Record<string, string> = {};
 
@@ -59,6 +63,25 @@ function validateCard(card: MTGCard): MTGCardValidation {
     warnings.manaCost = 'Mana cost format may be invalid';
   }
 
+  // Add spam/content validation if available
+  if (contentValidator) {
+    const fullCardValidation = contentValidator.validateFullCard(card);
+
+    // Merge spam validation errors with existing errors
+    Object.entries(fullCardValidation.errors).forEach(
+      ([field, fieldErrors]) => {
+        if (fieldErrors && fieldErrors.length > 0) {
+          // If there are existing errors, append; otherwise, create new
+          if (errors[field]) {
+            errors[field] += '; ' + fieldErrors.join('; ');
+          } else {
+            errors[field] = fieldErrors.join('; ');
+          }
+        }
+      },
+    );
+  }
+
   return {
     isValid: Object.keys(errors).length === 0,
     errors,
@@ -66,10 +89,14 @@ function validateCard(card: MTGCard): MTGCardValidation {
   };
 }
 
-function mtgCardReducer(state: MTGCardState, action: MTGCardAction): MTGCardState {
+function mtgCardReducer(
+  state: MTGCardState,
+  action: MTGCardAction,
+  contentValidator?: ReturnType<typeof useContentValidation>,
+): MTGCardState {
   switch (action.type) {
     case 'SET_CARD': {
-      const validation = validateCard(action.payload);
+      const validation = validateCard(action.payload, contentValidator);
       return {
         ...state,
         card: action.payload,
@@ -78,7 +105,7 @@ function mtgCardReducer(state: MTGCardState, action: MTGCardAction): MTGCardStat
     }
     case 'UPDATE_CARD': {
       const updatedCard = { ...state.card, ...action.payload };
-      const validation = validateCard(updatedCard);
+      const validation = validateCard(updatedCard, contentValidator);
       return {
         ...state,
         card: updatedCard,
@@ -94,11 +121,11 @@ function mtgCardReducer(state: MTGCardState, action: MTGCardAction): MTGCardStat
     case 'CLEAR_ERRORS':
       return { ...state, errors: {} };
     case 'VALIDATE_CARD': {
-      const validation = validateCard(state.card);
+      const validation = validateCard(state.card, contentValidator);
       return { ...state, validation };
     }
     case 'RESET_CARD': {
-      const validation = validateCard(DEFAULT_MTG_CARD);
+      const validation = validateCard(DEFAULT_MTG_CARD, contentValidator);
       return {
         ...initialState,
         card: { ...DEFAULT_MTG_CARD },
@@ -125,15 +152,25 @@ interface MTGCardContextType {
 const MTGCardContext = createContext<MTGCardContextType | undefined>(undefined);
 
 export function MTGCardProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(mtgCardReducer, initialState);
+  const contentValidation = useContentValidation();
+
+  const [state, dispatch] = useReducer(
+    (state: MTGCardState, action: MTGCardAction) =>
+      mtgCardReducer(state, action, contentValidation),
+    initialState,
+  );
 
   const contextValue: MTGCardContextType = {
     state,
     setCard: (card: MTGCard) => dispatch({ type: 'SET_CARD', payload: card }),
-    updateCard: (updates: Partial<MTGCard>) => dispatch({ type: 'UPDATE_CARD', payload: updates }),
-    setEditing: (editing: boolean) => dispatch({ type: 'SET_EDITING', payload: editing }),
-    setSelectedFace: (face?: number) => dispatch({ type: 'SET_SELECTED_FACE', payload: face }),
-    setErrors: (errors: Record<string, string>) => dispatch({ type: 'SET_ERRORS', payload: errors }),
+    updateCard: (updates: Partial<MTGCard>) =>
+      dispatch({ type: 'UPDATE_CARD', payload: updates }),
+    setEditing: (editing: boolean) =>
+      dispatch({ type: 'SET_EDITING', payload: editing }),
+    setSelectedFace: (face?: number) =>
+      dispatch({ type: 'SET_SELECTED_FACE', payload: face }),
+    setErrors: (errors: Record<string, string>) =>
+      dispatch({ type: 'SET_ERRORS', payload: errors }),
     clearErrors: () => dispatch({ type: 'CLEAR_ERRORS' }),
     validateCard: () => dispatch({ type: 'VALIDATE_CARD' }),
     resetCard: () => dispatch({ type: 'RESET_CARD' }),

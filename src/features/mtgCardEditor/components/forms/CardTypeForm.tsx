@@ -2,33 +2,32 @@
 
 import React from 'react';
 import {
-  Grid,
-  TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Chip,
   Box,
-  Typography,
-  FormHelperText,
-  FormControlLabel,
   Checkbox,
+  Chip,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  Grid,
+  InputLabel,
+  MenuItem,
+  Select,
+  Typography,
 } from '@mui/material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
-import { 
-  MTG_SUPERTYPES, 
-  MTG_CARD_TYPES, 
-  MTG_TOKEN_TYPES,
-  MTG_CREATURE_SUBTYPES,
+import {
   MTG_ARTIFACT_SUBTYPES,
+  MTG_CARD_TYPES,
+  MTG_CREATURE_SUBTYPES,
   MTG_ENCHANTMENT_SUBTYPES,
   MTG_LAND_SUBTYPES,
   MTG_PLANESWALKER_SUBTYPES,
-  MTG_SPELL_SUBTYPES,
   MTG_POPULAR_TOKEN_SUBTYPES,
+  MTG_SPELL_SUBTYPES,
+  MTG_SUPERTYPES,
+  MTG_TOKEN_TYPES,
 } from '../../types/constants';
-import { parseCardType, formatCardType } from '../../utils/cardUtils';
+import { formatCardType, parseCardType } from '../../utils/cardUtils';
 
 export function CardTypeForm() {
   const { state, updateCard } = useMTGCard();
@@ -86,7 +85,10 @@ export function CardTypeForm() {
         availableSubtypes = [...availableSubtypes, ...MTG_LAND_SUBTYPES];
       }
       if (types.includes('Planeswalker')) {
-        availableSubtypes = [...availableSubtypes, ...MTG_PLANESWALKER_SUBTYPES];
+        availableSubtypes = [
+          ...availableSubtypes,
+          ...MTG_PLANESWALKER_SUBTYPES,
+        ];
       }
       if (types.includes('Instant') || types.includes('Sorcery')) {
         availableSubtypes = [...availableSubtypes, ...MTG_SPELL_SUBTYPES];
@@ -103,20 +105,20 @@ export function CardTypeForm() {
           control={
             <Checkbox
               checked={card.isToken || false}
-              onChange={(e) => handleTokenChange(e.target.checked)}
+              onChange={e => handleTokenChange(e.target.checked)}
             />
           }
           label="Token"
         />
         <FormHelperText>Check if this is a token card</FormHelperText>
       </Grid>
-      
+
       <Grid item xs={12} md={6}>
         <FormControl fullWidth>
           <InputLabel>Supertype</InputLabel>
           <Select
             value={cardType.supertype || ''}
-            onChange={(e) => handleSupertypeChange(e.target.value)}
+            onChange={e => handleSupertypeChange(e.target.value)}
             label="Supertype"
           >
             <MenuItem value="">None</MenuItem>
@@ -126,50 +128,54 @@ export function CardTypeForm() {
               </MenuItem>
             ))}
           </Select>
-          <FormHelperText>Optional (Legendary, Basic, Snow, etc.)</FormHelperText>
+          <FormHelperText>
+            Optional (Legendary, Basic, Snow, etc.)
+          </FormHelperText>
         </FormControl>
       </Grid>
-      
+
       <Grid item xs={12} md={6}>
         <FormControl fullWidth error={!!validation.errors.type}>
           <InputLabel>Card Types</InputLabel>
           <Select
             multiple
             value={cardType.types}
-            onChange={(e) => handleTypeChange(e.target.value as string[])}
+            onChange={e => handleTypeChange(e.target.value as string[])}
             label="Card Types"
-            renderValue={(selected) => (
+            renderValue={selected => (
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                {selected.map((value) => (
+                {selected.map(value => (
                   <Chip key={value} label={value} size="small" />
                 ))}
               </Box>
             )}
           >
-            {(card.isToken ? MTG_TOKEN_TYPES : MTG_CARD_TYPES).map((type, index) => (
-              <MenuItem key={`${type}-${index}`} value={type}>
-                {type}
-              </MenuItem>
-            ))}
+            {(card.isToken ? MTG_TOKEN_TYPES : MTG_CARD_TYPES).map(
+              (type, index) => (
+                <MenuItem key={`${type}-${index}`} value={type}>
+                  {type}
+                </MenuItem>
+              ),
+            )}
           </Select>
           <FormHelperText>
             {validation.errors.type || 'Required (Creature, Instant, etc.)'}
           </FormHelperText>
         </FormControl>
       </Grid>
-      
+
       <Grid item xs={12}>
         <FormControl fullWidth>
           <InputLabel>Subtypes</InputLabel>
           <Select
             multiple
             value={cardType.subtypes || []}
-            onChange={(e) => handleSubtypeChange(e.target.value as string[])}
+            onChange={e => handleSubtypeChange(e.target.value as string[])}
             label="Subtypes"
             disabled={getAvailableSubtypes().length === 0}
-            renderValue={(selected) => (
+            renderValue={selected => (
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                {selected.map((value) => (
+                {selected.map(value => (
                   <Chip key={value} label={value} size="small" />
                 ))}
               </Box>
@@ -182,14 +188,13 @@ export function CardTypeForm() {
             ))}
           </Select>
           <FormHelperText>
-            {getAvailableSubtypes().length === 0 
+            {getAvailableSubtypes().length === 0
               ? 'Select card types first to see available subtypes'
-              : 'Optional (Human, Soldier, Equipment, etc.)'
-            }
+              : 'Optional (Human, Soldier, Equipment, etc.)'}
           </FormHelperText>
         </FormControl>
       </Grid>
-      
+
       <Grid item xs={12}>
         <Typography variant="body2" color="text.secondary">
           <strong>Full Type:</strong> {card.type || 'No type set'}

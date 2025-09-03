@@ -2,22 +2,14 @@
 
 import React from 'react';
 import {
-  Box,
-  TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Accordion,
-  AccordionSummary,
   AccordionDetails,
+  AccordionSummary,
+  Box,
   Typography,
-  Grid,
-  FormHelperText,
 } from '@mui/material';
 import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
-import { MTG_RARITIES, MTG_LAYOUTS, MTG_CARD_TYPES, MTG_SUPERTYPES } from '../../types/constants';
 import { BasicInfoForm } from './BasicInfoForm';
 import { ManaCostForm } from './ManaCostForm';
 import { CardTypeForm } from './CardTypeForm';

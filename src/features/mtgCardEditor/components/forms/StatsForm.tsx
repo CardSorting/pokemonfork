@@ -1,12 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  Grid,
-  TextField,
-  Typography,
-  Box,
-} from '@mui/material';
+import { Box, Grid, TextField, Typography } from '@mui/material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
 import { isCreature, isPlaneswalker } from '../../utils/cardUtils';
 
@@ -38,25 +33,25 @@ export function StatsForm() {
               Creature Stats
             </Typography>
           </Grid>
-          
+
           <Grid item xs={6}>
             <TextField
               fullWidth
               label="Power"
               value={card.power || ''}
-              onChange={(e) => updateCard({ power: e.target.value })}
+              onChange={e => updateCard({ power: e.target.value })}
               error={!!validation.errors.power}
               helperText={validation.errors.power || 'e.g., 3, *, X, 1+1'}
               placeholder="0"
             />
           </Grid>
-          
+
           <Grid item xs={6}>
             <TextField
               fullWidth
               label="Toughness"
               value={card.toughness || ''}
-              onChange={(e) => updateCard({ toughness: e.target.value })}
+              onChange={e => updateCard({ toughness: e.target.value })}
               error={!!validation.errors.toughness}
               helperText={validation.errors.toughness || 'e.g., 3, *, X, 1+1'}
               placeholder="0"
@@ -72,15 +67,17 @@ export function StatsForm() {
               Planeswalker Stats
             </Typography>
           </Grid>
-          
+
           <Grid item xs={12} md={6}>
             <TextField
               fullWidth
               label="Starting Loyalty"
               value={card.loyalty || ''}
-              onChange={(e) => updateCard({ loyalty: e.target.value })}
+              onChange={e => updateCard({ loyalty: e.target.value })}
               error={!!validation.errors.loyalty}
-              helperText={validation.errors.loyalty || 'Starting loyalty counters'}
+              helperText={
+                validation.errors.loyalty || 'Starting loyalty counters'
+              }
               placeholder="3"
               type="number"
             />
@@ -97,8 +94,7 @@ export function StatsForm() {
           • Use * for variable stats that depend on game state
           <br />
           • Use X for stats that depend on X in the mana cost
-          <br />
-          • Use +/- for modification (e.g., 1+1, 2-1)
+          <br />• Use +/- for modification (e.g., 1+1, 2-1)
         </Typography>
       </Grid>
     </Grid>

@@ -36,7 +36,7 @@ export type MTGColor = 'W' | 'U' | 'B' | 'R' | 'G';
 
 export type MTGRarity = 'common' | 'uncommon' | 'rare' | 'mythic';
 
-export type MTGLayout = 
+export type MTGLayout =
   | 'normal'
   | 'full_art'
   | 'split'
@@ -81,7 +81,14 @@ export interface MTGSet {
 }
 
 export interface MTGFrame {
-  type: 'old' | 'modern' | 'future' | '2003' | '2015' | 'borderless' | 'showcase';
+  type:
+    | 'old'
+    | 'modern'
+    | 'future'
+    | '2003'
+    | '2015'
+    | 'borderless'
+    | 'showcase';
   effects?: string[];
 }
 

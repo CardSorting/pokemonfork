@@ -2,17 +2,19 @@
 
 import React, { useState } from 'react';
 import {
+  Box,
+  Button,
+  FormHelperText,
   Grid,
   TextField,
   Typography,
-  Box,
-  Button,
-  Chip,
-  FormHelperText,
 } from '@mui/material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
-import { parseManaCost, formatManaCost, calculateConvertedManaCost } from '../../utils/manaUtils';
-import { MANA_SYMBOLS, MTG_COLORS } from '../../types/constants';
+import {
+  calculateConvertedManaCost,
+  parseManaCost,
+} from '../../utils/manaUtils';
+import { MTG_COLORS } from '../../types/constants';
 
 export function ManaCostForm() {
   const { state, updateCard } = useMTGCard();
@@ -22,7 +24,7 @@ export function ManaCostForm() {
   const handleManaCostChange = (value: string) => {
     setManaCostInput(value);
     updateCard({ manaCost: value });
-    
+
     if (value) {
       const parsedCost = parseManaCost(value);
       const cmc = calculateConvertedManaCost(parsedCost);
@@ -51,13 +53,16 @@ export function ManaCostForm() {
           fullWidth
           label="Mana Cost"
           value={manaCostInput}
-          onChange={(e) => handleManaCostChange(e.target.value)}
+          onChange={e => handleManaCostChange(e.target.value)}
           placeholder="e.g., {3}{U}{R} or {X}{W}{W}"
           error={!!validation.warnings.manaCost}
-          helperText={validation.warnings.manaCost || 'Use curly braces around mana symbols'}
+          helperText={
+            validation.warnings.manaCost ||
+            'Use curly braces around mana symbols'
+          }
         />
       </Grid>
-      
+
       <Grid item xs={12}>
         <Typography variant="subtitle2" gutterBottom>
           Quick Add Mana Symbols:
@@ -74,7 +79,7 @@ export function ManaCostForm() {
               {cost}
             </Button>
           ))}
-          
+
           {/* X mana */}
           <Button
             variant="outlined"
@@ -83,7 +88,7 @@ export function ManaCostForm() {
           >
             X
           </Button>
-          
+
           {/* Colored mana */}
           {Object.entries(MTG_COLORS).map(([colorCode, color]) => (
             <Button
@@ -96,7 +101,7 @@ export function ManaCostForm() {
               {colorCode}
             </Button>
           ))}
-          
+
           {/* Colorless mana */}
           <Button
             variant="outlined"
@@ -106,7 +111,7 @@ export function ManaCostForm() {
             C
           </Button>
         </Box>
-        
+
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Button
             variant="text"
@@ -118,7 +123,7 @@ export function ManaCostForm() {
           </Button>
         </Box>
       </Grid>
-      
+
       {card.manaCost && (
         <Grid item xs={12}>
           <Typography variant="subtitle2" gutterBottom>
@@ -129,10 +134,11 @@ export function ManaCostForm() {
           </Typography>
         </Grid>
       )}
-      
+
       <Grid item xs={12}>
         <FormHelperText>
-          Common patterns: {'{2}{W}'} for two generic + white, {'{W/U}'} for hybrid white/blue, {'{W/P}'} for Phyrexian white
+          Common patterns: {'{2}{W}'} for two generic + white, {'{W/U}'} for
+          hybrid white/blue, {'{W/P}'} for Phyrexian white
         </FormHelperText>
       </Grid>
     </Grid>

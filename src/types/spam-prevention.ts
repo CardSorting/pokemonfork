@@ -4,32 +4,32 @@ export interface SpamPreventionConfig {
   maxRequestsPerMinute: number;
   maxRequestsPerHour: number;
   maxRequestsPerDay: number;
-  
+
   // Content validation
   minContentLength: number;
   maxContentLength: number;
   maxRepetitiveCharacters: number;
   maxRepetitiveWords: number;
-  
+
   // Suspicious pattern detection
   suspiciousPatterns: RegExp[];
   spamKeywords: string[];
-  
+
   // User behavior analysis
   maxFailedAttempts: number;
   suspiciousUserAgentPatterns: RegExp[];
-  
+
   // Image validation
   maxImageSize: number; // in bytes
   allowedImageTypes: string[];
-  
+
   // Intelligent features
   enableAdaptiveThresholds: boolean;
   enableUserReputation: boolean;
   enableContentQualityScoring: boolean;
   enableBehavioralAnalysis: boolean;
   enableAnomalyDetection: boolean;
-  
+
   // Profanity detection
   enableProfanityFilter: boolean;
   profanityAction: 'block' | 'flag' | 'warn'; // What to do when profanity is detected
@@ -136,7 +136,7 @@ export class SpamPreventionError extends Error {
     message: string,
     public code: string,
     public statusCode: number = 429,
-    public retryAfter?: number
+    public retryAfter?: number,
   ) {
     super(message);
     this.name = 'SpamPreventionError';

@@ -1,10 +1,17 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography, Paper, Chip, Divider } from '@mui/material';
+import { Box, Chip, Divider, Paper, Typography } from '@mui/material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
-import { parseCardType, getCardColors, estimateCardComplexity } from '../../utils/cardUtils';
-import { parseManaCost, calculateConvertedManaCost } from '../../utils/manaUtils';
+import {
+  estimateCardComplexity,
+  getCardColors,
+  parseCardType,
+} from '../../utils/cardUtils';
+import {
+  calculateConvertedManaCost,
+  parseManaCost,
+} from '../../utils/manaUtils';
 import { MTG_COLORS, MTG_RARITIES } from '../../types/constants';
 
 export function MTGCardTextPreview() {
@@ -24,11 +31,11 @@ export function MTGCardTextPreview() {
         <Typography variant="subtitle2" color="text.secondary" gutterBottom>
           {label}:
         </Typography>
-        <Typography 
-          variant="body1" 
-          sx={{ 
+        <Typography
+          variant="body1"
+          sx={{
             color: color || 'text.primary',
-            fontWeight: color ? 'bold' : 'normal'
+            fontWeight: color ? 'bold' : 'normal',
           }}
         >
           {value}
@@ -39,17 +46,19 @@ export function MTGCardTextPreview() {
 
   const renderStats = () => {
     if (!card.power && !card.toughness && !card.loyalty) return null;
-    
+
     let stats = '';
     if (card.power && card.toughness) {
       stats = `${card.power}/${card.toughness}`;
     } else if (card.loyalty) {
       stats = card.loyalty;
     }
-    
+
     return renderField(
-      cardType.types.includes('Planeswalker') ? 'Starting Loyalty' : 'Power/Toughness',
-      stats
+      cardType.types.includes('Planeswalker')
+        ? 'Starting Loyalty'
+        : 'Power/Toughness',
+      stats,
     );
   };
 
@@ -59,25 +68,27 @@ export function MTGCardTextPreview() {
         <Typography variant="h5" gutterBottom color="primary">
           {card.name || 'Untitled Card'}
         </Typography>
-        
+
         <Divider sx={{ mb: 3 }} />
-        
+
         {/* Basic Info */}
         <Box sx={{ mb: 3 }}>
           {renderField('Mana Cost', card.manaCost)}
           {card.manaCost && (
             <Box sx={{ mb: 2 }}>
-              <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+              <Typography
+                variant="subtitle2"
+                color="text.secondary"
+                gutterBottom
+              >
                 Converted Mana Cost:
               </Typography>
-              <Typography variant="body1">
-                {cmc}
-              </Typography>
+              <Typography variant="body1">{cmc}</Typography>
             </Box>
           )}
-          
+
           {renderField('Type', card.type)}
-          
+
           <Box sx={{ mb: 2 }}>
             <Typography variant="subtitle2" color="text.secondary" gutterBottom>
               Rarity:
@@ -85,9 +96,9 @@ export function MTGCardTextPreview() {
             <Chip
               label={MTG_RARITIES[card.rarity]?.name || 'Unknown'}
               size="small"
-              sx={{ 
+              sx={{
                 backgroundColor: MTG_RARITIES[card.rarity]?.color || '#ccc',
-                color: card.rarity === 'common' ? '#fff' : '#000'
+                color: card.rarity === 'common' ? '#fff' : '#000',
               }}
             />
           </Box>
@@ -107,9 +118,9 @@ export function MTGCardTextPreview() {
                   key={color}
                   label={MTG_COLORS[color].name}
                   size="small"
-                  sx={{ 
+                  sx={{
                     backgroundColor: MTG_COLORS[color].hex,
-                    color: color === 'B' ? '#fff' : '#000'
+                    color: color === 'B' ? '#fff' : '#000',
                   }}
                 />
               ))}
@@ -129,8 +140,8 @@ export function MTGCardTextPreview() {
             <Typography variant="subtitle2" color="text.secondary" gutterBottom>
               Flavor Text:
             </Typography>
-            <Typography 
-              variant="body1" 
+            <Typography
+              variant="body1"
               sx={{ fontStyle: 'italic', color: 'text.secondary' }}
             >
               {card.flavorText}
@@ -156,9 +167,7 @@ export function MTGCardTextPreview() {
           <Typography variant="subtitle2" color="text.secondary" gutterBottom>
             Layout:
           </Typography>
-          <Typography variant="body1">
-            {card.layout || 'normal'}
-          </Typography>
+          <Typography variant="body1">{card.layout || 'normal'}</Typography>
         </Box>
 
         <Box sx={{ mb: 2 }}>

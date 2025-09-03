@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { YugiohCardData } from '../types';
 
 export const useYugiohCardData = () => {
@@ -33,7 +33,7 @@ export const useYugiohCardData = () => {
     cardDEF: '1200',
     links: {},
     infoSize: 'normal',
-    cardInfo: ''
+    cardInfo: '',
   });
 
   const updateCardData = useCallback((updates: Partial<YugiohCardData>) => {
@@ -42,6 +42,6 @@ export const useYugiohCardData = () => {
 
   return {
     cardData,
-    updateCardData
+    updateCardData,
   };
 };

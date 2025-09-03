@@ -2,13 +2,13 @@
 
 import React, { useState } from 'react';
 import {
-  Grid,
-  TextField,
-  Button,
   Box,
-  Typography,
-  Paper,
+  Button,
   FormHelperText,
+  Grid,
+  Paper,
+  TextField,
+  Typography,
 } from '@mui/material';
 import { CloudUpload as CloudUploadIcon } from '@mui/icons-material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
@@ -16,13 +16,15 @@ import { useMTGCard } from '../../contexts/MTGCardContext';
 export function ArtForm() {
   const { state, updateCard } = useMTGCard();
   const { card } = state;
-  const [imagePreview, setImagePreview] = useState<string | null>(card.imageUrl || null);
+  const [imagePreview, setImagePreview] = useState<string | null>(
+    card.imageUrl || null,
+  );
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = e => {
         const result = e.target?.result as string;
         setImagePreview(result);
         updateCard({ imageUrl: result });
@@ -48,12 +50,12 @@ export function ArtForm() {
           fullWidth
           label="Image URL"
           value={card.imageUrl || ''}
-          onChange={(e) => handleImageUrlChange(e.target.value)}
+          onChange={e => handleImageUrlChange(e.target.value)}
           placeholder="https://example.com/card-art.jpg"
           helperText="Enter a URL to an image file, or upload an image below"
         />
       </Grid>
-      
+
       <Grid item xs={12}>
         <Typography variant="subtitle2" gutterBottom>
           Upload Image
@@ -79,7 +81,7 @@ export function ArtForm() {
           Accepted formats: JPG, PNG, GIF. Recommended size: 626x457 pixels
         </FormHelperText>
       </Grid>
-      
+
       {imagePreview && (
         <Grid item xs={12}>
           <Typography variant="subtitle2" gutterBottom>
@@ -99,9 +101,9 @@ export function ArtForm() {
               }}
             />
             <Box sx={{ mt: 2 }}>
-              <Button 
-                variant="text" 
-                color="secondary" 
+              <Button
+                variant="text"
+                color="secondary"
                 onClick={removeImage}
                 size="small"
               >
@@ -111,7 +113,7 @@ export function ArtForm() {
           </Paper>
         </Grid>
       )}
-      
+
       <Grid item xs={12}>
         <Typography variant="body2" color="text.secondary">
           <strong>Artwork Guidelines:</strong>
@@ -121,8 +123,7 @@ export function ArtForm() {
           • Artwork should fit a 626x457 pixel frame
           <br />
           • Consider the card frame when choosing art positioning
-          <br />
-          • Ensure you have rights to use the artwork
+          <br />• Ensure you have rights to use the artwork
         </Typography>
       </Grid>
     </Grid>

@@ -1,21 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../auth';
-import { 
-  SpamPreventionConfig, 
-  SpamPreventionOptions, 
-  SpamPreventionError 
+import {
+  SpamPreventionConfig,
+  SpamPreventionError,
+  SpamPreventionOptions,
 } from '../types/spam-prevention';
 import { defaultSpamConfig } from '../config/spam-prevention';
 import {
   analyzeUserBehavior,
-  validateContent,
   checkRateLimit,
-  updateUserProfile,
-  getUserRateLimitStatus,
   getUserBehaviorAnalytics,
+  getUserRateLimitStatus,
   isUserSuspicious,
   markUserSuspicious,
-  resetUserBehavior
+  resetUserBehavior,
+  updateUserProfile,
+  validateContent,
 } from '../utils/spam-prevention';
 
 /**
@@ -25,9 +25,13 @@ import {
 export async function withSpamPrevention(
   handler: (request: NextRequest, user: any) => Promise<NextResponse>,
   config: SpamPreventionConfig = defaultSpamConfig,
-  options: SpamPreventionOptions = {}
+  options: SpamPreventionOptions = {},
 ) {
-  const { requireAuth = true, validateContent: shouldValidateContent = true, contentField = 'description' } = options;
+  const {
+    requireAuth = true,
+    validateContent: shouldValidateContent = true,
+    contentField = 'description',
+  } = options;
 
   return async (request: NextRequest): Promise<NextResponse> => {
     try {
@@ -38,7 +42,7 @@ export async function withSpamPrevention(
         if (!session?.user?.id) {
           return NextResponse.json(
             { error: 'Authentication required' },
-            { status: 401 }
+            { status: 401 },
           );
         }
         user = session.user;
@@ -48,20 +52,34 @@ export async function withSpamPrevention(
       if (user && user.id) {
         const behavior = analyzeUserBehavior(user.id, request, config);
         if (behavior.suspicious) {
-          console.warn(`[SpamPrevention] Suspicious behavior detected for user ${user.id}: ${behavior.reason || 'Unknown reason'}${behavior.anomalyScore ? ` (Anomaly: ${behavior.anomalyScore})` : ''}`);
-          
+          console.warn(
+            `[SpamPrevention] Suspicious behavior detected for user ${
+              user.id
+            }: ${behavior.reason || 'Unknown reason'}${
+              behavior.anomalyScore
+                ? ` (Anomaly: ${behavior.anomalyScore})`
+                : ''
+            }`,
+          );
+
           // Update user profile with suspicious action
-          updateUserProfile(user.id, false, undefined, behavior.reason || 'suspicious_behavior');
-          
+          updateUserProfile(
+            user.id,
+            false,
+            undefined,
+            behavior.reason || 'suspicious_behavior',
+          );
+
           // Return appropriate error response
           return NextResponse.json(
             {
               error: 'Suspicious activity detected',
-              message: 'Your request has been flagged for review. Please try again later.',
+              message:
+                'Your request has been flagged for review. Please try again later.',
               reason: behavior.reason || 'Unknown reason',
               anomalyScore: behavior.anomalyScore,
             },
-            { status: 403 }
+            { status: 403 },
           );
         }
       }
@@ -70,12 +88,15 @@ export async function withSpamPrevention(
       if (user && user.id) {
         const rateLimit = checkRateLimit(user.id, config);
         if (!rateLimit.allowed) {
-          const retryAfter = Math.ceil((rateLimit.resetTime - Date.now()) / 1000);
-          
+          const retryAfter = Math.ceil(
+            (rateLimit.resetTime - Date.now()) / 1000,
+          );
+
           return NextResponse.json(
             {
               error: 'Rate limit exceeded',
-              message: 'Too many requests. Please wait before making more requests.',
+              message:
+                'Too many requests. Please wait before making more requests.',
               retryAfter,
               resetTime: rateLimit.resetTime,
             },
@@ -84,8 +105,8 @@ export async function withSpamPrevention(
               headers: {
                 'X-RateLimit-Reset': rateLimit.resetTime.toString(),
                 'Retry-After': retryAfter.toString(),
-              }
-            }
+              },
+            },
           );
         }
       }
@@ -94,71 +115,105 @@ export async function withSpamPrevention(
       if (shouldValidateContent && request.method === 'POST') {
         try {
           const body = await request.json();
-          const content = body[contentField || 'content'] || body.content || body.text || body.description;
-          
+          const content =
+            body[contentField || 'content'] ||
+            body.content ||
+            body.text ||
+            body.description;
+
           if (content) {
-            const contentValidation = validateContent(content, config, user?.id);
+            const contentValidation = validateContent(
+              content,
+              config,
+              user?.id,
+            );
             if (!contentValidation.isValid) {
               // Update user profile with failed validation
               if (user && user.id) {
-                updateUserProfile(user.id, false, contentValidation.qualityScore, 'content_validation_failed');
+                updateUserProfile(
+                  user.id,
+                  false,
+                  contentValidation.qualityScore,
+                  'content_validation_failed',
+                );
               }
-              
+
               // Check if profanity was detected
               let errorMessage = 'Content validation failed';
               let errorDetails = contentValidation.errors;
-              
+
               if (contentValidation.profanityCheck?.hasProfanity) {
                 if (contentValidation.profanityCheck.action === 'block') {
                   errorMessage = 'Content contains inappropriate language';
-                  errorDetails = contentValidation.errors.filter((error: string) => error.includes('inappropriate language'));
+                  errorDetails = contentValidation.errors.filter(
+                    (error: string) => error.includes('inappropriate language'),
+                  );
                 } else if (contentValidation.profanityCheck.action === 'warn') {
-                  errorMessage = 'Content validation failed - please review for inappropriate language';
+                  errorMessage =
+                    'Content validation failed - please review for inappropriate language';
                 }
               }
-              
+
               return NextResponse.json(
                 {
                   error: errorMessage,
                   message: 'Content does not meet quality standards',
                   details: errorDetails,
                   qualityScore: contentValidation.qualityScore,
-                  profanityDetected: contentValidation.profanityCheck?.hasProfanity || false,
-                  profaneWords: contentValidation.profanityCheck?.profaneWords || [],
+                  profanityDetected:
+                    contentValidation.profanityCheck?.hasProfanity || false,
+                  profaneWords:
+                    contentValidation.profanityCheck?.profaneWords || [],
                 },
-                { status: 400 }
+                { status: 400 },
               );
             }
-            
+
             // Update user profile with successful validation
-            if (user && user.id && contentValidation.qualityScore !== undefined) {
+            if (
+              user &&
+              user.id &&
+              contentValidation.qualityScore !== undefined
+            ) {
               updateUserProfile(user.id, true, contentValidation.qualityScore);
             }
-            
+
             // Log profanity detection for monitoring (even if not blocked)
-            if (contentValidation.profanityCheck?.hasProfanity && contentValidation.profanityCheck.action === 'flag') {
-              console.warn(`[SpamPrevention] Profanity flagged for user ${user?.id}: ${contentValidation.profanityCheck.profaneWords.join(', ')}`);
+            if (
+              contentValidation.profanityCheck?.hasProfanity &&
+              contentValidation.profanityCheck.action === 'flag'
+            ) {
+              console.warn(
+                `[SpamPrevention] Profanity flagged for user ${
+                  user?.id
+                }: ${contentValidation.profanityCheck.profaneWords.join(', ')}`,
+              );
             }
           }
         } catch (error: any) {
           // If JSON parsing fails, continue (might be form data)
-          console.warn('[SpamPrevention] Failed to parse request body for content validation:', error);
+          console.warn(
+            '[SpamPrevention] Failed to parse request body for content validation:',
+            error,
+          );
         }
       }
 
       // Call the actual handler
       const response = await handler(request, user);
-      
+
       // Update user profile with successful request
       if (user && user.id) {
         updateUserProfile(user.id, true);
       }
-      
-      return response;
 
+      return response;
     } catch (error: any) {
-      console.error('[SpamPrevention] Error in spam prevention middleware:', error);
-      
+      console.error(
+        '[SpamPrevention] Error in spam prevention middleware:',
+        error,
+      );
+
       if (error instanceof SpamPreventionError) {
         return NextResponse.json(
           {
@@ -166,16 +221,18 @@ export async function withSpamPrevention(
             code: error.code,
             retryAfter: error.retryAfter,
           },
-          { 
+          {
             status: error.statusCode,
-            headers: error.retryAfter ? { 'Retry-After': error.retryAfter.toString() } : {}
-          }
+            headers: error.retryAfter
+              ? { 'Retry-After': error.retryAfter.toString() }
+              : {},
+          },
         );
       }
 
       return NextResponse.json(
         { error: 'Internal server error' },
-        { status: 500 }
+        { status: 500 },
       );
     }
   };
@@ -187,7 +244,7 @@ export {
   markUserSuspicious,
   resetUserBehavior,
   getUserRateLimitStatus,
-  getUserBehaviorAnalytics
+  getUserBehaviorAnalytics,
 };
 
 // Re-export defaultSpamConfig for external use

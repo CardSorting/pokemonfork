@@ -6,7 +6,7 @@ export function parseManaCost(costString: string): MTGManaCost {
 
   for (const symbol of symbols) {
     const content = symbol.slice(1, -1); // Remove { }
-    
+
     if (content === 'X') {
       cost.x = (cost.x || 0) + 1;
     } else if (content === 'W') {
@@ -33,15 +33,17 @@ export function parseManaCost(costString: string): MTGManaCost {
       } else {
         // Hybrid mana
         if (!cost.hybrid) cost.hybrid = [];
-        const existingHybrid = cost.hybrid.find(h => 
-          h.colors.includes(parts[0] as MTGColor) && h.colors.includes(parts[1] as MTGColor)
+        const existingHybrid = cost.hybrid.find(
+          h =>
+            h.colors.includes(parts[0] as MTGColor) &&
+            h.colors.includes(parts[1] as MTGColor),
         );
         if (existingHybrid) {
           existingHybrid.amount++;
         } else {
           cost.hybrid.push({
             colors: [parts[0] as MTGColor, parts[1] as MTGColor],
-            amount: 1
+            amount: 1,
           });
         }
       }

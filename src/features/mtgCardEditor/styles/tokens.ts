@@ -12,7 +12,7 @@ export const designTokens = {
       colorless: '#CAC5C0',
       multicolor: '#F8DF81',
     },
-    
+
     // Rarity Colors
     rarity: {
       common: '#1E1E1E',
@@ -20,7 +20,7 @@ export const designTokens = {
       rare: '#D4AF37',
       mythic: '#FF8C00',
     },
-    
+
     // Card Frame Colors
     frame: {
       artifact: '#C6C7CA',
@@ -30,7 +30,7 @@ export const designTokens = {
       instant: '#4169E1',
       sorcery: '#CD5C5C',
     },
-    
+
     // UI Theme Colors
     ui: {
       primary: {
@@ -88,7 +88,7 @@ export const designTokens = {
         900: '#7f1d1d',
       },
     },
-    
+
     // Gradients for magical effects
     gradients: {
       magical: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -97,7 +97,7 @@ export const designTokens = {
       legendary: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
     },
   },
-  
+
   // Typography
   typography: {
     fontFamily: {
@@ -131,18 +131,18 @@ export const designTokens = {
       relaxed: 1.625,
     },
   },
-  
+
   // Spacing
   spacing: {
     xs: '0.25rem', // 4px
-    sm: '0.5rem',  // 8px
-    md: '1rem',    // 16px
-    lg: '1.5rem',  // 24px
-    xl: '2rem',    // 32px
+    sm: '0.5rem', // 8px
+    md: '1rem', // 16px
+    lg: '1.5rem', // 24px
+    xl: '2rem', // 32px
     '2xl': '3rem', // 48px
     '3xl': '4rem', // 64px
   },
-  
+
   // Border Radius
   borderRadius: {
     none: '0',
@@ -153,17 +153,18 @@ export const designTokens = {
     full: '9999px',
     card: '0.875rem', // Special radius for card elements
   },
-  
+
   // Shadows
   boxShadow: {
     sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
     md: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
     lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
     xl: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
-    magical: '0 0 20px rgba(102, 126, 234, 0.4), 0 0 40px rgba(118, 75, 162, 0.2)',
+    magical:
+      '0 0 20px rgba(102, 126, 234, 0.4), 0 0 40px rgba(118, 75, 162, 0.2)',
     card: '0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08)',
   },
-  
+
   // Animation
   animation: {
     duration: {
@@ -178,7 +179,7 @@ export const designTokens = {
       easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
     },
   },
-  
+
   // Layout
   layout: {
     cardWidth: '350px',
