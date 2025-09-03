@@ -38,6 +38,7 @@ export type MTGRarity = 'common' | 'uncommon' | 'rare' | 'mythic';
 
 export type MTGLayout = 
   | 'normal'
+  | 'full_art'
   | 'split'
   | 'flip'
   | 'transform'

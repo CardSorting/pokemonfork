@@ -17,6 +17,7 @@ export const MTG_RARITIES: Record<MTGRarity, { name: string; symbol: string; col
 
 export const MTG_LAYOUTS: Record<MTGLayout, { name: string; description: string }> = {
   normal: { name: 'Normal', description: 'Standard single-faced card' },
+  full_art: { name: 'Full Art', description: 'Card without inner borders and frame' },
   split: { name: 'Split', description: 'Two spells on one card, separated by a line' },
   flip: { name: 'Flip', description: 'Card that can be played upside down' },
   transform: { name: 'Transform', description: 'Double-faced card that transforms' },

@@ -9,6 +9,10 @@ import {
   Box,
   IconButton,
   Tooltip,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
 } from '@mui/material';
 import {
   Save as SaveIcon,
@@ -17,9 +21,10 @@ import {
   Share as ShareIcon,
 } from '@mui/icons-material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
+import { MTGLayout } from '../../types';
 
 export function MTGCardToolbar() {
-  const { state, resetCard } = useMTGCard();
+  const { state, resetCard, updateCard } = useMTGCard();
   const { card, validation } = state;
 
   const handleSave = () => {
@@ -64,6 +69,33 @@ export function MTGCardToolbar() {
         </Typography>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {/* Layout Selector */}
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+            <InputLabel sx={{ color: 'rgba(255,255,255,0.8)' }}>Layout</InputLabel>
+            <Select
+              value={card.layout}
+              onChange={(e) => updateCard({ layout: e.target.value as MTGLayout })}
+              sx={{
+                color: 'white',
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: 'rgba(255,255,255,0.3)',
+                },
+                '&:hover .MuiOutlinedInput-notchedOutline': {
+                  borderColor: 'rgba(255,255,255,0.5)',
+                },
+                '& .MuiSelect-icon': {
+                  color: 'rgba(255,255,255,0.8)',
+                },
+                backgroundColor: 'rgba(255,255,255,0.1)',
+                backdropFilter: 'blur(10px)',
+              }}
+              label="Layout"
+            >
+              <MenuItem value="normal">Normal</MenuItem>
+              <MenuItem value="full_art">Full Art</MenuItem>
+            </Select>
+          </FormControl>
+
           {/* Validation Status */}
           <Chip
             label={validation.isValid ? '✓ Valid' : `⚠ ${Object.keys(validation.errors).length} errors`}
