@@ -15,10 +15,6 @@ import {
   Refresh as RefreshIcon,
   Download as DownloadIcon,
   Share as ShareIcon,
-  Palette as PaletteIcon,
-  FormatPaint as FormatPaintIcon,
-  ViewInAr as ViewInArIcon,
-  AutoAwesome as AutoAwesomeIcon,
 } from '@mui/icons-material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
 
@@ -39,21 +35,6 @@ export function MTGCardToolbar() {
   const handleShare = () => {
     // TODO: Implement share functionality
     console.log('Share card');
-  };
-
-  const handleRandomize = () => {
-    // TODO: Implement card randomization
-    console.log('Randomize card');
-  };
-
-  const handleTemplates = () => {
-    // TODO: Implement card templates
-    console.log('Show templates');
-  };
-
-  const handleArtGeneration = () => {
-    // TODO: Implement AI art generation
-    console.log('Generate artwork');
   };
 
   const handleReset = () => {
@@ -83,27 +64,6 @@ export function MTGCardToolbar() {
         </Typography>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          {/* Advanced Controls */}
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <Tooltip title="Randomize Card">
-              <IconButton onClick={handleRandomize} size="small" sx={{ color: 'rgba(255,255,255,0.9)' }}>
-                <AutoAwesomeIcon />
-              </IconButton>
-            </Tooltip>
-            
-            <Tooltip title="Card Templates">
-              <IconButton onClick={handleTemplates} size="small" sx={{ color: 'rgba(255,255,255,0.9)' }}>
-                <ViewInArIcon />
-              </IconButton>
-            </Tooltip>
-            
-            <Tooltip title="Generate Artwork">
-              <IconButton onClick={handleArtGeneration} size="small" sx={{ color: 'rgba(255,255,255,0.9)' }}>
-                <FormatPaintIcon />
-              </IconButton>
-            </Tooltip>
-          </Box>
-
           {/* Validation Status */}
           <Chip
             label={validation.isValid ? '✓ Valid' : `⚠ ${Object.keys(validation.errors).length} errors`}
