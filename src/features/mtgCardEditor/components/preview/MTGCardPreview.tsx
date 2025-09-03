@@ -13,12 +13,13 @@ export function MTGCardPreview() {
   return (
     <Box sx={{ 
       width: '100%', 
-      height: '100%',
+      minHeight: '100%',
       position: 'relative',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
       gap: 2,
+      py: 2,
     }}>
       {/* Card Display */}
       <Box sx={{ 
@@ -27,8 +28,10 @@ export function MTGCardPreview() {
         alignItems: 'center',
         justifyContent: 'center',
         width: '100%',
-        overflow: 'hidden',
+        minHeight: '560px',
+        overflow: 'visible',
         position: 'relative',
+        py: 2,
       }}>
         <MTGCardRenderer />
       </Box>
