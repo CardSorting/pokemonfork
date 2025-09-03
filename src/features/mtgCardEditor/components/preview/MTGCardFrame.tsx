@@ -133,15 +133,15 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           component="span"
           sx={{
             display: 'inline-block',
-            width: '16px',
-            height: '16px',
+            width: '18px',
+            height: '18px',
             borderRadius: '50%',
             background: 'radial-gradient(circle at 35% 35%, #F8F8F8 15%, #E8E8E8 40%, #D0D0D0 65%, #B0B0B0 85%, #909090 100%)',
             color: '#000',
-            fontSize: '10px',
+            fontSize: '11px',
             fontWeight: 'bold',
             textAlign: 'center',
-            lineHeight: '16px',
+            lineHeight: '18px',
             margin: '0 1px',
             border: '2px solid #555',
             boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
@@ -161,15 +161,15 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           component="span"
           sx={{
             display: 'inline-block',
-            width: '16px',
-            height: '16px',
+            width: '18px',
+            height: '18px',
             borderRadius: '50%',
             background: data.bg,
             color: data.color,
-            fontSize: '10px',
+            fontSize: '11px',
             fontWeight: 'bold',
             textAlign: 'center',
-            lineHeight: '16px',
+            lineHeight: '18px',
             margin: '0 1px',
             border: `1.5px solid ${data.border}`,
             boxShadow: 'inset 0 1px 3px rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.4)',
@@ -189,15 +189,15 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
         component="span"
         sx={{
           display: 'inline-block',
-          width: '15px',
-          height: '15px',
+          width: '17px',
+          height: '17px',
           borderRadius: '50%',
           background: data.bg,
           color: data.color,
-          fontSize: '10px',
+          fontSize: '11px',
           fontWeight: 'bold',
           textAlign: 'center',
-          lineHeight: '15px',
+          lineHeight: '17px',
           margin: '0 1px',
           border: `1.5px solid ${data.border}`,
           boxShadow: 'inset 0 1px 3px rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.4)',
@@ -225,40 +225,64 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
   const renderCardText = (text: string) => {
     const paragraphs = text.split('\n\n');
     
-    return paragraphs.map((paragraph, index) => (
-      <Typography 
-        key={index} 
-        sx={{ 
-          fontSize: '10px', 
-          lineHeight: 1.2, 
-          mb: index < paragraphs.length - 1 ? 1 : 0,
-          color: '#000',
-          fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-          textAlign: 'left',
-          fontWeight: paragraph.match(/^[A-Z][a-z]+(\s[A-Z][a-z]+)*\s*—/) ? 'bold' : 'normal',
-        }}
-      >
-        {paragraph.split(/(\{[^}]+\})/).map((part, partIndex) => {
-          if (part.match(/^\{[^}]+\}$/)) {
-            const symbol = part.slice(1, -1);
-            return (
-              <Box 
-                key={partIndex} 
-                component="span" 
-                sx={{ 
-                  display: 'inline-block',
-                  transform: 'translateY(1px)',
-                  mx: 0.2,
-                }}
-              >
-                {renderManaSymbol(symbol)}
-              </Box>
-            );
-          }
-          return part;
-        })}
-      </Typography>
-    ));
+    return paragraphs.map((paragraph, index) => {
+      // Check if this is a keyword ability (starts with a capital word followed by dash)
+      const isKeywordAbility = paragraph.match(/^[A-Z][a-z]+(\s[A-Z][a-z]+)*\s*—/);
+      // Check if this is flavor text (italic style)
+      const isFlavorText = paragraph.match(/^[a-z]/) && paragraph.length < 80;
+      
+      return (
+        <Typography 
+          key={index} 
+          sx={{ 
+            fontSize: isKeywordAbility ? '14px' : '13px',
+            lineHeight: isKeywordAbility ? 1.3 : 1.4,
+            mb: index < paragraphs.length - 1 ? 2 : 0,
+            color: '#000',
+            fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
+            textAlign: 'left',
+            fontWeight: isKeywordAbility ? 'bold' : 'normal',
+            fontStyle: isFlavorText ? 'italic' : 'normal',
+            letterSpacing: '0.02em',
+            wordSpacing: '0.05em',
+            textIndent: isKeywordAbility ? '0px' : '0px',
+            paddingLeft: isKeywordAbility ? '8px' : '0px',
+            marginLeft: isKeywordAbility ? '0px' : '0px',
+            position: 'relative',
+            ...(isFlavorText && {
+              color: '#555',
+              fontStyle: 'italic',
+              textAlign: 'center',
+              fontSize: '10px',
+              lineHeight: 1.4,
+              marginTop: '4px',
+              marginBottom: '2px',
+            }),
+          }}
+        >
+          {paragraph.split(/(\{[^}]+\})/).map((part, partIndex) => {
+            if (part.match(/^\{[^}]+\}$/)) {
+              const symbol = part.slice(1, -1);
+              return (
+                <Box 
+                  key={partIndex} 
+                  component="span" 
+                  sx={{ 
+                    display: 'inline-block',
+                    transform: 'translateY(-0.5px)',
+                    mx: 0.3,
+                    verticalAlign: 'middle',
+                  }}
+                >
+                  {renderManaSymbol(symbol)}
+                </Box>
+              );
+            }
+            return part;
+          })}
+        </Typography>
+      );
+    });
   };
 
   // Helper function to get color-specific decorative elements
@@ -409,7 +433,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
         >
           <Typography
             sx={{
-              fontSize: '14px',
+              fontSize: '16px',
               fontWeight: 'bold',
               color: '#1A1A1A',
               fontFamily: '"Beleren Bold", "Times New Roman", serif',
@@ -452,7 +476,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           {!card.imageUrl && (
             <Typography sx={{ 
               color: '#888', 
-              fontSize: '12px', 
+              fontSize: '18px', 
               fontStyle: 'italic',
               textShadow: '1px 1px 2px rgba(0,0,0,0.8)',
               fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
@@ -499,7 +523,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
         >
           <Typography
             sx={{
-              fontSize: '11px',
+              fontSize: '13px',
               fontWeight: 'bold',
               color: '#1A1A1A',
               fontFamily: '"Beleren Bold", "Times New Roman", serif',
@@ -519,7 +543,9 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           sx={{
             flex: 1,
             minHeight: '110px',
-            p: 1.5,
+            p: 2.5,
+            pt: 2,
+            pb: 2,
             background: `linear-gradient(180deg, 
               #FFFEF9 0%, 
               #FDFCF7 30%,
@@ -538,6 +564,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               inset 0 0 0 1px rgba(139, 105, 20, 0.1),
               inset 0 0 15px rgba(139, 105, 20, 0.02)
             `,
+            position: 'relative',
             ...(card.isToken && {
               background: `linear-gradient(180deg, 
                 #FEFEFE 0%, 
@@ -551,9 +578,18 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             }),
           }}
         >
-          {card.text ? renderCardText(card.text) : (
+          {card.text ? (
+            <Box sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 0.5,
+              width: '100%',
+            }}>
+              {renderCardText(card.text)}
+            </Box>
+          ) : (
             <Typography sx={{ 
-              fontSize: '10px', 
+              fontSize: '16px', 
               color: '#aaa', 
               fontStyle: 'italic',
               textAlign: 'center',
@@ -591,13 +627,15 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           >
             <Typography
               sx={{
-                fontSize: '9px',
+                fontSize: '12px',
                 fontStyle: 'italic',
                 color: '#555',
                 textAlign: 'center',
                 width: '100%',
                 fontFamily: 'var(--mtg-flavor-font), "Times New Roman", serif',
-                lineHeight: 1.3,
+                lineHeight: 1.5,
+                marginTop: '6px',
+                marginBottom: '4px',
               }}
             >
               <em>{card.flavorText}</em>
@@ -635,7 +673,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           >
             <Typography
               sx={{
-                fontSize: '15px',
+                fontSize: '18px',
                 fontWeight: 'bold',
                 color: '#000',
                 fontFamily: 'var(--mtg-title-font), "Times New Roman", serif',
@@ -671,7 +709,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           {card.artist && (
             <Typography
               sx={{
-                fontSize: '7px',
+                fontSize: '9px',
                 color: '#000',
                 fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
                 textShadow: '0 1px 1px rgba(255,255,255,0.8)',
@@ -683,7 +721,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           {card.set && (
             <Typography
               sx={{
-                fontSize: '8px',
+                fontSize: '10px',
                 color: '#000',
                 fontWeight: 'bold',
                 fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
