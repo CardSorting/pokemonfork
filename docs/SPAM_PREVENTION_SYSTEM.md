@@ -1,8 +1,8 @@
-# Intelligent Spam Prevention System for Pokemon Card Creator
+# Intelligent Spam Prevention System for Card Creators
 
 ## Overview
 
-This document describes the **intelligent and smart** spam prevention system implemented for the `/creator` route to prevent abuse and ensure quality content creation. The system goes beyond simple rule-based filtering to include machine learning concepts, adaptive behavior analysis, and intelligent pattern recognition.
+This document describes the **intelligent and smart** spam prevention system implemented for both the **Pokemon card creator** (`/creator`) and **Yu-Gi-Oh card creator** (`/yugioh/create`) routes to prevent abuse and ensure quality content creation. The system goes beyond simple rule-based filtering to include machine learning concepts, adaptive behavior analysis, and intelligent pattern recognition.
 
 ## 🧠 **Intelligent Features Overview**
 
@@ -39,7 +39,7 @@ This document describes the **intelligent and smart** spam prevention system imp
 
 ### 1. Frontend Validation (Client-Side)
 
-**Location**: `SaveToGalleryButton` component
+#### **Pokemon Card Creator** (`SaveToGalleryButton` component)
 
 **Features**:
 - **Content Quality Validation**: Ensures minimum and maximum length requirements
@@ -48,45 +48,32 @@ This document describes the **intelligent and smart** spam prevention system imp
 - **Repetitive Content Detection**: Prevents low-quality repetitive submissions
 - **Field-Specific Validation**: Comprehensive validation for all card components
 
-#### Validation Rules
+#### **Yu-Gi-Oh Card Creator** (`useYugiohCardEditor` hook)
 
-**Card Name**:
-- Minimum: 2 characters
-- Maximum: 50 characters
-- No repetitive characters (max 4 consecutive)
-- No generic patterns (all letters, all numbers)
-- No spam keywords (test, spam, fake, dummy, etc.)
+**Features**:
+- **Card Title Validation**: Length and spam pattern detection
+- **Card Type Validation**: Ensures valid Monster/Spell/Trap types
+- **Description Validation**: Content quality and spam keyword filtering
+- **Monster-Specific Validation**: ATK/DEF, Level, Pendulum scales
+- **Custom Race Validation**: Spam pattern detection in custom fields
 
-**Description**:
-- Minimum: 10 characters
-- Maximum: 1000 characters
-- No repetitive words (unique word ratio > 30%)
-- No suspicious patterns (6+ repeated characters)
-- No excessive spam keywords
+#### **Validation Rules**
 
-**Moves & Abilities**:
-- Name: 2-30 characters
-- Description: 10-200 characters
-- No spam patterns in names
-- Proper energy cost validation (max 5 types)
-- Valid damage amount formats
+**Pokemon Cards**:
+- **Card Name**: 2-50 characters, no repetitive characters, no spam patterns
+- **Description**: 10-1000 characters, unique word ratio > 30%, no spam keywords
+- **Moves & Abilities**: 2-30 chars name, 10-200 chars description
+- **Numeric Fields**: HP (10-999), Retreat Cost (0-5), Weakness (1-5), Resistance (10-100)
 
-**Numeric Fields**:
-- Hit Points: 10-999
-- Retreat Cost: 0-5
-- Weakness: 1-5
-- Resistance: 10-100
-- Card Number: Format "XXX/XXX"
-- Total in Set: 1-999
-
-**Illustrator & Stats**:
-- Illustrator: 2-50 characters
-- Dex Stats: Max 200 characters
-- No spam patterns in names
+**Yu-Gi-Oh Cards**:
+- **Card Title**: 2-100 characters, no repetitive characters, no spam patterns
+- **Description**: 10-2000 characters, unique word ratio > 40%, no spam keywords
+- **Monster Stats**: ATK/DEF (0-9999), Level (1-12), Pendulum scales (1-13)
+- **Custom Fields**: Custom race (2-50 chars), Pendulum info (5-500 chars)
 
 ### 2. Backend API Protection
 
-**Location**: `app/api/cards/route.ts`
+#### **Pokemon Cards API** (`app/api/cards/route.ts`)
 
 **Features**:
 - **Intelligent Rate Limiting**: Adaptive thresholds based on user reputation
@@ -95,14 +82,30 @@ This document describes the **intelligent and smart** spam prevention system imp
 - **Authentication Required**: All requests must be authenticated
 - **Error Handling**: Detailed error messages with quality scores
 
-#### Intelligent Rate Limiting Configuration
+#### **Yu-Gi-Oh Cards API** (`app/api/yugioh-cards/route.ts`)
 
+**Features**:
+- **Intelligent Rate Limiting**: Same adaptive system as Pokemon cards
+- **Yu-Gi-Oh Specific Validation**: Card type, monster stats, pendulum properties
+- **Content Quality Scoring**: ML-based quality assessment for Yu-Gi-Oh content
+- **Enhanced Sanitization**: Comprehensive sanitization for all Yu-Gi-Oh fields
+- **Authentication Required**: All requests must be authenticated
+
+#### **Intelligent Rate Limiting Configuration**
+
+**Pokemon Cards**:
 - **Per Minute**: 5 cards per minute per user (adjustable based on reputation)
 - **Per Hour**: 30 cards per hour per user (adaptive burst capacity)
 - **Per Day**: 200 cards per day per user (flexible for legitimate users)
-- **Adaptive Multipliers**: Trusted users get 1.5x limits, suspicious users get 0.5x limits
 
-#### API Response Headers
+**Yu-Gi-Oh Cards**:
+- **Per Minute**: 5 cards per minute per user (adjustable based on reputation)
+- **Per Hour**: 30 cards per hour per user (adaptive burst capacity)
+- **Per Day**: 200 cards per day per user (flexible for legitimate users)
+
+**Adaptive Multipliers**: Trusted users get 1.5x limits, suspicious users get 0.5x limits
+
+#### **API Response Headers**
 
 ```
 X-RateLimit-Remaining: 4
@@ -123,7 +126,7 @@ X-User-Reputation: 78
 - **User Agent Filtering**: Intelligent bot and scraper detection
 - **Configurable Intelligence**: Enable/disable specific intelligent features
 
-#### Configuration Options
+#### **Configuration Options**
 
 ```typescript
 export interface SpamPreventionConfig {
@@ -159,7 +162,7 @@ export interface SpamPreventionConfig {
 }
 ```
 
-#### Intelligent Pattern Detection
+#### **Intelligent Pattern Detection**
 
 **Character Patterns**:
 - 6+ consecutive repeated characters (adaptive based on content length)
@@ -271,15 +274,25 @@ interface AdaptiveThresholds {
 
 ### Frontend Validation Flow
 
-1. **User Input**: User fills out card creation form
+#### **Pokemon Cards**:
+1. **User Input**: User fills out Pokemon card creation form
 2. **Real-time Validation**: Validation runs on each field change
 3. **Save Attempt**: User clicks "Save to Gallery"
 4. **Comprehensive Check**: Full validation runs before submission
 5. **Error Display**: Validation errors shown to user
 6. **API Call**: Only valid data sent to backend
 
+#### **Yu-Gi-Oh Cards**:
+1. **User Input**: User fills out Yu-Gi-Oh card creation form
+2. **Real-time Validation**: Validation runs on each field change
+3. **Save Attempt**: User clicks save button
+4. **Comprehensive Check**: Full validation runs before submission
+5. **Error Display**: Validation errors shown to user
+6. **API Call**: Only valid data sent to backend
+
 ### Backend Intelligent Validation Flow
 
+#### **Pokemon Cards**:
 1. **Authentication**: Verify user session
 2. **User Profile Analysis**: Load user behavior profile and reputation
 3. **Intelligent Rate Limiting**: Check adaptive rate limits
@@ -289,10 +302,21 @@ interface AdaptiveThresholds {
 7. **Database Storage**: Save validated card data
 8. **Profile Update**: Update user behavior and reputation scores
 
+#### **Yu-Gi-Oh Cards**:
+1. **Authentication**: Verify user session
+2. **User Profile Analysis**: Load user behavior profile and reputation
+3. **Intelligent Rate Limiting**: Check adaptive rate limits
+4. **Content Quality Scoring**: ML-based content quality assessment
+5. **Anomaly Detection**: Detect unusual patterns and behaviors
+6. **Adaptive Validation**: Apply reputation-based validation thresholds
+7. **Yu-Gi-Oh Specific Validation**: Card type, monster stats, pendulum properties
+8. **Database Storage**: Save validated card data
+9. **Profile Update**: Update user behavior and reputation scores
+
 ### Middleware Integration
 
 ```typescript
-// Example usage in API route with intelligent features
+// Pokemon cards API route with intelligent features
 export const POST = withSpamPrevention(
   handleCardCreation,
   cardSpamConfig,
@@ -300,6 +324,17 @@ export const POST = withSpamPrevention(
     requireAuth: true,
     validateContent: true,
     contentField: 'description'
+  }
+);
+
+// Yu-Gi-Oh cards API route with intelligent features
+export const POST = withSpamPrevention(
+  handleYugiohCardCreation,
+  yugiohCardSpamConfig,
+  {
+    requireAuth: true,
+    validateContent: true,
+    contentField: 'cardInfo'
   }
 );
 ```
@@ -455,15 +490,20 @@ const anomalyConfig = {
 
 ## 🎯 **Conclusion**
 
-The intelligent spam prevention system represents a significant advancement over traditional rule-based systems. By incorporating machine learning concepts, adaptive thresholds, user reputation scoring, and anomaly detection, the system provides:
+The intelligent spam prevention system represents a significant advancement over traditional rule-based systems. By incorporating machine learning concepts, adaptive thresholds, user reputation scoring, and anomaly detection, the system provides comprehensive protection for both **Pokemon** and **Yu-Gi-Oh** card creation routes.
 
-- **Smarter Detection**: Goes beyond simple pattern matching
-- **Adaptive Protection**: Adjusts to user behavior and reputation
-- **Quality Assurance**: Ensures content meets quality standards
-- **User Experience**: Better experience for legitimate users
-- **Scalable Intelligence**: Grows smarter with usage
+### **Key Benefits**:
 
-The system is designed to be:
+- **Smarter Detection**: Goes beyond simple pattern matching to understand context
+- **Adaptive Protection**: Adjusts to user behavior and reputation automatically
+- **Quality Assurance**: Ensures content meets quality standards for both card types
+- **Better User Experience**: Legitimate users get more lenient treatment
+- **Scalable Intelligence**: System grows smarter with usage
+- **Reduced False Positives**: Context-aware detection reduces unnecessary blocks
+- **Unified Protection**: Same intelligent system protects both card creation routes
+
+### **System Design Principles**:
+
 - **Intelligent**: Uses advanced algorithms and ML concepts
 - **Adaptive**: Learns and adjusts to changing patterns
 - **Efficient**: Minimal performance impact on legitimate requests
@@ -471,4 +511,4 @@ The system is designed to be:
 - **Maintainable**: Clear structure and comprehensive documentation
 - **Scalable**: Handles increased load and new abuse patterns
 
-Regular monitoring and tuning ensure the system continues to provide intelligent protection while maintaining user satisfaction and system performance.
+Regular monitoring and tuning ensure the system continues to provide intelligent protection while maintaining user satisfaction and system performance across both card creation platforms.
