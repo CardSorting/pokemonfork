@@ -1,4 +1,5 @@
 import { CardInterface } from '../../features/cardEditor/types';
+import { MTGCard } from '../../features/mtgCardEditor/types';
 
 export interface CardAbility {
   name: string;
@@ -51,6 +52,53 @@ export interface CardData {
   cardRarity?: string;
   primaryImage?: string;
   primaryThumb?: string;
+  // Marketplace listing fields
+  priceUsd?: string;
+  priceCredits?: number;
+  status?: string;
+  sellerUserId?: string;
+  buyerUserId?: string;
+  soldAt?: string | null;
+}
+
+export interface MTGCardData {
+  id: number | string;
+  name: string;
+  manaCost?: string;
+  convertedManaCost?: number;
+  type: string;
+  subTypes?: string[];
+  rarity: 'common' | 'uncommon' | 'rare' | 'mythic';
+  set: string;
+  artist?: string;
+  flavorText?: string;
+  power?: string;
+  toughness?: string;
+  loyalty?: string;
+  text?: string;
+  imageUrl?: string;
+  layout?: 'normal' | 'full_art' | 'split' | 'flip' | 'transform' | 'modal_dfc' | 'meld' | 'leveler' | 'saga' | 'adventure' | 'planeswalker' | 'battle';
+  colors?: ('W' | 'U' | 'B' | 'R' | 'G')[];
+  colorIdentity?: ('W' | 'U' | 'B' | 'R' | 'G')[];
+  isToken?: boolean;
+  isPublic?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  userId?: string;
+  // Database fields
+  cardEditorState?: any;
+  imageData?: {
+    dataUrl?: string;
+    width?: number;
+    height?: number;
+    generated?: string[];
+    thumbs?: string[];
+  };
+  // Animation fields
+  animationUrl?: string;
+  animationKey?: string;
+  animationPrompt?: string;
+  animatedAt?: string;
   // Marketplace listing fields
   priceUsd?: string;
   priceCredits?: number;

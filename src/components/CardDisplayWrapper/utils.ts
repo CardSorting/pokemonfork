@@ -1,5 +1,6 @@
-import { CardAbility, CardData, CardMove, ResponsiveWidth } from './types';
+import { CardAbility, CardData, CardMove, ResponsiveWidth, MTGCardData } from './types';
 import { CardInterface } from '../../features/cardEditor/types';
+import { MTGCard } from '../../features/mtgCardEditor/types';
 
 /**
  * Gets responsive widths for common card display scenarios
@@ -264,4 +265,40 @@ export const normalizeCardData = (
     buyerUserId: rawCard.buyerUserId as string | undefined,
     soldAt: rawCard.soldAt as string | null | undefined,
   };
+};
+
+/**
+ * Generates MTG card state for rendering, handling MTG-specific card data formats
+ * This converts database MTGCardData to MTGCard format for rendering
+ */
+export const generateMTGCardState = (card: MTGCardData): MTGCard | null => {
+  if (!card) {
+    console.error('generateMTGCardState: No card provided');
+    return null;
+  }
+
+  // Convert MTGCardData to MTGCard format
+  const mtgCard: MTGCard = {
+    id: card.id.toString(),
+    name: card.name || 'Unnamed Card',
+    manaCost: card.manaCost,
+    convertedManaCost: card.convertedManaCost,
+    type: card.type || 'Artifact',
+    subTypes: card.subTypes || [],
+    rarity: card.rarity || 'common',
+    set: card.set || 'Custom',
+    artist: card.artist,
+    flavorText: card.flavorText,
+    power: card.power,
+    toughness: card.toughness,
+    loyalty: card.loyalty,
+    text: card.text,
+    imageUrl: card.imageUrl || card.imageData?.dataUrl,
+    layout: card.layout || 'normal',
+    colors: card.colors || [],
+    colorIdentity: card.colorIdentity || [],
+    isToken: card.isToken || false,
+  };
+
+  return mtgCard;
 };

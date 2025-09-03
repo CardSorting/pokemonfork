@@ -1,16 +1,19 @@
 // Main exports for the CardDisplayWrapper module
 export { CardDisplayWrapper } from './PokemonCardDisplayWrapper';
 export { YugiohCardDisplayWrapper } from './YugiohCardDisplayWrapper';
+export { MTGCardDisplayWrapper } from './MTGCardDisplayWrapper';
 export { LazyCardRenderer } from './LazyCardRenderer';
 export { useCardLoadingState, usePagination } from './hooks';
 export {
   generateCardState,
+  generateMTGCardState,
   normalizeCardData,
   getResponsiveCardWidths,
   createResponsiveWidth,
 } from './utils';
 export type {
   CardData,
+  MTGCardData,
   CardDisplayWrapperProps,
   LazyCardRendererProps,
   ResponsiveWidth,
