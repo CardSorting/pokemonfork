@@ -160,7 +160,6 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
         <Box
           component="span"
           sx={{
-            display: 'inline-block',
             width: '18px',
             height: '18px',
             borderRadius: '50%',
@@ -168,14 +167,15 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             color: data.color,
             fontSize: '11px',
             fontWeight: 'bold',
-            textAlign: 'center',
-            lineHeight: '18px',
             margin: '0 1px',
             border: `1.5px solid ${data.border}`,
             boxShadow: 'inset 0 1px 3px rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.4)',
             fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
             textShadow: data.textShadow,
             transform: 'rotate(90deg)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           ↷
