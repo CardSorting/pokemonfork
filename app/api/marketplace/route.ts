@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
-import { marketplaceListings, cards, users, yugiohCards } from '../../../src/db';
+import { marketplaceListings, cards, users, yugiohCards, claimedSpecialCards } from '../../../src/db';
 import { and, desc, eq, sql, gte, lte } from 'drizzle-orm';
 import { auth } from '../../../auth';
 import { dbUtils } from '../../../src/db/utils';
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const minPrice = minPriceParam ? Math.max(0, parseInt(minPriceParam, 10) || 0) : undefined;
     const maxPrice = maxPriceParam ? Math.max(0, parseInt(maxPriceParam, 10) || 0) : undefined;
     const typeFilter = url.searchParams.get('type');
-    const category = (url.searchParams.get('category') || 'pokemon').toLowerCase(); // pokemon | yugioh
+    const category = (url.searchParams.get('category') || 'pokemon').toLowerCase(); // pokemon | yugioh | special
 
     // Base marketplace filters
     let where: any = and(
@@ -147,6 +147,55 @@ export async function GET(request: NextRequest) {
         .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
         .where(where);
       total = totalRows?.[0]?.count ?? 0;
+
+    } else if (category === 'special') {
+      // Special collection cards query
+      if (typeFilter) where = and(where, eq(claimedSpecialCards.rarity, typeFilter));
+      if (search) where = and(where, sql`${claimedSpecialCards.cardName} ILIKE ${'%' + search + '%'}`);
+
+      rows = await db
+        .select({
+          id: marketplaceListings.id,
+          cardId: marketplaceListings.cardId,
+          priceCredits: marketplaceListings.priceCredits,
+          status: marketplaceListings.status,
+          soldAt: marketplaceListings.soldAt,
+          createdAt: marketplaceListings.createdAt,
+          sellerUserId: marketplaceListings.sellerUserId,
+          sellerUsername: users.username,
+          // Special collection card fields
+          name: claimedSpecialCards.cardName,
+          cardName: claimedSpecialCards.cardName,
+          imageUrl: claimedSpecialCards.imageUrl,
+          rarity: claimedSpecialCards.rarity,
+          categoryId: claimedSpecialCards.categoryId,
+          categoryName: claimedSpecialCards.categoryName,
+          categoryColor: claimedSpecialCards.categoryColor,
+          animationUrl: claimedSpecialCards.animationUrl,
+          // Normalized fields for card display wrapper
+          type: claimedSpecialCards.rarity,
+          supertype: sql<string>`'Special'`,
+          subtype: claimedSpecialCards.categoryName,
+        })
+        .from(marketplaceListings)
+        .innerJoin(claimedSpecialCards, eq(claimedSpecialCards.id, marketplaceListings.cardId))
+        .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
+        .where(where)
+        .orderBy(
+          sort === 'price_asc' ? marketplaceListings.priceCredits :
+          sort === 'price_desc' ? desc(marketplaceListings.priceCredits) :
+          desc(marketplaceListings.createdAt)
+        )
+        .limit(limit)
+        .offset(offset);
+
+      const totalRows = await db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(marketplaceListings)
+        .innerJoin(claimedSpecialCards, eq(claimedSpecialCards.id, marketplaceListings.cardId))
+        .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
+        .where(where);
+      total = totalRows?.[0]?.count ?? 0;
     }
 
     return NextResponse.json(
@@ -180,11 +229,16 @@ export async function POST(request: NextRequest) {
     // Check if it's a YuGiOh card  
     const [yugiohCard] = await db.select().from(yugiohCards).where(and(eq(yugiohCards.id, cardId), eq(yugiohCards.userId, currentUser.id!))).limit(1);
     
+    // Check if it's a Special Collection card
+    const [specialCard] = await db.select().from(claimedSpecialCards).where(and(eq(claimedSpecialCards.id, cardId), eq(claimedSpecialCards.ownerId, currentUser.id!))).limit(1);
+    
     let cardCategory: string;
     if (pokemonCard) {
       cardCategory = 'pokemon';
     } else if (yugiohCard) {
       cardCategory = 'yugioh';
+    } else if (specialCard) {
+      cardCategory = 'special';
     } else {
       return NextResponse.json({ error: 'Card not found or not owned' }, { status: 404 });
     }

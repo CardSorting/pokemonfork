@@ -27,6 +27,14 @@ export default function MarketplaceHomePage() {
       image: '/assets/yugioh-category.png',
       color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
       href: '/marketplace/yugioh'
+    },
+    {
+      id: 'special',
+      title: 'Special Collection',
+      description: 'Exclusive special cards from limited edition packs',
+      image: '/assets/special-category.png',
+      color: 'linear-gradient(135deg, #9c27b0 0%, #673ab7 100%)',
+      href: '/marketplace/special'
     }
   ];
 

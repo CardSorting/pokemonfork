@@ -145,6 +145,15 @@ const SpecialCollectionCardComponent = ({
       
       <CardActions sx={{ justifyContent: 'center', px: 2, pb: 2 }}>
         <Stack direction="row" spacing={1}>
+          <Tooltip title="View Card">
+            <IconButton 
+              size="small" 
+              component={Link}
+              href={`/special-collection/card/${card.id}`}
+            >
+              <StyleIcon />
+            </IconButton>
+          </Tooltip>
           <Tooltip title="Share Card">
             <IconButton 
               size="small" 
@@ -360,6 +369,7 @@ const SpecialCollectionClientPage: FC = () => {
     }
   };
 
+
   if (!user) {
     return (
       <>
@@ -565,6 +575,7 @@ const SpecialCollectionClientPage: FC = () => {
             </Button>
           </Box>
         )}
+
       </Container>
     </>
   );

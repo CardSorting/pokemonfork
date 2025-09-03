@@ -26,6 +26,9 @@ import {
   ListItemText,
   Badge,
   Snackbar,
+  DialogTitle,
+  DialogActions,
+  TextField,
 } from '@mui/material';
 import {
   Share as ShareIcon,
@@ -47,6 +50,7 @@ import {
   RotateRight as RotateIcon,
   TrendingUp as BounceIcon,
   Print as PrintIcon,
+  ShoppingCart as SellIcon,
 } from '@mui/icons-material';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -122,6 +126,11 @@ export default function SpecialCardDetailPage() {
   const [animationError, setAnimationError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [activeAnimation, setActiveAnimation] = useState<AnimationJob | null>(null);
+  
+  // Selling state
+  const [sellDialogOpen, setSellDialogOpen] = useState(false);
+  const [sellPrice, setSellPrice] = useState('');
+  const [sellLoading, setSellLoading] = useState(false);
 
   const backHref = '/special-collection';
 
@@ -318,6 +327,53 @@ export default function SpecialCardDetailPage() {
     }
   }, [card, router]);
 
+  // Selling handlers
+  const handleSellOpen = useCallback(() => {
+    setSellPrice('');
+    setSellDialogOpen(true);
+  }, []);
+
+  const handleSellClose = useCallback(() => {
+    setSellDialogOpen(false);
+    setSellPrice('');
+    setSellLoading(false);
+  }, []);
+
+  const handleSellSubmit = useCallback(async () => {
+    if (!card || !sellPrice) return;
+
+    setSellLoading(true);
+    try {
+      const response = await fetch('/api/marketplace', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cardId: card.id,
+          priceCredits: parseInt(sellPrice, 10)
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create listing');
+      }
+
+      setSuccessMessage(`Successfully listed ${card.cardName} for ${sellPrice} credits!`);
+      setSellDialogOpen(false);
+      setSellPrice('');
+      
+      // Redirect to marketplace or user's listings
+      setTimeout(() => {
+        router.push('/marketplace/manage/listings');
+      }, 2000);
+
+    } catch (err) {
+      setAnimationError(err instanceof Error ? err.message : 'Failed to list card for sale');
+    } finally {
+      setSellLoading(false);
+    }
+  }, [card, sellPrice, router]);
+
   const getRarityColor = useCallback((rarity: string) => {
     switch (rarity.toLowerCase()) {
       case 'common': return '#9e9e9e';
@@ -452,6 +508,22 @@ export default function SpecialCardDetailPage() {
                   sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getRarityColor(card.rarity)}20` } }}
                 >
                   <PrintIcon />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title="Sell Card">
+                <IconButton
+                  onClick={handleSellOpen}
+                  disabled={!user}
+                  sx={{ 
+                    color: 'success.main', 
+                    '&:hover': { 
+                      backgroundColor: 'success.light',
+                      color: 'success.contrastText'
+                    } 
+                  }}
+                >
+                  <SellIcon />
                 </IconButton>
               </Tooltip>
             </Stack>
@@ -661,6 +733,18 @@ export default function SpecialCardDetailPage() {
                 disabled={!user}
               >
                 Order Physical Print
+              </Button>
+
+              <Button
+                fullWidth
+                variant="contained"
+                size="large"
+                startIcon={<SellIcon />}
+                onClick={handleSellOpen}
+                disabled={!user}
+                color="success"
+              >
+                List for Sale
               </Button>
             </Stack>
           </Paper>
@@ -906,6 +990,119 @@ export default function SpecialCardDetailPage() {
           {animationError}
         </Alert>
       </Snackbar>
+
+      {/* Sell Dialog */}
+      <Dialog 
+        open={sellDialogOpen} 
+        onClose={handleSellClose}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>
+          Sell {card.cardName}
+        </DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 2 }}>
+            <Typography variant="body2" color="text.secondary">
+              List this special collection card on the marketplace. Other users will be able to purchase it for the price you set.
+            </Typography>
+            
+            <Box sx={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              p: 2, 
+              bgcolor: getRarityGradient(card.rarity),
+              borderRadius: 2,
+              border: `2px solid ${getRarityColor(card.rarity)}40`
+            }}>
+              <img
+                src={card.imageUrl}
+                alt={card.cardName}
+                style={{ 
+                  width: '120px', 
+                  height: 'auto',
+                  objectFit: 'contain',
+                  borderRadius: '8px'
+                }}
+              />
+            </Box>
+
+            <Stack spacing={1}>
+              <Stack direction="row" spacing={1} justifyContent="center" alignItems="center">
+                <Chip 
+                  label={card.rarity} 
+                  sx={{
+                    backgroundColor: getRarityColor(card.rarity),
+                    color: 'white',
+                    fontWeight: 'bold',
+                    textTransform: 'uppercase'
+                  }}
+                />
+                {card.categoryName && (
+                  <Chip 
+                    label={card.categoryName}
+                    sx={{
+                      backgroundColor: getCategoryColor(card.categoryColor),
+                      color: 'white',
+                      fontWeight: 'bold'
+                    }}
+                  />
+                )}
+              </Stack>
+            </Stack>
+
+            <TextField
+              fullWidth
+              label="Price (Credits)"
+              type="number"
+              value={sellPrice}
+              onChange={(e) => setSellPrice(e.target.value)}
+              placeholder="Enter price in credits"
+              helperText="Set a competitive price for your special collection card"
+              InputProps={{
+                inputProps: { min: 1, step: 1 }
+              }}
+            />
+
+            {/* Quick price suggestions */}
+            <Box>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                Quick options:
+              </Typography>
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                {['100', '500', '1000', '2500', '5000'].map((price) => (
+                  <Chip
+                    key={price}
+                    label={`${price} credits`}
+                    onClick={() => setSellPrice(price)}
+                    variant={sellPrice === price ? 'filled' : 'outlined'}
+                    color={sellPrice === price ? 'success' : 'default'}
+                    sx={{ cursor: 'pointer', mb: 1 }}
+                  />
+                ))}
+              </Stack>
+            </Box>
+
+            <Alert severity="info" sx={{ mt: 2 }}>
+              Once listed, your card will appear in the Special Collection marketplace. 
+              You can cancel the listing anytime from your marketplace management page.
+            </Alert>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleSellClose} disabled={sellLoading}>
+            Cancel
+          </Button>
+          <Button 
+            onClick={handleSellSubmit} 
+            variant="contained"
+            color="success"
+            disabled={!sellPrice || parseInt(sellPrice, 10) <= 0 || sellLoading}
+          >
+            {sellLoading ? 'Creating Listing...' : 'List for Sale'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

@@ -221,29 +221,16 @@ async function handleYugiohCardCreation(request: NextRequest, user: any): Promis
   }
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    // Authentication check
-    const session = await auth();
-    if (!session?.user) {
-      return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
-
-    return await handleYugiohCardCreation(request, session.user);
-  } catch (error) {
-    console.error('POST /api/yugioh-cards error:', error);
-    return NextResponse.json(
-      {
-        error: 'Internal server error',
-        message: error instanceof Error ? error.message : 'Unknown error'
-      },
-      { status: 500 }
-    );
+// Export the POST endpoint wrapped with intelligent spam prevention
+export const POST = withSpamPrevention(
+  handleYugiohCardCreation,
+  yugiohCardSpamConfig,
+  {
+    requireAuth: true,
+    validateContent: true,
+    contentField: 'cardInfo'
   }
-}
+);
 
 // GET - Get user's Yu-Gi-Oh cards
 export async function GET(request: NextRequest) {

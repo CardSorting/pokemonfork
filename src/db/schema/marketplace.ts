@@ -15,7 +15,7 @@ export const marketplaceListings = pgTable(
     cardId: integer('card_id').notNull(),
     cardCategory: varchar('card_category', { length: 20 })
       .notNull()
-      .default('pokemon'), // pokemon | yugioh
+      .default('pokemon'), // pokemon | yugioh | special
     sellerUserId: varchar('seller_user_id', { length: 255 })
       .notNull()
       .references(() => users.userId),
