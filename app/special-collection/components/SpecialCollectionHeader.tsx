@@ -11,9 +11,10 @@ interface SpecialCollectionHeaderProps {
     recentClaimsCount: number;
   };
   showStats: boolean;
+  statsLoading?: boolean;
 }
 
-export const SpecialCollectionHeader = ({ stats, showStats }: SpecialCollectionHeaderProps) => {
+export const SpecialCollectionHeader = ({ stats, showStats, statsLoading }: SpecialCollectionHeaderProps) => {
   return (
     <Paper 
       elevation={1} 
@@ -58,7 +59,7 @@ export const SpecialCollectionHeader = ({ stats, showStats }: SpecialCollectionH
           </Typography>
         </Box>
         
-        {showStats && <SpecialCollectionStats stats={stats} />}
+        {showStats && <SpecialCollectionStats stats={stats} loading={statsLoading} />}
       </Stack>
     </Paper>
   );

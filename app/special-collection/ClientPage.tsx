@@ -169,6 +169,7 @@ const SpecialCollectionClientPage: FC = () => {
     categoriesCount: 0,
     recentClaimsCount: 0,
   });
+  const [statsLoading, setStatsLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [initialRender, setInitialRender] = useState(true);
@@ -200,7 +201,10 @@ const SpecialCollectionClientPage: FC = () => {
       });
       
       if (!response.ok) {
-        throw new Error('Failed to fetch special collection');
+        const errorText = await response.text();
+        console.error('Failed to fetch special collection: HTTP', response.status, response.statusText);
+        console.error('Response body:', errorText);
+        throw new Error(`Failed to fetch special collection: ${response.status} ${response.statusText}`);
       }
       
       const data = await response.json();
@@ -211,7 +215,9 @@ const SpecialCollectionClientPage: FC = () => {
       setAllCards(allCards);
       
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load special collection');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to load special collection';
+      setError(errorMessage);
+      console.error('Special collection fetch error:', err);
     } finally {
       setLoading(false);
       if (initialRender) {
@@ -222,16 +228,26 @@ const SpecialCollectionClientPage: FC = () => {
 
   const fetchStats = useCallback(async () => {
     try {
+      setStatsLoading(true);
       const response = await fetch('/api/special-collection/stats');
+      
+      if (!response.ok) {
+        console.error('Failed to load stats: HTTP', response.status, response.statusText);
+        return;
+      }
+      
       const data = await response.json();
 
-      if (response.ok) {
-        setStats(data.stats || stats);
+      if (data.stats) {
+        setStats(data.stats);
       }
     } catch (err) {
       console.error('Failed to load stats:', err);
+      // Don't update stats on error, keep the default values
+    } finally {
+      setStatsLoading(false);
     }
-  }, [stats]);
+  }, []);
 
   // Filter, sort, and paginate cards
   const filteredAndSortedCards = useMemo(() => {
@@ -313,7 +329,10 @@ const SpecialCollectionClientPage: FC = () => {
 
   useEffect(() => {
     fetchSpecialCollection();
-    fetchStats();
+    // Try to fetch stats, but don't block the main functionality if it fails
+    fetchStats().catch(err => {
+      console.warn('Stats fetch failed, continuing without stats:', err);
+    });
   }, [fetchSpecialCollection, fetchStats]);
 
   const handleShareCard = (card: ClaimedCard) => {
@@ -377,7 +396,7 @@ const SpecialCollectionClientPage: FC = () => {
       <Container maxWidth="xl" sx={{ py: 4 }}>
         {/* Header Section */}
         <Box sx={{ mb: 4 }}>
-          <SpecialCollectionHeader stats={stats} showStats={allCards.length > 0} />
+          <SpecialCollectionHeader stats={stats} showStats={allCards.length > 0} statsLoading={statsLoading} />
 
           {/* Control Panel */}
           <Paper 

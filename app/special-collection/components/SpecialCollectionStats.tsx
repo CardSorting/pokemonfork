@@ -9,9 +9,59 @@ interface SpecialCollectionStatsProps {
     categoriesCount: number;
     recentClaimsCount: number;
   };
+  loading?: boolean;
 }
 
-export const SpecialCollectionStats = ({ stats }: SpecialCollectionStatsProps) => {
+export const SpecialCollectionStats = ({ stats, loading }: SpecialCollectionStatsProps) => {
+  if (loading) {
+    return (
+      <Stack 
+        direction={{ xs: "column", sm: "row" }} 
+        spacing={{ xs: 1, sm: 2 }} 
+        sx={{ 
+          minWidth: { lg: 400 },
+          width: { xs: '100%', sm: 'auto' }
+        }}
+      >
+        {[1, 2, 3].map((index) => (
+          <Box 
+            key={index}
+            sx={{ 
+              textAlign: 'center',
+              p: { xs: 2, sm: 2.5 },
+              borderRadius: 2,
+              bgcolor: 'rgba(0, 0, 0, 0.1)',
+              border: '1px solid rgba(0, 0, 0, 0.1)',
+              minWidth: { xs: 'auto', sm: 100 },
+              flex: 1,
+              height: { xs: 60, sm: 80 }
+            }}
+          >
+            <Box 
+              sx={{ 
+                width: '60%', 
+                height: '60%', 
+                backgroundColor: 'rgba(0, 0, 0, 0.1)', 
+                borderRadius: 1, 
+                mx: 'auto',
+                mb: 1
+              }} 
+            />
+            <Box 
+              sx={{ 
+                width: '80%', 
+                height: 16, 
+                backgroundColor: 'rgba(0, 0, 0, 0.1)', 
+                borderRadius: 1, 
+                mx: 'auto'
+              }} 
+            />
+          </Box>
+        ))}
+      </Stack>
+    );
+  }
+
   return (
     <Stack 
       direction={{ xs: "column", sm: "row" }} 

@@ -119,7 +119,9 @@ export const MobileNotificationBell: React.FC = () => {
 
         // Retry once after a delay if it's the first attempt
         if (retryCount === 0) {
-          setTimeout(() => fetchUnreadCount(1), 2000);
+          setTimeout(() => {
+            fetchUnreadCount(1);
+          }, 2000);
         }
       } finally {
         setIsLoading(false);
