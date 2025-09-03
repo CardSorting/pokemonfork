@@ -35,7 +35,6 @@ export interface MTGFrame {
   id: string;
   src: string;
   name: string;
-  masks: MTGMask[];
   x: number;
   y: number;
   width: number;
@@ -49,11 +48,6 @@ export interface MTGFrame {
     saturation: number;
     lightness: number;
   };
-}
-
-export interface MTGMask {
-  src: string;
-  name: string;
 }
 
 export interface MTGFrameGroup {
@@ -72,7 +66,6 @@ export interface MTGFrameOption {
   id: string;
   name: string;
   src: string;
-  masks: MTGMask[];
 }
 
 export interface MTGCanvasSettings {

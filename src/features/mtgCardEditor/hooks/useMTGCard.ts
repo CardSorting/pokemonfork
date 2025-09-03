@@ -47,7 +47,6 @@ export const useMTGCard = () => {
   const [card, setCard] = useState<MTGCard>(defaultCard);
   const [settings, setSettings] = useState<MTGCanvasSettings>(defaultSettings);
   const [selectedFrameIndex, setSelectedFrameIndex] = useState(0);
-  const [selectedMaskIndex, setSelectedMaskIndex] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const updateCard = useCallback((updates: Partial<MTGCard>) => {
@@ -113,12 +112,10 @@ export const useMTGCard = () => {
     card,
     settings,
     selectedFrameIndex,
-    selectedMaskIndex,
     canvasRef,
     updateCard,
     updateSettings,
     setSelectedFrameIndex,
-    setSelectedMaskIndex,
     addFrame,
     updateFrame,
     removeFrame,

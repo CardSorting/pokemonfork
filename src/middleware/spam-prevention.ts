@@ -577,7 +577,7 @@ export async function withSpamPrevention(
     contentField?: string;
   } = {}
 ) {
-  const { requireAuth = true, validateContent = true, contentField = 'description' } = options;
+  const { requireAuth = true, validateContent: shouldValidateContent = true, contentField = 'description' } = options;
 
   return async (request: NextRequest): Promise<NextResponse> => {
     try {
@@ -595,13 +595,15 @@ export async function withSpamPrevention(
       }
 
       // Enhanced user behavior analysis
-      if (user) {
+      if (user && user.id) {
         const behavior = analyzeUserBehavior(user.id, request, config);
         if (behavior.suspicious) {
           console.warn(`[SpamPrevention] Suspicious behavior detected for user ${user.id}: ${behavior.reason || 'Unknown reason'}${behavior.anomalyScore ? ` (Anomaly: ${behavior.anomalyScore})` : ''}`);
           
           // Update user profile with suspicious action
-          updateUserProfile(user.id, false, undefined, behavior.reason || 'suspicious_behavior');
+          if (user.id) {
+            updateUserProfile(user.id, false, undefined, behavior.reason || 'suspicious_behavior');
+          }
           
           // Return appropriate error response
           return NextResponse.json(
@@ -617,7 +619,7 @@ export async function withSpamPrevention(
       }
 
       // Intelligent rate limiting with adaptive thresholds
-      if (user) {
+      if (user && user.id) {
         const rateLimit = checkRateLimit(user.id, config);
         if (!rateLimit.allowed) {
           const retryAfter = Math.ceil((rateLimit.resetTime - Date.now()) / 1000);
@@ -641,7 +643,7 @@ export async function withSpamPrevention(
       }
 
       // Intelligent content validation with quality scoring and profanity detection
-      if (validateContent && request.method === 'POST') {
+      if (shouldValidateContent && request.method === 'POST') {
         try {
           const body = await request.json();
           const content = body[contentField || 'content'] || body.content || body.text || body.description;
@@ -650,7 +652,7 @@ export async function withSpamPrevention(
             const contentValidation = validateContent(content, config, user?.id);
             if (!contentValidation.isValid) {
               // Update user profile with failed validation
-              if (user) {
+              if (user && user.id) {
                 updateUserProfile(user.id, false, contentValidation.qualityScore, 'content_validation_failed');
               }
               
@@ -661,7 +663,7 @@ export async function withSpamPrevention(
               if (contentValidation.profanityCheck?.hasProfanity) {
                 if (contentValidation.profanityCheck.action === 'block') {
                   errorMessage = 'Content contains inappropriate language';
-                  errorDetails = contentValidation.errors.filter(error => error.includes('inappropriate language'));
+                  errorDetails = contentValidation.errors.filter((error: string) => error.includes('inappropriate language'));
                 } else if (contentValidation.profanityCheck.action === 'warn') {
                   errorMessage = 'Content validation failed - please review for inappropriate language';
                 }
@@ -681,7 +683,7 @@ export async function withSpamPrevention(
             }
             
             // Update user profile with successful validation
-            if (user && contentValidation.qualityScore !== undefined) {
+            if (user && user.id && contentValidation.qualityScore !== undefined) {
               updateUserProfile(user.id, true, contentValidation.qualityScore);
             }
             
@@ -700,7 +702,7 @@ export async function withSpamPrevention(
       const response = await handler(request, user);
       
       // Update user profile with successful request
-      if (user) {
+      if (user && user.id) {
         updateUserProfile(user.id, true);
       }
       

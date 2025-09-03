@@ -221,16 +221,21 @@ async function handleYugiohCardCreation(request: NextRequest, user: any): Promis
   }
 }
 
-// Export the POST endpoint wrapped with intelligent spam prevention
-export const POST = withSpamPrevention(
-  handleYugiohCardCreation,
-  yugiohCardSpamConfig,
-  {
-    requireAuth: true,
-    validateContent: true,
-    contentField: 'cardInfo'
-  }
-);
+// Export the POST endpoint as a proper Next.js route handler
+export async function POST(request: NextRequest) {
+  // Apply spam prevention wrapper
+  const wrappedHandler = await withSpamPrevention(
+    handleYugiohCardCreation,
+    yugiohCardSpamConfig,
+    {
+      requireAuth: true,
+      validateContent: true,
+      contentField: 'cardInfo'
+    }
+  );
+  
+  return wrappedHandler(request);
+}
 
 // GET - Get user's Yu-Gi-Oh cards
 export async function GET(request: NextRequest) {

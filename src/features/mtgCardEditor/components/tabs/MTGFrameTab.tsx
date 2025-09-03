@@ -23,11 +23,9 @@ interface MTGFrameTabProps {
   card: MTGCard;
   settings: MTGCanvasSettings;
   selectedFrameIndex: number;
-  selectedMaskIndex: number;
   onUpdateCard: (updates: Partial<MTGCard>) => void;
   onUpdateSettings: (updates: Partial<MTGCanvasSettings>) => void;
   onSetSelectedFrameIndex: (index: number) => void;
-  onSetSelectedMaskIndex: (index: number) => void;
   onAddFrame: (frame: Omit<MTGFrame, 'id'>) => void;
   onUpdateFrame: (frameId: string, updates: Partial<MTGFrame>) => void;
   onRemoveFrame: (frameId: string) => void;
@@ -64,22 +62,14 @@ const sampleFrames = [
   { id: 'land', name: 'Land Frame', src: '/assets/mtg/images/frames/m15/regular/m15FrameL.png' }
 ];
 
-const sampleMasks = [
-  { id: 'full', name: 'Full Card', src: '/assets/mtg/images/frames/m15/regular/m15MaskFrame.png' },
-  { id: 'right', name: 'Right Half', src: '/assets/mtg/images/frames/maskRightHalf.png' },
-  { id: 'left', name: 'Left Half', src: '/assets/mtg/images/frames/maskLeftHalf.png' },
-  { id: 'middle', name: 'Middle Third', src: '/assets/mtg/images/frames/maskMiddleThird.png' }
-];
 
 const MTGFrameTab: React.FC<MTGFrameTabProps> = ({
   card,
   settings,
   selectedFrameIndex,
-  selectedMaskIndex,
   onUpdateCard,
   onUpdateSettings,
   onSetSelectedFrameIndex,
-  onSetSelectedMaskIndex,
   onAddFrame,
   onUpdateFrame,
   onRemoveFrame,
@@ -91,14 +81,12 @@ const MTGFrameTab: React.FC<MTGFrameTabProps> = ({
   const [customFrameUrl, setCustomFrameUrl] = useState('');
 
   const handleAddFrame = () => {
-    if (selectedFrameIndex < sampleFrames.length && selectedMaskIndex < sampleMasks.length) {
+    if (selectedFrameIndex < sampleFrames.length) {
       const selectedFrame = sampleFrames[selectedFrameIndex];
-      const selectedMask = sampleMasks[selectedMaskIndex];
       
       onAddFrame({
         src: selectedFrame.src,
         name: selectedFrame.name,
-        masks: [{ src: selectedMask.src, name: selectedMask.name }],
         x: 0,
         y: 0,
         width: card.width,
@@ -116,7 +104,6 @@ const MTGFrameTab: React.FC<MTGFrameTabProps> = ({
       onAddFrame({
         src: customFrameUrl.trim(),
         name: 'Custom Frame',
-        masks: [],
         x: 0,
         y: 0,
         width: card.width,
@@ -139,7 +126,6 @@ const MTGFrameTab: React.FC<MTGFrameTabProps> = ({
           onAddFrame({
             src: e.target.result as string,
             name: file.name,
-            masks: [],
             x: 0,
             y: 0,
             width: card.width,
@@ -228,7 +214,7 @@ const MTGFrameTab: React.FC<MTGFrameTabProps> = ({
       {/* Frame Selection */}
       <Paper sx={{ p: 2, mb: 2 }}>
         <Typography variant="subtitle2" gutterBottom>
-          Select Frame and Mask
+          Select Frame
         </Typography>
         
         <Box sx={{ mb: 2 }}>
@@ -264,53 +250,14 @@ const MTGFrameTab: React.FC<MTGFrameTabProps> = ({
           </Grid>
         </Box>
 
-        <Box sx={{ mb: 2 }}>
-          <Typography variant="body2" gutterBottom>Masks:</Typography>
-          <Grid container spacing={1}>
-            {sampleMasks.map((mask, index) => (
-              <Grid item xs={6} sm={4} key={mask.id}>
-                <Box
-                  sx={{
-                    border: selectedMaskIndex === index ? 2 : 1,
-                    borderColor: selectedMaskIndex === index ? 'primary.main' : 'grey.300',
-                    borderRadius: 1,
-                    p: 1,
-                    cursor: 'pointer',
-                    '&:hover': { borderColor: 'primary.light' }
-                  }}
-                  onClick={() => onSetSelectedMaskIndex(index)}
-                >
-                  <Typography variant="caption">
-                    {mask.name}
-                  </Typography>
-                </Box>
-              </Grid>
-            ))}
-          </Grid>
-        </Box>
-
-        <Grid container spacing={2}>
-          <Grid item xs={6}>
-            <Button
-              variant="contained"
-              fullWidth
-              size="small"
-              onClick={handleAddFrame}
-            >
-              Add Frame to Card
-            </Button>
-          </Grid>
-          <Grid item xs={6}>
-            <Button
-              variant="outlined"
-              fullWidth
-              size="small"
-              onClick={handleAddFrame}
-            >
-              Add to Right Half
-            </Button>
-          </Grid>
-        </Grid>
+        <Button
+          variant="contained"
+          fullWidth
+          size="small"
+          onClick={handleAddFrame}
+        >
+          Add Frame to Card
+        </Button>
       </Paper>
 
       {/* Frame List */}

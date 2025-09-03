@@ -40,11 +40,9 @@ const MTGCardEditor: React.FC = () => {
     card,
     settings,
     selectedFrameIndex,
-    selectedMaskIndex,
     updateCard,
     updateSettings,
     setSelectedFrameIndex,
-    setSelectedMaskIndex,
     addFrame,
     updateFrame,
     removeFrame,
@@ -115,11 +113,9 @@ const MTGCardEditor: React.FC = () => {
                   card={card}
                   settings={settings}
                   selectedFrameIndex={selectedFrameIndex}
-                  selectedMaskIndex={selectedMaskIndex}
                   onUpdateCard={updateCard}
                   onUpdateSettings={updateSettings}
                   onSetSelectedFrameIndex={setSelectedFrameIndex}
-                  onSetSelectedMaskIndex={setSelectedMaskIndex}
                   onAddFrame={addFrame}
                   onUpdateFrame={updateFrame}
                   onRemoveFrame={removeFrame}
