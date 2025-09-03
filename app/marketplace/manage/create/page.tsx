@@ -94,6 +94,7 @@ interface UserCard {
   dexEntry?: string;
   ability?: any;
   moves?: any;
+  source?: 'booster' | 'custom'; // Added source field
 }
 
 
@@ -123,6 +124,7 @@ export default function CreateListingPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'booster' | 'custom'>('all');
   const itemsPerPage = 24;
   
   // Selection and bulk operations
@@ -150,7 +152,7 @@ export default function CreateListingPage() {
         limit: String(itemsPerPage),
         offset: String((page - 1) * itemsPerPage),
         view: 'full', // Get full card data for proper rendering
-        excludeCustom: 'true' // Exclude custom cards from marketplace listing
+        // Removed excludeCustom filter to allow creator-made cards to be sold
       });
       
       // Include both public and private cards for owner
@@ -158,6 +160,10 @@ export default function CreateListingPage() {
       
       if (searchTerm.trim()) {
         params.set('search', searchTerm.trim());
+      }
+
+      if (sourceFilter !== 'all') {
+        params.set('source', sourceFilter);
       }
       
       const response = await fetch(`/api/cards?${params.toString()}`);
@@ -181,7 +187,7 @@ export default function CreateListingPage() {
         setTimeout(() => setInitialRender(false), 100);
       }
     }
-  }, [user?.id, page, searchTerm, initialRender]);
+  }, [user?.id, page, searchTerm, initialRender, sourceFilter]);
 
   // Enrich cards with current listing status
   const enrichCardsWithListingStatus = async (cards: UserCard[]): Promise<UserCard[]> => {
@@ -392,9 +398,10 @@ export default function CreateListingPage() {
             {/* Header Row */}
             <Stack 
               direction={{ xs: 'column', sm: 'row' }} 
-              alignItems={{ xs: 'flex-start', sm: 'center' }} 
+              spacing={{ xs: 2, sm: 3 }}
+              alignItems={{ xs: 'stretch', sm: 'center' }}
               justifyContent="space-between"
-              spacing={{ xs: 1, sm: 2 }}
+              sx={{ mb: 3 }}
             >
               <Typography 
                 variant={isSmallMobile ? 'subtitle1' : 'h6'} 
@@ -418,6 +425,49 @@ export default function CreateListingPage() {
                   startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />
                 }}
               />
+            </Stack>
+            
+            {/* Information about card types */}
+            <Alert 
+              severity="info" 
+              sx={{ mb: 3 }}
+              action={
+                <Button 
+                  color="inherit" 
+                  size="small"
+                  onClick={() => setShowInstructions(!showInstructions)}
+                >
+                  {showInstructions ? 'Hide' : 'Show'} Info
+                </Button>
+              }
+            >
+              <Typography variant="body2">
+                You can now sell both <strong>booster pack cards</strong> and <strong>creator-made cards</strong> on the marketplace! 
+                Creator-made cards are marked with a "Creator" badge, while booster pack cards show "Booster".
+              </Typography>
+            </Alert>
+            
+            {/* Source Filter */}
+            <Stack 
+              direction={{ xs: 'column', sm: 'row' }} 
+              spacing={{ xs: 2, sm: 3 }}
+              alignItems={{ xs: 'stretch', sm: 'center' }}
+              sx={{ mb: 3 }}
+            >
+              <Typography variant="body2" color="text.secondary">
+                Filter by source:
+              </Typography>
+              <TextField
+                select
+                size="small"
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value as 'all' | 'booster' | 'custom')}
+                sx={{ minWidth: 120 }}
+              >
+                <MenuItem value="all">All Cards</MenuItem>
+                <MenuItem value="booster">Booster Pack Only</MenuItem>
+                <MenuItem value="custom">Creator-Made Only</MenuItem>
+              </TextField>
             </Stack>
             
             {/* Bulk Actions Row */}
@@ -663,6 +713,16 @@ export default function CreateListingPage() {
                           size="small" 
                           color="default" 
                           label="Available" 
+                          sx={{ 
+                            fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                            height: { xs: 24, sm: 32 }
+                          }}
+                        />
+                        {/* Source indicator to show card origin */}
+                        <Chip 
+                          size="small" 
+                          color={card.source === 'custom' ? 'secondary' : 'primary'} 
+                          label={card.source === 'custom' ? 'Creator' : 'Booster'} 
                           sx={{ 
                             fontSize: { xs: '0.7rem', sm: '0.75rem' },
                             height: { xs: 24, sm: 32 }

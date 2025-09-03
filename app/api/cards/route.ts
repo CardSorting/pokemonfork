@@ -228,6 +228,7 @@ export async function GET(request: NextRequest) {
     const offset = searchParams.get('offset');
     const search = searchParams.get('search');
     const isPublic = searchParams.get('isPublic');
+    const source = searchParams.get('source');
     const view = searchParams.get('view') || 'full';
 
     const filters: CardFilters = {
@@ -238,6 +239,7 @@ export async function GET(request: NextRequest) {
       limit: limit ? parseInt(limit, 10) : 50,
       offset: offset ? parseInt(offset, 10) : 0,
       isPublic: isPublic === 'true' ? true : isPublic === 'false' ? false : undefined,
+      source: source || undefined,
     };
 
     let cards;

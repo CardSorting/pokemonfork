@@ -26,7 +26,9 @@ export const cardQueries = {
     if (filters?.userId) {
       conditions.push(eq(cards.userId, filters.userId));
     }
-    if (filters?.excludeCustom) {
+    // Only filter by source if explicitly excluding custom cards
+    // When excludeCustom is not specified, include both booster and custom cards
+    if (filters?.excludeCustom === true) {
       conditions.push(eq(cards.source, 'booster'));
     }
 
@@ -90,6 +92,7 @@ export const cardQueries = {
     limit?: number;
     offset?: number;
     excludeCustom?: boolean;
+    source?: string; // Add source filter to parameters
   }): Promise<
     {
       id: number;
@@ -120,6 +123,7 @@ export const cardQueries = {
       pregenerated: boolean | null;
       packSlug: string | null;
       raritySlot: string | null;
+      source: string | null; // Add source field to interface
     }[]
   > => {
     const conditions: ReturnType<typeof eq>[] = [];
@@ -129,8 +133,14 @@ export const cardQueries = {
     if (filters?.userId) {
       conditions.push(eq(cards.userId, filters.userId));
     }
-    if (filters?.excludeCustom) {
+    // Only filter by source if explicitly excluding custom cards
+    // When excludeCustom is not specified, include both booster and custom cards
+    if (filters?.excludeCustom === true) {
       conditions.push(eq(cards.source, 'booster'));
+    }
+    // Add source filter if specified
+    if (filters?.source && filters.source !== 'all') {
+      conditions.push(eq(cards.source, filters.source));
     }
 
     const baseQuery = db
@@ -168,6 +178,8 @@ export const cardQueries = {
         pregenerated: cards.pregenerated,
         packSlug: cards.packSlug,
         raritySlot: cards.raritySlot,
+        // Include source field for marketplace display
+        source: cards.source,
       })
       .from(cards);
 

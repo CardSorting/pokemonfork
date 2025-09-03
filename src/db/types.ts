@@ -92,6 +92,7 @@ export interface CardFilters {
   limit?: number;
   offset?: number;
   excludeCustom?: boolean;
+  source?: string; // Add source filter for booster/custom cards
 }
 
 export interface PaginatedResponse<T> {
