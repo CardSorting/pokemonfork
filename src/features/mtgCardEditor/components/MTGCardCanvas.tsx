@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
-import { MTGCard, MTGCanvasSettings } from '../types';
+import { MTGCard, MTGCanvasSettings, MTGFrame } from '../types';
 
 interface MTGCardCanvasProps {
   card: MTGCard;
@@ -90,10 +90,6 @@ const MTGCardCanvas = forwardRef<MTGCardCanvasRef, MTGCardCanvasProps>(
           await drawSetSymbol(context);
         }
 
-        // Draw watermark
-        if (card.watermarkSource && card.watermarkSource !== '/assets/mtg/blank.png') {
-          await drawWatermark(context);
-        }
 
         // Draw text
         drawText(context);
@@ -132,7 +128,7 @@ const MTGCardCanvas = forwardRef<MTGCardCanvasRef, MTGCardCanvasProps>(
       return context.createPattern(patternCanvas, 'repeat');
     };
 
-    const drawFrame = async (context: CanvasRenderingContext2D, frame: any) => {
+    const drawFrame = async (context: CanvasRenderingContext2D, frame: MTGFrame) => {
       try {
         const frameImage = await loadImage(frame.src);
         
@@ -203,29 +199,6 @@ const MTGCardCanvas = forwardRef<MTGCardCanvasRef, MTGCardCanvasProps>(
       }
     };
 
-    const drawWatermark = async (context: CanvasRenderingContext2D) => {
-      try {
-        const watermarkImage = await loadImage(card.watermarkSource);
-        
-        context.save();
-        context.globalAlpha = card.watermarkOpacity;
-        
-        const scaledWidth = watermarkImage.width * card.watermarkZoom;
-        const scaledHeight = watermarkImage.height * card.watermarkZoom;
-        
-        context.drawImage(
-          watermarkImage,
-          card.watermarkX,
-          card.watermarkY,
-          scaledWidth,
-          scaledHeight
-        );
-        
-        context.restore();
-      } catch (error) {
-        console.error('Error drawing watermark:', error);
-      }
-    };
 
     const drawText = (context: CanvasRenderingContext2D) => {
       context.save();

@@ -8,7 +8,6 @@ import MTGFrameTab from './tabs/MTGFrameTab';
 import MTGTextTab from './tabs/MTGTextTab';
 import MTGArtTab from './tabs/MTGArtTab';
 import MTGSetSymbolTab from './tabs/MTGSetSymbolTab';
-import MTGWatermarkTab from './tabs/MTGWatermarkTab';
 import MTGCollectorTab from './tabs/MTGCollectorTab';
 import MTGImportSaveTab from './tabs/MTGImportSaveTab';
 
@@ -88,7 +87,6 @@ const MTGCardEditor: React.FC = () => {
           <Tab label="Text" />
           <Tab label="Art" />
           <Tab label="Set Symbol" />
-          <Tab label="Watermark" />
           <Tab label="Collector" />
           <Tab label="Import/Save" />
         </Tabs>
@@ -149,15 +147,8 @@ const MTGCardEditor: React.FC = () => {
                 />
               </TabPanel>
               
-              <TabPanel value={activeTab} index={4}>
-                <MTGWatermarkTab
-                  card={card}
-                  onUpdateCard={updateCard}
-                  onRedrawCard={redrawCard}
-                />
-              </TabPanel>
               
-              <TabPanel value={activeTab} index={5}>
+              <TabPanel value={activeTab} index={4}>
                 <MTGCollectorTab
                   card={card}
                   onUpdateCard={updateCard}
@@ -165,7 +156,7 @@ const MTGCardEditor: React.FC = () => {
                 />
               </TabPanel>
               
-              <TabPanel value={activeTab} index={6}>
+              <TabPanel value={activeTab} index={5}>
                 <MTGImportSaveTab
                   card={card}
                   onUpdateCard={updateCard}

@@ -13,11 +13,6 @@ export interface MTGCard {
   setSymbolX: number;
   setSymbolY: number;
   setSymbolZoom: number;
-  watermarkSource: string;
-  watermarkX: number;
-  watermarkY: number;
-  watermarkZoom: number;
-  watermarkOpacity: number;
   version: string;
   cardName: string;
   manaCost: string;
