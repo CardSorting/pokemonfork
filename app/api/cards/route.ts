@@ -413,16 +413,26 @@ async function handleCardCreation(request: NextRequest, user: any): Promise<Next
   }
 }
 
-// Export the POST endpoint wrapped with intelligent spam prevention
 export async function POST(request: NextRequest) {
-  const wrappedHandler = await withSpamPrevention(
-    handleCardCreation,
-    cardSpamConfig,
-    {
-      requireAuth: true,
-      validateContent: true,
-      contentField: 'description'
+  try {
+    // Authentication check
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      );
     }
-  );
-  return wrappedHandler(request);
+
+    return await handleCardCreation(request, session.user);
+  } catch (error) {
+    console.error('POST /api/cards error:', error);
+    return NextResponse.json(
+      {
+        error: 'Internal server error',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      },
+      { status: 500 }
+    );
+  }
 }

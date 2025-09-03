@@ -163,13 +163,19 @@ export const useYugiohCardEditor = () => {
   const {
     cardData,
     updateCardData,
+  } = useYugiohCardData();
+
+  const {
     ui,
     cardMeta,
-    ygoproData,
     loadLanguageData,
     loadDefaultData,
+  } = useYugiohCardMeta();
+
+  const {
+    ygoproData,
     loadYgoProData,
-  } = useYugiohCardData();
+  } = useYugiohCardYgoPro();
 
   const { downloadCard } = useYugiohCardUI(canvasRef);
 

@@ -16,7 +16,6 @@ import findById from '@utils/findById';
 import LoadingButton from '../../atoms/LoadingButton';
 import { SaveToGalleryButtonProps } from './types';
 import { check } from 'leo-profanity';
-import { useRouter } from 'next/navigation';
 
 const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({
   cardId: _cardId,

@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 
 export const useYugiohCardMeta = () => {
-  const [ui, setUi] = useState({});
-  const [cardMeta, setCardMeta] = useState({});
+  const [ui, setUi] = useState<Record<string, any>>({});
+  const [cardMeta, setCardMeta] = useState<Record<string, any>>({});
 
   useEffect(() => {
     // Stub implementation - load basic metadata
