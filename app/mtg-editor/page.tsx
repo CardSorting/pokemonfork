@@ -1,7 +1,7 @@
-import { MTGCardEditorNew } from '../../src/features/mtgCardEditor/components/editor/MTGCardEditorNew';
+import { MTGCardEditor } from '../../src/features/mtgCardEditor/components/editor/MTGCardEditor';
 
 export default function MTGEditorPage() {
-  return <MTGCardEditorNew />;
+  return <MTGCardEditor />;
 }
 
 export const metadata = {
