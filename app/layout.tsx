@@ -3,6 +3,7 @@ import AuthProvider from './AuthProvider';
 import ClientLayout from './ClientLayout';
 import Favicon from '../src/components/Favicon';
 import SEO from '../src/layout/SEO';
+import './globals.css';
 
 interface RootLayoutProps {
   children: ReactNode;

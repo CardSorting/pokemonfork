@@ -20,6 +20,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import StyleIcon from '@mui/icons-material/Style';
 import PsychologyIcon from '@mui/icons-material/Psychology';
 import FlashOnIcon from '@mui/icons-material/FlashOn';
+import CasinoIcon from '@mui/icons-material/Casino';
 
 export default function CreateCardPage() {
   const router = useRouter();
@@ -56,6 +57,23 @@ export default function CreateCardPage() {
       color: '#8B5CF6', // Purple
       icon: <StyleIcon />,
       badge: 'Classic'
+    },
+    {
+      id: 'mtg',
+      title: 'MTG',
+      description: 'Create professional MTG cards with authentic frame designs, comprehensive mana system, and all card types.',
+      image: '/assets/preview/mtg-preview.png', // You may need to add this image
+      route: '/mtg-editor',
+      features: [
+        'Authentic MTG card frames',
+        'Complete mana cost system',
+        'All card types supported',
+        'Professional typography',
+        'Real-time card preview'
+      ],
+      color: '#F59E0B', // Orange/Gold
+      icon: <CasinoIcon />,
+      badge: 'New'
     }
   ];
 
@@ -80,7 +98,7 @@ export default function CreateCardPage() {
         {/* Card Type Selection */}
         <Grid container spacing={4} sx={{ mt: 2 }}>
           {cardTypes.map((cardType) => (
-            <Grid item xs={12} md={6} key={cardType.id}>
+            <Grid item xs={12} md={4} key={cardType.id}>
               <Card 
                 sx={{ 
                   height: '100%',
@@ -211,7 +229,7 @@ export default function CreateCardPage() {
             🎯 Which Should You Choose?
           </Typography>
           <Grid container spacing={3} sx={{ mt: 2 }}>
-            <Grid item xs={12} md={6}>
+            <Grid item xs={12} md={4}>
               <Typography variant="subtitle2" fontWeight={600} gutterBottom>
                 Choose Pokémon-Inspired Cards if you want:
               </Typography>
@@ -220,13 +238,22 @@ export default function CreateCardPage() {
                 and comprehensive customization options for all card types.
               </Typography>
             </Grid>
-            <Grid item xs={12} md={6}>
+            <Grid item xs={12} md={4}>
               <Typography variant="subtitle2" fontWeight={600} gutterBottom>
                 Choose Yu-Gi-Oh! Cards if you want:
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 Classic strategic card game design, spell and trap mechanics, monster summoning,
                 and authentic Yu-Gi-Oh! card styling and layouts.
+              </Typography>
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <Typography variant="subtitle2" fontWeight={600} gutterBottom>
+                Choose MTG Cards if you want:
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Complex strategic gameplay, comprehensive mana system, authentic MTG frame designs,
+                and support for all card types including creatures, spells, and planeswalkers.
               </Typography>
             </Grid>
           </Grid>
