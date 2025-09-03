@@ -259,6 +259,11 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               marginTop: '4px',
               marginBottom: '2px',
             }),
+            ...(isFullArt && {
+              WebkitTextStroke: '0.6px white',
+              textShadow: 'none',
+              color: '#000',
+            }),
           }}
         >
           {paragraph.split(/(\{[^}]+\})/).map((part, partIndex) => {
@@ -302,101 +307,300 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
     return accentColors[frameColor] || accentColors.colorless;
   };
 
-  return (
-    <Box sx={{ ...getFrameStyles(), ...(className ? { className } : {}) }}>
-      {/* Enhanced outer border with color accent */}
-      <Box
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          background: `linear-gradient(135deg, #1a1a1a 0%, #000 50%, #1a1a1a 100%)`,
-          borderRadius: '13px',
-          border: '0.5px solid #000',
-          boxShadow: '0 0 0 0.5px #000',
-        }}
-      />
-      
-      {/* Color accent border - now extends to the very edge */}
-      <Box
-        sx={{
-          position: 'absolute',
-          inset: '0px',
-          background: frameColors[frameColor] || frameColors.colorless,
-          borderRadius: '13px',
-          opacity: 0.95,
-        }}
-      />
-      
-      {/* Decorative corner accents */}
-      {/* Top-left corner */}
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '8px',
-          left: '8px',
-          width: '20px',
-          height: '20px',
-          background: `radial-gradient(circle, ${getColorAccents()} 0%, transparent 70%)`,
-          borderRadius: '50%',
-          opacity: 0.8,
-        }}
-      />
-      {/* Top-right corner */}
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '8px',
-          right: '8px',
-          width: '20px',
-          height: '20px',
-          background: `radial-gradient(circle, ${getColorAccents()} 0%, transparent 70%)`,
-          borderRadius: '50%',
-          opacity: 0.8,
-        }}
-      />
-      {/* Bottom-left corner */}
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: '8px',
-          left: '8px',
-          width: '20px',
-          height: '20px',
-          background: `radial-gradient(circle, ${getColorAccents()} 0%, transparent 70%)`,
-          borderRadius: '50%',
-          opacity: 0.8,
-        }}
-      />
-      {/* Bottom-right corner */}
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: '8px',
-          right: '8px',
-          width: '20px',
-          height: '20px',
-          background: `radial-gradient(circle, ${getColorAccents()} 0%, transparent 70%)`,
-          borderRadius: '50%',
-          opacity: 0.8,
-        }}
-      />
-      
-      {/* Inner frame with enhanced background - now positioned to show the color frame properly */}
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '8px',
-          left: '8px',
-          right: '8px',
-          bottom: '8px',
-          borderRadius: '8px',
-          background: 'rgba(255,255,255,0.95)',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.2), inset 0 0 0 2px rgba(0,0,0,0.3)',
-          border: '1px solid rgba(0,0,0,0.4)',
-        }}
-      >
+  const renderCardContent = () => {
+    if (isFullArt) {
+      // Full Art Layout - Text overlays positioned on artwork with invisible artwork area
+      return (
+        <>
+          {/* Full Art Name and Mana Cost Bar */}
+          <Box
+            sx={{
+              height: '40px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              px: 2,
+              background: 'rgba(0,0,0,0.7)',
+              borderRadius: '0px',
+              border: 'none',
+              boxShadow: 'none',
+              marginTop: '8px',
+              marginLeft: '8px',
+              marginRight: '8px',
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: '18px',
+                fontWeight: 'bold',
+                color: '#000',
+                fontFamily: '"Beleren Bold", "Times New Roman", serif',
+                letterSpacing: '0.2px',
+                WebkitTextStroke: '1px white',
+                textShadow: 'none',
+              }}
+            >
+              {card.name || 'Card Name'}
+            </Typography>
+            {card.manaCost && renderManaCost(card.manaCost)}
+          </Box>
+
+          {/* Invisible Artwork Area - maintains spacing like normal layout */}
+          <Box
+            sx={{
+              height: '205px',
+              position: 'relative',
+              backgroundColor: 'transparent',
+              border: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: 'none',
+              marginLeft: '8px',
+              marginRight: '8px',
+            }}
+          >
+            {/* Artwork is already the background, this is just for spacing */}
+          </Box>
+
+          {/* Full Art Type Line */}
+          <Box
+            sx={{
+              height: '30px',
+              display: 'flex',
+              alignItems: 'center',
+              px: 2,
+              background: 'rgba(0,0,0,0.7)',
+              border: 'none',
+              boxShadow: 'none',
+              marginLeft: '8px',
+              marginRight: '8px',
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: '14px',
+                fontWeight: 'bold',
+                color: '#000',
+                fontFamily: '"Beleren Bold", "Times New Roman", serif',
+                letterSpacing: '0.1px',
+                WebkitTextStroke: '1.5px white',
+                textShadow: 'none',
+              }}
+            >
+              {card.type || 'Card Type'}
+            </Typography>
+          </Box>
+
+          {/* Full Art Text Box */}
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: '110px',
+              p: 2.5,
+              pt: 2,
+              pb: 2,
+              background: 'rgba(0,0,0,0.7)',
+              border: 'none',
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: card.text ? 'flex-start' : 'center',
+              position: 'relative',
+              marginLeft: '8px',
+              marginRight: '8px',
+              marginBottom: '8px',
+            }}
+          >
+            {card.text ? (
+              <Box sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0.5,
+                width: '100%',
+              }}>
+                {renderCardText(card.text)}
+              </Box>
+            ) : (
+              <Typography sx={{ 
+                fontSize: '18px', 
+                color: '#aaa', 
+                fontStyle: 'italic',
+                textAlign: 'center',
+                fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
+                WebkitTextStroke: '0.6px white',
+                textShadow: 'none',
+              }}>
+                [Rules text]
+              </Typography>
+            )}
+          </Box>
+
+          {/* Full Art Flavor Text */}
+          {card.flavorText && (
+            <Box
+              sx={{
+                minHeight: '35px',
+                p: 2,
+                pt: 1,
+                background: 'rgba(0,0,0,0.7)',
+                border: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                boxShadow: 'none',
+                marginLeft: '8px',
+                marginRight: '8px',
+                marginBottom: '8px',
+              }}
+            >
+              <Typography
+                sx={{
+                  fontSize: '13px',
+                  fontStyle: 'italic',
+                  color: '#000',
+                  textAlign: 'center',
+                  width: '100%',
+                  fontFamily: 'var(--mtg-flavor-font), "Times New Roman", serif',
+                  lineHeight: 1.5,
+                  marginTop: '6px',
+                  marginBottom: '4px',
+                  WebkitTextStroke: '0.6px white',
+                  textShadow: 'none',
+                }}
+              >
+                <em>{card.flavorText}</em>
+              </Typography>
+            </Box>
+          )}
+
+          {/* Full Art Power/Toughness or Loyalty */}
+          {(isCreature || isPlaneswalker) && (
+            <Box
+              sx={{
+                position: 'absolute',
+                bottom: '16px',
+                right: '16px',
+                width: isPlaneswalker ? '42px' : '56px',
+                height: '38px',
+                background: 'rgba(0,0,0,0.8)',
+                border: '2px solid rgba(255,255,255,0.8)',
+                borderRadius: isPlaneswalker ? '10px' : '8px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+                backdropFilter: 'blur(2px)',
+              }}
+            >
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 'bold',
+                  color: '#000',
+                  fontFamily: 'var(--mtg-title-font), "Times New Roman", serif',
+                  WebkitTextStroke: '0.8px white',
+                  textShadow: 'none',
+                  position: 'relative',
+                  zIndex: 2,
+                  letterSpacing: '0.5px',
+                  ...(isPlaneswalker && {
+                    fontSize: '18px',
+                    letterSpacing: '0.3px',
+                  }),
+                }}
+              >
+                {isPlaneswalker 
+                  ? (card.loyalty || '3')
+                  : `${card.power || '1'}/${card.toughness || '1'}`
+                }
+              </Typography>
+            </Box>
+          )}
+
+          {/* Full Art Artist and Set Info */}
+          <Box
+            sx={{
+              position: 'absolute',
+              bottom: '12px',
+              left: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              background: 'rgba(0,0,0,0.8)',
+              borderRadius: '12px',
+              px: 1.5,
+              py: 0.5,
+              border: '1px solid rgba(255,255,255,0.6)',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
+              backdropFilter: 'blur(5px)',
+            }}
+          >
+            {card.artist && (
+              <Typography
+                sx={{
+                  fontSize: '9px',
+                  color: '#000',
+                  fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
+                  WebkitTextStroke: '0.5px white',
+                  textShadow: 'none',
+                }}
+              >
+                {card.artist}
+              </Typography>
+            )}
+            {card.set && (
+              <Typography
+                sx={{
+                  fontSize: '10px',
+                  color: '#000',
+                  fontWeight: 'bold',
+                  fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
+                  WebkitTextStroke: '0.5px white',
+                  textShadow: 'none',
+                }}
+              >
+                {card.set}
+              </Typography>
+            )}
+            {card.rarity && (
+              <Box
+                sx={{
+                  width: '12px',
+                  height: '12px',
+                  border: '1px solid #000',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                  ...(card.rarity === 'mythic' && {
+                    background: 'conic-gradient(from 45deg, #BF4F27 0%, #D4AF37 25%, #FF6B35 50%, #D4AF37 75%, #BF4F27 100%)',
+                    borderRadius: '2px',
+                    transform: 'rotate(45deg)',
+                    boxShadow: '0 0 8px rgba(191, 79, 39, 0.6)',
+                  }),
+                  ...(card.rarity === 'rare' && {
+                    background: 'radial-gradient(circle, #FFD700 20%, #FFC107 50%, #DAA520 80%, #B8860B 100%)',
+                    borderRadius: '2px',
+                    boxShadow: '0 0 6px rgba(255, 215, 0, 0.5)',
+                  }),
+                  ...(card.rarity === 'uncommon' && {
+                    background: 'radial-gradient(circle, #F5F5F5 20%, #E0E0E0 50%, #C0C0C0 80%, #A0A0A0 100%)',
+                    borderRadius: '50%',
+                    boxShadow: '0 0 4px rgba(192, 192, 192, 0.4)',
+                  }),
+                  ...(card.rarity === 'common' && {
+                    background: 'radial-gradient(circle, #6A6A6A 20%, #4A4A4A 50%, #2A2A2A 80%, #1A1A1A 100%)',
+                    borderRadius: '50%',
+                    boxShadow: '0 0 3px rgba(74, 74, 74, 0.3)',
+                  }),
+                }}
+              />
+            )}
+          </Box>
+        </>
+      );
+    }
+
+    // Normal Layout - Standard card structure
+    return (
+      <>
         {/* Enhanced Name and Mana Cost Bar */}
         <Box
           sx={{
@@ -451,41 +655,43 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           {card.manaCost && renderManaCost(card.manaCost)}
         </Box>
 
-        {/* Enhanced Artwork Area */}
-        <Box
-          sx={{
-            height: '205px',
-            position: 'relative',
-            backgroundColor: card.imageUrl ? 'transparent' : '#1a1a1a',
-            backgroundImage: card.imageUrl ? `url(${card.imageUrl})` : 
-              'linear-gradient(45deg, #333 25%, transparent 25%), linear-gradient(-45deg, #333 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #333 75%), linear-gradient(-45deg, transparent 75%, #333 75%)',
-            backgroundSize: card.imageUrl ? 'cover' : '16px 16px',
-            backgroundPosition: card.imageUrl ? 'center' : '0 0, 0 8px, 8px -8px, -8px 0px',
-            border: '2.5px solid rgba(0,0,0,0.8)',
-            borderTop: 'none',
-            borderBottom: '2px solid rgba(0,0,0,0.6)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: `
-              inset 0 3px 6px rgba(0,0,0,0.4), 
-              inset 0 0 0 1px rgba(0,0,0,0.3),
-              inset 0 0 20px rgba(0,0,0,0.1)
-            `,
-          }}
-        >
-          {!card.imageUrl && (
-            <Typography sx={{ 
-              color: '#888', 
-              fontSize: '18px', 
-              fontStyle: 'italic',
-              textShadow: '1px 1px 2px rgba(0,0,0,0.8)',
-              fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-            }}>
-              [Artwork]
-            </Typography>
-          )}
-        </Box>
+        {/* Enhanced Artwork Area - only for normal layout */}
+        {!isFullArt && (
+          <Box
+            sx={{
+              height: '205px',
+              position: 'relative',
+              backgroundColor: card.imageUrl ? 'transparent' : '#1a1a1a',
+              backgroundImage: card.imageUrl ? `url(${card.imageUrl})` : 
+                'linear-gradient(45deg, #333 25%, transparent 25%), linear-gradient(-45deg, #333 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #333 75%), linear-gradient(-45deg, transparent 75%, #333 75%)',
+              backgroundSize: card.imageUrl ? 'cover' : '16px 16px',
+              backgroundPosition: card.imageUrl ? 'center' : '0 0, 0 8px, 8px -8px, -8px 0px',
+              border: '2.5px solid rgba(0,0,0,0.8)',
+              borderTop: 'none',
+              borderBottom: '2px solid rgba(0,0,0,0.6)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: `
+                inset 0 3px 6px rgba(0,0,0,0.4), 
+                inset 0 0 0 1px rgba(0,0,0,0.3),
+                inset 0 0 20px rgba(0,0,0,0.1)
+              `,
+            }}
+          >
+            {!card.imageUrl && (
+              <Typography sx={{ 
+                color: '#888', 
+                fontSize: '18px', 
+                fontStyle: 'italic',
+                textShadow: '1px 1px 2px rgba(0,0,0,0.8)',
+                fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
+              }}>
+                [Artwork]
+              </Typography>
+            )}
+          </Box>
+        )}
 
         {/* Enhanced Type Line */}
         <Box
@@ -788,7 +994,149 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             />
           )}
         </Box>
-      </Box>
+      </>
+    );
+  };
+
+  return (
+    <Box sx={{ ...getFrameStyles(), ...(className ? { className } : {}) }}>
+      {/* Enhanced outer border with color accent - only for normal layout */}
+      {!isFullArt && (
+        <Box
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            background: `linear-gradient(135deg, #1a1a1a 0%, #000 50%, #1a1a1a 100%)`,
+            borderRadius: '13px',
+            border: '0.5px solid #000',
+            boxShadow: '0 0 0 0.5px #000',
+          }}
+        />
+      )}
+      
+      {/* Color accent border - only for normal layout */}
+      {!isFullArt && (
+        <Box
+          sx={{
+            position: 'absolute',
+            inset: '0px',
+            background: frameColors[frameColor] || frameColors.colorless,
+            borderRadius: '13px',
+            opacity: 0.95,
+          }}
+        />
+      )}
+      
+      {/* Decorative corner accents - only for normal layout */}
+      {!isFullArt && (
+        <>
+          {/* Top-left corner */}
+          <Box
+            sx={{
+              position: 'absolute',
+              top: '8px',
+              left: '8px',
+              width: '20px',
+              height: '20px',
+              background: `radial-gradient(circle, ${getColorAccents()} 0%, transparent 70%)`,
+              borderRadius: '50%',
+              opacity: 0.8,
+            }}
+          />
+          {/* Top-right corner */}
+          <Box
+            sx={{
+              position: 'absolute',
+              top: '8px',
+              right: '8px',
+              width: '20px',
+              height: '20px',
+              background: `radial-gradient(circle, ${getColorAccents()} 0%, transparent 70%)`,
+              borderRadius: '50%',
+              opacity: 0.8,
+            }}
+          />
+          {/* Bottom-left corner */}
+          <Box
+            sx={{
+              position: 'absolute',
+              bottom: '8px',
+              left: '8px',
+              width: '20px',
+              height: '20px',
+              background: `radial-gradient(circle, ${getColorAccents()} 0%, transparent 70%)`,
+              borderRadius: '50%',
+              opacity: 0.8,
+            }}
+          />
+          {/* Bottom-right corner */}
+          <Box
+            sx={{
+              position: 'absolute',
+              bottom: '8px',
+              right: '8px',
+              width: '20px',
+              height: '20px',
+              background: `radial-gradient(circle, ${getColorAccents()} 0%, transparent 70%)`,
+              borderRadius: '50%',
+              opacity: 0.8,
+            }}
+          />
+        </>
+      )}
+      
+      {/* Inner frame with enhanced background - only for normal layout */}
+      {!isFullArt ? (
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '8px',
+            left: '8px',
+            right: '8px',
+            bottom: '8px',
+            borderRadius: '8px',
+            background: 'rgba(255,255,255,0.95)',
+            display: 'flex',
+            flexDirection: 'column',
+            boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.2), inset 0 0 0 2px rgba(0,0,0,0.3)',
+            border: '1px solid rgba(0,0,0,0.4)',
+          }}
+        >
+          {renderCardContent()}
+        </Box>
+      ) : (
+        /* Full Art Layout - Artwork as background with text overlays */
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '0px',
+            left: '0px',
+            right: '0px',
+            bottom: '0px',
+            borderRadius: '13px',
+            overflow: 'hidden',
+            background: card.imageUrl ? `url(${card.imageUrl})` : 'linear-gradient(45deg, #333 25%, transparent 25%), linear-gradient(-45deg, #333 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #333 75%), linear-gradient(-45deg, transparent 75%, #333 75%)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        >
+          {/* Full Art Text Overlays */}
+          <Box
+            sx={{
+              position: 'absolute',
+              top: '0px',
+              left: '0px',
+              right: '0px',
+              bottom: '0px',
+              display: 'flex',
+              flexDirection: 'column',
+              background: 'rgba(0,0,0,0.2)',
+            }}
+          >
+            {renderCardContent()}
+          </Box>
+        </Box>
+      )}
     </Box>
   );
 }
