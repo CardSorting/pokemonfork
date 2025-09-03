@@ -132,21 +132,21 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
         <Box
           component="span"
           sx={{
-            display: 'inline-block',
-            width: '18px',
-            height: '18px',
+            width: '22px',
+            height: '22px',
             borderRadius: '50%',
             background: 'radial-gradient(circle at 35% 35%, #F8F8F8 15%, #E8E8E8 40%, #D0D0D0 65%, #B0B0B0 85%, #909090 100%)',
             color: '#000',
-            fontSize: '11px',
-            fontWeight: 'bold',
-            textAlign: 'center',
-            lineHeight: '18px',
-            margin: '0 1px',
+            fontSize: '13px',
+            fontWeight: '900',
+            margin: '0 2px',
             border: '2px solid #555',
             boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
             fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
             textShadow: '0 1px 2px rgba(255,255,255,0.8), 0 0 3px rgba(176, 176, 176, 0.4)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           {symbol}
@@ -160,18 +160,18 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
         <Box
           component="span"
           sx={{
-            width: '18px',
-            height: '18px',
+            width: '22px',
+            height: '22px',
             borderRadius: '50%',
             background: data.bg,
-            color: data.color,
-            fontSize: '11px',
-            fontWeight: 'bold',
-            margin: '0 1px',
-            border: `1.5px solid ${data.border}`,
-            boxShadow: 'inset 0 1px 3px rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.4)',
+            color: '#000',
+            fontSize: '13px',
+            fontWeight: '900',
+            margin: '0 2px',
+            border: `2px solid ${data.border}`,
+            boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
             fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-            textShadow: data.textShadow,
+            textShadow: '0 1px 2px rgba(255,255,255,0.8), 0 0 3px rgba(255,255,255,0.6)',
             transform: 'rotate(90deg)',
             display: 'flex',
             alignItems: 'center',
@@ -188,21 +188,21 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
       <Box
         component="span"
         sx={{
-          display: 'inline-block',
-          width: '17px',
-          height: '17px',
+          width: '20px',
+          height: '20px',
           borderRadius: '50%',
           background: data.bg,
-          color: data.color,
-          fontSize: '11px',
-          fontWeight: 'bold',
-          textAlign: 'center',
-          lineHeight: '17px',
-          margin: '0 1px',
-          border: `1.5px solid ${data.border}`,
-          boxShadow: 'inset 0 1px 3px rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.4)',
+          color: '#000',
+          fontSize: '12px',
+          fontWeight: '900',
+          margin: '0 2px',
+          border: `2px solid ${data.border}`,
+          boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 4px rgba(0,0,0,0.5), 0 0 0 1px rgba(176, 176, 176, 0.3)',
           fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-          textShadow: data.textShadow,
+          textShadow: '0 1px 2px rgba(255,255,255,0.8), 0 0 3px rgba(255,255,255,0.6)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         {symbol}
@@ -648,10 +648,10 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           <Box
             sx={{
               position: 'absolute',
-              bottom: '12px',
-              right: '12px',
-              width: isPlaneswalker ? '36px' : '48px',
-              height: '32px',
+              bottom: '16px',
+              right: '16px',
+              width: isPlaneswalker ? '42px' : '56px',
+              height: '38px',
               background: `linear-gradient(135deg, 
                 rgba(255,255,255,0.98) 0%, 
                 rgba(248,248,248,0.95) 30%,
@@ -659,25 +659,49 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                 rgba(230,230,230,0.88) 100%)
               `,
               border: `3px solid rgba(0,0,0,0.9)`,
-              borderRadius: isPlaneswalker ? '8px' : '6px',
+              borderRadius: isPlaneswalker ? '10px' : '8px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               boxShadow: `
-                inset 0 2px 4px rgba(255,255,255,0.9), 
-                inset 0 -1px 3px rgba(0,0,0,0.1),
-                0 3px 6px rgba(0,0,0,0.4),
-                0 0 0 1px ${getColorAccents()}
+                inset 0 3px 6px rgba(255,255,255,0.9), 
+                inset 0 -2px 4px rgba(0,0,0,0.15),
+                0 4px 12px rgba(0,0,0,0.5),
+                0 0 0 2px ${getColorAccents()},
+                0 0 8px rgba(0,0,0,0.3)
               `,
+              backdropFilter: 'blur(2px)',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: '2px',
+                left: '2px',
+                right: '2px',
+                bottom: '2px',
+                background: `linear-gradient(135deg, 
+                  rgba(255,255,255,0.6) 0%, 
+                  rgba(255,255,255,0.3) 50%,
+                  rgba(255,255,255,0.1) 100%)
+                `,
+                borderRadius: isPlaneswalker ? '7px' : '5px',
+                zIndex: 1,
+              },
             }}
           >
             <Typography
               sx={{
-                fontSize: '18px',
+                fontSize: '20px',
                 fontWeight: 'bold',
                 color: '#000',
                 fontFamily: 'var(--mtg-title-font), "Times New Roman", serif',
-                textShadow: '0 1px 2px rgba(255,255,255,0.9), 0 0 3px rgba(255,255,255,0.5)',
+                textShadow: '0 1px 3px rgba(255,255,255,0.9), 0 0 4px rgba(255,255,255,0.6)',
+                position: 'relative',
+                zIndex: 2,
+                letterSpacing: '0.5px',
+                ...(isPlaneswalker && {
+                  fontSize: '18px',
+                  letterSpacing: '0.3px',
+                }),
               }}
             >
               {isPlaneswalker 
