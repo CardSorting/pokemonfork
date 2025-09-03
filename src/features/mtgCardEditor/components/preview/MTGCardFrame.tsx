@@ -236,9 +236,9 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
         <Typography 
           key={index} 
           sx={{ 
-            fontSize: isKeywordAbility ? '14px' : '13px',
+            fontSize: isKeywordAbility ? '16px' : '15px',
             lineHeight: isKeywordAbility ? 1.3 : 1.4,
-            mb: index < paragraphs.length - 1 ? 2 : 0,
+            mb: index < paragraphs.length - 1 ? 1.5 : 0,
             color: '#000',
             fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
             textAlign: 'left',
@@ -260,9 +260,9 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               marginBottom: '2px',
             }),
             ...(isFullArt && {
-              WebkitTextStroke: '0.6px white',
+              WebkitTextStroke: 'none',
               textShadow: 'none',
-              color: '#000',
+              color: '#FFFFFF',
             }),
           }}
         >
@@ -333,10 +333,10 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               sx={{
                 fontSize: '18px',
                 fontWeight: 'bold',
-                color: '#000',
+                color: '#FFFFFF',
                 fontFamily: '"Beleren Bold", "Times New Roman", serif',
                 letterSpacing: '0.2px',
-                WebkitTextStroke: '1px white',
+                WebkitTextStroke: 'none',
                 textShadow: 'none',
               }}
             >
@@ -375,16 +375,17 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               boxShadow: 'none',
               marginLeft: '8px',
               marginRight: '8px',
+              marginTop: '4px',
             }}
           >
             <Typography
               sx={{
                 fontSize: '14px',
                 fontWeight: 'bold',
-                color: '#000',
+                color: '#FFFFFF',
                 fontFamily: '"Beleren Bold", "Times New Roman", serif',
                 letterSpacing: '0.1px',
-                WebkitTextStroke: '1.5px white',
+                WebkitTextStroke: 'none',
                 textShadow: 'none',
               }}
             >
@@ -396,10 +397,11 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
           <Box
             sx={{
               flex: 1,
-              minHeight: '110px',
-              p: 2.5,
-              pt: 2,
-              pb: 2,
+              minHeight: '160px',
+              maxHeight: '180px',
+              p: 1,
+              pt: 1,
+              pb: 1,
               background: 'rgba(0,0,0,0.7)',
               border: 'none',
               overflow: 'hidden',
@@ -409,7 +411,8 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               position: 'relative',
               marginLeft: '8px',
               marginRight: '8px',
-              marginBottom: '8px',
+              marginBottom: '4px',
+              marginTop: '12px',
             }}
           >
             {card.text ? (
@@ -424,11 +427,11 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             ) : (
               <Typography sx={{ 
                 fontSize: '18px', 
-                color: '#aaa', 
+                color: '#FFFFFF', 
                 fontStyle: 'italic',
                 textAlign: 'center',
                 fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-                WebkitTextStroke: '0.6px white',
+                WebkitTextStroke: 'none',
                 textShadow: 'none',
               }}>
                 [Rules text]
@@ -450,21 +453,22 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                 boxShadow: 'none',
                 marginLeft: '8px',
                 marginRight: '8px',
-                marginBottom: '8px',
+                marginBottom: '32px',
+                marginTop: '6px',
               }}
             >
               <Typography
                 sx={{
                   fontSize: '13px',
                   fontStyle: 'italic',
-                  color: '#000',
+                  color: '#FFFFFF',
                   textAlign: 'center',
                   width: '100%',
                   fontFamily: 'var(--mtg-flavor-font), "Times New Roman", serif',
                   lineHeight: 1.5,
-                  marginTop: '6px',
-                  marginBottom: '4px',
-                  WebkitTextStroke: '0.6px white',
+                  marginTop: '2px',
+                  marginBottom: '2px',
+                  WebkitTextStroke: 'none',
                   textShadow: 'none',
                 }}
               >
@@ -496,9 +500,9 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                 sx={{
                   fontSize: '20px',
                   fontWeight: 'bold',
-                  color: '#000',
+                  color: '#FFFFFF',
                   fontFamily: 'var(--mtg-title-font), "Times New Roman", serif',
-                  WebkitTextStroke: '0.8px white',
+                  WebkitTextStroke: 'none',
                   textShadow: 'none',
                   position: 'relative',
                   zIndex: 2,
@@ -539,9 +543,9 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               <Typography
                 sx={{
                   fontSize: '9px',
-                  color: '#000',
+                  color: '#FFFFFF',
                   fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-                  WebkitTextStroke: '0.5px white',
+                  WebkitTextStroke: 'none',
                   textShadow: 'none',
                 }}
               >
@@ -552,10 +556,10 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
               <Typography
                 sx={{
                   fontSize: '10px',
-                  color: '#000',
+                  color: '#FFFFFF',
                   fontWeight: 'bold',
                   fontFamily: 'var(--mtg-body-font), "Times New Roman", serif',
-                  WebkitTextStroke: '0.5px white',
+                  WebkitTextStroke: 'none',
                   textShadow: 'none',
                 }}
               >
@@ -749,10 +753,11 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
         <Box
           sx={{
             flex: 1,
-            minHeight: '110px',
-            p: 2.5,
-            pt: 2,
-            pb: 2,
+            minHeight: '160px',
+            maxHeight: '180px',
+            p: 1,
+            pt: 1,
+            pb: 1,
             background: `linear-gradient(180deg, 
               #FFFEF9 0%, 
               #FDFCF7 30%,
@@ -762,6 +767,7 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
             border: '1.5px solid #8B6914',
             borderTop: 'none',
             borderBottom: card.flavorText ? '1px solid #6B5411' : '1.5px solid #8B6914',
+            marginTop: '12px',
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
@@ -830,6 +836,8 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                 inset 0 -1px 2px rgba(0,0,0,0.05),
                 0 1px 3px rgba(0,0,0,0.1)
               `,
+              marginTop: '6px',
+              marginBottom: '16px',
             }}
           >
             <Typography
@@ -841,8 +849,8 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
                 width: '100%',
                 fontFamily: 'var(--mtg-flavor-font), "Times New Roman", serif',
                 lineHeight: 1.5,
-                marginTop: '6px',
-                marginBottom: '4px',
+                marginTop: '2px',
+                marginBottom: '2px',
               }}
             >
               <em>{card.flavorText}</em>
