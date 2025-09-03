@@ -205,3 +205,14 @@ export function generateYugiohCardFileName(
 
   return `yugioh-cards/${userId}/yugioh_${sanitizedName}_${timestamp}_${randomId}.png`;
 }
+
+export function generateMTGCardFileName(
+  userId: string,
+  cardName: string,
+): string {
+  const timestamp = Date.now();
+  const randomId = crypto.randomBytes(8).toString('hex');
+  const sanitizedName = cardName.replace(/[^a-zA-Z0-9-_]/g, '_').toLowerCase();
+
+  return `mtg-cards/${userId}/mtg_${sanitizedName}_${timestamp}_${randomId}.png`;
+}

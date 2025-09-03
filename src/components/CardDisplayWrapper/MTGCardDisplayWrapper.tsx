@@ -11,17 +11,50 @@ import { generateMTGCardState, getResponsiveCardWidths } from './utils';
  */
 export const MTGCardDisplayWrapper = ({
   card,
-  showFrame = true,
-  disableParallax = false,
+  showFrame: _showFrame = true,
+  disableParallax: _disableParallax = false,
   width = 'responsive',
-  height, // Not used - MTGCardFrame calculates its own height
-  aspectRatio, // Not used - MTGCardFrame uses cardImgAspect internally
+  height: _height, // Not used - MTGCardFrame calculates its own height
+  aspectRatio: _aspectRatio, // Not used - MTGCardFrame uses cardImgAspect internally
   className,
   children,
   fallbackContent,
 }: CardDisplayWrapperProps) => {
   // Generate MTG card state from the card data
-  const mtgCardState = React.useMemo(() => generateMTGCardState(card as MTGCardData), [card]);
+  const mtgCardState = React.useMemo(() => {
+    // Convert CardData to MTGCardData format
+    const mtgCardData: MTGCardData = {
+      id: card.id,
+      name: card.name,
+      manaCost: (card.cardEditorState as Record<string, unknown>)?.manaCost as string,
+      type: card.type,
+      rarity:
+        (card.rarity as 'common' | 'uncommon' | 'rare' | 'mythic') || 'common',
+      set: 'Custom', // Default set
+      text: card.description,
+      imageUrl: card.imageData?.dataUrl,
+      layout: 'normal',
+      colors: [],
+      colorIdentity: [],
+      isPublic: card.isPublic,
+      createdAt: card.createdAt,
+      userId: (card as Record<string, unknown>).userId as string,
+      cardEditorState: card.cardEditorState,
+      imageData: card.imageData,
+      animationUrl: card.animationUrl,
+      animationKey: card.animationKey,
+      animationPrompt: card.animationPrompt,
+      animatedAt: card.animatedAt,
+      priceUsd: card.priceUsd,
+      priceCredits: card.priceCredits,
+      status: card.status,
+      sellerUserId: card.sellerUserId,
+      buyerUserId: card.buyerUserId,
+      soldAt: card.soldAt,
+    };
+
+    return generateMTGCardState(mtgCardData);
+  }, [card]);
 
   // Calculate responsive width - handle different width options
   const resolvedWidth = React.useMemo(() => {

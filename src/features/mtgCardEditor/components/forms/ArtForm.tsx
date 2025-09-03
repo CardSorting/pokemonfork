@@ -9,25 +9,49 @@ import {
   Paper,
   TextField,
   Typography,
+  CircularProgress,
+  Alert,
 } from '@mui/material';
 import { CloudUpload as CloudUploadIcon } from '@mui/icons-material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
+import { useImageUpload } from '../../hooks/useImageUpload';
 
 export function ArtForm() {
   const { state, updateCard } = useMTGCard();
   const { card } = state;
+  const { uploadImage, isUploading } = useImageUpload();
   const [imagePreview, setImagePreview] = useState<string | null>(
     card.imageUrl || null,
   );
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = async (e) => {
         const result = e.target?.result as string;
         setImagePreview(result);
-        updateCard({ imageUrl: result });
+        setUploadError(null);
+
+        try {
+          // Upload to Backblaze
+          const uploadResult = await uploadImage(result, card.name || 'untitled');
+          
+          if (uploadResult.success && uploadResult.url) {
+            // Update card with the Backblaze URL, not the data URL
+            updateCard({ imageUrl: uploadResult.url });
+          } else {
+            setUploadError(uploadResult.error || 'Failed to upload image');
+            // Fallback to data URL for preview
+            updateCard({ imageUrl: result });
+          }
+        } catch (error) {
+          console.error('Upload error:', error);
+          setUploadError('Failed to upload image to cloud storage');
+          // Fallback to data URL for preview
+          updateCard({ imageUrl: result });
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -36,11 +60,13 @@ export function ArtForm() {
   const handleImageUrlChange = (url: string) => {
     updateCard({ imageUrl: url });
     setImagePreview(url);
+    setUploadError(null);
   };
 
   const removeImage = () => {
     setImagePreview(null);
     updateCard({ imageUrl: undefined });
+    setUploadError(null);
   };
 
   return (
@@ -66,20 +92,33 @@ export function ArtForm() {
           id="image-upload"
           type="file"
           onChange={handleImageUpload}
+          disabled={isUploading}
         />
         <label htmlFor="image-upload">
           <Button
             variant="outlined"
             component="span"
-            startIcon={<CloudUploadIcon />}
+            startIcon={isUploading ? <CircularProgress size={20} /> : <CloudUploadIcon />}
             fullWidth
+            disabled={isUploading}
           >
-            Choose Image File
+            {isUploading ? 'Uploading...' : 'Choose Image File'}
           </Button>
         </label>
         <FormHelperText>
           Accepted formats: JPG, PNG, GIF. Recommended size: 626x457 pixels
+          {isUploading && (
+            <Box component="span" sx={{ color: 'primary.main', ml: 1 }}>
+              • Uploading to cloud storage...
+            </Box>
+          )}
         </FormHelperText>
+        
+        {uploadError && (
+          <Alert severity="warning" sx={{ mt: 1 }}>
+            {uploadError} - Image will be stored temporarily for preview.
+          </Alert>
+        )}
       </Grid>
 
       {imagePreview && (

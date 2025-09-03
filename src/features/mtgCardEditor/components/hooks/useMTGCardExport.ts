@@ -118,14 +118,43 @@ export function useMTGCardExport() {
     [],
   );
 
-  const saveToDatabase = useCallback(async (card: MTGCard) => {
+  const saveToDatabase = useCallback(async (card: MTGCard, renderedImageUrl?: string) => {
     try {
+      // Frontend validation before submission
+      if (!card.name || card.name.trim().length < 2) {
+        throw new Error('Card name must be at least 2 characters long');
+      }
+
+      if (!card.type || card.type.trim().length < 3) {
+        throw new Error('Card type is required and must be at least 3 characters');
+      }
+
+      // Validate creature-specific fields
+      if (card.type.toLowerCase().includes('creature')) {
+        if (!card.power && card.power !== '0') {
+          throw new Error('Creatures must have power');
+        }
+        if (!card.toughness && card.toughness !== '0') {
+          throw new Error('Creatures must have toughness');
+        }
+      }
+
+      // Validate planeswalker-specific fields
+      if (card.type.toLowerCase().includes('planeswalker')) {
+        if (!card.loyalty) {
+          throw new Error('Planeswalkers must have starting loyalty');
+        }
+      }
+
       const response = await fetch('/api/mtg-cards', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(card),
+        body: JSON.stringify({
+          cardData: card,
+          renderedImageUrl: renderedImageUrl || card.imageUrl,
+        }),
       });
 
       if (!response.ok) {
