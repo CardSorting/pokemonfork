@@ -414,12 +414,15 @@ async function handleCardCreation(request: NextRequest, user: any): Promise<Next
 }
 
 // Export the POST endpoint wrapped with intelligent spam prevention
-export const POST = withSpamPrevention(
-  handleCardCreation,
-  cardSpamConfig,
-  {
-    requireAuth: true,
-    validateContent: true,
-    contentField: 'description'
-  }
-);
+export async function POST(request: NextRequest) {
+  const wrappedHandler = await withSpamPrevention(
+    handleCardCreation,
+    cardSpamConfig,
+    {
+      requireAuth: true,
+      validateContent: true,
+      contentField: 'description'
+    }
+  );
+  return wrappedHandler(request);
+}

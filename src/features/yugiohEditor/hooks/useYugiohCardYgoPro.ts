@@ -1,0 +1,17 @@
+'use client';
+
+import { useState, useCallback } from 'react';
+
+export const useYugiohCardYgoPro = () => {
+  const [ygoproData, setYgoproData] = useState(null);
+
+  const loadYgoProData = useCallback((cardKey: string) => {
+    // Stub implementation
+    console.log('Loading YGOPro data for:', cardKey);
+  }, []);
+
+  return {
+    ygoproData,
+    loadYgoProData
+  };
+};

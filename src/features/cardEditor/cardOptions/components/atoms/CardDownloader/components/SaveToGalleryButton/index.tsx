@@ -16,13 +16,7 @@ import findById from '@utils/findById';
 import LoadingButton from '../../atoms/LoadingButton';
 import { SaveToGalleryButtonProps } from './types';
 import { check } from 'leo-profanity';
-import { useCardOptions } from '../../../../hooks/useCardOptions';
-import { useAuth } from '../../../../../auth/useAuth';
-import { useSnackbar } from '../../../../../hooks/useSnackbar';
 import { useRouter } from 'next/navigation';
-import { uploadImageToBackblaze } from '../../../../../utils/backblaze';
-import { cardQueries } from '../../../../../db/queries';
-import { dbUtils } from '../../../../../db/utils';
 
 const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({
   cardId: _cardId,
@@ -222,14 +216,14 @@ const SaveToGalleryButton: FC<SaveToGalleryButtonProps> = ({
 
     // Validate damage amounts
     if (cardOptions.move1?.damageAmount) {
-      const damage = cardOptions.move1.damageAmount.trim();
+      const damage = String(cardOptions.move1.damageAmount).trim();
       if (damage && !/^(\d+|\*|\+\d+|\d+\+|\d+\+\d+)$/.test(damage)) {
         errors.push('Move 1 damage amount must be a valid format (e.g., 20, *, +20, 20+, 20+20)');
       }
     }
     
     if (cardOptions.hasMove2 && cardOptions.move2?.damageAmount) {
-      const damage = cardOptions.move2.damageAmount.trim();
+      const damage = String(cardOptions.move2.damageAmount).trim();
       if (damage && !/^(\d+|\*|\+\d+|\d+\+|\d+\+\d+)$/.test(damage)) {
         errors.push('Move 2 damage amount must be a valid format (e.g., 20, *, +20, 20+, 20+20)');
       }
