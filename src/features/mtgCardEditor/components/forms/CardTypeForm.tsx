@@ -12,17 +12,21 @@ import {
   Box,
   Typography,
   FormHelperText,
+  FormControlLabel,
+  Checkbox,
 } from '@mui/material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
 import { 
   MTG_SUPERTYPES, 
   MTG_CARD_TYPES, 
+  MTG_TOKEN_TYPES,
   MTG_CREATURE_SUBTYPES,
   MTG_ARTIFACT_SUBTYPES,
   MTG_ENCHANTMENT_SUBTYPES,
   MTG_LAND_SUBTYPES,
   MTG_PLANESWALKER_SUBTYPES,
   MTG_SPELL_SUBTYPES,
+  MTG_POPULAR_TOKEN_SUBTYPES,
 } from '../../types/constants';
 import { parseCardType, formatCardType } from '../../utils/cardUtils';
 
@@ -48,6 +52,10 @@ export function CardTypeForm() {
     updateCard({ type: newType });
   };
 
+  const handleTokenChange = (isToken: boolean) => {
+    updateCard({ isToken });
+  };
+
   const handleSubtypeChange = (subtypes: string[]) => {
     const newType = formatCardType({
       ...cardType,
@@ -60,23 +68,29 @@ export function CardTypeForm() {
     const types = cardType.types;
     let availableSubtypes: string[] = [];
 
-    if (types.includes('Creature')) {
-      availableSubtypes = [...availableSubtypes, ...MTG_CREATURE_SUBTYPES];
-    }
-    if (types.includes('Artifact')) {
-      availableSubtypes = [...availableSubtypes, ...MTG_ARTIFACT_SUBTYPES];
-    }
-    if (types.includes('Enchantment')) {
-      availableSubtypes = [...availableSubtypes, ...MTG_ENCHANTMENT_SUBTYPES];
-    }
-    if (types.includes('Land')) {
-      availableSubtypes = [...availableSubtypes, ...MTG_LAND_SUBTYPES];
-    }
-    if (types.includes('Planeswalker')) {
-      availableSubtypes = [...availableSubtypes, ...MTG_PLANESWALKER_SUBTYPES];
-    }
-    if (types.includes('Instant') || types.includes('Sorcery')) {
-      availableSubtypes = [...availableSubtypes, ...MTG_SPELL_SUBTYPES];
+    // If it's a token, use popular token subtypes
+    if (card.isToken) {
+      availableSubtypes = [...availableSubtypes, ...MTG_POPULAR_TOKEN_SUBTYPES];
+    } else {
+      // Regular card subtypes
+      if (types.includes('Creature')) {
+        availableSubtypes = [...availableSubtypes, ...MTG_CREATURE_SUBTYPES];
+      }
+      if (types.includes('Artifact')) {
+        availableSubtypes = [...availableSubtypes, ...MTG_ARTIFACT_SUBTYPES];
+      }
+      if (types.includes('Enchantment')) {
+        availableSubtypes = [...availableSubtypes, ...MTG_ENCHANTMENT_SUBTYPES];
+      }
+      if (types.includes('Land')) {
+        availableSubtypes = [...availableSubtypes, ...MTG_LAND_SUBTYPES];
+      }
+      if (types.includes('Planeswalker')) {
+        availableSubtypes = [...availableSubtypes, ...MTG_PLANESWALKER_SUBTYPES];
+      }
+      if (types.includes('Instant') || types.includes('Sorcery')) {
+        availableSubtypes = [...availableSubtypes, ...MTG_SPELL_SUBTYPES];
+      }
     }
 
     return [...new Set(availableSubtypes)].sort();
@@ -84,6 +98,19 @@ export function CardTypeForm() {
 
   return (
     <Grid container spacing={2}>
+      <Grid item xs={12}>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={card.isToken || false}
+              onChange={(e) => handleTokenChange(e.target.checked)}
+            />
+          }
+          label="Token"
+        />
+        <FormHelperText>Check if this is a token card</FormHelperText>
+      </Grid>
+      
       <Grid item xs={12} md={6}>
         <FormControl fullWidth>
           <InputLabel>Supertype</InputLabel>
@@ -119,7 +146,7 @@ export function CardTypeForm() {
               </Box>
             )}
           >
-            {MTG_CARD_TYPES.map(type => (
+            {(card.isToken ? MTG_TOKEN_TYPES : MTG_CARD_TYPES).map(type => (
               <MenuItem key={type} value={type}>
                 {type}
               </MenuItem>

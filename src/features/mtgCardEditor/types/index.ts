@@ -18,6 +18,7 @@ export interface MTGCard {
   layout: MTGLayout;
   colors: MTGColor[];
   colorIdentity: MTGColor[];
+  isToken?: boolean;
 }
 
 export interface MTGCardFace {

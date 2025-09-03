@@ -43,12 +43,29 @@ export const MTG_CARD_TYPES = [
   'Tribal',
 ];
 
+export const MTG_TOKEN_TYPES = [
+  'Token Artifact',
+  'Token Creature',
+  'Token Enchantment',
+];
+
 export const MTG_CREATURE_SUBTYPES = [
   'Advisor', 'Angel', 'Antelope', 'Ape', 'Archer', 'Archon', 'Avatar', 'Badger', 
   'Barbarian', 'Basilisk', 'Beast', 'Berserker', 'Bird', 'Bringer', 'Cat', 
   'Centaur', 'Cleric', 'Demon', 'Dragon', 'Drake', 'Druid', 'Elemental', 'Elf', 
   'Faerie', 'Giant', 'Goblin', 'Human', 'Knight', 'Merfolk', 'Soldier', 'Spirit', 
   'Vampire', 'Warrior', 'Wizard', 'Zombie'
+];
+
+export const MTG_POPULAR_TOKEN_SUBTYPES = [
+  // Creature tokens
+  'Angel', 'Beast', 'Bird', 'Cat', 'Clue', 'Demon', 'Dragon', 'Elemental', 'Elf',
+  'Food', 'Goblin', 'Human', 'Insect', 'Knight', 'Plant', 'Saproling', 'Soldier', 
+  'Spirit', 'Thopter', 'Treasure', 'Vampire', 'Warrior', 'Wolf', 'Zombie',
+  // Artifact tokens
+  'Equipment', 'Treasure', 'Clue', 'Food', 'Gold', 'Powerstone',
+  // Enchantment tokens
+  'Aura', 'Curse'
 ];
 
 export const MTG_ARTIFACT_SUBTYPES = [
