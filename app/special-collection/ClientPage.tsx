@@ -24,7 +24,6 @@ import {
 } from '@mui/material';
 import { 
   Share as ShareIcon, 
-  Download as DownloadIcon,
   Style as StyleIcon
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
@@ -43,7 +42,6 @@ interface ClaimedCard {
   categoryColor?: string | null;
   claimedAt: string;
   originalSlotNumber: number;
-  packClaimId: number;
 }
 
 interface CollectionStats {
@@ -56,12 +54,10 @@ interface CollectionStats {
 // Special collection card component
 const SpecialCollectionCardComponent = ({ 
   card, 
-  onShare, 
-  onDownload 
+  onShare
 }: { 
   card: ClaimedCard; 
   onShare: (card: ClaimedCard) => void;
-  onDownload: (card: ClaimedCard) => void;
 }) => {
   const getCategoryColor = (color: string | null | undefined) => {
     return color || '#1976d2';
@@ -149,14 +145,6 @@ const SpecialCollectionCardComponent = ({
       
       <CardActions sx={{ justifyContent: 'center', px: 2, pb: 2 }}>
         <Stack direction="row" spacing={1}>
-          <Tooltip title="Download Card">
-            <IconButton 
-              size="small" 
-              onClick={() => onDownload(card)}
-            >
-              <DownloadIcon />
-            </IconButton>
-          </Tooltip>
           <Tooltip title="Share Card">
             <IconButton 
               size="small" 
@@ -353,13 +341,6 @@ const SpecialCollectionClientPage: FC = () => {
     }
   };
 
-  const handleDownloadCard = (card: ClaimedCard) => {
-    const link = document.createElement('a');
-    link.href = card.imageUrl;
-    link.download = `${card.cardName || 'SpecialCard'}.png`;
-    link.click();
-  };
-
   if (!user) {
     return (
       <>
@@ -500,7 +481,6 @@ const SpecialCollectionClientPage: FC = () => {
                   <SpecialCollectionCardComponent 
                     card={card} 
                     onShare={handleShareCard}
-                    onDownload={handleDownloadCard}
                   />
                 </Grid>
               ))}
