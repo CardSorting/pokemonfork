@@ -222,15 +222,19 @@ async function handleYugiohCardCreation(request: NextRequest, user: any): Promis
 }
 
 // Export the POST endpoint wrapped with intelligent spam prevention
-export const POST = withSpamPrevention(
-  handleYugiohCardCreation,
-  yugiohCardSpamConfig,
-  {
-    requireAuth: true,
-    validateContent: true,
-    contentField: 'cardInfo'
-  }
-);
+export async function POST(request: NextRequest) {
+  const handler = await withSpamPrevention(
+    handleYugiohCardCreation,
+    yugiohCardSpamConfig,
+    {
+      requireAuth: true,
+      validateContent: true,
+      contentField: 'cardInfo'
+    }
+  );
+  
+  return handler(request);
+}
 
 // GET - Get user's Yu-Gi-Oh cards
 export async function GET(request: NextRequest) {

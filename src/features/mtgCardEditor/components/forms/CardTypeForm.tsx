@@ -120,8 +120,8 @@ export function CardTypeForm() {
             label="Supertype"
           >
             <MenuItem value="">None</MenuItem>
-            {MTG_SUPERTYPES.map(supertype => (
-              <MenuItem key={supertype} value={supertype}>
+            {MTG_SUPERTYPES.map((supertype, index) => (
+              <MenuItem key={`${supertype}-${index}`} value={supertype}>
                 {supertype}
               </MenuItem>
             ))}
@@ -146,8 +146,8 @@ export function CardTypeForm() {
               </Box>
             )}
           >
-            {(card.isToken ? MTG_TOKEN_TYPES : MTG_CARD_TYPES).map(type => (
-              <MenuItem key={type} value={type}>
+            {(card.isToken ? MTG_TOKEN_TYPES : MTG_CARD_TYPES).map((type, index) => (
+              <MenuItem key={`${type}-${index}`} value={type}>
                 {type}
               </MenuItem>
             ))}
@@ -175,8 +175,8 @@ export function CardTypeForm() {
               </Box>
             )}
           >
-            {getAvailableSubtypes().map(subtype => (
-              <MenuItem key={subtype} value={subtype}>
+            {getAvailableSubtypes().map((subtype, index) => (
+              <MenuItem key={`${subtype}-${index}`} value={subtype}>
                 {subtype}
               </MenuItem>
             ))}

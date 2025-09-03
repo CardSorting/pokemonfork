@@ -59,9 +59,9 @@ export const MTG_CREATURE_SUBTYPES = [
 
 export const MTG_POPULAR_TOKEN_SUBTYPES = [
   // Creature tokens
-  'Angel', 'Beast', 'Bird', 'Cat', 'Clue', 'Demon', 'Dragon', 'Elemental', 'Elf',
-  'Food', 'Goblin', 'Human', 'Insect', 'Knight', 'Plant', 'Saproling', 'Soldier', 
-  'Spirit', 'Thopter', 'Treasure', 'Vampire', 'Warrior', 'Wolf', 'Zombie',
+  'Angel', 'Beast', 'Bird', 'Cat', 'Demon', 'Dragon', 'Elemental', 'Elf',
+  'Goblin', 'Human', 'Insect', 'Knight', 'Plant', 'Saproling', 'Soldier', 
+  'Spirit', 'Thopter', 'Vampire', 'Warrior', 'Wolf', 'Zombie',
   // Artifact tokens
   'Equipment', 'Treasure', 'Clue', 'Food', 'Gold', 'Powerstone',
   // Enchantment tokens
