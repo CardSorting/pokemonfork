@@ -3,7 +3,7 @@ import { auth } from '../../../auth';
 import { YugiohCardService } from '../../../src/services/yugioh-card-service';
 import { YugiohCardData } from '../../../src/features/yugiohEditor/types';
 import { backblazeStorage, validateBackblazeConfig, generateYugiohCardFileName } from '../../../src/utils/backblaze';
-import { withSpamPrevention, defaultSpamConfig } from '../../../src/middleware/spam-prevention';
+import { withSpamPrevention, defaultSpamConfig } from '../../../src/middleware/spam-prevention-new';
 import { dbUtils } from '../../../src/db/utils';
 
 // Custom spam configuration for Yu-Gi-Oh card creation with intelligent features
@@ -20,6 +20,10 @@ const yugiohCardSpamConfig = {
   enableContentQualityScoring: true,
   enableBehavioralAnalysis: true,
   enableAnomalyDetection: true,
+  // Profanity detection
+  enableProfanityFilter: true,
+  profanityAction: 'block' as const, // Block submissions with profanity
+  profanityThreshold: 0,    // Any profanity triggers action
 };
 
 /**

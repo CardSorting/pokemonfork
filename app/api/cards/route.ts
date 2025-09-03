@@ -3,7 +3,7 @@ import { cardQueries } from '../../../src/db/queries';
 import { dbUtils } from '../../../src/db/utils';
 import { auth } from '../../../auth';
 import type { CreateCardRequest, CardFilters } from '../../../src/db/types';
-import { withSpamPrevention, defaultSpamConfig } from '../../../src/middleware/spam-prevention';
+import { withSpamPrevention, defaultSpamConfig } from '../../../src/middleware/spam-prevention-new';
 
 // Custom spam configuration for card creation with intelligent features
 const cardSpamConfig = {
@@ -19,6 +19,10 @@ const cardSpamConfig = {
   enableContentQualityScoring: true,
   enableBehavioralAnalysis: true,
   enableAnomalyDetection: true,
+  // Profanity detection
+  enableProfanityFilter: true,
+  profanityAction: 'block' as const, // Block submissions with profanity
+  profanityThreshold: 0,    // Any profanity triggers action
 };
 
 function stringifyUnknownError(error: unknown): string {

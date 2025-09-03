@@ -35,6 +35,13 @@ This document describes the **intelligent and smart** spam prevention system imp
 - **Behavioral Learning**: System learns from user behavior over time
 - **Adaptive Filtering**: Spam detection becomes more sophisticated with usage
 
+### 6. **Profanity Detection** 🚫
+- **Leo-Profanity Integration**: Uses the `leo-profanity` npm package for comprehensive profanity detection
+- **Multi-Language Support**: Detects inappropriate language across multiple languages
+- **Configurable Actions**: Choose to block, flag, or warn users about profanity
+- **Threshold Control**: Set how many profane words trigger action
+- **Real-time Filtering**: Immediate detection and response to inappropriate content
+
 ## System Architecture
 
 ### 1. Frontend Validation (Client-Side)
@@ -159,7 +166,48 @@ export interface SpamPreventionConfig {
   enableContentQualityScoring: boolean;  // Default: true
   enableBehavioralAnalysis: boolean;     // Default: true
   enableAnomalyDetection: boolean;       // Default: true
+  
+  // Profanity detection
+  enableProfanityFilter: boolean;        // Default: true
+  profanityAction: 'block' | 'flag' | 'warn'; // Default: 'block'
+  profanityThreshold: number;            // Default: 0 (any profanity triggers action)
 }
+```
+
+#### **Profanity Detection Configuration**
+
+The profanity detection system provides three configurable actions:
+
+- **`block`**: Completely blocks submissions containing profanity (default)
+- **`flag`**: Allows submission but logs profanity for review
+- **`warn`**: Shows warning but allows submission to proceed
+
+**Example Configurations**:
+
+```typescript
+// Strict profanity filtering (default)
+const strictConfig = {
+  ...defaultSpamConfig,
+  enableProfanityFilter: true,
+  profanityAction: 'block',
+  profanityThreshold: 0, // Any profanity blocks submission
+};
+
+// Moderate profanity filtering
+const moderateConfig = {
+  ...defaultSpamConfig,
+  enableProfanityFilter: true,
+  profanityAction: 'warn',
+  profanityThreshold: 1, // One profane word triggers warning
+};
+
+// Monitoring-only profanity filtering
+const monitorConfig = {
+  ...defaultSpamConfig,
+  enableProfanityFilter: true,
+  profanityAction: 'flag',
+  profanityThreshold: 2, // Two profane words trigger flagging
+};
 ```
 
 #### **Intelligent Pattern Detection**
@@ -338,6 +386,101 @@ export const POST = withSpamPrevention(
   }
 );
 ```
+
+### 3. **Profanity Detection Implementation**
+
+#### **Leo-Profanity Integration**
+
+The system uses the `leo-profanity` npm package for comprehensive profanity detection:
+
+```typescript
+import { check } from 'leo-profanity';
+
+function detectProfanity(content: string, config: SpamPreventionConfig) {
+  if (!config.enableProfanityFilter) {
+    return { hasProfanity: false, profaneWords: [], action: 'warn' };
+  }
+
+  const profaneWords: string[] = [];
+  const words = content.toLowerCase().split(/\s+/);
+  
+  words.forEach(word => {
+    const cleanWord = word.replace(/[^\w]/g, '');
+    if (cleanWord && check(cleanWord)) {
+      profaneWords.push(cleanWord);
+    }
+  });
+
+  const hasProfanity = profaneWords.length > config.profanityThreshold;
+  
+  return {
+    hasProfanity,
+    profaneWords: [...new Set(profaneWords)], // Remove duplicates
+    action: config.profanityAction
+  };
+}
+```
+
+#### **Frontend Profanity Detection**
+
+Both Pokemon and Yu-Gi-Oh card editors include real-time profanity detection:
+
+```typescript
+// Pokemon card validation
+if (check(cardOptions.name)) {
+  errors.push('Card name contains inappropriate language');
+}
+
+if (check(cardOptions.description)) {
+  errors.push('Description contains inappropriate language');
+}
+
+// Yu-Gi-Oh card validation
+if (check(cardData.cardTitle)) {
+  errors.push('Card title contains inappropriate language');
+}
+
+if (check(cardData.cardInfo)) {
+  errors.push('Card description contains inappropriate language');
+}
+```
+
+#### **Backend Profanity Validation**
+
+The spam prevention middleware automatically checks all content for profanity:
+
+```typescript
+// Content validation with profanity detection
+const contentValidation = validateContent(content, config, user?.id);
+if (!contentValidation.isValid) {
+  // Check if profanity was detected
+  if (contentValidation.profanityCheck?.hasProfanity) {
+    if (contentValidation.profanityCheck.action === 'block') {
+      errorMessage = 'Content contains inappropriate language';
+      errorDetails = contentValidation.errors.filter(error => 
+        error.includes('inappropriate language')
+      );
+    }
+  }
+  
+  return NextResponse.json({
+    error: errorMessage,
+    message: 'Content does not meet quality standards',
+    details: errorDetails,
+    profanityDetected: contentValidation.profanityCheck?.hasProfanity || false,
+    profaneWords: contentValidation.profanityCheck?.profaneWords || [],
+  }, { status: 400 });
+}
+```
+
+#### **Profanity Detection Features**
+
+- **Multi-Language Support**: Detects profanity in multiple languages
+- **Context-Aware**: Considers word boundaries and punctuation
+- **Duplicate Prevention**: Removes duplicate profane word entries
+- **Configurable Sensitivity**: Adjustable threshold for action triggering
+- **Real-Time Response**: Immediate feedback to users
+- **Comprehensive Coverage**: Checks all text fields (names, descriptions, custom fields)
 
 ## 🔬 **Advanced Analytics & Monitoring**
 
