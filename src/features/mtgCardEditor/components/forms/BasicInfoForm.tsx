@@ -12,10 +12,18 @@ import {
 } from '@mui/material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
 import { MTG_LAYOUTS, MTG_RARITIES } from '../../types/constants';
+import MTGCardNameSearch from './MTGCardNameSearch';
+import { mapScryfallDataToMTGCard } from '../../utils/scryfallDataMapper';
+import { ScryfallCardData } from '../../services/scryfallService';
 
 export function BasicInfoForm() {
   const { state, updateCard } = useMTGCard();
   const { card, validation } = state;
+
+  const handleCardSelect = (scryfallData: ScryfallCardData) => {
+    const mappedData = mapScryfallDataToMTGCard(scryfallData);
+    updateCard(mappedData);
+  };
 
   return (
     <Grid container spacing={2}>
@@ -99,6 +107,21 @@ export function BasicInfoForm() {
           rows={2}
           placeholder="Flavor text appears in italics below the rules text"
         />
+      </Grid>
+
+      {/* MTG Card Search */}
+      <Grid item xs={12}>
+        <div style={{ 
+          padding: '16px', 
+          backgroundColor: 'rgba(255, 255, 255, 0.05)',
+          borderRadius: '8px',
+          border: '1px solid rgba(255, 255, 255, 0.12)'
+        }}>
+          <MTGCardNameSearch
+            onCardSelect={handleCardSelect}
+            disabled={false}
+          />
+        </div>
       </Grid>
     </Grid>
   );
