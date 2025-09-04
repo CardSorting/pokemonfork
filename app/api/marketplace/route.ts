@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
-import { marketplaceListings, cards, users, yugiohCards, claimedSpecialCards } from '../../../src/db';
+import { marketplaceListings, cards, users, yugiohCards, mtgCards, claimedSpecialCards } from '../../../src/db';
 import { and, desc, eq, sql, gte, lte } from 'drizzle-orm';
 import { auth } from '../../../auth';
 import { dbUtils } from '../../../src/db/utils';
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const minPrice = minPriceParam ? Math.max(0, parseInt(minPriceParam, 10) || 0) : undefined;
     const maxPrice = maxPriceParam ? Math.max(0, parseInt(maxPriceParam, 10) || 0) : undefined;
     const typeFilter = url.searchParams.get('type');
-    const category = (url.searchParams.get('category') || 'pokemon').toLowerCase(); // pokemon | yugioh | special
+    const category = (url.searchParams.get('category') || 'pokemon').toLowerCase(); // pokemon | yugioh | mtg | special
 
     // Base marketplace filters
     let where: any = and(
@@ -148,6 +148,74 @@ export async function GET(request: NextRequest) {
         .where(where);
       total = totalRows?.[0]?.count ?? 0;
 
+    } else if (category === 'mtg') {
+      // MTG cards query
+      if (typeFilter) where = and(where, eq(mtgCards.type, typeFilter));
+      if (search) where = and(where, sql`${mtgCards.name} ILIKE ${'%' + search + '%'}`);
+
+      rows = await db
+        .select({
+          id: marketplaceListings.id,
+          cardId: marketplaceListings.cardId,
+          priceCredits: marketplaceListings.priceCredits,
+          status: marketplaceListings.status,
+          soldAt: marketplaceListings.soldAt,
+          createdAt: marketplaceListings.createdAt,
+          sellerUserId: marketplaceListings.sellerUserId,
+          sellerUsername: users.username,
+          // MTG card fields
+          name: mtgCards.name,
+          manaCost: mtgCards.manaCost,
+          convertedManaCost: mtgCards.convertedManaCost,
+          type: mtgCards.type,
+          subTypes: mtgCards.subTypes,
+          rarity: mtgCards.rarity,
+          set: mtgCards.set,
+          artist: mtgCards.artist,
+          flavorText: mtgCards.flavorText,
+          power: mtgCards.power,
+          toughness: mtgCards.toughness,
+          loyalty: mtgCards.loyalty,
+          text: mtgCards.text,
+          imageUrl: mtgCards.imageUrl,
+          layout: mtgCards.layout,
+          colors: mtgCards.colors,
+          colorIdentity: mtgCards.colorIdentity,
+          isToken: mtgCards.isToken,
+          isPublic: mtgCards.isPublic,
+          imageData: mtgCards.imageData,
+          cardEditorState: mtgCards.cardEditorState,
+          animationUrl: mtgCards.animationUrl,
+          animationKey: mtgCards.animationKey,
+          animationPrompt: mtgCards.animationPrompt,
+          animatedAt: mtgCards.animatedAt,
+          // Normalized fields for consistency
+          description: mtgCards.text,
+          supertype: sql<string>`'MTG'`,
+          subtype: sql<string>`COALESCE(${mtgCards.subTypes}->0, ${mtgCards.type})`,
+          primaryImage: sql<string>`(COALESCE((${mtgCards.imageData} -> 'generated' ->> 0), ${mtgCards.imageUrl}))`,
+          primaryThumb: sql<string>`(COALESCE((${mtgCards.imageData} -> 'thumbs' ->> 0), ${mtgCards.imageUrl}))`,
+        })
+        .from(marketplaceListings)
+        .innerJoin(mtgCards, eq(mtgCards.id, marketplaceListings.cardId))
+        .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
+        .where(where)
+        .orderBy(
+          sort === 'price_asc' ? marketplaceListings.priceCredits :
+          sort === 'price_desc' ? desc(marketplaceListings.priceCredits) :
+          desc(marketplaceListings.createdAt)
+        )
+        .limit(limit)
+        .offset(offset);
+
+      const totalRows = await db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(marketplaceListings)
+        .innerJoin(mtgCards, eq(mtgCards.id, marketplaceListings.cardId))
+        .innerJoin(users, eq(users.userId, marketplaceListings.sellerUserId))
+        .where(where);
+      total = totalRows?.[0]?.count ?? 0;
+
     } else if (category === 'special') {
       // Special collection cards query
       if (typeFilter) where = and(where, eq(claimedSpecialCards.rarity, typeFilter));
@@ -229,6 +297,9 @@ export async function POST(request: NextRequest) {
     // Check if it's a YuGiOh card  
     const [yugiohCard] = await db.select().from(yugiohCards).where(and(eq(yugiohCards.id, cardId), eq(yugiohCards.userId, currentUser.id!))).limit(1);
     
+    // Check if it's an MTG card
+    const [mtgCard] = await db.select().from(mtgCards).where(and(eq(mtgCards.id, cardId), eq(mtgCards.userId, currentUser.id!))).limit(1);
+    
     // Check if it's a Special Collection card
     const [specialCard] = await db.select().from(claimedSpecialCards).where(and(eq(claimedSpecialCards.id, cardId), eq(claimedSpecialCards.ownerId, currentUser.id!))).limit(1);
     
@@ -237,6 +308,8 @@ export async function POST(request: NextRequest) {
       cardCategory = 'pokemon';
     } else if (yugiohCard) {
       cardCategory = 'yugioh';
+    } else if (mtgCard) {
+      cardCategory = 'mtg';
     } else if (specialCard) {
       cardCategory = 'special';
     } else {

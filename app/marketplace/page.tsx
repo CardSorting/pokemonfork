@@ -29,6 +29,14 @@ export default function MarketplaceHomePage() {
       href: '/marketplace/yugioh'
     },
     {
+      id: 'mtg',
+      title: 'MTG Cards',
+      description: 'Discover powerful spells, creatures, and artifacts',
+      image: '/assets/mtg-category.png',
+      color: 'linear-gradient(135deg, #ff8a00 0%, #e52e71 100%)',
+      href: '/marketplace/mtg'
+    },
+    {
       id: 'special',
       title: 'Special Collection',
       description: 'Exclusive special cards from limited edition packs',

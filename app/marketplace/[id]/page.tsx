@@ -23,6 +23,8 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { 
   CardDisplayWrapper, 
+  MTGCardDisplayWrapper,
+  YugiohCardDisplayWrapper,
   LazyCardRenderer, 
   useCardLoadingState, 
   normalizeCardData 
@@ -51,6 +53,25 @@ export default function ListingDetailPage() {
   
   // Use the card loading hook for related listings
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
+
+  // Helper function to choose the correct card wrapper based on card type/category
+  const getCardWrapper = (card: any) => {
+    if (!card) return CardDisplayWrapper;
+    
+    // Check if this is an MTG card
+    if (card.category === 'mtg' || 
+        (card.type && ['Artifact', 'Creature', 'Enchantment', 'Instant', 'Land', 'Planeswalker', 'Sorcery', 'Tribal'].includes(card.type))) {
+      return MTGCardDisplayWrapper;
+    }
+    
+    // Check if this is a Yu-Gi-Oh card
+    if (card.category === 'yugioh' || card.cardEditorState?.cardType) {
+      return YugiohCardDisplayWrapper;
+    }
+    
+    // Default to Pokemon wrapper
+    return CardDisplayWrapper;
+  };
 
   useEffect(() => {
     let active = true;
@@ -320,15 +341,18 @@ export default function ListingDetailPage() {
                   }}
                   onClick={() => setImageDialogOpen(true)}
                 >
-                  {listing ? (
-                    <CardDisplayWrapper 
-                      card={listing} 
-                      width="constrained"
-                      fallbackContent={
-                        <Skeleton variant="rectangular" width="100%" height={420} sx={{ borderRadius: 1 }} />
-                      }
-                    />
-                  ) : (
+                  {listing ? (() => {
+                    const CardWrapper = getCardWrapper(listing);
+                    return (
+                      <CardWrapper 
+                        card={listing} 
+                        width="constrained"
+                        fallbackContent={
+                          <Skeleton variant="rectangular" width="100%" height={420} sx={{ borderRadius: 1 }} />
+                        }
+                      />
+                    );
+                  })() : (
                     <Skeleton variant="rectangular" width="100%" height={420} sx={{ borderRadius: 1 }} />
                   )}
                 </Box>
@@ -515,13 +539,18 @@ export default function ListingDetailPage() {
                   <Card>
                     <CardActionArea component={Link} href={`/marketplace/${relatedListing.id}`}>
                       <Box sx={{ p: 2, backgroundColor: '#f8f9fa', display: 'flex', justifyContent: 'center' }}>
-                        <CardDisplayWrapper 
-                          card={relatedListing} 
-                          width="constrained"
-                          fallbackContent={
-                            <Skeleton variant="rectangular" width="100%" height={200} sx={{ borderRadius: 1 }} />
-                          }
-                        />
+                        {(() => {
+                          const CardWrapper = getCardWrapper(relatedListing);
+                          return (
+                            <CardWrapper 
+                              card={relatedListing} 
+                              width="constrained"
+                              fallbackContent={
+                                <Skeleton variant="rectangular" width="100%" height={200} sx={{ borderRadius: 1 }} />
+                              }
+                            />
+                          );
+                        })()}
                       </Box>
                       <CardContent>
                         <Typography variant="subtitle2" fontWeight={600} noWrap>
