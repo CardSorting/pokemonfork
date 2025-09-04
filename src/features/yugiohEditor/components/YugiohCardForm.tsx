@@ -21,6 +21,9 @@ import {
   Typography,
 } from '@mui/material';
 import { LanguageConfig, UILanguage, YugiohCardData } from '../types';
+import CardNameSearch from './CardNameSearch';
+import { mapYgoProDataToCardData } from '../utils/ygoProDataMapper';
+import { YgoProCardData } from '../services/ygoProService';
 
 interface YugiohCardFormProps {
   cardData: YugiohCardData;
@@ -165,6 +168,11 @@ const YugiohCardForm: React.FC<YugiohCardFormProps> = ({
       },
     };
     updateCardData({ links: newLinks });
+  };
+
+  const handleCardSelect = (ygoProData: YgoProCardData) => {
+    const mappedData = mapYgoProDataToCardData(ygoProData, cardData);
+    updateCardData(mappedData);
   };
 
   const LinkGrid = () => (
@@ -320,6 +328,16 @@ const YugiohCardForm: React.FC<YugiohCardFormProps> = ({
               value={cardData.cardTitle}
               onChange={e => updateCardData({ cardTitle: e.target.value })}
             />
+          </Grid>
+
+          {/* Card Name Search */}
+          <Grid item xs={12}>
+            <Card sx={{ p: 2, bgcolor: 'rgba(255, 255, 255, 0.05)' }}>
+              <CardNameSearch
+                onCardSelect={handleCardSelect}
+                disabled={false}
+              />
+            </Card>
           </Grid>
 
           {/* Card Image Upload */}
