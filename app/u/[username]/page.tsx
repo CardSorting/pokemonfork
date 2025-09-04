@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { 
   CardDisplayWrapper, 
   YugiohCardDisplayWrapper,
+  MTGCardDisplayWrapper,
   LazyCardRenderer, 
   useCardLoadingState, 
   normalizeCardData,
@@ -33,6 +34,22 @@ type YugiohUserCard = {
     width?: number;
     height?: number;
   };
+  createdAt: string;
+  isPublic?: boolean;
+};
+
+type MTGUserCard = {
+  id: number;
+  name: string;
+  type: string;
+  rarity: 'common' | 'uncommon' | 'rare' | 'mythic';
+  description?: string;
+  imageData?: {
+    dataUrl?: string;
+    width?: number;
+    height?: number;
+  };
+  cardEditorState?: any;
   createdAt: string;
   isPublic?: boolean;
 };
@@ -74,10 +91,12 @@ export default function UserProfilePage() {
   const [profile, setProfile] = useState<{ userId: string; username: string; createdAt?: string; followers?: number; following?: number; isFollowing?: boolean; avatarUrl?: string } | null>(null);
   const [collection, setCollection] = useState<UserCard[]>([]);
   const [yugiohCollection, setYugiohCollection] = useState<YugiohUserCard[]>([]);
+  const [mtgCollection, setMtgCollection] = useState<MTGUserCard[]>([]);
   const [specialCollection, setSpecialCollection] = useState<SpecialPackClaim[]>([]);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [loadingCollection, setLoadingCollection] = useState(false);
   const [loadingYugiohCollection, setLoadingYugiohCollection] = useState(false);
+  const [loadingMtgCollection, setLoadingMtgCollection] = useState(false);
   const [loadingSpecialCollection, setLoadingSpecialCollection] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
@@ -85,6 +104,7 @@ export default function UserProfilePage() {
   const [collectionHasMore, setCollectionHasMore] = useState(true);
   const [totalCollection, setTotalCollection] = useState(0);
   const [totalYugiohCards, setTotalYugiohCards] = useState(0);
+  const [totalMtgCards, setTotalMtgCards] = useState(0);
   const [totalSpecialCards, setTotalSpecialCards] = useState(0);
   const [activeTab, setActiveTab] = useState(0);
   const [isEditingUsername, setIsEditingUsername] = useState(false);
@@ -362,6 +382,23 @@ export default function UserProfilePage() {
     }
   }, [profile, redirecting]);
 
+  const fetchMtgCollection = useCallback(async () => {
+    if (redirecting || !profile) return;
+    setLoadingMtgCollection(true);
+    try {
+      const res = await fetch(`/api/mtg-cards?userId=${encodeURIComponent(profile.userId)}&limit=100`);
+      if (!res.ok) throw new Error('Failed to load MTG collection');
+      const json = await res.json();
+      const cards: MTGUserCard[] = Array.isArray(json?.data) ? json.data : [];
+      setMtgCollection(cards);
+      setTotalMtgCards(cards.length);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load MTG collection');
+    } finally {
+      setLoadingMtgCollection(false);
+    }
+  }, [profile, redirecting]);
+
   const fetchSpecialCollection = useCallback(async () => {
     if (redirecting || !profile) return;
     setLoadingSpecialCollection(true);
@@ -386,11 +423,13 @@ export default function UserProfilePage() {
     if (profile) {
       setCollection([]);
       setYugiohCollection([]);
+      setMtgCollection([]);
       setSpecialCollection([]);
       setCollectionPage(0);
       setCollectionHasMore(true);
       setTotalCollection(0);
       setTotalYugiohCards(0);
+      setTotalMtgCards(0);
       setTotalSpecialCards(0);
     }
   }, [profile?.userId]);
@@ -404,7 +443,11 @@ export default function UserProfilePage() {
   }, [profile, redirecting, fetchYugiohCollection, activeTab]);
 
   useEffect(() => {
-    if (!redirecting && profile && activeTab === 2) fetchSpecialCollection();
+    if (!redirecting && profile && activeTab === 2) fetchMtgCollection();
+  }, [profile, redirecting, fetchMtgCollection, activeTab]);
+
+  useEffect(() => {
+    if (!redirecting && profile && activeTab === 3) fetchSpecialCollection();
   }, [profile, redirecting, fetchSpecialCollection, activeTab]);
 
   // Canonicalize URL: if handle is a userId and username exists, redirect to /u/username
@@ -505,6 +548,7 @@ export default function UserProfilePage() {
                   <>
                     <Chip label={`${totalCollection} pokemon cards`} size="small" />
                     {totalYugiohCards > 0 && <Chip label={`${totalYugiohCards} yugioh cards`} size="small" color="primary" />}
+                    {totalMtgCards > 0 && <Chip label={`${totalMtgCards} mtg cards`} size="small" color="error" />}
                     {totalSpecialCards > 0 && <Chip label={`${totalSpecialCards} special cards`} size="small" color="secondary" />}
                     {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
                     {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
@@ -564,6 +608,16 @@ export default function UserProfilePage() {
             >
               <Tab label="Pokemon Collection" />
               <Tab label="Yu-Gi-Oh Collection" />
+              <Tab 
+                label={
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    MTG Collection
+                    {totalMtgCards > 0 && (
+                      <Chip label={totalMtgCards} size="small" color="error" />
+                    )}
+                  </Box>
+                }
+              />
               <Tab 
                 label={
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -757,8 +811,102 @@ export default function UserProfilePage() {
           </>
         )}
 
-            {/* PlayMore Collection Tab */}
+            {/* MTG Collection Tab */}
             {activeTab === 2 && (
+              <>
+                {loadingMtgCollection && mtgCollection.length === 0 ? (
+                  // Skeleton loading for initial load
+                  <Grid container spacing={3}>
+                    {Array.from({ length: 8 }).map((_, index) => (
+                      <Grid item xs={12} sm={6} md={4} lg={3} key={`mtg-skeleton-${index}`}>
+                        <Box sx={{ 
+                          border: '1px solid #e0e0e0', 
+                          borderRadius: 2, 
+                          overflow: 'hidden',
+                          bgcolor: 'background.paper'
+                        }}>
+                          <Box sx={{ p: 2, bgcolor: '#f8f9fa', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <Skeleton variant="rectangular" width="100%" height={320} sx={{ borderRadius: 1 }} />
+                          </Box>
+                          <Box sx={{ p: 2 }}>
+                            <Skeleton variant="text" width="80%" height={24} sx={{ mb: 1 }} />
+                            <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+                              <Skeleton variant="rounded" width={80} height={24} />
+                              <Skeleton variant="rounded" width={60} height={24} />
+                            </Stack>
+                            <Skeleton variant="text" width="60%" height={16} />
+                          </Box>
+                        </Box>
+                      </Grid>
+                    ))}
+                  </Grid>
+                ) : (
+                  <>
+                    <Grid container spacing={3}>
+                      {mtgCollection.map((card) => (
+                        <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
+                          <Card>
+                            <CardActionArea component={Link} href={`/mtg-gallery/${card.id}`}>
+                              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
+                                <MTGCardDisplayWrapper 
+                                  card={{
+                                    id: card.id,
+                                    name: card.name,
+                                    type: card.type,
+                                    supertype: 'Card',
+                                    rarity: card.rarity,
+                                    description: card.description,
+                                    isPublic: card.isPublic || false,
+                                    createdAt: card.createdAt,
+                                    imageData: card.imageData,
+                                    cardEditorState: card.cardEditorState,
+                                  }}
+                                  width="responsive"
+                                />
+                              </Box>
+                              <CardContent>
+                                <Typography variant="subtitle1" fontWeight={700} noWrap>
+                                  {card.name || 'Untitled Card'}
+                                </Typography>
+                                <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                                  <Chip size="small" label={card.type} />
+                                  <Chip 
+                                    size="small" 
+                                    variant="outlined" 
+                                    label={card.rarity}
+                                    sx={{
+                                      borderColor: card.rarity === 'mythic' ? '#FF8C00' : 
+                                                   card.rarity === 'rare' ? '#FFD700' :
+                                                   card.rarity === 'uncommon' ? '#C0C0C0' : '#000000',
+                                      color: card.rarity === 'mythic' ? '#FF8C00' : 
+                                             card.rarity === 'rare' ? '#FFD700' :
+                                             card.rarity === 'uncommon' ? '#C0C0C0' : '#000000'
+                                    }}
+                                  />
+                                </Stack>
+                                <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                                  Created {new Date(card.createdAt).toLocaleDateString()}
+                                </Typography>
+                              </CardContent>
+                            </CardActionArea>
+                          </Card>
+                        </Grid>
+                      ))}
+                    </Grid>
+                    
+                    {!loadingMtgCollection && mtgCollection.length === 0 && (
+                      <Box sx={{ textAlign: 'center', py: 8 }}>
+                        <Typography variant="h6" gutterBottom>No MTG cards</Typography>
+                        <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't created any Magic: The Gathering cards yet.</Typography>
+                      </Box>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+
+            {/* PlayMore Collection Tab */}
+            {activeTab === 3 && (
           <Box>
             <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
               <Typography variant="h5" fontWeight={700}>
@@ -901,7 +1049,7 @@ export default function UserProfilePage() {
         )}
 
             {/* Print Orders Tab */}
-            {isOwnProfile && activeTab === 3 && (
+            {isOwnProfile && activeTab === 4 && (
               <Box>
                 <PrintOrdersTable />
               </Box>
