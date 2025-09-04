@@ -2,61 +2,54 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import React, { FC, useEffect, useState, useCallback } from 'react';
-import { 
-  Box, 
-  Container, 
-  Typography, 
-  Button,
-  CircularProgress,
+import React, { FC, useCallback, useEffect, useState } from 'react';
+import {
   Alert,
-  Card,
-  CardContent,
-  CardActions,
-  Stack,
+  AppBar,
+  Box,
+  Button,
   Chip,
-  IconButton,
-  Tooltip,
-  Fade,
-  Paper,
-  Grid,
+  CircularProgress,
+  Container,
   Dialog,
   DialogContent,
-  AppBar,
-  Toolbar,
-  Slide,
-  Zoom,
+  Fade,
+  Grid,
+  IconButton,
   List,
   ListItem,
   ListItemIcon,
   ListItemText,
-  Divider
+  Paper,
+  Slide,
+  Stack,
+  Toolbar,
+  Tooltip,
+  Typography,
+  Zoom,
 } from '@mui/material';
-import { 
-  ArrowBack as ArrowBackIcon,
-  Share as ShareIcon,
-  Edit as EditIcon,
-  Delete as DeleteIcon,
+import {
+  Close as CloseIcon,
+  FavoriteOutlined as FavoriteIcon,
   Fullscreen as FullscreenIcon,
+  Info as InfoIcon,
+  Lock as LockIcon,
+  PlayArrow as PlayArrowIcon,
+  Print as PrintIcon,
+  Public as PublicIcon,
+  Schedule as ScheduleIcon,
+  Share as ShareIcon,
+  Visibility as VisibilityIcon,
   ZoomIn as ZoomInIcon,
   ZoomOut as ZoomOutIcon,
-  Close as CloseIcon,
-  Visibility as VisibilityIcon,
-  FavoriteOutlined as FavoriteIcon,
-  Schedule as ScheduleIcon,
-  Person as PersonIcon,
-  Info as InfoIcon,
-  PhotoLibrary as PhotoLibraryIcon,
-  Public as PublicIcon,
-  Lock as LockIcon,
-  Print as PrintIcon
 } from '@mui/icons-material';
-import { useRouter, useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import { MTGCardDisplayWrapper } from '@components/CardDisplayWrapper';
 import { MTGCardData } from '@components/CardDisplayWrapper/types';
+import { InsufficientCreditsDialog } from '@components/InsufficientCreditsDialog';
 
 const Transition = React.forwardRef(function Transition(
   props: any,
@@ -73,8 +66,14 @@ interface UserMTGCard extends MTGCardData {
   updatedAt?: string;
   userId?: string;
   type: string;
+  supertype?: string;
+  subtype?: string;
   description?: string;
   rarity: 'common' | 'uncommon' | 'rare' | 'mythic';
+  animationUrl?: string;
+  animationKey?: string;
+  animationPrompt?: string;
+  animatedAt?: string;
 }
 
 const MTGCardDetailPage: FC = () => {
@@ -83,7 +82,7 @@ const MTGCardDetailPage: FC = () => {
   const { data: session } = useSession();
   const user = session?.user;
   const cardId = params?.id as string;
-  
+
   const [card, setCard] = useState<UserMTGCard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +90,37 @@ const MTGCardDetailPage: FC = () => {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [showDetails, setShowDetails] = useState(true);
+  const [animating, setAnimating] = useState(false);
+  const [animationJobId, setAnimationJobId] = useState<number | null>(null);
+  const [userCredits, setUserCredits] = useState<number | null>(null);
+  const [creditError, setCreditError] = useState<string | null>(null);
+  const [showInsufficientCreditsDialog, setShowInsufficientCreditsDialog] =
+    useState(false);
+  const [insufficientCreditsInfo, setInsufficientCreditsInfo] = useState<{
+    required: number;
+    available: number;
+  } | null>(null);
+  const [animationCompleted, setAnimationCompleted] = useState(false);
+  const [showAnimationSuccess, setShowAnimationSuccess] = useState(false);
+
+  // Fetch user credits when component mounts
+  useEffect(() => {
+    const fetchUserCredits = async () => {
+      if (user?.id) {
+        try {
+          const response = await fetch('/api/user/credits');
+          if (response.ok) {
+            const data = await response.json();
+            setUserCredits(data.credits);
+          }
+        } catch (error) {
+          console.error('Failed to fetch user credits:', error);
+        }
+      }
+    };
+
+    fetchUserCredits();
+  }, [user?.id]);
 
   useEffect(() => {
     const fetchCard = async () => {
@@ -110,10 +140,22 @@ const MTGCardDetailPage: FC = () => {
           }
           return;
         }
-        
-        const data = await response.json();
-        setCard(data.data);
 
+        const data = await response.json();
+        const mtgCard = {
+          ...data.data,
+          animationUrl: data.data.animationUrl,
+          animationKey: data.data.animationKey,
+          animationPrompt: data.data.animationPrompt,
+          animatedAt: data.data.animatedAt,
+        };
+
+        setCard(mtgCard);
+
+        // If card already has animation, mark as completed to hide button
+        if (mtgCard.animationUrl) {
+          setAnimationCompleted(true);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load card');
       } finally {
@@ -124,10 +166,21 @@ const MTGCardDetailPage: FC = () => {
     fetchCard();
   }, [cardId]);
 
+  const getPrimaryImageUrl = (): string | undefined => {
+    if (!card) return undefined;
+    return (
+      card.imageData?.dataUrl ||
+      (Array.isArray(card.imageData?.generated) &&
+        card.imageData!.generated![0]) ||
+      undefined
+    );
+  };
+
   const handleShare = () => {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
     const cardUrl = `${siteUrl}/mtg-gallery/${cardId}`;
-    
+
     if (navigator.share) {
       navigator.share({
         title: `Check out my ${card?.name} MTG card!`,
@@ -141,7 +194,8 @@ const MTGCardDetailPage: FC = () => {
   };
 
   const handleCopyEmbed = async () => {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
     const pageUrl = `${siteUrl}/mtg-gallery/${cardId}`;
     const oembed = `${siteUrl}/api/oembed?url=${encodeURIComponent(pageUrl)}`;
     const iframe = `<iframe src="${siteUrl}/embed/mtg-card/${card?.id}" width="420" height="680" frameborder="0" allowfullscreen loading="lazy" style="max-width:100%;border:0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);"></iframe>`;
@@ -180,20 +234,190 @@ const MTGCardDetailPage: FC = () => {
 
   const getRarityColor = useCallback((rarity: string) => {
     const rarityColors: Record<string, string> = {
-      'common': '#000000',
-      'uncommon': '#C0C0C0', 
-      'rare': '#FFD700',
-      'mythic': '#FF8C00'
+      common: '#000000',
+      uncommon: '#C0C0C0',
+      rare: '#FFD700',
+      mythic: '#FF8C00',
     };
     return rarityColors[rarity?.toLowerCase()] || '#000000';
   }, []);
 
-  const getRarityGradient = useCallback((rarity: string) => {
-    const color = getRarityColor(rarity);
-    return `linear-gradient(135deg, ${color}22, ${color}08)`;
-  }, [getRarityColor]);
+  const getRarityGradient = useCallback(
+    (rarity: string) => {
+      const color = getRarityColor(rarity);
+      return `linear-gradient(135deg, ${color}22, ${color}08)`;
+    },
+    [getRarityColor],
+  );
 
   const isOwner = user?.id === card?.userId;
+
+  const handleAnimate = useCallback(async () => {
+    if (!card || !getPrimaryImageUrl()) return;
+
+    setCreditError(null);
+    setAnimating(true);
+    setAnimationCompleted(false);
+    setShowAnimationSuccess(false);
+
+    try {
+      const response = await fetch('/api/animate-card', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          cardId: cardId,
+          imageUrl: getPrimaryImageUrl(),
+          cardData: {
+            name: card.name,
+            type: card.type,
+            supertype: card.supertype || 'Card',
+            subtype: card.subtype,
+            description: card.description,
+          },
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 402) {
+          // Credit-related error - show the insufficient credits dialog
+          if (result.required && result.available !== undefined) {
+            setInsufficientCreditsInfo({
+              required: result.required,
+              available: result.available,
+            });
+            setShowInsufficientCreditsDialog(true);
+          } else {
+            setCreditError(
+              result.message ||
+                result.error ||
+                'Insufficient credits for animation generation',
+            );
+          }
+          setAnimating(false);
+          return;
+        } else if (response.status === 401) {
+          setCreditError('Please sign in to generate animations');
+          setAnimating(false);
+          return;
+        } else {
+          throw new Error(result.error || 'Failed to queue animation job');
+        }
+      }
+
+      if (result.success && result.jobId) {
+        setAnimationJobId(result.jobId);
+        // Update user credits after successful job creation
+        if (userCredits !== null) {
+          setUserCredits(userCredits - 25);
+        }
+        // Start polling for job completion
+        pollForAnimationCompletion(result.jobId);
+      } else {
+        throw new Error(result.message || 'Failed to queue animation job');
+      }
+    } catch (error) {
+      console.error('Animation failed:', error);
+      setCreditError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to start animation generation. Please try again.',
+      );
+      setAnimating(false);
+    }
+  }, [card, cardId, getPrimaryImageUrl, userCredits]);
+
+  const pollForAnimationCompletion = useCallback(
+    async (jobId: number) => {
+      const maxPolls = 60; // 5 minutes with 5-second intervals
+      let pollCount = 0;
+
+      const poll = async () => {
+        try {
+          const response = await fetch(`/api/animation-jobs/${jobId}/status`);
+
+          if (!response.ok) {
+            throw new Error('Failed to get job status');
+          }
+
+          const result = await response.json();
+
+          if (result.success && result.job) {
+            const job = result.job;
+
+            if (job.status === 'complete') {
+              console.log('Animation job completed successfully');
+              setAnimating(false);
+              setAnimationJobId(null);
+              setCreditError(null); // Clear any previous errors
+
+              // Refresh card data to get the new animation URL
+              const cardResponse = await fetch(`/api/mtg-cards/${cardId}`);
+              if (cardResponse.ok) {
+                const cardData = await cardResponse.json();
+                const mtgCard = {
+                  ...cardData.data,
+                  animationUrl: cardData.data.animationUrl,
+                  animationKey: cardData.data.animationKey,
+                  animationPrompt: cardData.data.animationPrompt,
+                  animatedAt: cardData.data.animatedAt,
+                };
+                setCard(mtgCard);
+
+                // Show success message and mark as completed
+                setAnimationCompleted(true);
+                setShowAnimationSuccess(true);
+
+                // Auto-hide success message after 5 seconds
+                setTimeout(() => {
+                  setShowAnimationSuccess(false);
+                }, 5000);
+              }
+
+              return;
+            } else if (job.status === 'failed') {
+              console.error('Animation job failed:', job.error);
+              setAnimating(false);
+              setAnimationJobId(null);
+              setCreditError(
+                `Animation generation failed: ${job.error || 'Unknown error'}`,
+              );
+              return;
+            }
+
+            // Job is still processing, continue polling
+            if (pollCount < maxPolls) {
+              pollCount++;
+              setTimeout(poll, 5000); // Poll every 5 seconds
+            } else {
+              console.error('Animation job polling timed out');
+              setAnimating(false);
+              setAnimationJobId(null);
+              setCreditError(
+                'Animation generation is taking longer than expected. Please check back later.',
+              );
+            }
+          } else {
+            throw new Error('Invalid job status response');
+          }
+        } catch (error) {
+          console.error('Failed to poll job status:', error);
+          setAnimating(false);
+          setAnimationJobId(null);
+          setCreditError(
+            'Failed to check animation progress. Please try again.',
+          );
+        }
+      };
+
+      // Start polling
+      setTimeout(poll, 2000); // First poll after 2 seconds
+    },
+    [cardId],
+  );
 
   const handlePrintOrderOpen = useCallback(() => {
     if (card) {
@@ -220,11 +444,7 @@ const MTGCardDetailPage: FC = () => {
         <Alert severity="error" sx={{ mb: 4 }}>
           {error || 'Card not found'}
         </Alert>
-        <Button
-          component={Link}
-          href="/mtg-gallery"
-          variant="outlined"
-        >
+        <Button component={Link} href="/mtg-gallery" variant="outlined">
           Back to MTG Gallery
         </Button>
       </Container>
@@ -235,79 +455,98 @@ const MTGCardDetailPage: FC = () => {
     <>
       <SEO
         title={`${card.name} - MTG Card Collection`}
-        description={`Explore ${card.name}, a custom ${card.type} Magic: The Gathering card${card.description ? `: ${card.description.substring(0, 100)}...` : ''}. Created with PlayMore TCG.`}
+        description={`Explore ${card.name}, a custom ${
+          card.type
+        } Magic: The Gathering card${
+          card.description ? `: ${card.description.substring(0, 100)}...` : ''
+        }. Created with PlayMore TCG.`}
       />
-      
+
       {/* Hero Section */}
-      <Box 
-        sx={{ 
+      <Box
+        sx={{
           background: getRarityGradient(card.rarity || 'common'),
-          borderBottom: `2px solid ${getRarityColor(card.rarity || 'common')}40`,
+          borderBottom: `2px solid ${getRarityColor(
+            card.rarity || 'common',
+          )}40`,
           pb: 2,
-          pt: 1
+          pt: 1,
         }}
       >
         <Container maxWidth="xl">
-          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 2 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ py: 2 }}
+          >
             <Button
               component={Link}
               href="/mtg-gallery"
               variant="text"
-              sx={{ 
+              sx={{
                 color: 'text.primary',
                 '&:hover': {
-                  backgroundColor: `${getRarityColor(card.rarity || 'common')}20`
-                }
+                  backgroundColor: `${getRarityColor(
+                    card.rarity || 'common',
+                  )}20`,
+                },
               }}
             >
               Back to MTG Gallery
             </Button>
-            
+
             <Stack direction="row" spacing={1}>
-              <Chip 
+              <Chip
                 icon={card.isPublic ? <PublicIcon /> : <LockIcon />}
-                label={card.isPublic ? "Public" : "Private"} 
-                size="small" 
-                color={card.isPublic ? "success" : "default"}
+                label={card.isPublic ? 'Public' : 'Private'}
+                size="small"
+                color={card.isPublic ? 'success' : 'default'}
                 variant="filled"
               />
-              
+
               <Tooltip title="View Fullscreen">
-                <IconButton 
-                  onClick={handleFullscreenOpen} 
-                  sx={{ 
+                <IconButton
+                  onClick={handleFullscreenOpen}
+                  sx={{
                     color: 'text.primary',
                     '&:hover': {
-                      backgroundColor: `${getRarityColor(card.rarity || 'common')}20`
-                    }
+                      backgroundColor: `${getRarityColor(
+                        card.rarity || 'common',
+                      )}20`,
+                    },
                   }}
                 >
                   <FullscreenIcon />
                 </IconButton>
               </Tooltip>
-              
+
               <Tooltip title="Copy Embed">
-                <IconButton 
+                <IconButton
                   onClick={handleCopyEmbed}
-                  sx={{ 
+                  sx={{
                     color: 'text.primary',
                     '&:hover': {
-                      backgroundColor: `${getRarityColor(card.rarity || 'common')}20`
-                    }
+                      backgroundColor: `${getRarityColor(
+                        card.rarity || 'common',
+                      )}20`,
+                    },
                   }}
                 >
                   <ShareIcon />
                 </IconButton>
               </Tooltip>
-                
+
               <Tooltip title="Share Card">
-                <IconButton 
-                  onClick={handleShare} 
-                  sx={{ 
+                <IconButton
+                  onClick={handleShare}
+                  sx={{
                     color: 'text.primary',
                     '&:hover': {
-                      backgroundColor: `${getRarityColor(card.rarity || 'common')}20`
-                    }
+                      backgroundColor: `${getRarityColor(
+                        card.rarity || 'common',
+                      )}20`,
+                    },
                   }}
                 >
                   <ShareIcon />
@@ -315,59 +554,79 @@ const MTGCardDetailPage: FC = () => {
               </Tooltip>
             </Stack>
           </Stack>
-          
+
           {/* Card Title and Metadata */}
           <Box sx={{ pb: 2 }}>
-            <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'flex-start', md: 'flex-end' }} spacing={2} sx={{ mb: 2 }}>
+            <Stack
+              direction={{ xs: 'column', md: 'row' }}
+              alignItems={{ xs: 'flex-start', md: 'flex-end' }}
+              spacing={2}
+              sx={{ mb: 2 }}
+            >
               <Box sx={{ flex: 1 }}>
-                <Typography 
-                  variant="h2" 
-                  component="h1" 
-                  sx={{ 
+                <Typography
+                  variant="h2"
+                  component="h1"
+                  sx={{
                     fontWeight: 800,
                     mb: 1,
                     fontSize: { xs: '2.5rem', md: '3.5rem' },
-                    textShadow: `2px 2px 4px ${getRarityColor(card.rarity || 'common')}40`
+                    textShadow: `2px 2px 4px ${getRarityColor(
+                      card.rarity || 'common',
+                    )}40`,
                   }}
                 >
                   {card.name}
                 </Typography>
-                
-                <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}>
+
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  flexWrap="wrap"
+                  sx={{ mb: 2 }}
+                >
                   {card.type && (
-                    <Chip 
-                      label={card.type} 
-                      size="medium" 
-                      sx={{ 
-                        backgroundColor: getRarityColor(card.rarity || 'common'),
+                    <Chip
+                      label={card.type}
+                      size="medium"
+                      sx={{
+                        backgroundColor: getRarityColor(
+                          card.rarity || 'common',
+                        ),
                         color: 'white',
-                        fontWeight: 600
+                        fontWeight: 600,
                       }}
                     />
                   )}
                   {card.rarity && (
-                    <Chip 
-                      label={card.rarity} 
-                      size="medium" 
-                      sx={{ 
+                    <Chip
+                      label={card.rarity}
+                      size="medium"
+                      sx={{
                         backgroundColor: `${getRarityColor(card.rarity)}40`,
                         color: 'text.primary',
-                        fontWeight: 600
+                        fontWeight: 600,
                       }}
                     />
                   )}
                 </Stack>
               </Box>
             </Stack>
-            
-            <Stack direction="row" spacing={3} alignItems="center" flexWrap="wrap">
+
+            <Stack
+              direction="row"
+              spacing={3}
+              alignItems="center"
+              flexWrap="wrap"
+            >
               <Stack direction="row" spacing={1} alignItems="center">
                 <ScheduleIcon color="action" />
                 <Typography variant="body2" color="text.secondary">
-                  Created {new Date(card.createdAt).toLocaleDateString('en-US', { 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
+                  Created{' '}
+                  {new Date(card.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
                   })}
                 </Typography>
               </Stack>
@@ -395,23 +654,41 @@ const MTGCardDetailPage: FC = () => {
                   left: 0,
                   right: 0,
                   height: 4,
-                  background: `linear-gradient(90deg, ${getRarityColor(card.rarity || 'common')}, ${getRarityColor(card.rarity || 'common')}80)`
-                }
+                  background: `linear-gradient(90deg, ${getRarityColor(
+                    card.rarity || 'common',
+                  )}, ${getRarityColor(card.rarity || 'common')}80)`,
+                },
               }}
             >
-              <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
-                <Typography variant="h5" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                sx={{ mb: 3 }}
+              >
+                <Typography
+                  variant="h5"
+                  sx={{
+                    fontWeight: 700,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
+                >
                   <VisibilityIcon color="primary" />
                   MTG Card Preview
                 </Typography>
-                
+
                 <Stack direction="row" spacing={1}>
                   <Tooltip title="Toggle Details">
-                    <IconButton onClick={() => setShowDetails(!showDetails)} size="small">
+                    <IconButton
+                      onClick={() => setShowDetails(!showDetails)}
+                      size="small"
+                    >
                       <InfoIcon />
                     </IconButton>
                   </Tooltip>
-                  
+
                   <Tooltip title="Fullscreen View">
                     <IconButton onClick={handleFullscreenOpen} size="small">
                       <FullscreenIcon />
@@ -426,7 +703,7 @@ const MTGCardDetailPage: FC = () => {
                   justifyContent: 'center',
                   alignItems: 'center',
                   minHeight: { xs: 400, md: 600 },
-                  position: 'relative'
+                  position: 'relative',
                 }}
               >
                 <Zoom in={true} timeout={600}>
@@ -434,11 +711,14 @@ const MTGCardDetailPage: FC = () => {
                     sx={{
                       width: { xs: '100%', sm: '80%', md: '70%' },
                       maxWidth: 500,
-                      position: 'relative'
+                      position: 'relative',
                     }}
                   >
-                    <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
-                      <MTGCardDisplayWrapper 
+                    <div
+                      onClick={handleFullscreenOpen}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <MTGCardDisplayWrapper
                         card={{
                           id: card.id,
                           name: card.name,
@@ -465,7 +745,11 @@ const MTGCardDetailPage: FC = () => {
             <Stack spacing={3}>
               {/* Quick Actions */}
               <Paper sx={{ p: 3, borderRadius: 3 }}>
-                <Typography variant="h6" gutterBottom sx={{ mb: 2, fontWeight: 700 }}>
+                <Typography
+                  variant="h6"
+                  gutterBottom
+                  sx={{ mb: 2, fontWeight: 700 }}
+                >
                   Quick Actions
                 </Typography>
                 <Stack spacing={2}>
@@ -475,16 +759,18 @@ const MTGCardDetailPage: FC = () => {
                     size="large"
                     startIcon={<ShareIcon />}
                     onClick={handleShare}
-                    sx={{ 
+                    sx={{
                       backgroundColor: getRarityColor(card.rarity || 'common'),
                       '&:hover': {
-                        backgroundColor: `${getRarityColor(card.rarity || 'common')}DD`
-                      }
+                        backgroundColor: `${getRarityColor(
+                          card.rarity || 'common',
+                        )}DD`,
+                      },
                     }}
                   >
                     Share Card
                   </Button>
-                  
+
                   <Button
                     fullWidth
                     variant="outlined"
@@ -495,6 +781,94 @@ const MTGCardDetailPage: FC = () => {
                   >
                     Order Physical Print
                   </Button>
+
+                  <Stack spacing={1}>
+                    {!card.animationUrl && !animationCompleted && isOwner && (
+                      <Button
+                        fullWidth
+                        variant="outlined"
+                        size="large"
+                        startIcon={
+                          animating ? (
+                            <CircularProgress size={20} />
+                          ) : (
+                            <PlayArrowIcon />
+                          )
+                        }
+                        onClick={handleAnimate}
+                        disabled={
+                          animating ||
+                          !getPrimaryImageUrl() ||
+                          (userCredits !== null && userCredits < 25)
+                        }
+                        sx={{
+                          borderColor: getRarityColor(card.rarity || 'common'),
+                          color: getRarityColor(card.rarity || 'common'),
+                          '&:hover': {
+                            borderColor: getRarityColor(
+                              card.rarity || 'common',
+                            ),
+                            backgroundColor: `${getRarityColor(
+                              card.rarity || 'common',
+                            )}10`,
+                          },
+                        }}
+                      >
+                        {animating
+                          ? animationJobId
+                            ? 'Processing...'
+                            : 'Queuing...'
+                          : 'Animate (25 credits)'}
+                      </Button>
+                    )}
+
+                    {/* Credit status and error display */}
+                    {user && (
+                      <Box sx={{ textAlign: 'center' }}>
+                        {userCredits !== null && (
+                          <Typography variant="caption" color="text.secondary">
+                            Your credits: {userCredits}
+                          </Typography>
+                        )}
+                        {creditError && (
+                          <Alert
+                            severity="warning"
+                            sx={{ mt: 1, fontSize: '0.875rem' }}
+                          >
+                            {creditError}
+                            {userCredits !== null && userCredits < 25 && (
+                              <Box sx={{ mt: 1 }}>
+                                <Button
+                                  component={Link}
+                                  href="/credits"
+                                  size="small"
+                                  variant="text"
+                                  color="inherit"
+                                >
+                                  Get more credits
+                                </Button>
+                              </Box>
+                            )}
+                          </Alert>
+                        )}
+                      </Box>
+                    )}
+
+                    {/* Animation completion success message */}
+                    {showAnimationSuccess && (
+                      <Alert
+                        severity="success"
+                        sx={{
+                          mt: 1,
+                          animation: 'fadeIn 0.5s ease-in',
+                        }}
+                        onClose={() => setShowAnimationSuccess(false)}
+                      >
+                        🎉 Animation completed successfully! Your MTG card is
+                        now animated.
+                      </Alert>
+                    )}
+                  </Stack>
 
                   {isOwner && (
                     <Button
@@ -513,10 +887,14 @@ const MTGCardDetailPage: FC = () => {
               {/* Card Statistics */}
               <Fade in={showDetails}>
                 <Paper sx={{ p: 3, borderRadius: 3 }}>
-                  <Typography variant="h6" gutterBottom sx={{ mb: 2, fontWeight: 700 }}>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{ mb: 2, fontWeight: 700 }}
+                  >
                     Card Information
                   </Typography>
-                  
+
                   <List dense>
                     <ListItem>
                       <ListItemIcon>
@@ -525,23 +903,33 @@ const MTGCardDetailPage: FC = () => {
                       <ListItemText
                         primary="Card Type"
                         secondary={
-                          <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                            <Box 
+                          <Box
+                            component="span"
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 1,
+                              mt: 0.5,
+                            }}
+                          >
+                            <Box
                               component="span"
-                              sx={{ 
+                              sx={{
                                 display: 'inline-block',
-                                width: 12, 
-                                height: 12, 
-                                borderRadius: '50%', 
-                                backgroundColor: getRarityColor(card.rarity || 'common') 
-                              }} 
+                                width: 12,
+                                height: 12,
+                                borderRadius: '50%',
+                                backgroundColor: getRarityColor(
+                                  card.rarity || 'common',
+                                ),
+                              }}
                             />
                             <Box component="span">{card.type || 'Unknown'}</Box>
                           </Box>
                         }
                       />
                     </ListItem>
-                    
+
                     {card.rarity && (
                       <ListItem>
                         <ListItemIcon>
@@ -553,20 +941,23 @@ const MTGCardDetailPage: FC = () => {
                         />
                       </ListItem>
                     )}
-                    
+
                     <ListItem>
                       <ListItemIcon>
                         <ScheduleIcon color="action" />
                       </ListItemIcon>
                       <ListItemText
                         primary="Created"
-                        secondary={new Date(card.createdAt).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
+                        secondary={new Date(card.createdAt).toLocaleDateString(
+                          'en-US',
+                          {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          },
+                        )}
                       />
                     </ListItem>
                   </List>
@@ -577,11 +968,19 @@ const MTGCardDetailPage: FC = () => {
               {card.description && (
                 <Fade in={showDetails}>
                   <Paper sx={{ p: 3, borderRadius: 3 }}>
-                    <Typography variant="h6" gutterBottom sx={{ mb: 2, fontWeight: 700 }}>
+                    <Typography
+                      variant="h6"
+                      gutterBottom
+                      sx={{ mb: 2, fontWeight: 700 }}
+                    >
                       Card Description
                     </Typography>
-                    
-                    <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'serif', lineHeight: 1.6 }}>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ fontFamily: 'serif', lineHeight: 1.6 }}
+                    >
                       {card.description}
                     </Typography>
                   </Paper>
@@ -601,39 +1000,60 @@ const MTGCardDetailPage: FC = () => {
         sx={{
           '& .MuiDialog-paper': {
             backgroundColor: 'rgba(0, 0, 0, 0.95)',
-          }
+          },
         }}
       >
-        <AppBar sx={{ position: 'relative', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(10px)' }}>
+        <AppBar
+          sx={{
+            position: 'relative',
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            backdropFilter: 'blur(10px)',
+          }}
+        >
           <Toolbar>
-            <IconButton edge="start" color="inherit" onClick={handleFullscreenClose}>
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={handleFullscreenClose}
+            >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
               {card.name} - Fullscreen View
             </Typography>
             <Stack direction="row" spacing={1}>
-              <IconButton color="inherit" onClick={handleZoomOut} disabled={zoomLevel <= 0.5}>
+              <IconButton
+                color="inherit"
+                onClick={handleZoomOut}
+                disabled={zoomLevel <= 0.5}
+              >
                 <ZoomOutIcon />
               </IconButton>
-              <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', px: 1 }}>
+              <Typography
+                variant="body2"
+                sx={{ display: 'flex', alignItems: 'center', px: 1 }}
+              >
                 {Math.round(zoomLevel * 100)}%
               </Typography>
-              <IconButton color="inherit" onClick={handleZoomIn} disabled={zoomLevel >= 3}>
+              <IconButton
+                color="inherit"
+                onClick={handleZoomIn}
+                disabled={zoomLevel >= 3}
+              >
                 <ZoomInIcon />
               </IconButton>
             </Stack>
           </Toolbar>
         </AppBar>
-        
-        <DialogContent 
-          sx={{ 
-            display: 'flex', 
+
+        <DialogContent
+          sx={{
+            display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center', 
+            alignItems: 'center',
             justifyContent: 'center',
             p: 2,
-            overflow: 'hidden'
+            overflow: 'hidden',
           }}
         >
           <Box
@@ -645,11 +1065,11 @@ const MTGCardDetailPage: FC = () => {
               maxHeight: '100%',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center'
+              justifyContent: 'center',
             }}
           >
             <div style={{ transform: 'scale(1.5)' }}>
-              <MTGCardDisplayWrapper 
+              <MTGCardDisplayWrapper
                 card={{
                   id: card.id,
                   name: card.name,
@@ -668,6 +1088,21 @@ const MTGCardDetailPage: FC = () => {
           </Box>
         </DialogContent>
       </Dialog>
+
+      {/* Insufficient Credits Dialog */}
+      {insufficientCreditsInfo && (
+        <InsufficientCreditsDialog
+          open={showInsufficientCreditsDialog}
+          onClose={() => {
+            setShowInsufficientCreditsDialog(false);
+            setInsufficientCreditsInfo(null);
+          }}
+          required={insufficientCreditsInfo.required}
+          available={insufficientCreditsInfo.available}
+          feature="MTG card animation"
+          action="animate"
+        />
+      )}
     </>
   );
 };

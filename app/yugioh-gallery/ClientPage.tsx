@@ -2,32 +2,32 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import { FC, useEffect, useState, useCallback, memo, useMemo } from 'react';
-import { 
-  Box, 
-  Container, 
-  Typography, 
-  Grid, 
-  Button,
-  CircularProgress,
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import {
   Alert,
-  Fade,
-  Stack,
-  Chip,
-  Paper,
-  Pagination,
+  Box,
+  Button,
   Card,
-  CardContent,
   CardActions,
+  CardContent,
+  Chip,
+  CircularProgress,
+  Container,
+  Fade,
+  Grid,
   IconButton,
-  Tooltip
+  Pagination,
+  Paper,
+  Stack,
+  Tooltip,
+  Typography,
 } from '@mui/material';
-import { 
-  Share as ShareIcon, 
-  Visibility as VisibilityIcon, 
-  FavoriteBorder as FavoriteBorderIcon, 
+import {
+  Download as DownloadIcon,
+  FavoriteBorder as FavoriteBorderIcon,
   Favorite as FavoriteIcon,
-  Download as DownloadIcon
+  Share as ShareIcon,
+  Visibility as VisibilityIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
@@ -35,7 +35,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { YugiohCardDisplayWrapper } from '@components/CardDisplayWrapper';
 import { YugiohCardData } from '@features/yugiohEditor/types';
-import { YugiohGalleryHeader, YugiohGalleryControls, YugiohGalleryFilters } from './components';
+import {
+  YugiohGalleryControls,
+  YugiohGalleryFilters,
+  YugiohGalleryHeader,
+} from './components';
 
 interface YugiohUserCard {
   id: number;
@@ -51,12 +55,12 @@ interface YugiohUserCard {
 }
 
 // Yugioh gallery card component using the YugiohCardDisplayWrapper
-const YugiohGalleryCardComponent = ({ 
-  card, 
-  onShare, 
-  onDownload 
-}: { 
-  card: YugiohUserCard; 
+const YugiohGalleryCardComponent = ({
+  card,
+  onShare,
+  onDownload,
+}: {
+  card: YugiohUserCard;
   onShare: (card: YugiohUserCard) => void;
   onDownload: (card: YugiohUserCard) => void;
 }) => {
@@ -81,16 +85,16 @@ const YugiohGalleryCardComponent = ({
 
   const handleLike = async () => {
     if (!user?.id) return;
-    
+
     try {
       const res = await fetch(`/api/yugioh-cards/${card.id}/likes`, {
         method: isLiked ? 'DELETE' : 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
-      
+
       if (res.ok) {
         setIsLiked(!isLiked);
-        setLikesCount(prev => isLiked ? prev - 1 : prev + 1);
+        setLikesCount(prev => (isLiked ? prev - 1 : prev + 1));
       }
     } catch (err) {
       console.error('Failed to update like:', err);
@@ -102,34 +106,36 @@ const YugiohGalleryCardComponent = ({
   };
 
   return (
-    <Card sx={{ 
-      height: '100%', 
-      display: 'flex', 
-      flexDirection: 'column',
-      transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
-      '&:hover': {
-        transform: 'translateY(-4px)',
-        boxShadow: 4,
-      }
-    }}>
-      <Box 
-        sx={{ 
-          p: 1, 
-          backgroundColor: '#f8f9fa', 
-          display: 'flex', 
+    <Card
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+        '&:hover': {
+          transform: 'translateY(-4px)',
+          boxShadow: 4,
+        },
+      }}
+    >
+      <Box
+        sx={{
+          p: 1,
+          backgroundColor: '#f8f9fa',
+          display: 'flex',
           justifyContent: 'center',
-          cursor: 'pointer'
+          cursor: 'pointer',
         }}
         onClick={handleCardClick}
       >
-        <YugiohCardDisplayWrapper 
+        <YugiohCardDisplayWrapper
           cardData={card.cardData}
           width={280}
           height={390}
           showFrame={true}
         />
       </Box>
-      
+
       <CardContent sx={{ flexGrow: 1 }}>
         <Typography variant="h6" component="h3" gutterBottom>
           {card.cardData.cardTitle || 'Untitled Card'}
@@ -137,21 +143,25 @@ const YugiohGalleryCardComponent = ({
         <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
           <Chip label={card.cardData.cardType} size="small" />
           {card.cardData.cardSubtype && (
-            <Chip label={card.cardData.cardSubtype} size="small" variant="outlined" />
+            <Chip
+              label={card.cardData.cardSubtype}
+              size="small"
+              variant="outlined"
+            />
           )}
         </Stack>
         <Typography variant="body2" color="text.secondary">
           Created {new Date(card.createdAt).toLocaleDateString()}
         </Typography>
       </CardContent>
-      
+
       <CardActions sx={{ justifyContent: 'space-between', px: 2, pb: 2 }}>
         <Stack direction="row" spacing={1}>
-          <Tooltip title={isLiked ? "Unlike" : "Like"}>
-            <IconButton 
-              size="small" 
+          <Tooltip title={isLiked ? 'Unlike' : 'Like'}>
+            <IconButton
+              size="small"
               onClick={handleLike}
-              color={isLiked ? "error" : "default"}
+              color={isLiked ? 'error' : 'default'}
               disabled={!user?.id}
             >
               {isLiked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
@@ -161,29 +171,20 @@ const YugiohGalleryCardComponent = ({
             {likesCount}
           </Typography>
         </Stack>
-        
+
         <Stack direction="row" spacing={1}>
           <Tooltip title="Download Card">
-            <IconButton 
-              size="small" 
-              onClick={() => onDownload(card)}
-            >
+            <IconButton size="small" onClick={() => onDownload(card)}>
               <DownloadIcon />
             </IconButton>
           </Tooltip>
           <Tooltip title="View Details">
-            <IconButton 
-              size="small" 
-              onClick={handleCardClick}
-            >
+            <IconButton size="small" onClick={handleCardClick}>
               <VisibilityIcon />
             </IconButton>
           </Tooltip>
           <Tooltip title="Share Card">
-            <IconButton 
-              size="small" 
-              onClick={() => onShare(card)}
-            >
+            <IconButton size="small" onClick={() => onShare(card)}>
               <ShareIcon />
             </IconButton>
           </Tooltip>
@@ -201,7 +202,7 @@ const YugiohGalleryClientPage: FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [initialRender, setInitialRender] = useState(true);
-  
+
   // Search and Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'name' | 'date' | 'likes'>('date');
@@ -209,7 +210,7 @@ const YugiohGalleryClientPage: FC = () => {
   const [filterType, setFilterType] = useState<string>('all');
   const [showFilters, setShowFilters] = useState(false);
   const [showEditMenu, setShowEditMenu] = useState(false);
-  
+
   // Pagination
   const itemsPerPage = 20;
   const [page, setPage] = useState(1);
@@ -219,24 +220,28 @@ const YugiohGalleryClientPage: FC = () => {
     if (!user) return;
     setLoading(true);
     setError(null);
-    
+
     try {
       const cacheBuster = Date.now();
-      const response = await fetch(`/api/yugioh-cards?userId=${user.id}&limit=1000&_t=${cacheBuster}`, {
-        cache: 'no-store'
-      });
-      
+      const response = await fetch(
+        `/api/yugioh-cards?userId=${user.id}&limit=1000&_t=${cacheBuster}`,
+        {
+          cache: 'no-store',
+        },
+      );
+
       if (!response.ok) {
         throw new Error('Failed to fetch Yugioh cards');
       }
-      
+
       const data = await response.json();
       const cards: YugiohUserCard[] = Array.isArray(data.data) ? data.data : [];
-      
+
       setAllCards(cards);
-      
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load Yugioh cards');
+      setError(
+        err instanceof Error ? err.message : 'Failed to load Yugioh cards',
+      );
     } finally {
       setLoading(false);
       if (initialRender) {
@@ -252,11 +257,12 @@ const YugiohGalleryClientPage: FC = () => {
     // Apply search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(card => 
-        card.cardData.cardTitle?.toLowerCase().includes(query) ||
-        card.cardData.cardType?.toLowerCase().includes(query) ||
-        card.cardData.cardSubtype?.toLowerCase().includes(query) ||
-        card.cardData.cardAttr?.toLowerCase().includes(query)
+      filtered = filtered.filter(
+        card =>
+          card.cardData.cardTitle?.toLowerCase().includes(query) ||
+          card.cardData.cardType?.toLowerCase().includes(query) ||
+          card.cardData.cardSubtype?.toLowerCase().includes(query) ||
+          card.cardData.cardAttr?.toLowerCase().includes(query),
       );
     }
 
@@ -268,13 +274,16 @@ const YugiohGalleryClientPage: FC = () => {
     // Apply sorting
     filtered.sort((a, b) => {
       let compareResult = 0;
-      
+
       switch (sortBy) {
         case 'name':
-          compareResult = (a.cardData.cardTitle || '').localeCompare(b.cardData.cardTitle || '');
+          compareResult = (a.cardData.cardTitle || '').localeCompare(
+            b.cardData.cardTitle || '',
+          );
           break;
         case 'date':
-          compareResult = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          compareResult =
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
           break;
         case 'likes':
           compareResult = (a.likes || 0) - (b.likes || 0);
@@ -298,15 +307,24 @@ const YugiohGalleryClientPage: FC = () => {
   useEffect(() => {
     setCards(paginatedCards);
     setTotal(filteredAndSortedCards.length);
-    if (page > 1 && paginatedCards.length === 0 && filteredAndSortedCards.length > 0) {
+    if (
+      page > 1 &&
+      paginatedCards.length === 0 &&
+      filteredAndSortedCards.length > 0
+    ) {
       setPage(1);
     }
   }, [paginatedCards, filteredAndSortedCards.length, page]);
 
   // Get unique values for filter options
-  const uniqueTypes = useMemo(() => 
-    [...new Set(allCards.map(card => card.cardData.cardType).filter(Boolean))].sort(),
-    [allCards]
+  const uniqueTypes = useMemo(
+    () =>
+      [
+        ...new Set(
+          allCards.map(card => card.cardData.cardType).filter(Boolean),
+        ),
+      ].sort(),
+    [allCards],
   );
 
   // Collection stats
@@ -314,18 +332,21 @@ const YugiohGalleryClientPage: FC = () => {
     const thisMonth = allCards.filter(card => {
       const cardDate = new Date(card.createdAt);
       const now = new Date();
-      return cardDate.getMonth() === now.getMonth() && cardDate.getFullYear() === now.getFullYear();
+      return (
+        cardDate.getMonth() === now.getMonth() &&
+        cardDate.getFullYear() === now.getFullYear()
+      );
     }).length;
 
-    const mostLikedCard = allCards.reduce((max, card) => 
-      (card.likes || 0) > (max.likes || 0) ? card : max, 
-      allCards[0] || { likes: 0, cardData: { cardTitle: 'None' } }
+    const mostLikedCard = allCards.reduce(
+      (max, card) => ((card.likes || 0) > (max.likes || 0) ? card : max),
+      allCards[0] || { likes: 0, cardData: { cardTitle: 'None' } },
     );
 
     return {
       total: allCards.length,
       thisMonth,
-      mostLiked: mostLikedCard.cardData?.cardTitle || 'None'
+      mostLiked: mostLikedCard.cardData?.cardTitle || 'None',
     };
   }, [allCards]);
 
@@ -338,7 +359,11 @@ const YugiohGalleryClientPage: FC = () => {
       fetch(card.imageData.dataUrl)
         .then(res => res.blob())
         .then(blob => {
-          const file = new File([blob], `${card.cardData.cardTitle || 'YugiohCard'}.png`, { type: 'image/png' });
+          const file = new File(
+            [blob],
+            `${card.cardData.cardTitle || 'YugiohCard'}.png`,
+            { type: 'image/png' },
+          );
           navigator.share({
             title: `Check out my ${card.cardData.cardTitle} Yu-Gi-Oh card!`,
             text: `I created this ${card.cardData.cardTitle} Yu-Gi-Oh card!`,
@@ -351,7 +376,9 @@ const YugiohGalleryClientPage: FC = () => {
         });
     } else {
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(`Check out my ${card.cardData.cardTitle} Yu-Gi-Oh card!`);
+        navigator.clipboard.writeText(
+          `Check out my ${card.cardData.cardTitle} Yu-Gi-Oh card!`,
+        );
         alert('Card description copied to clipboard!');
       } else {
         alert('Sharing is not supported on this device');
@@ -407,12 +434,12 @@ const YugiohGalleryClientPage: FC = () => {
           <YugiohGalleryHeader stats={stats} showStats={allCards.length > 0} />
 
           {/* Control Panel */}
-          <Paper 
-            elevation={1} 
-            sx={{ 
-              p: 3, 
+          <Paper
+            elevation={1}
+            sx={{
+              p: 3,
               borderRadius: 3,
-              border: '1px solid rgba(0,0,0,0.08)'
+              border: '1px solid rgba(0,0,0,0.08)',
             }}
           >
             <YugiohGalleryControls
@@ -427,7 +454,7 @@ const YugiohGalleryClientPage: FC = () => {
               showEditMenu={showEditMenu}
               setShowEditMenu={setShowEditMenu}
             />
-            
+
             <YugiohGalleryFilters
               showFilters={showFilters}
               showEditMenu={showEditMenu}
@@ -452,12 +479,36 @@ const YugiohGalleryClientPage: FC = () => {
             {Array.from(new Array(8)).map((_, index) => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
                 <Card>
-                  <Box sx={{ p: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400, backgroundColor: '#f8f9fa' }}>
+                  <Box
+                    sx={{
+                      p: 1,
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      minHeight: 400,
+                      backgroundColor: '#f8f9fa',
+                    }}
+                  >
                     <CircularProgress />
                   </Box>
                   <CardContent>
-                    <Box sx={{ width: '80%', height: 24, backgroundColor: '#e0e0e0', borderRadius: 1, mb: 1 }} />
-                    <Box sx={{ width: '60%', height: 20, backgroundColor: '#e0e0e0', borderRadius: 1 }} />
+                    <Box
+                      sx={{
+                        width: '80%',
+                        height: 24,
+                        backgroundColor: '#e0e0e0',
+                        borderRadius: 1,
+                        mb: 1,
+                      }}
+                    />
+                    <Box
+                      sx={{
+                        width: '60%',
+                        height: 20,
+                        backgroundColor: '#e0e0e0',
+                        borderRadius: 1,
+                      }}
+                    />
                   </CardContent>
                 </Card>
               </Grid>
@@ -473,15 +524,23 @@ const YugiohGalleryClientPage: FC = () => {
                 p: { xs: 4, md: 6 },
                 borderStyle: 'dashed',
                 borderColor: 'divider',
-                bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : 'grey.50'),
-                textAlign: 'center'
+                bgcolor: theme =>
+                  theme.palette.mode === 'dark'
+                    ? 'background.default'
+                    : 'grey.50',
+                textAlign: 'center',
               }}
             >
               <Typography variant="h4" component="h2" gutterBottom>
                 Start Your Yu-Gi-Oh Collection
               </Typography>
-              <Typography variant="body1" color="text.secondary" sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}>
-                Create your first custom Yu-Gi-Oh card to begin building your personal gallery.
+              <Typography
+                variant="body1"
+                color="text.secondary"
+                sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}
+              >
+                Create your first custom Yu-Gi-Oh card to begin building your
+                personal gallery.
               </Typography>
               <Button
                 component={Link}
@@ -497,10 +556,10 @@ const YugiohGalleryClientPage: FC = () => {
 
         {cards.length > 0 && (
           <Grid container spacing={3}>
-            {cards.map((card) => (
+            {cards.map(card => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-                <YugiohGalleryCardComponent 
-                  card={card} 
+                <YugiohGalleryCardComponent
+                  card={card}
                   onShare={handleShareCard}
                   onDownload={handleDownloadCard}
                 />
@@ -522,29 +581,32 @@ const YugiohGalleryClientPage: FC = () => {
               showLastButton
             />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              Showing {((page - 1) * itemsPerPage) + 1} - {Math.min(page * itemsPerPage, total)} of {total} cards
+              Showing {(page - 1) * itemsPerPage + 1} -{' '}
+              {Math.min(page * itemsPerPage, total)} of {total} cards
             </Typography>
           </Stack>
         )}
 
-        {!loading && allCards.length > 0 && filteredAndSortedCards.length === 0 && (
-          <Fade in={true}>
-            <Box textAlign="center" py={8}>
-              <Typography variant="h6" gutterBottom color="text.secondary">
-                No cards match your filters
-              </Typography>
-              <Button
-                variant="outlined"
-                onClick={() => {
-                  setFilterType('all');
-                  setSearchQuery('');
-                }}
-              >
-                Clear All Filters
-              </Button>
-            </Box>
-          </Fade>
-        )}
+        {!loading &&
+          allCards.length > 0 &&
+          filteredAndSortedCards.length === 0 && (
+            <Fade in={true}>
+              <Box textAlign="center" py={8}>
+                <Typography variant="h6" gutterBottom color="text.secondary">
+                  No cards match your filters
+                </Typography>
+                <Button
+                  variant="outlined"
+                  onClick={() => {
+                    setFilterType('all');
+                    setSearchQuery('');
+                  }}
+                >
+                  Clear All Filters
+                </Button>
+              </Box>
+            </Fade>
+          )}
       </Container>
     </>
   );

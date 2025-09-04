@@ -1,14 +1,14 @@
 'use client';
 
-import { 
-  Box, 
-  Typography, 
-  Stack, 
+import {
+  Box,
   Button,
-  TextField,
-  Select,
+  FormControl,
   MenuItem,
-  FormControl
+  Select,
+  Stack,
+  TextField,
+  Typography,
 } from '@mui/material';
 
 interface YugiohGalleryControlsProps {
@@ -34,23 +34,26 @@ export const YugiohGalleryControls = ({
   showFilters,
   setShowFilters,
   showEditMenu,
-  setShowEditMenu
+  setShowEditMenu,
 }: YugiohGalleryControlsProps) => {
   return (
     <Stack spacing={3}>
-      <Stack 
-        direction={{ xs: "column", md: "row" }} 
-        spacing={{ xs: 2, md: 2 }} 
-        alignItems={{ xs: "stretch", md: "flex-start" }}
+      <Stack
+        direction={{ xs: 'column', md: 'row' }}
+        spacing={{ xs: 2, md: 2 }}
+        alignItems={{ xs: 'stretch', md: 'flex-start' }}
       >
         <Box sx={{ flex: 1, maxWidth: { md: 400 }, width: '100%' }}>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
+          <Typography
+            variant="body2"
+            sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}
+          >
             Search Yu-Gi-Oh Cards
           </Typography>
           <TextField
             placeholder="Search by name, type, or attribute..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={e => setSearchQuery(e.target.value)}
             fullWidth
             size="small"
             sx={{
@@ -58,28 +61,36 @@ export const YugiohGalleryControls = ({
               '& .MuiOutlinedInput-root': {
                 height: 40,
                 borderRadius: 2,
-                bgcolor: 'grey.50'
-              }
+                bgcolor: 'grey.50',
+              },
             }}
           />
         </Box>
-        
-        <Stack 
-          direction={{ xs: "column", sm: "row" }} 
-          spacing={2} 
-          sx={{ 
+
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          sx={{
             minWidth: { sm: 'fit-content' },
-            width: { xs: '100%', sm: 'auto' }
+            width: { xs: '100%', sm: 'auto' },
           }}
         >
           <Box sx={{ minWidth: { xs: '100%', sm: 160 } }}>
-            <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                fontWeight: 600,
+                color: 'text.secondary',
+                height: 20,
+              }}
+            >
               Sort
             </Typography>
             <FormControl size="small" fullWidth>
               <Select
                 value={`${sortBy}-${sortOrder}`}
-                onChange={(e) => {
+                onChange={e => {
                   const [sort, order] = e.target.value.split('-');
                   setSortBy(sort as any);
                   setSortOrder(order as any);
@@ -92,8 +103,8 @@ export const YugiohGalleryControls = ({
                   '& .MuiSelect-select': {
                     padding: '8px 14px',
                     display: 'flex',
-                    alignItems: 'center'
-                  }
+                    alignItems: 'center',
+                  },
                 }}
               >
                 <MenuItem value="date-desc">Newest First</MenuItem>
@@ -105,26 +116,25 @@ export const YugiohGalleryControls = ({
               </Select>
             </FormControl>
           </Box>
-
         </Stack>
       </Stack>
 
-      <Stack 
-        direction={{ xs: "column", sm: "row" }} 
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
         spacing={2}
         sx={{ width: '100%' }}
       >
         <Button
           onClick={() => setShowFilters(!showFilters)}
-          variant={showFilters ? "contained" : "outlined"}
+          variant={showFilters ? 'contained' : 'outlined'}
           size="small"
-          sx={{ 
+          sx={{
             height: 40,
             borderRadius: 2,
             textTransform: 'none',
             fontWeight: 600,
             flex: { xs: 1, sm: 'none' },
-            minWidth: { sm: 100 }
+            minWidth: { sm: 100 },
           }}
         >
           {showFilters ? 'Hide Filters' : 'Show Filters'}
@@ -132,15 +142,15 @@ export const YugiohGalleryControls = ({
 
         <Button
           onClick={() => setShowEditMenu(!showEditMenu)}
-          variant={showEditMenu ? "contained" : "outlined"}
+          variant={showEditMenu ? 'contained' : 'outlined'}
           size="small"
-          sx={{ 
+          sx={{
             height: 40,
             borderRadius: 2,
             textTransform: 'none',
             fontWeight: 600,
             flex: { xs: 1, sm: 'none' },
-            minWidth: { sm: 100 }
+            minWidth: { sm: 100 },
           }}
         >
           {showEditMenu ? 'Hide Edit' : 'Show Edit'}
