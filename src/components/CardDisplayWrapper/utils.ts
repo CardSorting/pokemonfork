@@ -1,4 +1,10 @@
-import { CardAbility, CardData, CardMove, ResponsiveWidth, MTGCardData } from './types';
+import {
+  CardAbility,
+  CardData,
+  CardMove,
+  MTGCardData,
+  ResponsiveWidth,
+} from './types';
 import { CardInterface } from '../../features/cardEditor/types';
 import { MTGCard } from '../../features/mtgCardEditor/types';
 

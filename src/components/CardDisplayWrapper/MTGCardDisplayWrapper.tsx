@@ -26,7 +26,7 @@ export const MTGCardDisplayWrapper = ({
     const mtgCardData: MTGCardData = {
       id: card.id,
       name: card.name,
-      manaCost: (card.cardEditorState as Record<string, unknown>)?.manaCost as string,
+      manaCost: (card.cardEditorState as any)?.manaCost as string,
       type: card.type,
       rarity:
         (card.rarity as 'common' | 'uncommon' | 'rare' | 'mythic') || 'common',
@@ -38,7 +38,7 @@ export const MTGCardDisplayWrapper = ({
       colorIdentity: [],
       isPublic: card.isPublic,
       createdAt: card.createdAt,
-      userId: (card as Record<string, unknown>).userId as string,
+      userId: (card as any).userId as string,
       cardEditorState: card.cardEditorState,
       imageData: card.imageData,
       animationUrl: card.animationUrl,

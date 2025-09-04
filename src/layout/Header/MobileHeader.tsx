@@ -13,6 +13,7 @@ import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import PeopleIcon from '@mui/icons-material/People';
 import StarIcon from '@mui/icons-material/Star';
 import StyleIcon from '@mui/icons-material/Style';
+import CasinoIcon from '@mui/icons-material/Casino';
 import {
   Avatar,
   Box,
@@ -166,6 +167,13 @@ const AuthenticatedMobileHeader: FC = () => {
         icon: <StyleIcon />,
         text: 'Yu-Gi-Oh Cards',
         href: '/yugioh-gallery',
+        primary: false,
+        category: 'collections',
+      },
+      {
+        icon: <CasinoIcon />,
+        text: 'MTG Cards',
+        href: '/mtg-gallery',
         primary: false,
         category: 'collections',
       },

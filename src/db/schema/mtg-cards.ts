@@ -30,9 +30,10 @@ export const mtgCards = pgTable(
     imageUrl: text('image_url'),
     layout: varchar('layout', { length: 20 }).default('normal'),
     colors: json('colors').$type<('W' | 'U' | 'B' | 'R' | 'G')[]>(),
-    colorIdentity: json('color_identity').$type<('W' | 'U' | 'B' | 'R' | 'G')[]>(),
+    colorIdentity:
+      json('color_identity').$type<('W' | 'U' | 'B' | 'R' | 'G')[]>(),
     isToken: boolean('is_token').default(false),
-    
+
     // Standard fields for consistency with other card tables
     isPublic: boolean('is_public').default(false),
     userId: varchar('user_id', { length: 255 }),
@@ -40,17 +41,17 @@ export const mtgCards = pgTable(
     pregenerated: boolean('pregenerated').default(false),
     packSlug: varchar('pack_slug', { length: 50 }),
     raritySlot: varchar('rarity_slot', { length: 20 }),
-    
+
     // Database metadata fields
     cardEditorState: json('card_editor_state'),
     imageData: json('image_data'),
-    
+
     // Animation fields
     animationUrl: text('animation_url'),
     animationKey: text('animation_key'),
     animationPrompt: text('animation_prompt'),
     animatedAt: timestamp('animated_at'),
-    
+
     createdAt: timestamp('created_at').defaultNow(),
     updatedAt: timestamp('updated_at').defaultNow(),
   },
@@ -66,11 +67,9 @@ export const mtgCards = pgTable(
     ),
     idxCreatedAt: index('mtg_cards_created_at_idx').on(table.createdAt),
     idxAnimatedAt: index('mtg_cards_animated_at_idx').on(table.animatedAt),
-    idxPregeneratedPackRarity: index('mtg_cards_pregenerated_pack_rarity_idx').on(
-      table.pregenerated,
-      table.packSlug,
-      table.raritySlot,
-    ),
+    idxPregeneratedPackRarity: index(
+      'mtg_cards_pregenerated_pack_rarity_idx',
+    ).on(table.pregenerated, table.packSlug, table.raritySlot),
     idxRarity: index('mtg_cards_rarity_idx').on(table.rarity),
     idxSet: index('mtg_cards_set_idx').on(table.set),
     idxLayout: index('mtg_cards_layout_idx').on(table.layout),

@@ -1,5 +1,4 @@
 import { CardInterface } from '../../features/cardEditor/types';
-import { MTGCard } from '../../features/mtgCardEditor/types';
 
 export interface CardAbility {
   name: string;
@@ -77,7 +76,19 @@ export interface MTGCardData {
   loyalty?: string;
   text?: string;
   imageUrl?: string;
-  layout?: 'normal' | 'full_art' | 'split' | 'flip' | 'transform' | 'modal_dfc' | 'meld' | 'leveler' | 'saga' | 'adventure' | 'planeswalker' | 'battle';
+  layout?:
+    | 'normal'
+    | 'full_art'
+    | 'split'
+    | 'flip'
+    | 'transform'
+    | 'modal_dfc'
+    | 'meld'
+    | 'leveler'
+    | 'saga'
+    | 'adventure'
+    | 'planeswalker'
+    | 'battle';
   colors?: ('W' | 'U' | 'B' | 'R' | 'G')[];
   colorIdentity?: ('W' | 'U' | 'B' | 'R' | 'G')[];
   isToken?: boolean;

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { MTGCard } from '../types';
 
 interface SaveCardResult {
@@ -10,60 +10,65 @@ interface SaveCardResult {
 export function useSaveCard() {
   const [isSaving, setIsSaving] = useState(false);
 
-  const saveCard = useCallback(async (
-    cardData: MTGCard,
-    renderedImageUrl?: string
-  ): Promise<SaveCardResult> => {
-    if (!cardData) {
-      return { success: false, error: 'Card data is required' };
-    }
-
-    try {
-      setIsSaving(true);
-
-      // Frontend validation before submission
-      const validation = validateMTGCard(cardData);
-      if (!validation.isValid) {
-        const errorMessage = `Validation failed:\n${validation.errors.join('\n')}`;
-        return { success: false, error: errorMessage };
+  const saveCard = useCallback(
+    async (
+      cardData: MTGCard,
+      renderedImageUrl?: string,
+    ): Promise<SaveCardResult> => {
+      if (!cardData) {
+        return { success: false, error: 'Card data is required' };
       }
 
-      // Save to database
-      const response = await fetch('/api/mtg-cards', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          cardData,
-          renderedImageUrl,
-        }),
-      });
+      try {
+        setIsSaving(true);
 
-      if (!response.ok) {
-        const error = await response.json();
-        return { 
-          success: false, 
-          error: error.error || 'Failed to save card'
+        // Frontend validation before submission
+        const validation = validateMTGCard(cardData);
+        if (!validation.isValid) {
+          const errorMessage = `Validation failed:\n${validation.errors.join(
+            '\n',
+          )}`;
+          return { success: false, error: errorMessage };
+        }
+
+        // Save to database
+        const response = await fetch('/api/mtg-cards', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            cardData,
+            renderedImageUrl,
+          }),
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          return {
+            success: false,
+            error: error.error || 'Failed to save card',
+          };
+        }
+
+        const result = await response.json();
+
+        return {
+          success: true,
+          card: result.card,
         };
+      } catch (error) {
+        console.error('Error saving MTG card:', error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Unknown error',
+        };
+      } finally {
+        setIsSaving(false);
       }
-
-      const result = await response.json();
-
-      return {
-        success: true,
-        card: result.card,
-      };
-    } catch (error) {
-      console.error('Error saving MTG card:', error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      };
-    } finally {
-      setIsSaving(false);
-    }
-  }, []);
+    },
+    [],
+  );
 
   return {
     saveCard,
@@ -74,7 +79,10 @@ export function useSaveCard() {
 /**
  * Validate MTG card data on frontend
  */
-function validateMTGCard(cardData: MTGCard): { isValid: boolean; errors: string[] } {
+function validateMTGCard(cardData: MTGCard): {
+  isValid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
 
   // Validate required fields

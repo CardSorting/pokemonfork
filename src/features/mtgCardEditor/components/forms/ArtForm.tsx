@@ -2,15 +2,15 @@
 
 import React, { useState } from 'react';
 import {
+  Alert,
   Box,
   Button,
+  CircularProgress,
   FormHelperText,
   Grid,
   Paper,
   TextField,
   Typography,
-  CircularProgress,
-  Alert,
 } from '@mui/material';
 import { CloudUpload as CloudUploadIcon } from '@mui/icons-material';
 import { useMTGCard } from '../../contexts/MTGCardContext';
@@ -25,19 +25,24 @@ export function ArtForm() {
   );
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = async (e) => {
+      reader.onload = async e => {
         const result = e.target?.result as string;
         setImagePreview(result);
         setUploadError(null);
 
         try {
           // Upload to Backblaze
-          const uploadResult = await uploadImage(result, card.name || 'untitled');
-          
+          const uploadResult = await uploadImage(
+            result,
+            card.name || 'untitled',
+          );
+
           if (uploadResult.success && uploadResult.url) {
             // Update card with the Backblaze URL, not the data URL
             updateCard({ imageUrl: uploadResult.url });
@@ -98,7 +103,9 @@ export function ArtForm() {
           <Button
             variant="outlined"
             component="span"
-            startIcon={isUploading ? <CircularProgress size={20} /> : <CloudUploadIcon />}
+            startIcon={
+              isUploading ? <CircularProgress size={20} /> : <CloudUploadIcon />
+            }
             fullWidth
             disabled={isUploading}
           >
@@ -113,7 +120,7 @@ export function ArtForm() {
             </Box>
           )}
         </FormHelperText>
-        
+
         {uploadError && (
           <Alert severity="warning" sx={{ mt: 1 }}>
             {uploadError} - Image will be stored temporarily for preview.
