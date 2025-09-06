@@ -74,22 +74,6 @@ const AuthenticatedDesktopHeader: FC = () => {
       <NavItems>
         <Button
           component={NextLink}
-          href={Routes.BoosterPacks}
-          variant="contained"
-          color="secondary"
-          sx={{
-            textTransform: 'none',
-            borderRadius: 999,
-            px: 2.5,
-            fontWeight: 600,
-            boxShadow: 3,
-            '&:hover': { boxShadow: 6 },
-          }}
-        >
-          Browse Packs
-        </Button>
-        <Button
-          component={NextLink}
           href={Routes.Create}
           variant="contained"
           color="primary"

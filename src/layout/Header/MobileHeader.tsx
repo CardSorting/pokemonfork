@@ -9,7 +9,6 @@ import StorefrontIcon from '@mui/icons-material/Storefront';
 import PaymentIcon from '@mui/icons-material/Payment';
 import HomeIcon from '@mui/icons-material/Home';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import PeopleIcon from '@mui/icons-material/People';
 import StarIcon from '@mui/icons-material/Star';
 import StyleIcon from '@mui/icons-material/Style';
@@ -183,13 +182,6 @@ const AuthenticatedMobileHeader: FC = () => {
         href: '/special-collection',
         primary: false,
         category: 'collections',
-      },
-      {
-        icon: <LocalOfferIcon />,
-        text: 'Browse Packs',
-        href: Routes.BoosterPacks,
-        primary: false,
-        category: 'other',
       },
       {
         icon: <StorefrontIcon />,

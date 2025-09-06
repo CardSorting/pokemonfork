@@ -288,7 +288,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
           <Button
             variant="contained"
             size="large"
-            onClick={() => router.push('/booster/packs')}
+            onClick={() => router.push('/')}
             sx={{ minWidth: 120 }}
           >
             Done

@@ -111,16 +111,15 @@ export function BasicInfoForm() {
 
       {/* MTG Card Search */}
       <Grid item xs={12}>
-        <div style={{ 
-          padding: '16px', 
-          backgroundColor: 'rgba(255, 255, 255, 0.05)',
-          borderRadius: '8px',
-          border: '1px solid rgba(255, 255, 255, 0.12)'
-        }}>
-          <MTGCardNameSearch
-            onCardSelect={handleCardSelect}
-            disabled={false}
-          />
+        <div
+          style={{
+            padding: '16px',
+            backgroundColor: 'rgba(255, 255, 255, 0.05)',
+            borderRadius: '8px',
+            border: '1px solid rgba(255, 255, 255, 0.12)',
+          }}
+        >
+          <MTGCardNameSearch onCardSelect={handleCardSelect} disabled={false} />
         </div>
       </Grid>
     </Grid>
