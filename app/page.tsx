@@ -15,7 +15,6 @@ import {
   Hero,
   FeatureGrid,
   CreatorSpotlights,
-  PricingPreview,
   FAQ,
   FinalCTA,
 } from '../src/home';
@@ -651,12 +650,20 @@ const HomePage: FC = () => {
       />
 
       {/* Booster Pack Catalog */}
-      <Box sx={{ py: 8, bgcolor: 'background.paper' }}>
+      <Box 
+        component="section"
+        aria-labelledby="pack-catalog-heading"
+        sx={{ py: 8, bgcolor: 'grey.50' }}
+      >
         <Box sx={{ maxWidth: '1200px', mx: 'auto', px: { xs: 2, sm: 3 } }}>
-          <Stack spacing={2} sx={{ mb: 3, textAlign: 'center' }}>
-            <Typography variant="h4" sx={{ fontWeight: 800 }}>Choose a Booster Pack</Typography>
-            <Typography variant="body1" color="text.secondary">
-              Pick a pack from our regular booster collection or check out your exclusive PlayMore packs.
+          <Stack spacing={2} sx={{ mb: 4, textAlign: 'center' }}>
+            <Typography 
+              id="pack-catalog-heading"
+              variant="h4" 
+              component="h2"
+              sx={{ fontWeight: 800 }}
+            >
+              🎴 Browse Booster Packs
             </Typography>
           </Stack>
 
@@ -683,15 +690,6 @@ const HomePage: FC = () => {
 
 
 
-      {/* Pricing preview with path to full details */}
-      <PricingPreview
-        title="Start collecting robot art today. Buy packs as you go."
-        plans={[
-          { name: 'Starter', blurb: 'Pay-as-you-go credits for new collectors.', href: '/credits' },
-          { name: 'Collector', blurb: 'Bundle credits and unlock rare pack types.', href: '/credits' },
-          { name: 'Pro', blurb: 'Premium packs and exclusive collection tools.', href: '/credits' },
-        ]}
-      />
 
       {/* FAQ for collectors */}
       <FAQ
