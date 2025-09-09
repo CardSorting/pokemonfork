@@ -57,7 +57,7 @@ export const imageEditWorker = new Worker<ImageEditJobData, ImageEditJobResult>(
       
       let editedImageData: string | null = null;
       for (const part of candidate.content.parts) {
-        if (part.inlineData) {
+        if (part.inlineData && part.inlineData.data) {
           editedImageData = part.inlineData.data;
           break;
         }

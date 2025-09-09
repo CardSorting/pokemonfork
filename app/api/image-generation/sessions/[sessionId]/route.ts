@@ -5,7 +5,7 @@ import { ImageGenerationQueries } from '@db/queries/image-generation';
 // GET /api/image-generation/sessions/[sessionId] - Get specific session with images and messages
 export async function GET(
   request: NextRequest,
-  { params }: { params: { sessionId: string } }
+  { params }: { params: Promise<{ sessionId: string }> }
 ) {
   try {
     const session = await auth();
@@ -16,8 +16,9 @@ export async function GET(
       );
     }
 
+    const resolvedParams = await params;
     const sessionData = await ImageGenerationQueries.getSessionWithImagesAndMessages(
-      params.sessionId
+      resolvedParams.sessionId
     );
 
     if (!sessionData) {
@@ -51,7 +52,7 @@ export async function GET(
 // PATCH /api/image-generation/sessions/[sessionId] - Update session (e.g., title)
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { sessionId: string } }
+  { params }: { params: Promise<{ sessionId: string }> }
 ) {
   try {
     const session = await auth();
@@ -64,8 +65,10 @@ export async function PATCH(
 
     const { title } = await request.json();
 
+    const resolvedParams = await params;
+    
     // Verify session belongs to user
-    const sessionData = await ImageGenerationQueries.getSessionBySessionId(params.sessionId);
+    const sessionData = await ImageGenerationQueries.getSessionBySessionId(resolvedParams.sessionId);
     if (!sessionData || sessionData.userId !== session.user.id) {
       return NextResponse.json(
         { error: 'Session not found or access denied' },
@@ -74,7 +77,7 @@ export async function PATCH(
     }
 
     if (title) {
-      await ImageGenerationQueries.updateSessionTitle(params.sessionId, title);
+      await ImageGenerationQueries.updateSessionTitle(resolvedParams.sessionId, title);
     }
 
     return NextResponse.json({

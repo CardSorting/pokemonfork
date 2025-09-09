@@ -3,10 +3,11 @@ import { getJobStatus, QUEUE_NAMES } from '../../../../src/lib/queues';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { jobId: string } }
+  { params }: { params: Promise<{ jobId: string }> }
 ) {
   try {
-    const { jobId } = params;
+    const resolvedParams = await params;
+    const { jobId } = resolvedParams;
     const { searchParams } = new URL(request.url);
     const queueName = searchParams.get('queue') || QUEUE_NAMES.IMAGE_GENERATION;
 

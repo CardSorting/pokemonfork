@@ -21,8 +21,8 @@ export const imageGenerationWorker = new Worker<ImageGenerationJobData, ImageGen
       await job.updateProgress(30);
       
       // Generate image
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
+      const generateResult = await model.generateContent(prompt);
+      const response = await generateResult.response;
       
       await job.updateProgress(60);
       

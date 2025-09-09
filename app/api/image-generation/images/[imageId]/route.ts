@@ -5,7 +5,7 @@ import { ImageGenerationQueries } from '@db/queries/image-generation';
 // PATCH /api/image-generation/images/[imageId] - Update image (favorite, visibility, etc.)
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { imageId: string } }
+  { params }: { params: Promise<{ imageId: string }> }
 ) {
   try {
     const session = await auth();
@@ -16,7 +16,8 @@ export async function PATCH(
       );
     }
 
-    const imageId = parseInt(params.imageId);
+    const resolvedParams = await params;
+    const imageId = parseInt(resolvedParams.imageId);
     const { isFavorite, isVisible } = await request.json();
 
     // Verify image belongs to user
@@ -52,7 +53,7 @@ export async function PATCH(
 // DELETE /api/image-generation/images/[imageId] - Delete image
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { imageId: string } }
+  { params }: { params: Promise<{ imageId: string }> }
 ) {
   try {
     const session = await auth();
@@ -63,7 +64,8 @@ export async function DELETE(
       );
     }
 
-    const imageId = parseInt(params.imageId);
+    const resolvedParams = await params;
+    const imageId = parseInt(resolvedParams.imageId);
 
     // Verify image belongs to user
     const image = await ImageGenerationQueries.getImageById(imageId);
