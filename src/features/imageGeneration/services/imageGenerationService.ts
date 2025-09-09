@@ -8,7 +8,7 @@ export class ImageGenerationService {
   private static readonly API_ENDPOINT = '/api/generate-image';
 
   static async generateImage(
-    request: ImageGenerationRequest,
+    request: ImageGenerationRequest & { sessionId?: string },
   ): Promise<ImageGenerationResponse> {
     try {
       const response = await fetch(this.API_ENDPOINT, {
@@ -80,5 +80,120 @@ export class ImageGenerationService {
     }
 
     return { isValid: true };
+  }
+
+  // Session management
+  static async getUserSessions(limit = 20, offset = 0) {
+    try {
+      const response = await fetch(
+        `/api/image-generation/sessions?limit=${limit}&offset=${offset}`
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to fetch sessions');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching sessions:', error);
+      throw error instanceof Error ? error : new Error('Failed to fetch sessions');
+    }
+  }
+
+  static async getSession(sessionId: string) {
+    try {
+      const response = await fetch(`/api/image-generation/sessions/${sessionId}`);
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to fetch session');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching session:', error);
+      throw error instanceof Error ? error : new Error('Failed to fetch session');
+    }
+  }
+
+  static async updateSessionTitle(sessionId: string, title: string) {
+    try {
+      const response = await fetch(`/api/image-generation/sessions/${sessionId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ title }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update session');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error updating session:', error);
+      throw error instanceof Error ? error : new Error('Failed to update session');
+    }
+  }
+
+  // Generation history
+  static async getUserHistory() {
+    try {
+      const response = await fetch('/api/image-generation/history');
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to fetch generation history');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching generation history:', error);
+      throw error instanceof Error ? error : new Error('Failed to fetch generation history');
+    }
+  }
+
+  // Image management
+  static async updateImage(imageId: number, updates: { isFavorite?: boolean; isVisible?: boolean }) {
+    try {
+      const response = await fetch(`/api/image-generation/images/${imageId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updates),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update image');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error updating image:', error);
+      throw error instanceof Error ? error : new Error('Failed to update image');
+    }
+  }
+
+  static async deleteImage(imageId: number) {
+    try {
+      const response = await fetch(`/api/image-generation/images/${imageId}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete image');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error deleting image:', error);
+      throw error instanceof Error ? error : new Error('Failed to delete image');
+    }
   }
 }

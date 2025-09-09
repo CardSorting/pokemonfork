@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import type {
   ChatMessage,
   GeneratedImage,
@@ -10,15 +11,7 @@ import { ImageGenerationService } from '../services/imageGenerationService';
 const initialState: ImageGenerationState = {
   isGenerating: false,
   generatedImages: [],
-  chatMessages: [
-    {
-      id: '1',
-      type: 'assistant',
-      content:
-        "Hello! I'm your AI image generator. Describe the image you'd like me to create, and I'll generate it for you using Google's Gemini 2.5 Flash.",
-      timestamp: new Date(),
-    },
-  ],
+  chatMessages: [],
   error: null,
   selectedImage: null,
 };
@@ -26,6 +19,82 @@ const initialState: ImageGenerationState = {
 export const useImageGeneration = (): ImageGenerationState &
   ImageGenerationActions => {
   const [state, setState] = useState<ImageGenerationState>(initialState);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const { data: session } = useSession();
+
+  // Initialize with welcome message and load user's active session
+  useEffect(() => {
+    if (session?.user) {
+      // Add welcome message
+      const welcomeMessage: ChatMessage = {
+        id: '1',
+        type: 'assistant',
+        content:
+          "Hello! I'm your AI image generator. Describe the image you'd like me to create, and I'll generate it for you using Google's Gemini 2.5 Flash.",
+        timestamp: new Date(),
+      };
+      
+      setState(prev => ({
+        ...prev,
+        chatMessages: [welcomeMessage],
+      }));
+
+      // Try to load or create active session
+      loadActiveSession();
+    }
+  }, [session?.user]);
+
+  const loadActiveSession = useCallback(async () => {
+    if (!session?.user) return;
+
+    try {
+      setIsLoadingHistory(true);
+      
+      // Try to get recent sessions
+      const sessionsResponse = await ImageGenerationService.getUserSessions(1, 0);
+      
+      if (sessionsResponse.success && sessionsResponse.sessions.length > 0) {
+        const latestSession = sessionsResponse.sessions[0];
+        setCurrentSessionId(latestSession.sessionId);
+
+        // Load session data with messages and images
+        const sessionResponse = await ImageGenerationService.getSession(latestSession.sessionId);
+        
+        if (sessionResponse.success) {
+          const sessionData = sessionResponse.session;
+          
+          // Convert database messages to chat messages
+          const chatMessages = sessionData.messages.map((msg: any): ChatMessage => ({
+            id: msg.id.toString(),
+            type: msg.type,
+            content: msg.content,
+            timestamp: new Date(msg.createdAt),
+          }));
+
+          // Convert database images to generated images
+          const generatedImages = sessionData.images.map((img: any): GeneratedImage => ({
+            id: img.id.toString(),
+            url: img.imageUrl,
+            prompt: img.prompt,
+            timestamp: new Date(img.createdAt),
+            metadata: img.metadata,
+          }));
+
+          setState(prev => ({
+            ...prev,
+            chatMessages: chatMessages.length > 0 ? chatMessages : prev.chatMessages,
+            generatedImages,
+          }));
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load active session:', error);
+      // Continue with new session - don't show error to user
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  }, [session?.user]);
 
   const addChatMessage = useCallback(
     (type: 'user' | 'assistant', content: string) => {
@@ -75,10 +144,16 @@ export const useImageGeneration = (): ImageGenerationState &
       try {
         const response = await ImageGenerationService.generateImage({
           prompt: userPrompt,
+          sessionId: currentSessionId || undefined,
         });
 
+        // Update current session ID if we got a new one
+        if (response.sessionId && response.sessionId !== currentSessionId) {
+          setCurrentSessionId(response.sessionId);
+        }
+
         const newImage: GeneratedImage = {
-          id: Date.now().toString(),
+          id: response.imageId?.toString() || Date.now().toString(),
           url: response.imageUrl,
           prompt: userPrompt,
           timestamp: new Date(),

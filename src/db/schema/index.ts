@@ -19,3 +19,4 @@ export * from './admin-packs';
 export * from './special-collection';
 export * from './yugioh-cards';
 export * from './mtg-cards';
+export * from './image-generation';

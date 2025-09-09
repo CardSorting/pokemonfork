@@ -21,9 +21,12 @@ export interface ImageGenerationResponse {
   imageUrl: string;
   prompt: string;
   timestamp: string;
+  imageId?: number;
+  sessionId?: string;
   metadata?: {
     model: string;
     size: number;
+    mimeType?: string;
   };
 }
 

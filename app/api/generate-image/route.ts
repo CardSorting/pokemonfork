@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { auth } from '@auth';
+import { ImageGenerationQueries } from '@db/queries/image-generation';
+import { v4 as uuidv4 } from 'uuid';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
@@ -12,13 +15,46 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { prompt } = await request.json();
+    // Get user session
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      );
+    }
+
+    const { prompt, sessionId } = await request.json();
 
     if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
       return NextResponse.json(
         { error: 'Prompt is required and must be a non-empty string' },
         { status: 400 }
       );
+    }
+
+    const userId = session.user.id;
+    let generationSession;
+
+    // Get or create generation session
+    if (sessionId) {
+      generationSession = await ImageGenerationQueries.getSessionBySessionId(sessionId);
+      if (generationSession) {
+        await ImageGenerationQueries.updateSessionActivity(sessionId);
+      }
+    }
+
+    if (!generationSession) {
+      // Create new session
+      const newSessionId = uuidv4();
+      generationSession = await ImageGenerationQueries.createSession({
+        userId,
+        sessionId: newSessionId,
+        title: `Generation ${new Date().toLocaleDateString()}`,
+      });
+      
+      // Increment user session count
+      await ImageGenerationQueries.incrementUserSession(userId);
     }
 
     // Initialize the model with image generation capabilities
@@ -67,14 +103,53 @@ export async function POST(request: NextRequest) {
     // In production, you might want to save to S3 or another storage service
     const dataUrl = `data:image/png;base64,${imageData}`;
 
+    // Save user message to database
+    await ImageGenerationQueries.createMessage({
+      sessionId: generationSession.id,
+      userId,
+      type: 'user',
+      content: prompt.trim(),
+    });
+
+    // Save generated image to database
+    const savedImage = await ImageGenerationQueries.createImage({
+      sessionId: generationSession.id,
+      userId,
+      prompt: prompt.trim(),
+      imageUrl: dataUrl,
+      imageData: imageData,
+      mimeType: 'image/png',
+      fileSize: imageBuffer.length,
+      model: 'gemini-2.5-flash-image-preview',
+      metadata: {
+        generatedAt: new Date().toISOString(),
+        size: imageBuffer.length,
+      },
+    });
+
+    // Save assistant response message with image reference
+    await ImageGenerationQueries.createMessage({
+      sessionId: generationSession.id,
+      userId,
+      type: 'assistant',
+      content: `Generated image from prompt: "${prompt.trim()}"`,
+      relatedImageId: savedImage.id,
+    });
+
+    // Update user statistics
+    await ImageGenerationQueries.incrementUserGeneration(userId);
+
     return NextResponse.json({
       success: true,
       imageUrl: dataUrl,
       prompt: prompt.trim(),
       timestamp: new Date().toISOString(),
+      imageId: savedImage.id,
+      sessionId: generationSession.sessionId,
       metadata: {
         model: 'gemini-2.5-flash-image-preview',
         size: imageBuffer.length,
+        mimeType: 'image/png',
       }
     });
 
