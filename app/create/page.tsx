@@ -103,19 +103,18 @@ export default function CreateCardPage() {
       <Stack spacing={4}>
         {/* Header */}
         <Box textAlign="center">
-          <Typography variant="h3" fontWeight={800} gutterBottom>
+          <Typography variant="h3" fontWeight={700} gutterBottom sx={{ fontSize: { xs: '2rem', md: '2.5rem' } }}>
             ✨ Create Your Cards
           </Typography>
-          <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto' }}>
-            Choose your card creation experience. Design professional-quality trading cards
-            with AI-powered tools and authentic styling.
+          <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 500, mx: 'auto', fontSize: '1.1rem' }}>
+            Choose your card creation experience with professional-quality templates and AI-powered tools.
           </Typography>
         </Box>
 
         {/* Card Type Selection */}
-        <Grid container spacing={4} sx={{ mt: 2 }}>
+        <Grid container spacing={3} sx={{ mt: 2 }}>
           {cardTypes.map((cardType) => (
-            <Grid item xs={12} md={cardType.id === 'atc' ? 6 : 4} key={cardType.id}>
+            <Grid item xs={12} sm={6} lg={3} key={cardType.id}>
               <Card 
                 sx={{ 
                   height: '100%',
@@ -153,57 +152,58 @@ export default function CreateCardPage() {
                 {/* Header with Icon */}
                 <Box
                   sx={{
-                    background: `linear-gradient(135deg, ${cardType.color}15, ${cardType.color}05)`,
-                    p: 3,
-                    borderBottom: `1px solid ${cardType.color}20`,
+                    background: `linear-gradient(135deg, ${cardType.color}12, ${cardType.color}05)`,
+                    p: 2.5,
+                    borderBottom: `1px solid ${cardType.color}15`,
                   }}
                 >
-                  <Stack direction="row" spacing={2} alignItems="center">
+                  <Stack direction="row" spacing={1.5} alignItems="center">
                     <Box
                       sx={{
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        width: 48,
-                        height: 48,
-                        borderRadius: '12px',
+                        width: 40,
+                        height: 40,
+                        borderRadius: '10px',
                         backgroundColor: cardType.color,
                         color: 'white',
-                        fontSize: '24px',
+                        fontSize: '20px',
+                        flexShrink: 0,
                       }}
                     >
                       {cardType.icon}
                     </Box>
-                    <Box>
-                      <Typography variant="h5" fontWeight={700} gutterBottom>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography variant="h6" fontWeight={700} sx={{ fontSize: '1.1rem', lineHeight: 1.3 }}>
                         {cardType.title}
                       </Typography>
                     </Box>
                   </Stack>
                 </Box>
 
-                <CardContent sx={{ flexGrow: 1, p: 3 }}>
+                <CardContent sx={{ flexGrow: 1, p: 2.5 }}>
                   <Typography 
-                    variant="body1" 
+                    variant="body2" 
                     color="text.secondary" 
-                    sx={{ mb: 3, lineHeight: 1.6 }}
+                    sx={{ mb: 2, lineHeight: 1.5, fontSize: '0.9rem' }}
                   >
                     {cardType.description}
                   </Typography>
 
-                  <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                    Features:
-                  </Typography>
-                  <Stack spacing={1}>
-                    {cardType.features.map((feature, index) => (
+                  <Stack spacing={0.8}>
+                    {cardType.features.slice(0, 3).map((feature, index) => (
                       <Stack key={index} direction="row" spacing={1} alignItems="center">
-                        <FlashOnIcon 
-                          sx={{ 
-                            fontSize: 16, 
-                            color: cardType.color,
-                          }} 
+                        <Box
+                          sx={{
+                            width: 4,
+                            height: 4,
+                            borderRadius: '50%',
+                            backgroundColor: cardType.color,
+                            flexShrink: 0,
+                          }}
                         />
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
                           {feature}
                         </Typography>
                       </Stack>
@@ -211,19 +211,18 @@ export default function CreateCardPage() {
                   </Stack>
                 </CardContent>
 
-                <CardActions sx={{ p: 3, pt: 0 }}>
+                <CardActions sx={{ p: 2.5, pt: 0 }}>
                   <Button
                     variant="contained"
                     fullWidth
-                    size="large"
-                    startIcon={<PsychologyIcon />}
+                    size="medium"
                     sx={{
                       backgroundColor: cardType.color,
                       borderRadius: 2,
                       textTransform: 'none',
                       fontWeight: 600,
-                      fontSize: '1.1rem',
-                      py: 1.5,
+                      fontSize: '1rem',
+                      py: 1.2,
                       '&:hover': {
                         backgroundColor: cardType.color,
                         filter: 'brightness(0.9)',
@@ -241,45 +240,41 @@ export default function CreateCardPage() {
         </Grid>
 
         {/* Additional Info */}
-        <Paper sx={{ p: 4, mt: 4, bgcolor: 'background.paper', borderRadius: 2 }}>
-          <Typography variant="h6" gutterBottom textAlign="center">
+        <Paper sx={{ p: 3, mt: 3, bgcolor: 'background.paper', borderRadius: 2 }}>
+          <Typography variant="h6" gutterBottom textAlign="center" sx={{ fontSize: '1.2rem' }}>
             🎯 Which Should You Choose?
           </Typography>
-          <Grid container spacing={3} sx={{ mt: 2 }}>
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                Choose Pokémon-Inspired Cards if you want:
+          <Grid container spacing={2} sx={{ mt: 1 }}>
+            <Grid item xs={12} sm={6} lg={3}>
+              <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ fontSize: '0.9rem' }}>
+                Pokémon-Inspired Cards
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Creature-based gameplay mechanics, AI-generated card, professional card templates,
-                and comprehensive customization options for all card types.
-              </Typography>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                Choose Yu-Gi-Oh! Cards if you want:
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Classic strategic card game design, spell and trap mechanics, monster summoning,
-                and authentic Yu-Gi-Oh! card styling and layouts.
+              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
+                Creature-based gameplay, AI generation, professional templates.
               </Typography>
             </Grid>
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                Choose MTG Cards if you want:
+            <Grid item xs={12} sm={6} lg={3}>
+              <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ fontSize: '0.9rem' }}>
+                Yu-Gi-Oh! Cards
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Complex strategic gameplay, comprehensive mana system, authentic MTG frame designs,
-                and support for all card types including creatures, spells, and planeswalkers.
+              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
+                Classic strategic design, spell/trap mechanics, authentic styling.
               </Typography>
             </Grid>
-            <Grid item xs={12} md={3}>
-              <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-                Choose Artist Trading Cards if you want:
+            <Grid item xs={12} sm={6} lg={3}>
+              <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ fontSize: '0.9rem' }}>
+                MTG Cards
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Simple, clean card creation with just image upload and preview. Perfect for artists
-                who want a minimal, distraction-free way to create standard 2.5x3.5 inch trading cards.
+              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
+                Complex gameplay, mana system, authentic MTG frames.
+              </Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} lg={3}>
+              <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ fontSize: '0.9rem' }}>
+                Artist Trading Cards
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
+                Simple image upload, clean design, standard 2.5x3.5 size.
               </Typography>
             </Grid>
           </Grid>
