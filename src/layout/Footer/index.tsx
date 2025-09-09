@@ -1,4 +1,11 @@
-import { Box, Typography, Container, Link, Stack, Divider } from '@mui/material';
+import {
+  Box,
+  Container,
+  Divider,
+  Link,
+  Stack,
+  Typography,
+} from '@mui/material';
 import Routes from '@routes';
 import NextLink from 'next/link';
 import { FC } from 'react';
@@ -24,25 +31,25 @@ const Footer: FC = () => (
         <Typography
           variant="body2"
           color="text.secondary"
-          sx={{ 
+          sx={{
             fontWeight: 500,
-            letterSpacing: '0.02em'
+            letterSpacing: '0.02em',
           }}
         >
           © {new Date().getFullYear()} PlayMore TCG. All rights reserved.
         </Typography>
-        
+
         <Stack
           direction="row"
           spacing={{ xs: 2, md: 3 }}
           divider={
-            <Divider 
-              orientation="vertical" 
-              flexItem 
-              sx={{ 
+            <Divider
+              orientation="vertical"
+              flexItem
+              sx={{
                 borderColor: 'text.disabled',
-                opacity: 0.3 
-              }} 
+                opacity: 0.3,
+              }}
             />
           }
         >
@@ -62,7 +69,7 @@ const Footer: FC = () => (
           >
             Privacy Policy
           </Link>
-          
+
           <Link
             component={NextLink}
             href={Routes.TermsOfService}

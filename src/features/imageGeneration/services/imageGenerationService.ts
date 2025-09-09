@@ -1,13 +1,15 @@
-import type { 
-  ImageGenerationRequest, 
-  ImageGenerationResponse, 
-  ImageGenerationError 
+import type {
+  ImageGenerationError,
+  ImageGenerationRequest,
+  ImageGenerationResponse,
 } from '../types';
 
 export class ImageGenerationService {
   private static readonly API_ENDPOINT = '/api/generate-image';
 
-  static async generateImage(request: ImageGenerationRequest): Promise<ImageGenerationResponse> {
+  static async generateImage(
+    request: ImageGenerationRequest,
+  ): Promise<ImageGenerationResponse> {
     try {
       const response = await fetch(this.API_ENDPOINT, {
         method: 'POST',
@@ -22,7 +24,7 @@ export class ImageGenerationService {
       if (!response.ok) {
         const error: ImageGenerationError = {
           error: data.error || 'Failed to generate image',
-          details: data.details
+          details: data.details,
         };
         throw new Error(error.error);
       }
@@ -32,24 +34,29 @@ export class ImageGenerationService {
       if (error instanceof Error) {
         throw error;
       }
-      throw new Error('An unexpected error occurred while generating the image');
+      throw new Error(
+        'An unexpected error occurred while generating the image',
+      );
     }
   }
 
-  static async downloadImage(imageUrl: string, filename?: string): Promise<void> {
+  static async downloadImage(
+    imageUrl: string,
+    filename?: string,
+  ): Promise<void> {
     try {
       const response = await fetch(imageUrl);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
-      
+
       const link = document.createElement('a');
       link.href = url;
       link.download = filename || `generated-image-${Date.now()}.png`;
-      
+
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
+
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Failed to download image:', error);
@@ -63,7 +70,7 @@ export class ImageGenerationService {
     }
 
     const trimmedPrompt = prompt.trim();
-    
+
     if (trimmedPrompt.length === 0) {
       return { isValid: false, error: 'Prompt cannot be empty' };
     }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Paper, Typography, IconButton } from '@mui/material';
+import { Box, IconButton, Paper, Typography } from '@mui/material';
 import { Close, Download } from '@mui/icons-material';
 import type { GeneratedImage } from '../../types';
 
@@ -9,10 +9,10 @@ interface ImageModalProps {
   onDownload: (imageUrl: string, prompt: string) => void;
 }
 
-export const ImageModal: React.FC<ImageModalProps> = ({ 
-  image, 
-  onClose, 
-  onDownload 
+export const ImageModal: React.FC<ImageModalProps> = ({
+  image,
+  onClose,
+  onDownload,
 }) => {
   if (!image) return null;
 
@@ -34,27 +34,29 @@ export const ImageModal: React.FC<ImageModalProps> = ({
         animation: 'modalFadeIn 0.3s ease-out',
         '@keyframes modalFadeIn': {
           from: { opacity: 0 },
-          to: { opacity: 1 }
-        }
+          to: { opacity: 1 },
+        },
       }}
       onClick={onClose}
     >
-      <Box sx={{ 
-        position: 'relative', 
-        maxWidth: '90%', 
-        maxHeight: '90%',
-        animation: 'modalSlideIn 0.4s ease-out',
-        '@keyframes modalSlideIn': {
-          from: { 
-            opacity: 0,
-            transform: 'scale(0.8) translateY(50px)'
+      <Box
+        sx={{
+          position: 'relative',
+          maxWidth: '90%',
+          maxHeight: '90%',
+          animation: 'modalSlideIn 0.4s ease-out',
+          '@keyframes modalSlideIn': {
+            from: {
+              opacity: 0,
+              transform: 'scale(0.8) translateY(50px)',
+            },
+            to: {
+              opacity: 1,
+              transform: 'scale(1) translateY(0)',
+            },
           },
-          to: { 
-            opacity: 1,
-            transform: 'scale(1) translateY(0)'
-          }
-        }
-      }}>
+        }}
+      >
         <Paper
           elevation={0}
           sx={{
@@ -74,7 +76,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({
               maxWidth: '80vw',
               maxHeight: '70vh',
               objectFit: 'contain',
-              display: 'block'
+              display: 'block',
             }}
           />
           <Box sx={{ p: 3, color: 'white' }}>
@@ -86,7 +88,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({
             </Typography>
           </Box>
         </Paper>
-        
+
         {/* Close Button */}
         <IconButton
           sx={{
@@ -100,12 +102,12 @@ export const ImageModal: React.FC<ImageModalProps> = ({
             width: 48,
             height: 48,
             transition: 'all 0.3s ease',
-            '&:hover': { 
+            '&:hover': {
               background: 'rgba(255, 255, 255, 0.1)',
-              transform: 'scale(1.1)'
-            }
+              transform: 'scale(1.1)',
+            },
           }}
-          onClick={(e) => {
+          onClick={e => {
             e.stopPropagation();
             onClose();
           }}
@@ -126,12 +128,12 @@ export const ImageModal: React.FC<ImageModalProps> = ({
             width: 48,
             height: 48,
             transition: 'all 0.3s ease',
-            '&:hover': { 
+            '&:hover': {
               background: 'linear-gradient(45deg, #1565c0, #1976d2)',
-              transform: 'scale(1.1)'
-            }
+              transform: 'scale(1.1)',
+            },
           }}
-          onClick={(e) => {
+          onClick={e => {
             e.stopPropagation();
             onDownload(image.url, image.prompt);
           }}

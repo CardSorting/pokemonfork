@@ -1,13 +1,13 @@
 import React from 'react';
-import { 
-  Paper, 
-  Box, 
-  Typography, 
-  Stack, 
-  Avatar, 
-  Grid, 
-  Card, 
-  CardContent 
+import {
+  Avatar,
+  Box,
+  Card,
+  CardContent,
+  Grid,
+  Paper,
+  Stack,
+  Typography,
 } from '@mui/material';
 import { PhotoCamera } from '@mui/icons-material';
 import type { GeneratedImage } from '../../types';
@@ -17,16 +17,16 @@ interface MobileGalleryProps {
   onImageClick: (image: GeneratedImage) => void;
 }
 
-export const MobileGallery: React.FC<MobileGalleryProps> = ({ 
-  images, 
-  onImageClick 
+export const MobileGallery: React.FC<MobileGalleryProps> = ({
+  images,
+  onImageClick,
 }) => {
   if (images.length === 0) return null;
 
   return (
-    <Paper 
+    <Paper
       elevation={0}
-      sx={{ 
+      sx={{
         display: { xs: 'block', md: 'none' },
         borderTop: '1px solid rgba(255,255,255,0.2)',
         maxHeight: '40vh',
@@ -34,17 +34,19 @@ export const MobileGallery: React.FC<MobileGalleryProps> = ({
         background: 'rgba(255, 255, 255, 0.95)',
         backdropFilter: 'blur(20px)',
         position: 'relative',
-        zIndex: 1
+        zIndex: 1,
       }}
     >
       <Box sx={{ p: 3 }}>
         <Stack direction="row" alignItems="center" spacing={2} mb={2}>
-          <Avatar sx={{ 
-            bgcolor: 'secondary.main',
-            background: 'linear-gradient(45deg, #f50057, #ff4081)',
-            width: 24,
-            height: 24
-          }}>
+          <Avatar
+            sx={{
+              bgcolor: 'secondary.main',
+              background: 'linear-gradient(45deg, #f50057, #ff4081)',
+              width: 24,
+              height: 24,
+            }}
+          >
             <PhotoCamera sx={{ fontSize: 16 }} />
           </Avatar>
           <Typography variant="h6" fontWeight={600}>
@@ -54,7 +56,7 @@ export const MobileGallery: React.FC<MobileGalleryProps> = ({
         <Grid container spacing={2}>
           {images.map((image, index) => (
             <Grid item xs={6} key={image.id}>
-              <Card 
+              <Card
                 elevation={0}
                 sx={{
                   cursor: 'pointer',
@@ -68,17 +70,17 @@ export const MobileGallery: React.FC<MobileGalleryProps> = ({
                   '@keyframes slideUp': {
                     from: {
                       opacity: 0,
-                      transform: 'translateY(30px) scale(0.95)'
+                      transform: 'translateY(30px) scale(0.95)',
                     },
                     to: {
                       opacity: 1,
-                      transform: 'translateY(0) scale(1)'
-                    }
+                      transform: 'translateY(0) scale(1)',
+                    },
                   },
-                  '&:hover': { 
+                  '&:hover': {
                     transform: 'translateY(-4px)',
-                    boxShadow: '0 10px 20px rgba(0,0,0,0.15)'
-                  }
+                    boxShadow: '0 10px 20px rgba(0,0,0,0.15)',
+                  },
                 }}
                 onClick={() => onImageClick(image)}
               >
@@ -93,9 +95,9 @@ export const MobileGallery: React.FC<MobileGalleryProps> = ({
                   }}
                 />
                 <CardContent sx={{ p: 1.5 }}>
-                  <Typography 
-                    variant="caption" 
-                    color="text.secondary" 
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
                     sx={{
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -103,7 +105,7 @@ export const MobileGallery: React.FC<MobileGalleryProps> = ({
                       WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
                       lineHeight: 1.2,
-                      fontSize: '0.7rem'
+                      fontSize: '0.7rem',
                     }}
                   >
                     {image.prompt}

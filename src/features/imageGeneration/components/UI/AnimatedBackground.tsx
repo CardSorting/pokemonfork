@@ -13,10 +13,10 @@ export const AnimatedBackground: React.FC = () => {
           right: 0,
           bottom: 0,
           background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-          zIndex: -2
+          zIndex: -2,
         }}
       />
-      
+
       {/* Animated Floating Elements */}
       <Box
         sx={{
@@ -33,9 +33,9 @@ export const AnimatedBackground: React.FC = () => {
           animation: 'float 20s ease-in-out infinite',
           '@keyframes float': {
             '0%, 100%': { transform: 'translateY(0px)' },
-            '50%': { transform: 'translateY(-20px)' }
+            '50%': { transform: 'translateY(-20px)' },
           },
-          zIndex: -1
+          zIndex: -1,
         }}
       />
     </>

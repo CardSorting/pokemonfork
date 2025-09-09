@@ -1,12 +1,12 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import {
+  AnimatedBackground,
+  AppHeader,
   ChatPanel,
   ImageGallery,
   ImageModal,
-  AppHeader,
   MobileGallery,
-  AnimatedBackground
 } from './components';
 import { useImageGeneration } from './hooks';
 
@@ -20,7 +20,7 @@ export const ImageGenerationStudio: React.FC = () => {
     generateImage,
     setError,
     setSelectedImage,
-    downloadImage
+    downloadImage,
   } = useImageGeneration();
 
   const handleSendMessage = async (message: string) => {
@@ -40,13 +40,15 @@ export const ImageGenerationStudio: React.FC = () => {
   };
 
   return (
-    <Box sx={{ 
-      height: '100vh', 
-      display: 'flex', 
-      flexDirection: 'column',
-      position: 'relative',
-      overflow: 'hidden'
-    }}>
+    <Box
+      sx={{
+        height: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
       {/* Animated Background */}
       <AnimatedBackground />
 
@@ -54,13 +56,15 @@ export const ImageGenerationStudio: React.FC = () => {
       <AppHeader />
 
       {/* Main Content */}
-      <Box sx={{ 
-        display: 'flex', 
-        flex: 1, 
-        overflow: 'hidden', 
-        position: 'relative', 
-        zIndex: 1 
-      }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flex: 1,
+          overflow: 'hidden',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
         {/* Chat Panel - Left Side */}
         <ChatPanel
           messages={chatMessages}
@@ -79,10 +83,7 @@ export const ImageGenerationStudio: React.FC = () => {
       </Box>
 
       {/* Mobile Image Gallery */}
-      <MobileGallery
-        images={generatedImages}
-        onImageClick={handleImageClick}
-      />
+      <MobileGallery images={generatedImages} onImageClick={handleImageClick} />
 
       {/* Image Modal */}
       <ImageModal
