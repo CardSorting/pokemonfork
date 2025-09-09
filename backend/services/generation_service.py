@@ -169,7 +169,10 @@ class GenerationService:
             illustrator='PlayMore TCG',
             card_number=str((seed % 900) + 100).zfill(3),  # 100-999
             total_in_set=str(151 + (seed % 50)),  # 151-200
-            dex_stats=f"Height: {['1\'08\"', '2\'04\"', '3\'03\"', '4\'07\"', '5\'11\"'][seed % 5]} Weight: {[15.4, 32.6, 68.3, 125.7, 198.4][seed % 5]} lbs",
+            dex_stats="Height: {}  Weight: {} lbs".format(
+                ['1\'08"', '2\'04"', '3\'03"', '4\'07"', '5\'11"'][seed % 5],
+                [15.4, 32.6, 68.3, 125.7, 198.4][seed % 5]
+            ),
             dex_entry=self.generate_fallback_dex_entry(safe_name, type_id),
             description=f"{safe_name} is a unique Pokemon discovered through AI generation.",
             has_ability=False,
@@ -477,3 +480,6 @@ def get_generation_service() -> GenerationService:
     if generation_service_instance is None:
         generation_service_instance = GenerationService()
     return generation_service_instance
+
+# Global service instance for compatibility
+generation_service = get_generation_service()

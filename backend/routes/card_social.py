@@ -2,6 +2,8 @@ from sanic import Blueprint
 from sanic.response import json as sanic_json
 from middleware import require_auth
 from database import db
+from services.social_service import social_service
+from services.card_service import card_service
 from loguru import logger
 
 card_social_bp = Blueprint("card_social", url_prefix="/cards")
@@ -15,51 +17,28 @@ async def like_card(request, card_id: int):
     
     try:
         # Check if card exists and is public
-        card = await db.fetch_one(
-            """
-            SELECT id, is_public FROM cards
-            WHERE id = $1
-            """,
-            card_id
-        )
+        card = await card_service.get_card_by_id(card_id)
         
         if not card:
             return sanic_json({"error": "Card not found"}, status=404)
         
-        if not card["is_public"]:
+        if not card.is_public:
             return sanic_json({"error": "Card is not public"}, status=403)
         
         # Check if already liked
-        existing_like = await db.fetch_one(
-            """
-            SELECT id FROM card_likes
-            WHERE card_id = $1 AND user_id = $2
-            """,
-            card_id, user_id
-        )
+        already_liked = await social_service.is_card_liked(card_id, user_id)
         
-        if existing_like:
+        if already_liked:
             return sanic_json({"error": "Card already liked"}, status=409)
         
         # Add like
-        await db.execute(
-            """
-            INSERT INTO card_likes (card_id, user_id, created_at)
-            VALUES ($1, $2, CURRENT_TIMESTAMP)
-            """,
-            card_id, user_id
-        )
+        success = await social_service.like_card(card_id, user_id)
+        
+        if not success:
+            return sanic_json({"error": "Failed to like card"}, status=500)
         
         # Get updated like count
-        likes_count_result = await db.fetch_one(
-            """
-            SELECT COUNT(*) as count FROM card_likes
-            WHERE card_id = $1
-            """,
-            card_id
-        )
-        
-        likes_count = likes_count_result["count"] if likes_count_result else 0
+        likes_count = await social_service.get_card_like_count(card_id)
         
         return sanic_json({
             "success": True,

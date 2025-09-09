@@ -1,7 +1,8 @@
 from datetime import datetime
-from typing import Optional, Dict, Any, List
-from pydantic import BaseModel
+from typing import Optional, Dict, Any, List, Union
+from pydantic import BaseModel, field_validator
 from enum import Enum
+import json
 
 # Card Models
 class CardType(str, Enum):
@@ -36,14 +37,14 @@ class Card(BaseModel):
     total_in_set: Optional[int] = None
     illustrator: REDACTED_SECRET = None
     dex_entry: REDACTED_SECRET = None
-    dex_stats: Optional[Dict[str, Any]] = None
-    moves: Optional[List[Dict[str, Any]]] = None
-    ability: Optional[Dict[str, Any]] = None
-    weakness: Optional[List[Dict[str, Any]]] = None
-    resistance: Optional[List[Dict[str, Any]]] = None
+    dex_stats: Optional[Any] = None
+    moves: Optional[Any] = None
+    ability: Optional[Any] = None
+    weakness: Optional[Any] = None
+    resistance: Optional[Any] = None
     retreat_cost: Optional[int] = None
-    image_data: Optional[Dict[str, Any]] = None
-    card_editor_state: Optional[Dict[str, Any]] = None
+    image_data: Optional[Any] = None
+    card_editor_state: Optional[Any] = None
     animation_url: REDACTED_SECRET = None
     animation_key: REDACTED_SECRET = None
     animation_prompt: REDACTED_SECRET = None
@@ -53,6 +54,16 @@ class Card(BaseModel):
     is_public: bool = False
     user_id: REDACTED_SECRET = None
     source: str = "booster"
+    
+    @field_validator('dex_stats', 'moves', 'ability', 'weakness', 'resistance', 'image_data', 'card_editor_state', mode='before')
+    def parse_json_fields(cls, v):
+        """Parse JSON string fields if they are strings"""
+        if isinstance(v, str):
+            try:
+                return json.loads(v)
+            except (json.JSONDecodeError, TypeError):
+                return v
+        return v
 
 class CreateCardRequest(BaseModel):
     name: str

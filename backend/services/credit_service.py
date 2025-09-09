@@ -1,12 +1,16 @@
 """
 Credit service for handling user credit operations
-Provides atomic credit transactions and balance management
+Provides atomic credit transactions and balance management with strict validation
+Enhanced to match the TypeScript credit service functionality
 """
 
 from decimal import Decimal
 from typing import Dict, Any, Optional
 import asyncpg
 from datetime import datetime
+from loguru import logger
+
+from database import db
 
 class CreditService:
     """Service for managing user credits with atomic transactions"""
@@ -184,3 +188,6 @@ class CreditService:
                 'success': False,
                 'error': str(e)
             }
+
+# Global service instance
+credit_service = CreditService()

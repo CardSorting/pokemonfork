@@ -3,6 +3,7 @@ from sanic.response import json as sanic_json
 from middleware import require_auth
 from database import db
 from models import CreateCardRequest
+from services.card_service import card_service
 from loguru import logger
 import re
 
@@ -27,78 +28,48 @@ async def get_cards(request):
         current_user = getattr(request.ctx, 'user', None)
         is_owner_request = current_user and user_id == current_user.get('id')
         
-        # Build WHERE clause
-        where_conditions = []
-        params = []
-        param_count = 0
-        
         # Handle search
         if search:
             search_public_only = not is_owner_request if is_public != 'false' else False
             
-            if search_public_only:
-                where_conditions.append(f"is_public = true")
-            
-            where_conditions.append(f"name ILIKE ${param_count + 1}")
-            params.append(f'%{search.strip()}%')
-            param_count += 1
-            
+            if view == 'summary':
+                cards_data = await card_service.search_cards_by_name_summary(
+                    search_term=search.strip(),
+                    public_only=search_public_only,
+                    limit=limit,
+                    offset=offset
+                )
+            else:
+                cards = await card_service.search_cards_by_name(
+                    search_term=search.strip(),
+                    public_only=search_public_only,
+                    limit=limit,
+                    offset=offset
+                )
+                cards_data = [card.dict() for card in cards]
         else:
-            # Handle filters
-            if exclude_custom:
-                where_conditions.append("source != 'custom'")
+            # Parse is_public parameter
+            public_filter = None
+            if is_public is not None:
+                public_filter = is_public == 'true'
             
-            # Public/private filtering
-            if is_public is not None and not is_owner_request:
-                where_conditions.append(f"is_public = ${param_count + 1}")
-                params.append(is_public == 'true')
-                param_count += 1
-            elif is_public is not None and is_owner_request:
-                where_conditions.append(f"is_public = ${param_count + 1}")
-                params.append(is_public == 'true')
-                param_count += 1
-            
-            # User filtering
-            if user_id:
-                where_conditions.append(f"user_id = ${param_count + 1}")
-                params.append(user_id)
-                param_count += 1
-        
-        where_clause = "WHERE " + " AND ".join(where_conditions) if where_conditions else ""
-        
-        # Select fields based on view
-        if view == 'summary':
-            select_fields = """
-                id, name, type, subtype, supertype, rarity, is_public, user_id, 
-                created_at, updated_at, 
-                COALESCE((image_data -> 'generated' ->> 0), NULL) as primary_image,
-                COALESCE((image_data -> 'thumbs' ->> 0), NULL) as primary_thumb
-            """
-        else:
-            select_fields = """
-                id, name, description, type, subtype, supertype, rarity, hitpoints,
-                card_number, total_in_set, illustrator, dex_entry, dex_stats, moves,
-                ability, weakness, resistance, retreat_cost, image_data, 
-                card_editor_state, animation_url, animation_key, animation_prompt,
-                animated_at, is_public, user_id, source, created_at, updated_at
-            """
-        
-        # Main query
-        query = f"""
-        SELECT {select_fields}
-        FROM cards 
-        {where_clause}
-        ORDER BY created_at DESC
-        LIMIT ${param_count + 1} OFFSET ${param_count + 2}
-        """
-        
-        params.extend([limit, offset])
-        
-        # Execute query
-        rows = await db.fetch_all(query, *params)
-        
-        # Convert to list of dicts
-        cards_data = [dict(row) for row in rows]
+            if view == 'summary':
+                cards_data = await card_service.get_cards_summary(
+                    is_public=public_filter,
+                    user_id=user_id,
+                    limit=limit,
+                    offset=offset,
+                    exclude_custom=exclude_custom
+                )
+            else:
+                cards = await card_service.get_cards_with_filters(
+                    is_public=public_filter,
+                    user_id=user_id,
+                    limit=limit,
+                    offset=offset,
+                    exclude_custom=exclude_custom
+                )
+                cards_data = [card.dict() for card in cards]
         
         # Cache headers
         is_user_scoped = bool(user_id)
@@ -182,48 +153,36 @@ async def create_card(request):
         # Set user_id
         card_data['user_id'] = user_id
         
-        # Create the card
-        card = await db.fetch_one(
-            """
-            INSERT INTO cards (
-                name, description, type, subtype, supertype, rarity, hitpoints,
-                illustrator, dex_entry, dex_stats, moves, ability, weakness,
-                resistance, retreat_cost, image_data, card_editor_state,
-                is_public, user_id, created_at, updated_at
+        # Create card request model
+        try:
+            create_request = CreateCardRequest(**card_data)
+        except Exception as e:
+            return sanic_json(
+                {
+                    "error": "Invalid card data",
+                    "message": str(e)
+                },
+                status=400
             )
-            VALUES (
-                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19,
-                CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-            )
-            RETURNING id, name, type, supertype, is_public, user_id, created_at, updated_at
-            """,
-            card_data.get('name'),
-            card_data.get('description'),
-            card_data.get('type'),
-            card_data.get('subtype'),
-            card_data.get('supertype'),
-            card_data.get('rarity'),
-            card_data.get('hitpoints'),
-            card_data.get('illustrator'),
-            card_data.get('dex_entry'),
-            card_data.get('dex_stats'),
-            card_data.get('moves'),
-            card_data.get('ability'),
-            card_data.get('weakness'),
-            card_data.get('resistance'),
-            card_data.get('retreat_cost'),
-            card_data.get('image_data'),
-            card_data.get('card_editor_state'),
-            card_data.get('is_public', False),
-            user_id
-        )
         
-        logger.info(f"Created card {card['id']} for user {user_id}")
+        # Create the card using service
+        card = await card_service.create_card(create_request)
+        
+        if not card:
+            return sanic_json(
+                {
+                    "error": "Failed to create card",
+                    "message": "Card creation failed"
+                },
+                status=500
+            )
+        
+        logger.info(f"Created card {card.id} for user {user_id}")
         
         return sanic_json(
             {
                 "success": True,
-                "data": dict(card)
+                "data": card.dict()
             },
             status=201
         )
@@ -245,30 +204,17 @@ async def get_card(request, card_id: int):
         current_user = getattr(request.ctx, 'user', None)
         user_id = current_user.get('id') if current_user else None
         
-        # Get card with privacy check
-        if user_id:
-            # For authenticated users, allow access to their private cards
-            card = await db.fetch_one(
-                """
-                SELECT * FROM cards 
-                WHERE id = $1 AND (is_public = true OR user_id = $2)
-                """,
-                card_id, user_id
-            )
-        else:
-            # For unauthenticated users, only public cards
-            card = await db.fetch_one(
-                """
-                SELECT * FROM cards 
-                WHERE id = $1 AND is_public = true
-                """,
-                card_id
-            )
+        # Get card using service
+        card = await card_service.get_card_by_id(card_id)
         
         if not card:
             return sanic_json({"error": "Card not found"}, status=404)
         
-        return sanic_json({"data": dict(card)})
+        # Check privacy
+        if not card.is_public and (not user_id or card.user_id != user_id):
+            return sanic_json({"error": "Card not found"}, status=404)
+        
+        return sanic_json({"data": card.dict()})
         
     except Exception as e:
         logger.error(f"Error fetching card {card_id}: {e}")
@@ -282,16 +228,13 @@ async def update_card(request, card_id: int):
         user = request.ctx.user
         user_id = user["id"]
         
-        # Verify ownership
-        existing = await db.fetch_one(
-            "SELECT id, user_id FROM cards WHERE id = $1",
-            card_id
-        )
+        # Verify card exists and ownership
+        existing = await card_service.get_card_by_id(card_id)
         
         if not existing:
             return sanic_json({"error": "Card not found"}, status=404)
         
-        if existing["user_id"] != user_id:
+        if existing.user_id != user_id:
             return sanic_json({"error": "Not authorized"}, status=403)
         
         card_data = request.json
@@ -302,11 +245,7 @@ async def update_card(request, card_id: int):
         if card_data.get('description'):
             card_data['description'] = sanitize_string(card_data['description'], max_length=1000)
         
-        # Build update query dynamically based on provided fields
-        update_fields = []
-        params = []
-        param_count = 1
-        
+        # Filter to only allow updatable fields
         updatable_fields = [
             'name', 'description', 'type', 'subtype', 'supertype', 'rarity', 
             'hitpoints', 'illustrator', 'dex_entry', 'dex_stats', 'moves', 
@@ -314,30 +253,20 @@ async def update_card(request, card_id: int):
             'card_editor_state', 'is_public'
         ]
         
-        for field in updatable_fields:
-            if field in card_data:
-                update_fields.append(f"{field} = ${param_count}")
-                params.append(card_data[field])
-                param_count += 1
+        updates = {k: v for k, v in card_data.items() if k in updatable_fields}
         
-        if not update_fields:
-            return sanic_json({"error": "No fields to update"}, status=400)
+        if not updates:
+            return sanic_json({"error": "No valid fields to update"}, status=400)
         
-        update_fields.append(f"updated_at = CURRENT_TIMESTAMP")
-        params.append(card_id)
+        # Update card using service
+        updated_card = await card_service.update_card(card_id, updates)
         
-        query = f"""
-        UPDATE cards 
-        SET {', '.join(update_fields)}
-        WHERE id = ${param_count}
-        RETURNING id, name, type, supertype, is_public, updated_at
-        """
-        
-        card = await db.fetch_one(query, *params)
+        if not updated_card:
+            return sanic_json({"error": "Failed to update card"}, status=500)
         
         logger.info(f"Updated card {card_id} for user {user_id}")
         
-        return sanic_json({"success": True, "data": dict(card)})
+        return sanic_json({"success": True, "data": updated_card.dict()})
         
     except Exception as e:
         logger.error(f"Error updating card {card_id}: {e}")
