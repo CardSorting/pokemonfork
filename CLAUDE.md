@@ -15,7 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Database Operations
 - `npm run db:generate` - Generate Drizzle migrations
 - `npm run db:migrate` - Apply database migrations
-- `npm run db:push` - Push schema changes directly
+- `npm run db:push` - Safely sync schema (uses generate + migrate)
+- `npm run db:push:direct` - Direct push (may prompt for table/column naming)
 - `npm run db:studio` - Open Drizzle Studio for database management
 
 ### Worker Management
@@ -121,8 +122,9 @@ Booster pack opening uses pg-boss for reliable job processing:
 
 #### Database Changes
 1. Modify schema files in `src/db/schema/`
-2. Run `npm run db:generate` to create migrations
-3. Run `npm run db:push` for development or `npm run db:migrate` for production
+2. Run `npm run db:push` to safely sync schema changes (recommended)
+3. Alternative: `npm run db:generate` then `npm run db:migrate` for production
+4. Use `npm run db:push:direct` only if you need direct Drizzle push (may prompt)
 
 #### Worker Management
 - Worker auto-starts with Next.js app via `instrumentation.ts`
