@@ -28,6 +28,8 @@
     "cron:setup": "node scripts/setup-vercel-cron.js",
     "cron:test": "node scripts/test-cron-endpoint.js",
     "deploy:cron": "./scripts/deploy-with-cron.sh",
+    "deploy:workers": "./scripts/deploy-with-workers.sh",
+    "validate:fly": "tsx scripts/validate-fly-config.ts",
     "workers:trigger": "curl -X POST http://localhost:3000/api/workers/auto-trigger",
     "workers:image": "tsx src/workers/startWorkers.ts",
     "workers:image:dev": "tsx --watch src/workers/startWorkers.ts",
