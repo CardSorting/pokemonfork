@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { auth } from '@auth';
 import { ImageGenerationQueries } from '@db/queries/image-generation';
+import { backblazeStorage } from '@utils/storage/backblaze';
 import { v4 as uuidv4 } from 'uuid';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
@@ -95,13 +96,35 @@ export async function POST(request: NextRequest) {
       throw new Error('No image data found in response');
     }
 
-    // Convert base64 to blob URL for frontend display
+    // Convert base64 to buffer for processing
     const imageBuffer = Buffer.from(imageData, 'base64');
-    const imageBlob = new Blob([imageBuffer], { type: 'image/png' });
     
-    // For development, we'll return the base64 data URL
-    // In production, you might want to save to S3 or another storage service
-    const dataUrl = `data:image/png;base64,${imageData}`;
+    // Upload to Backblaze if configured, otherwise fallback to base64
+    let imageUrl: string;
+    let storedImageData: string | null = null;
+    
+    if (backblazeStorage.isConfigured()) {
+      try {
+        console.log('[generate-image] Uploading generated image to Backblaze');
+        const dataUrl = `data:image/png;base64,${imageData}`;
+        const uploadResult = await backblazeStorage.uploadImageVariantsFromDataUrl(dataUrl, {
+          keyPrefix: 'generated',
+          webpQuality: 82,
+          thumbWidth: 480,
+        });
+        
+        imageUrl = uploadResult.url || dataUrl; // Fallback to data URL if upload fails
+        console.log('[generate-image] Successfully uploaded to Backblaze:', imageUrl);
+      } catch (uploadError) {
+        console.error('[generate-image] Backblaze upload failed, using base64 fallback:', uploadError);
+        imageUrl = `data:image/png;base64,${imageData}`;
+        storedImageData = imageData; // Store base64 as fallback
+      }
+    } else {
+      console.log('[generate-image] Backblaze not configured, using base64 storage');
+      imageUrl = `data:image/png;base64,${imageData}`;
+      storedImageData = imageData;
+    }
 
     // Save user message to database
     await ImageGenerationQueries.createMessage({
@@ -116,14 +139,15 @@ export async function POST(request: NextRequest) {
       sessionId: generationSession.id,
       userId,
       prompt: prompt.trim(),
-      imageUrl: dataUrl,
-      imageData: imageData,
+      imageUrl: imageUrl,
+      imageData: storedImageData, // Only store base64 if Backblaze not available
       mimeType: 'image/png',
       fileSize: imageBuffer.length,
       model: 'gemini-2.5-flash-image-preview',
       metadata: {
         generatedAt: new Date().toISOString(),
         size: imageBuffer.length,
+        storedInBackblaze: backblazeStorage.isConfigured() && !storedImageData,
       },
     });
 
@@ -141,7 +165,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      imageUrl: dataUrl,
+      imageUrl: imageUrl,
       prompt: prompt.trim(),
       timestamp: new Date().toISOString(),
       imageId: savedImage.id,
@@ -150,6 +174,7 @@ export async function POST(request: NextRequest) {
         model: 'gemini-2.5-flash-image-preview',
         size: imageBuffer.length,
         mimeType: 'image/png',
+        storedInBackblaze: backblazeStorage.isConfigured() && !storedImageData,
       }
     });
 
