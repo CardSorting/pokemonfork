@@ -13,6 +13,7 @@ import PeopleIcon from '@mui/icons-material/People';
 import StarIcon from '@mui/icons-material/Star';
 import StyleIcon from '@mui/icons-material/Style';
 import CasinoIcon from '@mui/icons-material/Casino';
+import ImageIcon from '@mui/icons-material/Image';
 import {
   Avatar,
   Box,
@@ -194,6 +195,13 @@ const AuthenticatedMobileHeader: FC = () => {
         icon: <PeopleIcon />,
         text: 'Social',
         href: Routes.Feed,
+        primary: false,
+        category: 'other',
+      },
+      {
+        icon: <ImageIcon />,
+        text: 'Generate Images',
+        href: Routes.Generate,
         primary: false,
         category: 'other',
       },

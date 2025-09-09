@@ -116,6 +116,19 @@ const AuthenticatedDesktopHeader: FC = () => {
           >
             Social
           </Button>
+          <Button
+            component={NextLink}
+            href={Routes.Generate}
+            color="inherit"
+            size="small"
+            sx={{
+              textTransform: 'none',
+              px: 1.5,
+              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+            }}
+          >
+            Generate
+          </Button>
 
           {/* Collections Group */}
           <Box
