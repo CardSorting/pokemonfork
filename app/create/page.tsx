@@ -21,6 +21,7 @@ import StyleIcon from '@mui/icons-material/Style';
 import PsychologyIcon from '@mui/icons-material/Psychology';
 import FlashOnIcon from '@mui/icons-material/FlashOn';
 import CasinoIcon from '@mui/icons-material/Casino';
+import BrushIcon from '@mui/icons-material/Brush';
 
 export default function CreateCardPage() {
   const router = useRouter();
@@ -74,6 +75,22 @@ export default function CreateCardPage() {
       color: '#F59E0B', // Orange/Gold
       icon: <CasinoIcon />,
       badge: 'New'
+    },
+    {
+      id: 'atc',
+      title: 'Artist Trading Cards',
+      description: 'Create custom Artist Trading Cards with simple image uploads and clean 2.5x3.5 inch design format.',
+      image: '/assets/preview/atc-preview.png', // You may need to add this image
+      route: '/create/atc',
+      features: [
+        'Simple image upload',
+        'Standard ATC 2.5x3.5 size',
+        'Clean rounded corners',
+        'Instant preview'
+      ],
+      color: '#10B981', // Emerald green
+      icon: <BrushIcon />,
+      badge: 'Simple'
     }
   ];
 
@@ -98,7 +115,7 @@ export default function CreateCardPage() {
         {/* Card Type Selection */}
         <Grid container spacing={4} sx={{ mt: 2 }}>
           {cardTypes.map((cardType) => (
-            <Grid item xs={12} md={4} key={cardType.id}>
+            <Grid item xs={12} md={cardType.id === 'atc' ? 6 : 4} key={cardType.id}>
               <Card 
                 sx={{ 
                   height: '100%',
@@ -229,7 +246,7 @@ export default function CreateCardPage() {
             🎯 Which Should You Choose?
           </Typography>
           <Grid container spacing={3} sx={{ mt: 2 }}>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={3}>
               <Typography variant="subtitle2" fontWeight={600} gutterBottom>
                 Choose Pokémon-Inspired Cards if you want:
               </Typography>
@@ -238,7 +255,7 @@ export default function CreateCardPage() {
                 and comprehensive customization options for all card types.
               </Typography>
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={3}>
               <Typography variant="subtitle2" fontWeight={600} gutterBottom>
                 Choose Yu-Gi-Oh! Cards if you want:
               </Typography>
@@ -247,13 +264,22 @@ export default function CreateCardPage() {
                 and authentic Yu-Gi-Oh! card styling and layouts.
               </Typography>
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={3}>
               <Typography variant="subtitle2" fontWeight={600} gutterBottom>
                 Choose MTG Cards if you want:
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 Complex strategic gameplay, comprehensive mana system, authentic MTG frame designs,
                 and support for all card types including creatures, spells, and planeswalkers.
+              </Typography>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <Typography variant="subtitle2" fontWeight={600} gutterBottom>
+                Choose Artist Trading Cards if you want:
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Simple, clean card creation with just image upload and preview. Perfect for artists
+                who want a minimal, distraction-free way to create standard 2.5x3.5 inch trading cards.
               </Typography>
             </Grid>
           </Grid>
