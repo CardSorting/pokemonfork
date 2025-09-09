@@ -29,7 +29,7 @@ import {
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { SpecialCollectionHeader, SpecialCollectionControls, SpecialCollectionFilters } from './components';
 
 interface ClaimedCard {
@@ -197,6 +197,11 @@ const SpecialCollectionClientPage: FC = () => {
   const [total, setTotal] = useState(0);
 
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Handle URL parameters for ATC tab
+  const activeTab = searchParams.get('tab');
+  const highlightId = searchParams.get('highlight');
 
   const fetchSpecialCollection = useCallback(async () => {
     if (!user) return;
@@ -344,6 +349,13 @@ const SpecialCollectionClientPage: FC = () => {
     });
   }, [fetchSpecialCollection, fetchStats]);
 
+  // Handle ATC tab parameter
+  useEffect(() => {
+    if (activeTab === 'atc') {
+      setFilterCategory('ATC');
+    }
+  }, [activeTab]);
+
   const handleShareCard = (card: ClaimedCard) => {
     if (navigator.share) {
       navigator.share({
@@ -407,6 +419,28 @@ const SpecialCollectionClientPage: FC = () => {
         {/* Header Section */}
         <Box sx={{ mb: 4 }}>
           <SpecialCollectionHeader stats={stats} showStats={allCards.length > 0} statsLoading={statsLoading} />
+
+          {/* ATC Tab Indicator */}
+          {activeTab === 'atc' && (
+            <Box sx={{ 
+              bgcolor: '#10B981', 
+              color: 'white', 
+              p: 2, 
+              borderRadius: 2, 
+              mt: 3,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2
+            }}>
+              <StyleIcon />
+              <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                Artist Trading Cards Collection
+              </Typography>
+              <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                Your custom ATC creations
+              </Typography>
+            </Box>
+          )}
 
           {/* Control Panel */}
           <Paper 
