@@ -14,15 +14,20 @@ export interface GeneratedImage {
     model?: string;
     size?: number;
   };
+  isEditable?: boolean;
+  originalImageUrl?: string;
 }
 
 export interface ImageGenerationResponse {
   success: boolean;
-  imageUrl: string;
+  imageUrl?: string;
   prompt: string;
   timestamp: string;
   imageId?: number;
   sessionId?: string;
+  jobId?: string;
+  status?: 'queued' | 'processing' | 'completed' | 'failed';
+  message?: string;
   metadata?: {
     model: string;
     size: number;
@@ -53,4 +58,33 @@ export interface ImageGenerationActions {
   setError: (error: string | null) => void;
   setSelectedImage: (image: GeneratedImage | null) => void;
   downloadImage: (imageUrl: string, prompt: string) => Promise<void>;
+  editImage: (imageUrl: string, editPrompt: string) => Promise<void>;
+}
+
+export interface ImageEditRequest {
+  imageUrl: string;
+  editPrompt: string;
+}
+
+export interface ImageEditResponse {
+  success: boolean;
+  editedImageUrl?: string;
+  originalImageUrl: string;
+  editPrompt: string;
+  timestamp: string;
+  jobId?: string;
+  status?: 'queued' | 'processing' | 'completed' | 'failed';
+  message?: string;
+}
+
+export interface JobStatus {
+  id: string;
+  name: string;
+  data: any;
+  progress: number;
+  returnvalue?: any;
+  failedReason?: string;
+  processedOn?: number;
+  finishedOn?: number;
+  state: 'waiting' | 'active' | 'completed' | 'failed' | 'delayed' | 'paused';
 }

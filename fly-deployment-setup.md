@@ -24,7 +24,7 @@ fly secrets set AMQP_URL="amqps://qradmozb:RojwBNhASyHu604DNmwpZbO8Pk2NcB5J@chim
 ### External APIs
 ```bash
 fly secrets set REPLICATE_API_TOKEN="REDACTED_SECRET"
-fly secrets set GOOGLE_AI_API_KEY="REDACTED_SECRET"
+fly secrets set GEMINI_API_KEY="REDACTED_SECRET"
 ```
 
 ### PayPal Configuration

@@ -21,6 +21,7 @@ export const ImageGenerationStudio: React.FC = () => {
     setError,
     setSelectedImage,
     downloadImage,
+    editImage,
   } = useImageGeneration();
 
   const handleSendMessage = async (message: string) => {
@@ -79,11 +80,16 @@ export const ImageGenerationStudio: React.FC = () => {
           images={generatedImages}
           onImageClick={handleImageClick}
           onDownload={downloadImage}
+          onEdit={editImage}
         />
       </Box>
 
       {/* Mobile Image Gallery */}
-      <MobileGallery images={generatedImages} onImageClick={handleImageClick} />
+      <MobileGallery 
+        images={generatedImages} 
+        onImageClick={handleImageClick} 
+        onEdit={editImage}
+      />
 
       {/* Image Modal */}
       <ImageModal

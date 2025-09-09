@@ -759,15 +759,15 @@ async function generateCardDataWithAI(
     }
 
     if (
-      !process.env.GOOGLE_AI_API_KEY ||
-      !process.env.GOOGLE_AI_API_KEY.trim()
+      !process.env.GEMINI_API_KEY ||
+      !process.env.GEMINI_API_KEY.trim()
     ) {
-      throw new Error('Google AI API key not configured or empty');
+      throw new Error('Gemini API key not configured or empty');
     }
 
     let ai: GoogleGenAI;
     try {
-      ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY });
+      ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     } catch (error) {
       throw new Error(
         `Failed to initialize Google AI client: ${

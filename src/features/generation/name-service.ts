@@ -59,11 +59,11 @@ export class PokemonNameGeneratorService {
       return cached.generatedName;
     }
 
-    if (!process.env.GOOGLE_AI_API_KEY) {
-      throw new Error('Google AI API key not configured');
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error('Gemini API key not configured');
     }
 
-    const ai = new GoogleGenAI({ apiKey: process.env.GOOGLE_AI_API_KEY });
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
     const prompt = this.buildNameGenerationPrompt(originalName);
 

@@ -152,25 +152,73 @@ export const useImageGeneration = (): ImageGenerationState &
           setCurrentSessionId(response.sessionId);
         }
 
-        const newImage: GeneratedImage = {
-          id: response.imageId?.toString() || Date.now().toString(),
-          url: response.imageUrl,
-          prompt: userPrompt,
-          timestamp: new Date(),
-          metadata: response.metadata,
-        };
+        // If we got a job ID, poll for completion
+        if (response.jobId) {
+          addChatMessage(
+            'assistant',
+            `Your image generation request has been queued. Processing "${userPrompt}"...`,
+          );
 
-        setState(prev => ({
-          ...prev,
-          generatedImages: [newImage, ...prev.generatedImages],
-          isGenerating: false,
-        }));
+          // Poll for job completion
+          const jobResult = await ImageGenerationService.pollJobCompletion(
+            response.jobId,
+            'image-generation',
+            (progress) => {
+              // Update progress in chat
+              addChatMessage(
+                'assistant',
+                `Generating image... ${progress}% complete`,
+              );
+            }
+          );
 
-        // Add assistant response
-        addChatMessage(
-          'assistant',
-          `I've generated your image: "${userPrompt}". You can find it in the gallery on the right!`,
-        );
+          if (jobResult && jobResult.state === 'completed' && jobResult.returnvalue?.success) {
+            const result = jobResult.returnvalue;
+            
+            const newImage: GeneratedImage = {
+              id: Date.now().toString(),
+              url: result.imageUrl!,
+              prompt: userPrompt,
+              timestamp: new Date(),
+              metadata: result.metadata,
+            };
+
+            setState(prev => ({
+              ...prev,
+              generatedImages: [newImage, ...prev.generatedImages],
+              isGenerating: false,
+            }));
+
+            addChatMessage(
+              'assistant',
+              `I've generated your image: "${userPrompt}". You can find it in the gallery on the right!`,
+            );
+          } else {
+            const errorMessage = jobResult?.returnvalue?.error || 'Image generation failed';
+            setState(prev => ({
+              ...prev,
+              isGenerating: false,
+              error: errorMessage,
+            }));
+
+            addChatMessage(
+              'assistant',
+              `Sorry, I encountered an error: ${errorMessage}`,
+            );
+          }
+        } else {
+          // Fallback to immediate response (shouldn't happen with new queue system)
+          setState(prev => ({
+            ...prev,
+            isGenerating: false,
+            error: 'Unexpected response format',
+          }));
+
+          addChatMessage(
+            'assistant',
+            'Sorry, there was an unexpected error with the response format.',
+          );
+        }
       } catch (error) {
         const errorMessage =
           error instanceof Error
@@ -186,6 +234,119 @@ export const useImageGeneration = (): ImageGenerationState &
         addChatMessage(
           'assistant',
           `Sorry, I encountered an error: ${errorMessage}`,
+        );
+      }
+    },
+    [addChatMessage, setError, currentSessionId],
+  );
+
+  const editImage = useCallback(
+    async (imageUrl: string, editPrompt: string) => {
+      // Validate edit prompt
+      const validation = ImageGenerationService.validatePrompt(editPrompt);
+      if (!validation.isValid) {
+        setError(validation.error || 'Invalid edit prompt');
+        return;
+      }
+
+      setState(prev => ({
+        ...prev,
+        isGenerating: true,
+        error: null,
+      }));
+
+      // Add user message for edit request
+      addChatMessage('user', `Edit: ${editPrompt}`);
+
+      try {
+        const response = await ImageGenerationService.editImage({
+          imageUrl,
+          editPrompt: editPrompt.trim(),
+        });
+
+        // If we got a job ID, poll for completion
+        if (response.jobId) {
+          addChatMessage(
+            'assistant',
+            `Your image edit request has been queued. Processing "${editPrompt}"...`,
+          );
+
+          // Poll for job completion
+          const jobResult = await ImageGenerationService.pollJobCompletion(
+            response.jobId,
+            'image-editing',
+            (progress) => {
+              // Update progress in chat
+              addChatMessage(
+                'assistant',
+                `Editing image... ${progress}% complete`,
+              );
+            }
+          );
+
+          if (jobResult && jobResult.state === 'completed' && jobResult.returnvalue?.success) {
+            const result = jobResult.returnvalue;
+            
+            const editedImage: GeneratedImage = {
+              id: Date.now().toString(),
+              url: result.editedImageUrl!,
+              prompt: editPrompt.trim(),
+              timestamp: new Date(),
+              isEditable: true,
+              originalImageUrl: result.originalImageUrl,
+            };
+
+            setState(prev => ({
+              ...prev,
+              generatedImages: [editedImage, ...prev.generatedImages],
+              isGenerating: false,
+            }));
+
+            addChatMessage(
+              'assistant',
+              `I've edited your image with: "${editPrompt}". The edited version is now in the gallery!`,
+            );
+          } else {
+            const errorMessage = jobResult?.returnvalue?.error || 'Image editing failed';
+            setState(prev => ({
+              ...prev,
+              isGenerating: false,
+              error: errorMessage,
+            }));
+
+            addChatMessage(
+              'assistant',
+              `Sorry, I encountered an error while editing: ${errorMessage}`,
+            );
+          }
+        } else {
+          // Fallback to immediate response (shouldn't happen with new queue system)
+          setState(prev => ({
+            ...prev,
+            isGenerating: false,
+            error: 'Unexpected response format',
+          }));
+
+          addChatMessage(
+            'assistant',
+            'Sorry, there was an unexpected error with the response format.',
+          );
+        }
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : 'An error occurred while editing the image';
+
+        setState(prev => ({
+          ...prev,
+          isGenerating: false,
+          error: errorMessage,
+        }));
+
+        addChatMessage(
+          'assistant',
+          `Sorry, I encountered an error while editing: ${errorMessage}`,
         );
       }
     },
@@ -215,5 +376,6 @@ export const useImageGeneration = (): ImageGenerationState &
     setError,
     setSelectedImage,
     downloadImage,
+    editImage,
   };
 };

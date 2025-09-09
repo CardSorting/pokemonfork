@@ -50,6 +50,12 @@
       "@layout": [
         "src/layout"
       ],
+      "@lib": [
+        "src/lib"
+      ],
+      "@lib/*": [
+        "src/lib/*"
+      ],
       "@assets/*": [
         "public/assets/*"
       ]

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Card,
@@ -6,8 +6,14 @@ import {
   IconButton,
   Stack,
   Typography,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Button,
 } from '@mui/material';
-import { Download, Fullscreen } from '@mui/icons-material';
+import { Download, Fullscreen, Edit } from '@mui/icons-material';
 import type { GeneratedImage } from '../../types';
 
 interface ImageCardProps {
@@ -15,6 +21,7 @@ interface ImageCardProps {
   index: number;
   onImageClick: (image: GeneratedImage) => void;
   onDownload: (imageUrl: string, prompt: string) => void;
+  onEdit?: (imageUrl: string, editPrompt: string) => void;
 }
 
 export const ImageCard: React.FC<ImageCardProps> = ({
@@ -22,7 +29,28 @@ export const ImageCard: React.FC<ImageCardProps> = ({
   index,
   onImageClick,
   onDownload,
+  onEdit,
 }) => {
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editPrompt, setEditPrompt] = useState('');
+
+  const handleEditClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditDialogOpen(true);
+  };
+
+  const handleEditSubmit = () => {
+    if (editPrompt.trim() && onEdit) {
+      onEdit(image.url, editPrompt.trim());
+      setEditDialogOpen(false);
+      setEditPrompt('');
+    }
+  };
+
+  const handleEditCancel = () => {
+    setEditDialogOpen(false);
+    setEditPrompt('');
+  };
   return (
     <Card
       elevation={0}
@@ -83,8 +111,22 @@ export const ImageCard: React.FC<ImageCardProps> = ({
             justifyContent: 'center',
             opacity: 0,
             transition: 'opacity 0.3s ease',
+            gap: 2,
           }}
         >
+          <IconButton
+            onClick={handleEditClick}
+            sx={{
+              color: 'white',
+              background: 'rgba(255, 255, 255, 0.2)',
+              '&:hover': {
+                background: 'rgba(255, 255, 255, 0.3)',
+                transform: 'scale(1.1)',
+              },
+            }}
+          >
+            <Edit />
+          </IconButton>
           <Fullscreen sx={{ color: 'white', fontSize: 32 }} />
         </Box>
       </Box>
@@ -138,6 +180,89 @@ export const ImageCard: React.FC<ImageCardProps> = ({
           </IconButton>
         </Stack>
       </CardContent>
+
+      {/* Edit Dialog */}
+      <Dialog
+        open={editDialogOpen}
+        onClose={handleEditCancel}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '16px',
+            background: 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(20px)',
+          },
+        }}
+      >
+        <DialogTitle sx={{ 
+          background: 'linear-gradient(45deg, #1976d2, #9c27b0)',
+          color: 'white',
+          fontWeight: 600,
+        }}>
+          Edit Image
+        </DialogTitle>
+        <DialogContent sx={{ p: 3 }}>
+          <Box sx={{ mb: 2 }}>
+            <Box
+              component="img"
+              src={image.url}
+              alt="Image to edit"
+              sx={{
+                width: '100%',
+                maxHeight: 200,
+                objectFit: 'cover',
+                borderRadius: '8px',
+                mb: 2,
+              }}
+            />
+          </Box>
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            label="Describe how you want to edit this image"
+            placeholder="e.g., Add a sunset in the background, change the colors to blue, add a cat..."
+            value={editPrompt}
+            onChange={(e) => setEditPrompt(e.target.value)}
+            variant="outlined"
+            sx={{
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '12px',
+              },
+            }}
+          />
+        </DialogContent>
+        <DialogActions sx={{ p: 3, gap: 1 }}>
+          <Button
+            onClick={handleEditCancel}
+            variant="outlined"
+            sx={{
+              borderRadius: '8px',
+              textTransform: 'none',
+              fontWeight: 500,
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleEditSubmit}
+            variant="contained"
+            disabled={!editPrompt.trim()}
+            sx={{
+              borderRadius: '8px',
+              textTransform: 'none',
+              fontWeight: 500,
+              background: 'linear-gradient(45deg, #1976d2, #9c27b0)',
+              '&:hover': {
+                background: 'linear-gradient(45deg, #1565c0, #7b1fa2)',
+              },
+            }}
+          >
+            Edit Image
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Card>
   );
 };

@@ -9,12 +9,14 @@ interface ImageGalleryProps {
   images: GeneratedImage[];
   onImageClick: (image: GeneratedImage) => void;
   onDownload: (imageUrl: string, prompt: string) => void;
+  onEdit?: (imageUrl: string, editPrompt: string) => void;
 }
 
 export const ImageGallery: React.FC<ImageGalleryProps> = ({
   images,
   onImageClick,
   onDownload,
+  onEdit,
 }) => {
   return (
     <Paper
@@ -78,6 +80,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                   index={index}
                   onImageClick={onImageClick}
                   onDownload={onDownload}
+                  onEdit={onEdit}
                 />
               </Grid>
             ))}

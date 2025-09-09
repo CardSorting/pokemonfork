@@ -101,10 +101,10 @@ async function main() {
 }
 
 // Handle environment setup
-if (!process.env.GOOGLE_AI_API_KEY) {
-  console.warn('⚠️  GOOGLE_AI_API_KEY not found in environment variables');
+if (!process.env.GEMINI_API_KEY) {
+  console.warn('⚠️  GEMINI_API_KEY not found in environment variables');
   console.warn('   Some tests may fail or use fallback names');
-  console.warn('   Set GOOGLE_AI_API_KEY in your .env file for full testing\n');
+  console.warn('   Set GEMINI_API_KEY in your .env file for full testing\n');
 }
 
 main().catch(console.error);

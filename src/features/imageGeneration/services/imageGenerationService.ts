@@ -2,10 +2,15 @@ import type {
   ImageGenerationError,
   ImageGenerationRequest,
   ImageGenerationResponse,
+  ImageEditRequest,
+  ImageEditResponse,
+  JobStatus,
 } from '../types';
 
 export class ImageGenerationService {
   private static readonly API_ENDPOINT = '/api/generate-image';
+  private static readonly EDIT_API_ENDPOINT = '/api/edit-image';
+  private static readonly JOB_STATUS_ENDPOINT = '/api/job-status';
 
   static async generateImage(
     request: ImageGenerationRequest & { sessionId?: string },
@@ -38,6 +43,91 @@ export class ImageGenerationService {
         'An unexpected error occurred while generating the image',
       );
     }
+  }
+
+  static async editImage(request: ImageEditRequest): Promise<ImageEditResponse> {
+    try {
+      const response = await fetch(this.EDIT_API_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(request),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        const error: ImageGenerationError = {
+          error: data.error || 'Failed to edit image',
+          details: data.details,
+        };
+        throw new Error(error.error);
+      }
+
+      return data as ImageEditResponse;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error(
+        'An unexpected error occurred while editing the image',
+      );
+    }
+  }
+
+  static async getJobStatus(jobId: string, queueName: string = 'image-generation'): Promise<JobStatus | null> {
+    try {
+      const response = await fetch(`${this.JOB_STATUS_ENDPOINT}/${jobId}?queue=${queueName}`);
+      
+      if (!response.ok) {
+        if (response.status === 404) {
+          return null;
+        }
+        throw new Error('Failed to get job status');
+      }
+
+      const data = await response.json();
+      return data.job;
+    } catch (error) {
+      console.error('Failed to get job status:', error);
+      return null;
+    }
+  }
+
+  static async pollJobCompletion(
+    jobId: string, 
+    queueName: string = 'image-generation',
+    onProgress?: (progress: number) => void,
+    maxAttempts: number = 60,
+    intervalMs: number = 2000
+  ): Promise<JobStatus | null> {
+    let attempts = 0;
+    
+    while (attempts < maxAttempts) {
+      const jobStatus = await this.getJobStatus(jobId, queueName);
+      
+      if (!jobStatus) {
+        return null;
+      }
+
+      // Call progress callback if provided
+      if (onProgress && jobStatus.progress !== undefined) {
+        onProgress(jobStatus.progress);
+      }
+
+      // Check if job is completed or failed
+      if (jobStatus.state === 'completed' || jobStatus.state === 'failed') {
+        return jobStatus;
+      }
+
+      // Wait before next poll
+      await new Promise(resolve => setTimeout(resolve, intervalMs));
+      attempts++;
+    }
+
+    // Timeout
+    return null;
   }
 
   static async downloadImage(

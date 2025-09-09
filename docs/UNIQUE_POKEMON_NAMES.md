@@ -86,7 +86,7 @@ The Gemini prompt is designed to:
 
 ### Environment Variables
 
-The system uses the existing `GOOGLE_AI_API_KEY` environment variable.
+The system uses the existing `GEMINI_API_KEY` environment variable.
 
 Optional environment variables:
 - `POKEDEX_UPSTREAM_URL`: PokeAPI endpoint (unchanged)
@@ -201,8 +201,8 @@ The new system integrates seamlessly with existing booster pack generation. Test
 
 ### Common Issues
 
-1. **"Google AI API key not configured"**
-   - Ensure `GOOGLE_AI_API_KEY` is set in environment variables
+1. **"Gemini API key not configured"**
+   - Ensure `GEMINI_API_KEY` is set in environment variables
    - Restart the application after adding the key
 
 2. **Slow name generation**

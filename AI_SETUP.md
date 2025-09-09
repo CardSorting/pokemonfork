@@ -24,7 +24,7 @@ Create a `.env.local` file in the project root:
 
 ```bash
 # Required: Google AI API Key for AI generation (card data)
-GOOGLE_AI_API_KEY=your_google_ai_api_key_here
+GEMINI_API_KEY=your_gemini_api_key_here
 
 # Required: Replicate API Token for image generation
 REPLICATE_API_TOKEN=your_replicate_api_token_here
@@ -161,8 +161,8 @@ Edit the prompt in `utils.ts` to change:
 
 ## Troubleshooting
 
-### "Google AI API key not configured"
-- Ensure `.env.local` exists with `GOOGLE_AI_API_KEY=your_key`
+### "Gemini API key not configured"
+- Ensure `.env.local` exists with `GEMINI_API_KEY=your_key`
 - Restart the development server after adding environment variables
 
 ### "Failed to generate card"

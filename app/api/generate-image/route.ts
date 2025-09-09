@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { auth } from '@auth';
 import { ImageGenerationQueries } from '@db/queries/image-generation';
-import { backblazeStorage } from '@utils/storage/backblaze';
 import { v4 as uuidv4 } from 'uuid';
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+import { addImageGenerationJob, QUEUE_NAMES } from '../../../src/lib/queues';
 
 export async function POST(request: NextRequest) {
   try {
@@ -58,73 +55,16 @@ export async function POST(request: NextRequest) {
       await ImageGenerationQueries.incrementUserSession(userId);
     }
 
-    // Initialize the model with image generation capabilities
-    const model = genAI.getGenerativeModel({ 
-      model: 'gemini-2.5-flash-image-preview' 
+    // Generate unique job ID
+    const jobId = uuidv4();
+
+    // Add job to queue
+    const job = await addImageGenerationJob({
+      prompt: prompt.trim(),
+      userId,
+      sessionId: generationSession.sessionId,
+      jobId,
     });
-
-    // Generate the image
-    const result = await model.generateContent([prompt.trim()]);
-    
-    if (!result.response) {
-      throw new Error('No response from Gemini API');
-    }
-
-    // Extract the image data from the response
-    const response = result.response;
-    const candidates = response.candidates;
-    
-    if (!candidates || candidates.length === 0) {
-      throw new Error('No image generated');
-    }
-
-    const candidate = candidates[0];
-    if (!candidate.content?.parts) {
-      throw new Error('Invalid response format');
-    }
-
-    // Find the image part in the response
-    let imageData: string | null = null;
-    for (const part of candidate.content.parts) {
-      if (part.inlineData && part.inlineData.mimeType?.startsWith('image/')) {
-        imageData = part.inlineData.data;
-        break;
-      }
-    }
-
-    if (!imageData) {
-      throw new Error('No image data found in response');
-    }
-
-    // Convert base64 to buffer for processing
-    const imageBuffer = Buffer.from(imageData, 'base64');
-    
-    // Upload to Backblaze if configured, otherwise fallback to base64
-    let imageUrl: string;
-    let storedImageData: string | null = null;
-    
-    if (backblazeStorage.isConfigured()) {
-      try {
-        console.log('[generate-image] Uploading generated image to Backblaze');
-        const dataUrl = `data:image/png;base64,${imageData}`;
-        const uploadResult = await backblazeStorage.uploadImageVariantsFromDataUrl(dataUrl, {
-          keyPrefix: 'generated',
-          webpQuality: 82,
-          thumbWidth: 480,
-        });
-        
-        imageUrl = uploadResult.url || dataUrl; // Fallback to data URL if upload fails
-        console.log('[generate-image] Successfully uploaded to Backblaze:', imageUrl);
-      } catch (uploadError) {
-        console.error('[generate-image] Backblaze upload failed, using base64 fallback:', uploadError);
-        imageUrl = `data:image/png;base64,${imageData}`;
-        storedImageData = imageData; // Store base64 as fallback
-      }
-    } else {
-      console.log('[generate-image] Backblaze not configured, using base64 storage');
-      imageUrl = `data:image/png;base64,${imageData}`;
-      storedImageData = imageData;
-    }
 
     // Save user message to database
     await ImageGenerationQueries.createMessage({
@@ -134,48 +74,22 @@ export async function POST(request: NextRequest) {
       content: prompt.trim(),
     });
 
-    // Save generated image to database
-    const savedImage = await ImageGenerationQueries.createImage({
-      sessionId: generationSession.id,
-      userId,
-      prompt: prompt.trim(),
-      imageUrl: imageUrl,
-      imageData: storedImageData, // Only store base64 if Backblaze not available
-      mimeType: 'image/png',
-      fileSize: imageBuffer.length,
-      model: 'gemini-2.5-flash-image-preview',
-      metadata: {
-        generatedAt: new Date().toISOString(),
-        size: imageBuffer.length,
-        storedInBackblaze: backblazeStorage.isConfigured() && !storedImageData,
-      },
-    });
-
-    // Save assistant response message with image reference
+    // Save assistant message indicating processing
     await ImageGenerationQueries.createMessage({
       sessionId: generationSession.id,
       userId,
       type: 'assistant',
-      content: `Generated image from prompt: "${prompt.trim()}"`,
-      relatedImageId: savedImage.id,
+      content: `Processing your image generation request: "${prompt.trim()}". This may take a few moments...`,
     });
-
-    // Update user statistics
-    await ImageGenerationQueries.incrementUserGeneration(userId);
 
     return NextResponse.json({
       success: true,
-      imageUrl: imageUrl,
+      jobId: job.id,
+      status: 'queued',
+      message: 'Image generation queued successfully',
       prompt: prompt.trim(),
       timestamp: new Date().toISOString(),
-      imageId: savedImage.id,
       sessionId: generationSession.sessionId,
-      metadata: {
-        model: 'gemini-2.5-flash-image-preview',
-        size: imageBuffer.length,
-        mimeType: 'image/png',
-        storedInBackblaze: backblazeStorage.isConfigured() && !storedImageData,
-      }
     });
 
   } catch (error) {

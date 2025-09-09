@@ -85,13 +85,13 @@ export default async function handler(
     return res.status(400).json({ error: 'Creature name is required' });
   }
 
-  if (!process.env.GOOGLE_AI_API_KEY) {
-    return res.status(500).json({ error: 'Google AI API key not configured' });
+  if (!process.env.GEMINI_API_KEY) {
+    return res.status(500).json({ error: 'Gemini API key not configured' });
   }
 
   try {
     const ai = new GoogleGenAI({
-      apiKey: process.env.GOOGLE_AI_API_KEY,
+      apiKey: process.env.GEMINI_API_KEY,
     });
 
     const response = await ai.models.generateContent({
