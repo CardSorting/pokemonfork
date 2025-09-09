@@ -22,7 +22,7 @@ primary_region = 'ord'
   min_machines_running = 0
   processes = ['app']
 
-[[processes]]
+[processes]
   app = "npm start"
   workers = "npm run workers:image"
 
