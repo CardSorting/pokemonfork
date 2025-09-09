@@ -30,7 +30,7 @@ export const specialAnimationJobs = pgTable('special_animation_jobs', {
   // Animation details
   animationType: varchar('animation_type', { length: 50 }).notNull(), // 'sparkle', 'glow', 'rotate', 'bounce'
   duration: integer('duration').notNull().default(3000), // Duration in milliseconds
-  creditCost: integer('credit_cost').notNull().default(25), // Cost per animation
+  creditCost: integer('credit_cost').notNull().default(100), // Cost per animation
 
   // Job status
   status: varchar('status', { length: 20 }).notNull().default('pending'), // 'pending', 'processing', 'completed', 'failed'
@@ -71,7 +71,7 @@ export const specialAnimationTemplates = pgTable(
     // Animation properties
     animationType: varchar('animation_type', { length: 50 }).notNull(),
     duration: integer('duration').notNull().default(3000),
-    creditCost: integer('credit_cost').notNull().default(25),
+    creditCost: integer('credit_cost').notNull().default(100),
 
     // Template data
     animationConfig: text('animation_config').notNull(), // JSON config for animation

@@ -116,7 +116,7 @@ export class SpecialAnimationWorker {
 
       // Get animation template if specified
       let animationConfig = data.animationConfig;
-      let creditCost = data.creditCost || 25;
+      let creditCost = data.creditCost || 100;
 
       if (!animationConfig) {
         const template = await this.getAnimationTemplate(
@@ -211,7 +211,7 @@ export class SpecialAnimationWorker {
       // Deduct credits first
       const creditResult = await CreditService.deductCredits({
         userId,
-        amount: creditCost || 25,
+        amount: creditCost || 100,
         reason: `Special Card Animation: ${animationType}`,
         metadata: {
           cardId,
@@ -390,7 +390,7 @@ export class SpecialAnimationWorker {
   }
 
   /**
-   * Generate animation data using FAL AI image-to-video API
+   * Generate animation data using FAL AI Veo 3 Fast image-to-video API
    */
   private async generateAnimationData(
     animationType: string,
@@ -409,33 +409,28 @@ export class SpecialAnimationWorker {
         throw new Error('Card image URL not found');
       }
 
+      // Convert card image to 16:9 aspect ratio for Veo 3 Fast compatibility
+      console.log(`[Veo3 Animation] Converting card image to 16:9 aspect ratio...`);
+      const convertedImageUrl = await this.convertTo16x9(cardImageUrl);
+      console.log(`[Veo3 Animation] Image converted successfully: ${convertedImageUrl}`);
+
       // Generate animation prompt based on type
       const prompt = this.generateAnimationPrompt(animationType, baseConfig);
 
-      // Call FAL AI image-to-video API
-      const result = await fal.subscribe('fal-ai/wan/v2.2-5b/image-to-video', {
+      // Call FAL AI Veo 3 Fast image-to-video API
+      const result = await fal.subscribe('fal-ai/veo3/fast/image-to-video', {
         input: {
-          image_url: cardImageUrl,
+          image_url: convertedImageUrl,
           prompt: prompt,
-          num_frames: baseConfig.num_frames || 81,
-          frames_per_second: baseConfig.frames_per_second || 24,
+          duration: baseConfig.duration || '8s',
+          generate_audio: baseConfig.generate_audio !== false,
           resolution: baseConfig.resolution || '720p',
-          aspect_ratio: baseConfig.aspect_ratio || 'auto',
-          num_inference_steps: baseConfig.num_inference_steps || 40,
-          enable_safety_checker: true,
-          enable_prompt_expansion: false,
-          guidance_scale: baseConfig.guidance_scale || 3.5,
-          shift: baseConfig.shift || 5,
-          interpolator_model: baseConfig.interpolator_model || 'film',
-          num_interpolated_frames: baseConfig.num_interpolated_frames || 0,
-          adjust_fps_for_interpolation:
-            baseConfig.adjust_fps_for_interpolation !== false,
         },
         logs: true,
         onQueueUpdate: update => {
           if (update.status === 'IN_PROGRESS') {
             console.log(
-              `[FAL Animation] ${animationType}: ${update.logs
+              `[Veo3 Animation] ${animationType}: ${update.logs
                 ?.map(log => log.message)
                 .join(', ')}`,
             );
@@ -488,20 +483,27 @@ export class SpecialAnimationWorker {
         video_url: finalVideoUrl, // Use Backblaze URL if available, otherwise FAL AI URL
         backblaze_key: backblazeKey,
         fal_original_url: falVideoUrl, // Keep original for debugging
-        prompt: result.data.prompt,
-        seed: result.data.seed,
+        prompt: prompt, // Use the prompt we generated
+        // Note: Veo 3 Fast doesn't return seed or prompt in response
         originalImageUrl: cardImageUrl,
+        convertedImageUrl: convertedImageUrl,
         metadata: {
-          num_frames: baseConfig.num_frames || 81,
-          frames_per_second: baseConfig.frames_per_second || 24,
+          duration: baseConfig.duration || '8s',
+          generate_audio: baseConfig.generate_audio !== false,
           resolution: baseConfig.resolution || '720p',
           file_size: fileSize,
           storage_provider: backblazeKey ? 'backblaze' : 'fal-ai',
+          aspect_ratio_conversion: {
+            original: '747/1038',
+            target: '16/9',
+            method: 'padding',
+            background_color: '#000000',
+          },
         },
       };
     } catch (error) {
       console.error(
-        `[FAL Animation] Failed to generate ${animationType} animation:`,
+        `[Veo3 Animation] Failed to generate ${animationType} animation:`,
         error,
       );
 
@@ -519,7 +521,9 @@ export class SpecialAnimationWorker {
   }
 
   /**
-   * Generate animation prompt based on animation type
+   * Generate animation prompt based on animation type for Veo 3 Fast model
+   * Prompts should describe action, style, camera motion, and ambiance
+   * Focus on bringing the existing image to life without changing its content
    */
   private generateAnimationPrompt(animationType: string, config?: any): string {
     const baseConfig = config || {};
@@ -528,43 +532,43 @@ export class SpecialAnimationWorker {
       case 'sparkle':
         return (
           baseConfig.customPrompt ||
-          "The card image comes alive with gentle magical sparkles and light particles floating around it, following the natural flow and contours of the artwork. The sparkles emerge from key areas of the image and drift gracefully, enhancing the mystical atmosphere while maintaining the card's original composition."
+          "Action: Magical sparkles and light particles emerge and float around the image, following natural contours and highlights. Style: Ethereal and mystical with gentle, flowing movements. Camera motion: Subtle zoom-in to focus on sparkle details. Ambiance: Enchanted and magical atmosphere with soft, warm lighting."
         );
 
       case 'glow':
         return (
           baseConfig.customPrompt ||
-          'A warm, ethereal glow emanates from within the card image, following the natural lighting and highlights already present. The glow pulses gently, breathing life into the artwork while respecting its original form and creating a mesmerizing luminous effect.'
+          'Action: A warm, ethereal glow pulses and emanates from within the image, following existing highlights and light sources. Style: Luminous and breathing with gentle pulsing rhythm. Camera motion: Static with slight focus breathing effect. Ambiance: Mystical and mesmerizing with warm, golden atmosphere.'
         );
 
       case 'rotate':
         return (
           baseConfig.customPrompt ||
-          'The card image rotates smoothly in 3D space, showing depth and dimension while maintaining its artistic integrity. The rotation follows a natural axis that complements the image composition, creating an elegant spinning motion that showcases the artwork from different angles.'
+          'Action: The image rotates smoothly in 3D space, showcasing depth and dimension while preserving all original elements. Style: Elegant spinning motion with natural weight and momentum. Camera motion: Orbital movement around the rotating image. Ambiance: Dynamic and engaging with dramatic lighting that follows the rotation.'
         );
 
       case 'bounce':
         return (
           baseConfig.customPrompt ||
-          'The card image exhibits a gentle bouncing motion, as if floating weightlessly in space. The movement follows the natural weight distribution of elements in the artwork, with subtle up and down motions that bring energy to the image without disrupting its visual harmony.'
+          'Action: The image exhibits gentle bouncing motion, floating weightlessly in space while maintaining its original composition. Style: Natural physics with subtle up and down movements. Camera motion: Slight tracking to follow the bounce rhythm. Ambiance: Playful and energetic with soft, ambient lighting.'
         );
 
       case 'flow':
         return (
           baseConfig.customPrompt ||
-          'Elements within the card image flow and move naturally, following the existing lines, curves, and energy patterns present in the artwork. Hair, fabric, energy effects, and other dynamic elements sway and move gracefully, bringing the static image to life.'
+          'Action: Elements within the image flow and move naturally, following existing lines, curves, and energy patterns already present. Style: Organic movement with graceful swaying motions that respect the original artwork. Camera motion: Gentle pan to follow the flow direction. Ambiance: Dynamic and alive with natural, flowing atmosphere.'
         );
 
       case 'energy':
         return (
           baseConfig.customPrompt ||
-          "Dynamic energy effects flow through and around the card image, following the natural power lines and focal points of the artwork. Energy waves, auras, and magical effects pulse and swirl, enhancing the card's inherent power and mystique."
+          "Action: Dynamic energy effects flow through and around the image, following existing power lines, focal points, and energy patterns. Style: Electric and powerful with swirling energy waves that enhance the original composition. Camera motion: Dynamic zoom and pan to follow energy flow. Ambiance: Intense and mystical with electric, charged atmosphere."
         );
 
       default:
         return (
           baseConfig.customPrompt ||
-          'The card image subtly comes to life with gentle movement that follows its natural flow and composition. Elements move gracefully while maintaining the artistic integrity and visual balance of the original artwork.'
+          'Action: The image subtly comes to life with gentle movement following its natural composition and existing elements. Style: Organic and graceful with subtle animations that preserve the original artwork. Camera motion: Minimal movement to maintain focus on the image. Ambiance: Calm and harmonious with balanced, natural lighting.'
         );
     }
   }
@@ -596,6 +600,48 @@ export class SpecialAnimationWorker {
         error,
       );
       return null;
+    }
+  }
+
+  /**
+   * Convert card image to 16:9 aspect ratio by adding padding
+   * This preserves the entire card content without cropping
+   */
+  private async convertTo16x9(imageUrl: string): Promise<string> {
+    try {
+      // Import FAL client for image processing
+      const { fal } = await import('@fal-ai/client');
+
+      // Use FAL's image processing to add padding and convert to 16:9
+      const result = await fal.subscribe('fal-ai/imageutils/resize', {
+        input: {
+          image_url: imageUrl,
+          width: 1920, // 16:9 at 1080p width
+          height: 1080, // 16:9 at 1080p height
+          mode: 'pad', // Add padding instead of cropping
+          background_color: '#000000', // Black background for padding
+          maintain_aspect_ratio: true,
+        },
+        logs: true,
+        onQueueUpdate: update => {
+          if (update.status === 'IN_PROGRESS') {
+            console.log(
+              `[Image Processing] Converting to 16:9: ${update.logs
+                ?.map(log => log.message)
+                .join(', ')}`,
+            );
+          }
+        },
+      });
+
+      return result.data.image.url;
+    } catch (error) {
+      console.error(
+        '[SpecialAnimationWorker] Failed to convert image to 16:9:',
+        error,
+      );
+      // Return original URL as fallback
+      return imageUrl;
     }
   }
 
