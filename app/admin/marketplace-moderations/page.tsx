@@ -342,7 +342,7 @@ export default function MarketplaceModerationPage() {
 
                       {/* Rejection Reason */}
                       {listing.moderationStatus === 'rejected' && listing.moderationReason && (
-                        <Alert severity="error" size="small">
+                        <Alert severity="error">
                           <Typography variant="caption">
                             <strong>Rejection Reason:</strong> {listing.moderationReason}
                           </Typography>
