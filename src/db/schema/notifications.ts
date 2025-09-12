@@ -19,7 +19,7 @@ export const notifications = pgTable(
     userId: varchar('user_id', { length: 255 })
       .notNull()
       .references(() => users.userId),
-    type: varchar('type', { length: 32 }).notNull(), // 'follower' | 'like' | 'sale' | 'welcome'
+    type: varchar('type', { length: 32 }).notNull(), // 'follower' | 'like' | 'sale' | 'welcome' | 'moderation'
     title: varchar('title', { length: 255 }).notNull(),
     message: text('message').notNull(),
     isRead: boolean('is_read').notNull().default(false),

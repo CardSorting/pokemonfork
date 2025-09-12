@@ -18,6 +18,7 @@ import PeopleIcon from '@mui/icons-material/People';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import PrintIcon from '@mui/icons-material/Print';
 import StyleIcon from '@mui/icons-material/Style';
+import GavelIcon from '@mui/icons-material/Gavel';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -52,6 +53,14 @@ export default function AdminDashboard() {
       description: 'Manage all marketplace listings',
       icon: <InventoryIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
       path: '/admin/listings',
+      status: 'Active',
+      statusColor: 'success' as const
+    },
+    {
+      title: 'Marketplace Moderation',
+      description: 'Review and approve ATC card marketplace listings',
+      icon: <GavelIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
+      path: '/admin/marketplace-moderations',
       status: 'Active',
       statusColor: 'success' as const
     },

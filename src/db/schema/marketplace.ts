@@ -25,6 +25,13 @@ export const marketplaceListings = pgTable(
       () => users.userId,
     ),
     soldAt: timestamp('sold_at'),
+    // Moderation fields for ATC cards
+    moderationStatus: varchar('moderation_status', { length: 20 }).default('approved'), // approved | pending | rejected
+    moderationReason: varchar('moderation_reason', { length: 500 }),
+    moderatedBy: varchar('moderated_by', { length: 255 }).references(
+      () => users.userId,
+    ),
+    moderatedAt: timestamp('moderated_at'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
@@ -48,6 +55,10 @@ export const marketplaceListings = pgTable(
     idxSellerStatusForDuplicateCheck: index(
       'marketplace_listings_seller_status_idx',
     ).on(table.sellerUserId, table.status),
+    // Index for moderation status filtering
+    idxModerationStatus: index('marketplace_listings_moderation_status_idx').on(
+      table.moderationStatus,
+    ),
   }),
 );
 

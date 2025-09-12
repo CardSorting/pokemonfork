@@ -30,7 +30,8 @@ export async function GET(request: NextRequest) {
     // Base marketplace filters
     let where: any = and(
       eq(marketplaceListings.status, statusParam === 'sold' || statusParam === 'canceled' ? (statusParam as any) : 'active'),
-      eq(marketplaceListings.cardCategory, category)
+      eq(marketplaceListings.cardCategory, category),
+      eq(marketplaceListings.moderationStatus, 'approved') // Only show approved listings in public marketplace
     );
     
     if (seller) where = and(where, eq(marketplaceListings.sellerUserId, seller));
@@ -328,10 +329,34 @@ export async function POST(request: NextRequest) {
       .limit(1);
     if (existing[0]) return NextResponse.json({ error: 'This card is already listed on the marketplace' }, { status: 409 });
 
+    // Determine moderation status based on card category
+    let moderationStatus = 'approved'; // Default for pokemon, yugioh, mtg cards
+    if (cardCategory === 'special') {
+      // Check if it's an ATC card (from special collection with ATC rarity)
+      if (specialCard && specialCard.rarity === 'ATC') {
+        moderationStatus = 'pending'; // ATC cards require approval
+      }
+    }
+
     const [row] = await db
       .insert(marketplaceListings)
-      .values({ cardId, cardCategory, sellerUserId: currentUser.id!, priceCredits })
+      .values({ 
+        cardId, 
+        cardCategory, 
+        sellerUserId: currentUser.id!, 
+        priceCredits,
+        moderationStatus
+      })
       .returning();
+
+    // Return different response based on moderation status
+    if (moderationStatus === 'pending') {
+      return NextResponse.json({ 
+        data: row, 
+        message: 'Your ATC card listing has been submitted for admin approval and will appear on the marketplace once approved.',
+        moderationStatus: 'pending'
+      }, { status: 201 });
+    }
 
     return NextResponse.json({ data: row }, { status: 201 });
   } catch (e) {
