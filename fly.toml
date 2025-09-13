@@ -19,6 +19,15 @@ primary_region = 'ord'
   NEXT_PUBLIC_ADMIN_USER_ID = "f3b75fc6-2baf-4a6d-a974-ac487e1f1a98"
   NEXT_PUBLIC_ENVIRONMENT = "production"
 
+# App process environment
+[env.app]
+  FLY_PROCESS_GROUP = "app"
+
+# Workers process environment  
+[env.workers]
+  FLY_PROCESS_GROUP = "workers"
+  WORKER_PORT = "3001"
+
 [http_service]
   internal_port = 3000
   force_https = true

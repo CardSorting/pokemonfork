@@ -51,13 +51,11 @@ README.md
 fly.toml
 .dockerignore
 Dockerfile
-docker-entrypoint.js
 
 # Exclude development files
 docs/
 *.md
 !README.md
-scripts/
 test-env.js
 *.test.js
 *.test.ts

@@ -18,7 +18,8 @@ FROM base AS build
 
 # Install packages needed to build node modules
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential node-gyp pkg-config python-is-python3
+    apt-get install --no-install-recommends -y build-essential node-gyp pkg-config python-is-python3 && \
+    npm install -g tsx
 
 # Install node modules
 COPY package-lock.json package.json ./
@@ -29,6 +30,7 @@ COPY src/ ./src/
 COPY app/ ./app/
 COPY public/ ./public/
 COPY drizzle/ ./drizzle/
+COPY scripts/createCardImgPathArray.js ./scripts/
 COPY auth.ts ./
 COPY middleware.ts ./
 COPY next.config.js ./
@@ -36,6 +38,7 @@ COPY tailwind.config.ts ./
 COPY tsconfig.json ./
 COPY components.json ./
 COPY next-sitemap.config.js ./
+COPY docker-entrypoint.js ./
 
 # Accept build args for Next.js public env vars
 ARG NEXT_PUBLIC_PAYPAL_CLIENT_ID
@@ -58,6 +61,9 @@ RUN npm prune --omit=dev
 
 # Final stage for app image
 FROM base
+
+# Install tsx globally for worker processes
+RUN npm install -g tsx
 
 # Copy built application
 COPY --from=build /app /app

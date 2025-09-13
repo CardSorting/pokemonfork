@@ -1,20 +1,47 @@
-import { imageGenerationWorker } from './imageGenerationWorker';
-import { imageEditWorker } from './imageEditWorker';
-
-console.log('🚀 Starting image processing workers...');
+// Dedicated worker process - separate from main app
+console.log('🚀 Starting dedicated image processing workers...');
 console.log(`📅 Started at: ${new Date().toISOString()}`);
 console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
 console.log(`🔗 Redis URL: ${process.env.REDIS_URL ? 'Configured' : 'Not configured'}`);
+console.log(`🏷️  Process Group: ${process.env.FLY_PROCESS_GROUP || 'workers'}`);
+
+// Import workers only after logging startup info
+let imageGenerationWorker: any;
+let imageEditWorker: any;
+
+async function initializeWorkers() {
+  try {
+    console.log('📦 Initializing worker imports...');
+    
+    // Dynamic imports to avoid circular dependencies
+    const { imageGenerationWorker: imgGenWorker } = await import('./imageGenerationWorker');
+    const { imageEditWorker: imgEditWorker } = await import('./imageEditWorker');
+    
+    imageGenerationWorker = imgGenWorker;
+    imageEditWorker = imgEditWorker;
+    
+    console.log('✅ Worker imports completed');
+    console.log('👷 Image generation worker: Ready');
+    console.log('🎨 Image edit worker: Ready');
+    console.log('📊 Monitoring: Active');
+    
+  } catch (error) {
+    console.error('❌ Failed to initialize workers:', error);
+    process.exit(1);
+  }
+}
 
 // Handle graceful shutdown
 const gracefulShutdown = async (signal: string) => {
   console.log(`\n🛑 Received ${signal}, shutting down workers gracefully...`);
   
   try {
-    await Promise.all([
-      imageGenerationWorker.close(),
-      imageEditWorker.close(),
-    ]);
+    if (imageGenerationWorker && imageEditWorker) {
+      await Promise.all([
+        imageGenerationWorker.close(),
+        imageEditWorker.close(),
+      ]);
+    }
     console.log('✅ Workers shut down successfully');
     process.exit(0);
   } catch (error) {
@@ -46,9 +73,10 @@ if (process.env.NODE_ENV === 'production') {
       res.end(JSON.stringify({
         status: 'healthy',
         timestamp: new Date().toISOString(),
+        processGroup: process.env.FLY_PROCESS_GROUP || 'workers',
         workers: {
-          imageGeneration: 'running',
-          imageEdit: 'running'
+          imageGeneration: imageGenerationWorker ? 'running' : 'initializing',
+          imageEdit: imageEditWorker ? 'running' : 'initializing'
         }
       }));
     } else {
@@ -63,7 +91,8 @@ if (process.env.NODE_ENV === 'production') {
   });
 }
 
-console.log('✅ Workers started successfully');
-console.log('👷 Image generation worker: Ready');
-console.log('🎨 Image edit worker: Ready');
-console.log('📊 Monitoring: Active');
+// Initialize workers
+initializeWorkers().catch((error) => {
+  console.error('❌ Failed to start workers:', error);
+  process.exit(1);
+});
