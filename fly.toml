@@ -7,6 +7,11 @@ app = 'pokecardmaker-net'
 primary_region = 'ord'
 
 [build]
+  [build.args]
+    NEXT_PUBLIC_PAYPAL_CLIENT_ID = "AYUqilo7wsIqIIKvqbfhYGEJ6dY8MkT6zPee1BLIi69ShlmpdB93FRzhN2S2oD-fTqWq7NOvwnln5ms4"
+    NEXT_PUBLIC_ADMIN_EMAIL = "willcruzdesigner@gmail.com"
+    NEXT_PUBLIC_ADMIN_USER_ID = "f3b75fc6-2baf-4a6d-a974-ac487e1f1a98"
+    NEXTAUTH_URL = "https://pokecardmaker.net"
 
 [env]
   NEXT_PUBLIC_PAYPAL_CLIENT_ID = "AYUqilo7wsIqIIKvqbfhYGEJ6dY8MkT6zPee1BLIi69ShlmpdB93FRzhN2S2oD-fTqWq7NOvwnln5ms4"

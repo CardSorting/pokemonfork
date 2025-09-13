@@ -24,8 +24,18 @@ RUN apt-get update -qq && \
 COPY package-lock.json package.json ./
 RUN npm ci --include=dev
 
-# Copy application code
-COPY . .
+# Copy only necessary files for build (exclude large assets)
+COPY src/ ./src/
+COPY app/ ./app/
+COPY public/ ./public/
+COPY drizzle/ ./drizzle/
+COPY auth.ts ./
+COPY middleware.ts ./
+COPY next.config.js ./
+COPY tailwind.config.ts ./
+COPY tsconfig.json ./
+COPY components.json ./
+COPY next-sitemap.config.js ./
 
 # Accept build args for Next.js public env vars
 ARG NEXT_PUBLIC_PAYPAL_CLIENT_ID
@@ -39,7 +49,7 @@ ENV NEXT_PUBLIC_ADMIN_EMAIL=$NEXT_PUBLIC_ADMIN_EMAIL
 ENV NEXT_PUBLIC_ADMIN_USER_ID=$NEXT_PUBLIC_ADMIN_USER_ID
 ENV NEXTAUTH_URL=$NEXTAUTH_URL
 
-# Build application
+# Build application with optimized settings
 RUN npx next build --experimental-build-mode compile
 
 # Remove development dependencies

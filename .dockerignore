@@ -38,3 +38,45 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .vercel
+
+# Fly.io optimization - exclude large files
+*.log
+*.pid
+*.seed
+*.pid.lock
+.git
+.gitignore
+README.md
+.env.example
+fly.toml
+.dockerignore
+Dockerfile
+docker-entrypoint.js
+
+# Exclude development files
+docs/
+*.md
+!README.md
+scripts/
+test-env.js
+*.test.js
+*.test.ts
+*.test.tsx
+__tests__/
+test/
+tests/
+
+# Exclude large assets that aren't needed for build
+public/assets/*.jpg
+public/assets/*.png
+public/assets/*.webp
+public/assets/*.gif
+!public/assets/logo.*
+!public/assets/favicon.*
+
+# Exclude backup and temporary files
+*.backup
+*.tmp
+*.temp
+.cache/
+.parcel-cache/
