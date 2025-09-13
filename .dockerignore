@@ -5,8 +5,8 @@
 /out
 .env
 
-# database
-/drizzle
+# database - keep drizzle for build but exclude large files
+/drizzle/meta/
 
 # dependencies
 /node_modules
@@ -73,6 +73,7 @@ public/assets/*.webp
 public/assets/*.gif
 !public/assets/logo.*
 !public/assets/favicon.*
+!public/assets/fallbackCard.png
 
 # Exclude backup and temporary files
 *.backup
