@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  
+
   // Redirect username-based card URLs to canonical gallery route
   const userCardMatch = pathname.match(/^\/u\/[^\/]+\/card\/(\d+)$/);
   if (userCardMatch) {
@@ -12,18 +12,119 @@ export function middleware(request: NextRequest) {
     url.pathname = `/gallery/${cardId}`;
     return NextResponse.redirect(url, 301); // Permanent redirect
   }
-  
+
   const response = NextResponse.next();
-  const isEmbed = pathname.startsWith('/embed/');
-  if (isEmbed) {
+
+  // Apply security headers to all responses
+  applySecurityHeaders(response, pathname);
+
+  // Special handling for embed routes
+  if (pathname.startsWith('/embed/')) {
     response.headers.set('X-Frame-Options', 'ALLOWALL');
     response.headers.set('Content-Security-Policy', 'frame-ancestors *');
   }
+
+  // API route security
+  if (pathname.startsWith('/api/')) {
+    // Rate limiting headers for API routes
+    response.headers.set('X-RateLimit-Limit', '100');
+    response.headers.set('X-RateLimit-Window', '60');
+
+    // Prevent caching of sensitive API responses
+    if (pathname.includes('/credits') || pathname.includes('/admin') || pathname.includes('/paypal')) {
+      response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+      response.headers.set('Pragma', 'no-cache');
+      response.headers.set('Expires', '0');
+    }
+  }
+
   return response;
 }
 
+function applySecurityHeaders(response: NextResponse, pathname: string) {
+  // Basic security headers for all routes
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('X-DNS-Prefetch-Control', 'off');
+
+  // Frame options (except for embeds)
+  if (!pathname.startsWith('/embed/')) {
+    response.headers.set('X-Frame-Options', 'DENY');
+  }
+
+  // Enhanced Permissions Policy
+  response.headers.set('Permissions-Policy', [
+    'camera=()',
+    'microphone=()',
+    'geolocation=()',
+    'payment=()',
+    'usb=()',
+    'serial=()',
+    'bluetooth=()',
+    'magnetometer=()',
+    'accelerometer=()',
+    'gyroscope=()',
+    'ambient-light-sensor=()',
+    'autoplay=(self)'
+  ].join(', '));
+
+  // Strict Transport Security for production
+  if (process.env.NODE_ENV === 'production') {
+    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  }
+
+  // Enhanced Content Security Policy
+  const cspEnabled = process.env.CONTENT_SECURITY_POLICY_ENABLED !== 'false';
+  if (cspEnabled) {
+    const cspDirectives = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://js.paypal.com https://www.paypal.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https: http:",
+      "media-src 'self' blob: data:",
+      "connect-src 'self' https://api.paypal.com https://api-m.paypal.com https://api-m.sandbox.paypal.com https://www.google-analytics.com https://generativelanguage.googleapis.com",
+      "frame-src 'self' https://www.paypal.com https://js.paypal.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self' https://www.paypal.com",
+      "frame-ancestors 'none'",
+      "block-all-mixed-content",
+      "upgrade-insecure-requests"
+    ];
+
+    // Allow more relaxed CSP for development
+    if (process.env.NODE_ENV === 'development') {
+      cspDirectives[1] = "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://js.paypal.com https://www.paypal.com https://localhost:* ws: wss:";
+      cspDirectives[4] = "img-src 'self' data: blob: https: http: https://localhost:*";
+      cspDirectives[6] = "connect-src 'self' https://api.paypal.com https://api-m.paypal.com https://api-m.sandbox.paypal.com https://www.google-analytics.com https://generativelanguage.googleapis.com https://localhost:* ws: wss:";
+    }
+
+    response.headers.set('Content-Security-Policy', cspDirectives.join('; '));
+  }
+
+  // Additional security headers
+  response.headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  response.headers.set('Cross-Origin-Resource-Policy', 'same-site');
+
+  // Server identification removal
+  response.headers.delete('Server');
+  response.headers.delete('X-Powered-By');
+}
+
 export const config = {
-  matcher: ['/embed/:path*', '/u/:path*/card/:path*'],
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     * - public folder files
+     */
+    '/((?!_next/static|_next/image|favicon.ico|public|robots.txt|sitemap.xml).*)',
+  ],
 };
 
 

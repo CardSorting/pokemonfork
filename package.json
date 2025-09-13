@@ -90,6 +90,7 @@
     "fs-extra": "^10.1.0",
     "html-react-parser": "^3.0.1",
     "ioredis": "^5.7.0",
+    "isomorphic-dompurify": "^2.26.0",
     "leo-profanity": "^1.8.0",
     "lodash.merge": "^4.6.2",
     "lucide-react": "^0.539.0",

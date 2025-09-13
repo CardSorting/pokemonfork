@@ -9,9 +9,17 @@ import { eq } from 'drizzle-orm';
  */
 export async function isAdmin(userId: string): Promise<boolean> {
   try {
+    if (!userId) {
+      return false;
+    }
+
     const adminUserId = process.env.ADMIN_USER_ID;
     if (adminUserId) {
-      return userId === adminUserId;
+      const isAdminUser = userId === adminUserId;
+      if (isAdminUser) {
+        console.log(`[AdminAuth] Admin access verified via USER_ID for ${userId}`);
+      }
+      return isAdminUser;
     }
 
     const adminEmail = process.env.ADMIN_EMAIL;
@@ -22,13 +30,17 @@ export async function isAdmin(userId: string): Promise<boolean> {
         .where(eq(users.userId, userId))
         .limit(1);
 
-      return user?.email?.toLowerCase() === adminEmail.toLowerCase();
+      const isAdminEmail = user?.email?.toLowerCase() === adminEmail.toLowerCase();
+      if (isAdminEmail) {
+        console.log(`[AdminAuth] Admin access verified via EMAIL for ${userId}`);
+      }
+      return isAdminEmail;
     }
 
-    console.warn('ADMIN_USER_ID or ADMIN_EMAIL environment variable not set');
+    console.warn('[AdminAuth] ADMIN_USER_ID or ADMIN_EMAIL environment variable not set');
     return false;
   } catch (error) {
-    console.error('Error checking admin status:', error);
+    console.error('[AdminAuth] Error checking admin status:', error);
     return false;
   }
 }
