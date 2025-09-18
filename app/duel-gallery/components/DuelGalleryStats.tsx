@@ -2,7 +2,7 @@
 
 import { Box, Stack, Typography } from '@mui/material';
 
-interface YugiohGalleryStatsProps {
+interface DuelGalleryStatsProps {
   stats: {
     total: number;
     thisMonth: number;
@@ -10,7 +10,7 @@ interface YugiohGalleryStatsProps {
   };
 }
 
-export const YugiohGalleryStats = ({ stats }: YugiohGalleryStatsProps) => {
+export const DuelGalleryStats = ({ stats }: DuelGalleryStatsProps) => {
   return (
     <Stack
       direction={{ xs: 'column', sm: 'row' }}

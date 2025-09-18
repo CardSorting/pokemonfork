@@ -1,8 +1,5 @@
-export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-
-import MTGGalleryClientPage from './ClientPage';
+import { redirect } from 'next/navigation';
 
 export default function MTGGalleryPage() {
-  return <MTGGalleryClientPage />;
+  redirect('/spell-gallery');
 }

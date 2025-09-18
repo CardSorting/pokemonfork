@@ -11,7 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 
-interface YugiohGalleryControlsProps {
+interface DuelGalleryControlsProps {
   searchQuery: string;
   setSearchQuery: (value: string) => void;
   sortBy: 'name' | 'date' | 'likes';
@@ -24,7 +24,7 @@ interface YugiohGalleryControlsProps {
   setShowEditMenu: (value: boolean) => void;
 }
 
-export const YugiohGalleryControls = ({
+export const DuelGalleryControls = ({
   searchQuery,
   setSearchQuery,
   sortBy,
@@ -35,7 +35,7 @@ export const YugiohGalleryControls = ({
   setShowFilters,
   showEditMenu,
   setShowEditMenu,
-}: YugiohGalleryControlsProps) => {
+}: DuelGalleryControlsProps) => {
   return (
     <Stack spacing={3}>
       <Stack

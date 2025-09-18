@@ -1,10 +1,5 @@
-import { MTGCardEditor } from '../../src/features/mtgCardEditor/components/editor/MTGCardEditor';
+import { redirect } from 'next/navigation';
 
 export default function MTGEditorPage() {
-  return <MTGCardEditor />;
+  redirect('/spell-editor');
 }
-
-export const metadata = {
-  title: 'Spell Card Editor | PlayMore TCG',
-  description: 'Create custom spell cards with our interactive card editor',
-};

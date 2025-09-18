@@ -33,17 +33,12 @@ import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { YugiohCardDisplayWrapper } from '@components/CardDisplayWrapper';
-import { YugiohCardData } from '@features/yugiohEditor/types';
-import {
-  YugiohGalleryControls,
-  YugiohGalleryFilters,
-  YugiohGalleryHeader,
-} from './components';
+import { MTGCardDisplayWrapper } from '@components/CardDisplayWrapper';
+import { MTGCardData } from '@components/CardDisplayWrapper/types';
 
-interface YugiohUserCard {
+interface MTGUserCard {
   id: number;
-  cardData: YugiohCardData;
+  cardData: MTGCardData;
   imageData?: {
     dataUrl?: string;
     width?: number;
@@ -52,17 +47,22 @@ interface YugiohUserCard {
   createdAt: string;
   likes?: number;
   isPublic: boolean;
+  name: string;
+  type: string;
+  rarity: 'common' | 'uncommon' | 'rare' | 'mythic';
+  description?: string;
+  cardEditorState?: any;
 }
 
-// Yugioh gallery card component using the YugiohCardDisplayWrapper
-const YugiohGalleryCardComponent = ({
+// MTG gallery card component using the MTGCardDisplayWrapper
+const MTGGalleryCardComponent = ({
   card,
   onShare,
   onDownload,
 }: {
-  card: YugiohUserCard;
-  onShare: (card: YugiohUserCard) => void;
-  onDownload: (card: YugiohUserCard) => void;
+  card: MTGUserCard;
+  onShare: (card: MTGUserCard) => void;
+  onDownload: (card: MTGUserCard) => void;
 }) => {
   const router = useRouter();
   const { data: session } = useSession();
@@ -73,7 +73,7 @@ const YugiohGalleryCardComponent = ({
   // Load initial likes state
   useEffect(() => {
     if (user?.id) {
-      fetch(`/api/yugioh-cards/${card.id}/likes`)
+      fetch(`/api/mtg-cards/${card.id}/likes`)
         .then(res => res.json())
         .then(data => {
           setLikesCount(data.count || 0);
@@ -87,7 +87,7 @@ const YugiohGalleryCardComponent = ({
     if (!user?.id) return;
 
     try {
-      const res = await fetch(`/api/yugioh-cards/${card.id}/likes`, {
+      const res = await fetch(`/api/mtg-cards/${card.id}/likes`, {
         method: isLiked ? 'DELETE' : 'POST',
         headers: { 'Content-Type': 'application/json' },
       });
@@ -102,7 +102,17 @@ const YugiohGalleryCardComponent = ({
   };
 
   const handleCardClick = () => {
-    router.push(`/duel-gallery/${card.id}`);
+    router.push(`/spell-gallery/${card.id}`);
+  };
+
+  const getRarityColor = (rarity: string) => {
+    const rarityColors: Record<string, string> = {
+      common: '#000000',
+      uncommon: '#C0C0C0',
+      rare: '#FFD700',
+      mythic: '#FF8C00',
+    };
+    return rarityColors[rarity.toLowerCase()] || '#000000';
   };
 
   return (
@@ -128,27 +138,38 @@ const YugiohGalleryCardComponent = ({
         }}
         onClick={handleCardClick}
       >
-        <YugiohCardDisplayWrapper
-          cardData={card.cardData}
+        <MTGCardDisplayWrapper
+          card={{
+            id: card.id,
+            name: card.name,
+            type: card.type,
+            supertype: 'Card',
+            rarity: card.rarity,
+            description: card.description,
+            isPublic: card.isPublic,
+            createdAt: card.createdAt,
+            imageData: card.imageData,
+            cardEditorState: card.cardEditorState,
+          }}
           width={280}
-          height={390}
-          showFrame={true}
         />
       </Box>
 
       <CardContent sx={{ flexGrow: 1 }}>
         <Typography variant="h6" component="h3" gutterBottom>
-          {card.cardData.cardTitle || 'Untitled Card'}
+          {card.name || 'Untitled Card'}
         </Typography>
         <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-          <Chip label={card.cardData.cardType} size="small" />
-          {card.cardData.cardSubtype && (
-            <Chip
-              label={card.cardData.cardSubtype}
-              size="small"
-              variant="outlined"
-            />
-          )}
+          <Chip label={card.type} size="small" />
+          <Chip
+            label={card.rarity}
+            size="small"
+            variant="outlined"
+            sx={{
+              borderColor: getRarityColor(card.rarity),
+              color: getRarityColor(card.rarity),
+            }}
+          />
         </Stack>
         <Typography variant="body2" color="text.secondary">
           Created {new Date(card.createdAt).toLocaleDateString()}
@@ -194,11 +215,11 @@ const YugiohGalleryCardComponent = ({
   );
 };
 
-const YugiohGalleryClientPage: FC = () => {
+const SpellGalleryClientPage: FC = () => {
   const { data: session } = useSession();
   const user = session?.user;
-  const [cards, setCards] = useState<YugiohUserCard[]>([]);
-  const [allCards, setAllCards] = useState<YugiohUserCard[]>([]);
+  const [cards, setCards] = useState<MTGUserCard[]>([]);
+  const [allCards, setAllCards] = useState<MTGUserCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [initialRender, setInitialRender] = useState(true);
@@ -208,15 +229,14 @@ const YugiohGalleryClientPage: FC = () => {
   const [sortBy, setSortBy] = useState<'name' | 'date' | 'likes'>('date');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [filterType, setFilterType] = useState<string>('all');
-  const [showFilters, setShowFilters] = useState(false);
-  const [showEditMenu, setShowEditMenu] = useState(false);
+  const [filterRarity, setFilterRarity] = useState<string>('all');
 
   // Pagination
   const itemsPerPage = 20;
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
 
-  const fetchYugiohCards = useCallback(async () => {
+  const fetchMTGCards = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     setError(null);
@@ -224,24 +244,22 @@ const YugiohGalleryClientPage: FC = () => {
     try {
       const cacheBuster = Date.now();
       const response = await fetch(
-        `/api/yugioh-cards?userId=${user.id}&limit=1000&_t=${cacheBuster}`,
+        `/api/mtg-cards?userId=${user.id}&limit=1000&_t=${cacheBuster}`,
         {
           cache: 'no-store',
         },
       );
 
       if (!response.ok) {
-        throw new Error('Failed to fetch Yugioh cards');
+        throw new Error('Failed to fetch MTG cards');
       }
 
       const data = await response.json();
-      const cards: YugiohUserCard[] = Array.isArray(data.data) ? data.data : [];
+      const cards: MTGUserCard[] = Array.isArray(data.data) ? data.data : [];
 
       setAllCards(cards);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Failed to load Yugioh cards',
-      );
+      setError(err instanceof Error ? err.message : 'Failed to load MTG cards');
     } finally {
       setLoading(false);
       if (initialRender) {
@@ -259,16 +277,20 @@ const YugiohGalleryClientPage: FC = () => {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
         card =>
-          card.cardData.cardTitle?.toLowerCase().includes(query) ||
-          card.cardData.cardType?.toLowerCase().includes(query) ||
-          card.cardData.cardSubtype?.toLowerCase().includes(query) ||
-          card.cardData.cardAttr?.toLowerCase().includes(query),
+          card.name?.toLowerCase().includes(query) ||
+          card.type?.toLowerCase().includes(query) ||
+          card.description?.toLowerCase().includes(query),
       );
     }
 
     // Apply type filter
     if (filterType !== 'all') {
-      filtered = filtered.filter(card => card.cardData.cardType === filterType);
+      filtered = filtered.filter(card => card.type === filterType);
+    }
+
+    // Apply rarity filter
+    if (filterRarity !== 'all') {
+      filtered = filtered.filter(card => card.rarity === filterRarity);
     }
 
     // Apply sorting
@@ -277,9 +299,7 @@ const YugiohGalleryClientPage: FC = () => {
 
       switch (sortBy) {
         case 'name':
-          compareResult = (a.cardData.cardTitle || '').localeCompare(
-            b.cardData.cardTitle || '',
-          );
+          compareResult = (a.name || '').localeCompare(b.name || '');
           break;
         case 'date':
           compareResult =
@@ -294,7 +314,7 @@ const YugiohGalleryClientPage: FC = () => {
     });
 
     return filtered;
-  }, [allCards, searchQuery, filterType, sortBy, sortOrder]);
+  }, [allCards, searchQuery, filterType, filterRarity, sortBy, sortOrder]);
 
   // Paginate the filtered results
   const paginatedCards = useMemo(() => {
@@ -318,12 +338,13 @@ const YugiohGalleryClientPage: FC = () => {
 
   // Get unique values for filter options
   const uniqueTypes = useMemo(
+    () => [...new Set(allCards.map(card => card.type).filter(Boolean))].sort(),
+    [allCards],
+  );
+
+  const uniqueRarities = useMemo(
     () =>
-      [
-        ...new Set(
-          allCards.map(card => card.cardData.cardType).filter(Boolean),
-        ),
-      ].sort(),
+      [...new Set(allCards.map(card => card.rarity).filter(Boolean))].sort(),
     [allCards],
   );
 
@@ -340,33 +361,31 @@ const YugiohGalleryClientPage: FC = () => {
 
     const mostLikedCard = allCards.reduce(
       (max, card) => ((card.likes || 0) > (max.likes || 0) ? card : max),
-      allCards[0] || { likes: 0, cardData: { cardTitle: 'None' } },
+      allCards[0] || { likes: 0, name: 'None' },
     );
 
     return {
       total: allCards.length,
       thisMonth,
-      mostLiked: mostLikedCard.cardData?.cardTitle || 'None',
+      mostLiked: mostLikedCard.name || 'None',
     };
   }, [allCards]);
 
   useEffect(() => {
-    fetchYugiohCards();
-  }, [fetchYugiohCards]);
+    fetchMTGCards();
+  }, [fetchMTGCards]);
 
-  const handleShareCard = (card: YugiohUserCard) => {
+  const handleShareCard = (card: MTGUserCard) => {
     if (navigator.share && card.imageData?.dataUrl) {
       fetch(card.imageData.dataUrl)
         .then(res => res.blob())
         .then(blob => {
-          const file = new File(
-            [blob],
-            `${card.cardData.cardTitle || 'YugiohCard'}.png`,
-            { type: 'image/png' },
-          );
+          const file = new File([blob], `${card.name || 'MTGCard'}.png`, {
+            type: 'image/png',
+          });
           navigator.share({
-            title: `Check out my ${card.cardData.cardTitle} duel card!`,
-            text: `I created this ${card.cardData.cardTitle} duel card!`,
+            title: `Check out my ${card.name} spell card!`,
+            text: `I created this ${card.name} spell card!`,
             files: [file],
           });
         })
@@ -376,9 +395,7 @@ const YugiohGalleryClientPage: FC = () => {
         });
     } else {
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(
-          `Check out my ${card.cardData.cardTitle} duel card!`,
-        );
+        navigator.clipboard.writeText(`Check out my ${card.name} spell card!`);
         alert('Card description copied to clipboard!');
       } else {
         alert('Sharing is not supported on this device');
@@ -386,11 +403,11 @@ const YugiohGalleryClientPage: FC = () => {
     }
   };
 
-  const handleDownloadCard = (card: YugiohUserCard) => {
+  const handleDownloadCard = (card: MTGUserCard) => {
     if (card.imageData?.dataUrl) {
       const link = document.createElement('a');
       link.href = card.imageData.dataUrl;
-      link.download = `${card.cardData.cardTitle || 'YugiohCard'}.png`;
+      link.download = `${card.name || 'MTGCard'}.png`;
       link.click();
     }
   };
@@ -399,23 +416,24 @@ const YugiohGalleryClientPage: FC = () => {
     return (
       <>
         <SEO
-          title="Duel Gallery - Login Required"
-          description="View and manage your duel card collection"
+          title="Spell Gallery - Login Required"
+          description="View and manage your spell card collection"
         />
         <Container maxWidth="md" sx={{ py: 8, textAlign: 'center' }}>
           <Typography variant="h4" component="h1" gutterBottom>
             Login Required
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-            You need to be logged in to view your duel card collection.
+            You need to be logged in to view your Magic: The Gathering card
+            collection.
           </Typography>
           <Button
             component={Link}
-            href="/duel-creator"
+            href="/spell-editor"
             variant="contained"
             size="large"
           >
-            Go to Duel Creator
+            Go to Spell Editor
           </Button>
         </Container>
       </>
@@ -425,46 +443,148 @@ const YugiohGalleryClientPage: FC = () => {
   return (
     <>
       <SEO
-        title="My Duel Gallery"
-        description="View and manage your duel card collection"
+        title="My Spell Gallery"
+        description="View and manage your spell card collection"
       />
       <Container maxWidth="xl" sx={{ py: 4 }}>
         {/* Header Section */}
         <Box sx={{ mb: 4 }}>
-          <YugiohGalleryHeader stats={stats} showStats={allCards.length > 0} />
+          <Typography
+            variant="h2"
+            component="h1"
+            sx={{ fontWeight: 800, mb: 2 }}
+          >
+            My Spell Gallery
+          </Typography>
+          <Typography variant="h6" color="text.secondary" sx={{ mb: 3 }}>
+            Your spell card collection
+          </Typography>
+
+          {/* Stats Section */}
+          {allCards.length > 0 && (
+            <Stack direction="row" spacing={4} sx={{ mb: 3 }}>
+              <Box>
+                <Typography
+                  variant="h4"
+                  sx={{ fontWeight: 700, color: 'primary.main' }}
+                >
+                  {stats.total}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Total Cards
+                </Typography>
+              </Box>
+              <Box>
+                <Typography
+                  variant="h4"
+                  sx={{ fontWeight: 700, color: 'success.main' }}
+                >
+                  {stats.thisMonth}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  This Month
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                  {stats.mostLiked}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Most Liked
+                </Typography>
+              </Box>
+            </Stack>
+          )}
 
           {/* Control Panel */}
-          <Paper
-            elevation={1}
-            sx={{
-              p: 3,
-              borderRadius: 3,
-              border: '1px solid rgba(0,0,0,0.08)',
-            }}
-          >
-            <YugiohGalleryControls
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              sortBy={sortBy}
-              setSortBy={setSortBy}
-              sortOrder={sortOrder}
-              setSortOrder={setSortOrder}
-              showFilters={showFilters}
-              setShowFilters={setShowFilters}
-              showEditMenu={showEditMenu}
-              setShowEditMenu={setShowEditMenu}
-            />
-
-            <YugiohGalleryFilters
-              showFilters={showFilters}
-              showEditMenu={showEditMenu}
-              filterType={filterType}
-              setFilterType={setFilterType}
-              uniqueTypes={uniqueTypes}
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              totalPublic={filteredAndSortedCards.length}
-            />
+          <Paper elevation={1} sx={{ p: 3, borderRadius: 3 }}>
+            <Grid container spacing={2} alignItems="center">
+              <Grid item xs={12} md={4}>
+                <input
+                  type="text"
+                  placeholder="Search cards..."
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: '1px solid #ddd',
+                    borderRadius: '8px',
+                    fontSize: '14px',
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={2}>
+                <select
+                  value={filterType}
+                  onChange={e => setFilterType(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: '1px solid #ddd',
+                    borderRadius: '8px',
+                    fontSize: '14px',
+                  }}
+                >
+                  <option value="all">All Types</option>
+                  {uniqueTypes.map(type => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </Grid>
+              <Grid item xs={12} md={2}>
+                <select
+                  value={filterRarity}
+                  onChange={e => setFilterRarity(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: '1px solid #ddd',
+                    borderRadius: '8px',
+                    fontSize: '14px',
+                  }}
+                >
+                  <option value="all">All Rarities</option>
+                  {uniqueRarities.map(rarity => (
+                    <option key={rarity} value={rarity}>
+                      {rarity}
+                    </option>
+                  ))}
+                </select>
+              </Grid>
+              <Grid item xs={12} md={2}>
+                <select
+                  value={sortBy}
+                  onChange={e =>
+                    setSortBy(e.target.value as 'name' | 'date' | 'likes')
+                  }
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: '1px solid #ddd',
+                    borderRadius: '8px',
+                    fontSize: '14px',
+                  }}
+                >
+                  <option value="date">Sort by Date</option>
+                  <option value="name">Sort by Name</option>
+                  <option value="likes">Sort by Likes</option>
+                </select>
+              </Grid>
+              <Grid item xs={12} md={2}>
+                <Button
+                  onClick={() =>
+                    setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
+                  }
+                  variant="outlined"
+                  fullWidth
+                >
+                  {sortOrder === 'asc' ? 'Ascending' : 'Descending'}
+                </Button>
+              </Grid>
+            </Grid>
           </Paper>
         </Box>
 
@@ -532,23 +652,23 @@ const YugiohGalleryClientPage: FC = () => {
               }}
             >
               <Typography variant="h4" component="h2" gutterBottom>
-                Start Your Duel Collection
+                Start Your Spell Collection
               </Typography>
               <Typography
                 variant="body1"
                 color="text.secondary"
                 sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}
               >
-                Create your first custom duel card to begin building your
-                personal gallery.
+                Create your first custom spell card to begin
+                building your personal gallery.
               </Typography>
               <Button
                 component={Link}
-                href="/duel-creator"
+                href="/spell-editor"
                 variant="contained"
                 size="large"
               >
-                Create Duel Card
+                Create Spell Card
               </Button>
             </Paper>
           </Fade>
@@ -558,7 +678,7 @@ const YugiohGalleryClientPage: FC = () => {
           <Grid container spacing={3}>
             {cards.map(card => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-                <YugiohGalleryCardComponent
+                <MTGGalleryCardComponent
                   card={card}
                   onShare={handleShareCard}
                   onDownload={handleDownloadCard}
@@ -599,6 +719,7 @@ const YugiohGalleryClientPage: FC = () => {
                   variant="outlined"
                   onClick={() => {
                     setFilterType('all');
+                    setFilterRarity('all');
                     setSearchQuery('');
                   }}
                 >
@@ -612,4 +733,4 @@ const YugiohGalleryClientPage: FC = () => {
   );
 };
 
-export default YugiohGalleryClientPage;
+export default SpellGalleryClientPage;

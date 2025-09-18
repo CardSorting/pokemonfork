@@ -14,7 +14,7 @@ import {
 import Link from 'next/link';
 import { Add as AddIcon } from '@mui/icons-material';
 
-interface YugiohGalleryFiltersProps {
+interface DuelGalleryFiltersProps {
   showFilters: boolean;
   showEditMenu: boolean;
   filterType: string;
@@ -25,7 +25,7 @@ interface YugiohGalleryFiltersProps {
   totalPublic: number;
 }
 
-export const YugiohGalleryFilters = ({
+export const DuelGalleryFilters = ({
   showFilters,
   showEditMenu,
   filterType,
@@ -34,7 +34,7 @@ export const YugiohGalleryFilters = ({
   searchQuery,
   setSearchQuery,
   totalPublic,
-}: YugiohGalleryFiltersProps) => {
+}: DuelGalleryFiltersProps) => {
   return (
     <>
       <Collapse in={showFilters}>

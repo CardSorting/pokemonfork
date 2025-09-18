@@ -1,9 +1,9 @@
 'use client';
 
 import { Box, Paper, Stack, Typography } from '@mui/material';
-import { YugiohGalleryStats } from './YugiohGalleryStats';
+import { DuelGalleryStats } from './DuelGalleryStats';
 
-interface YugiohGalleryHeaderProps {
+interface DuelGalleryHeaderProps {
   stats: {
     total: number;
     thisMonth: number;
@@ -12,10 +12,10 @@ interface YugiohGalleryHeaderProps {
   showStats: boolean;
 }
 
-export const YugiohGalleryHeader = ({
+export const DuelGalleryHeader = ({
   stats,
   showStats,
-}: YugiohGalleryHeaderProps) => {
+}: DuelGalleryHeaderProps) => {
   return (
     <Paper
       elevation={1}
@@ -61,7 +61,7 @@ export const YugiohGalleryHeader = ({
           </Typography>
         </Box>
 
-        {showStats && <YugiohGalleryStats stats={stats} />}
+        {showStats && <DuelGalleryStats stats={stats} />}
       </Stack>
     </Paper>
   );
