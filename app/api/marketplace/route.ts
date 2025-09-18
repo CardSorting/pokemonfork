@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const minPrice = minPriceParam ? Math.max(0, parseInt(minPriceParam, 10) || 0) : undefined;
     const maxPrice = maxPriceParam ? Math.max(0, parseInt(maxPriceParam, 10) || 0) : undefined;
     const typeFilter = url.searchParams.get('type');
-    const category = (url.searchParams.get('category') || 'pokemon').toLowerCase(); // pokemon | yugioh | mtg | special
+    const category = (url.searchParams.get('category') || 'monster').toLowerCase(); // monster | pokemon | duel | yugioh | mtg | special
 
     // Base marketplace filters
     let where: any = and(
@@ -306,9 +306,9 @@ export async function POST(request: NextRequest) {
     
     let cardCategory: string;
     if (pokemonCard) {
-      cardCategory = 'pokemon';
+      cardCategory = 'monster';
     } else if (yugiohCard) {
-      cardCategory = 'yugioh';
+      cardCategory = 'duel';
     } else if (mtgCard) {
       cardCategory = 'mtg';
     } else if (specialCard) {
