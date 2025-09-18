@@ -180,15 +180,15 @@ const ProfileCardDetailPage: FC = () => {
           const file = new File([blob], `${card?.name || 'Card'}.png`, { type: 'image/png' });
           navigator.share({
             title: `Check out my ${card?.name} card!`,
-            text: `I created this ${card?.name} Pokemon card using PlayMore TCG`,
+            text: `I created this ${card?.name} monster card using PlayMore TCG`,
             files: [file],
           });
         })
         .catch(() => {
           if (navigator.share) {
             navigator.share({
-              title: `${card?.name} Pokemon Card`,
-              text: `Check out my ${card?.name} Pokemon card created with PlayMore TCG!`,
+              title: `${card?.name} Monster Card`,
+              text: `Check out my ${card?.name} monster card created with PlayMore TCG!`,
               url: window.location.href,
             });
           }
@@ -204,7 +204,7 @@ const ProfileCardDetailPage: FC = () => {
     const primaryImage = getPrimaryImageUrl();
     if (primaryImage) {
       const link = document.createElement('a');
-      link.download = `${card?.name || 'Pokemon-Card'}.png`;
+      link.download = `${card?.name || 'Monster-Card'}.png`;
       link.href = primaryImage;
       document.body.appendChild(link);
       link.click();
@@ -307,8 +307,8 @@ const ProfileCardDetailPage: FC = () => {
   return (
     <>
       <SEO
-        title={`${card.name} - Pokemon Card`}
-        description={`Explore ${card.name}, a custom ${card.type}-type Pokemon card.`}
+        title={`${card.name} - Monster Card`}
+        description={`Explore ${card.name}, a custom ${card.type}-type monster card.`}
       />
 
       <Box

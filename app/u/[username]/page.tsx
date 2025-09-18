@@ -343,7 +343,7 @@ export default function UserProfilePage() {
         return {
           ...normalized,
           id: item.id,
-          supertype: normalized.supertype || item.cardSupertype || 'Pokémon',
+          supertype: normalized.supertype || item.cardSupertype || 'Monster',
           type: normalized.type || item.cardType || 'Colorless',
           name: normalized.name || item.cardName || 'Unknown Card',
           isPublic: item.isPublic,
@@ -546,9 +546,9 @@ export default function UserProfilePage() {
                   </>
                 ) : (
                   <>
-                    <Chip label={`${totalCollection} pokemon cards`} size="small" />
-                    {totalYugiohCards > 0 && <Chip label={`${totalYugiohCards} yugioh cards`} size="small" color="primary" />}
-                    {totalMtgCards > 0 && <Chip label={`${totalMtgCards} mtg cards`} size="small" color="error" />}
+                    <Chip label={`${totalCollection} monster cards`} size="small" />
+                    {totalYugiohCards > 0 && <Chip label={`${totalYugiohCards} duel cards`} size="small" color="primary" />}
+                    {totalMtgCards > 0 && <Chip label={`${totalMtgCards} spell cards`} size="small" color="error" />}
                     {totalSpecialCards > 0 && <Chip label={`${totalSpecialCards} special cards`} size="small" color="secondary" />}
                     {isOwnProfile && <Chip color="primary" label="Your profile" size="small" />}
                     {profile?.followers !== undefined && <Chip label={`${profile.followers} followers`} size="small" />}
@@ -606,12 +606,12 @@ export default function UserProfilePage() {
               variant="scrollable"
               scrollButtons="auto"
             >
-              <Tab label="Pokemon Collection" />
-              <Tab label="Yu-Gi-Oh Collection" />
+              <Tab label="Monster Collection" />
+              <Tab label="Duel Collection" />
               <Tab 
                 label={
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    MTG Collection
+                    Spell Collection
                     {totalMtgCards > 0 && (
                       <Chip label={totalMtgCards} size="small" color="error" />
                     )}
@@ -690,7 +690,7 @@ export default function UserProfilePage() {
                             onLoad={() => handleCardLoad(c.id)}
                           >
                             <Card>
-                              <CardActionArea component={Link} href={`/gallery/${c.id}`}>
+                              <CardActionArea component={Link} href={`/monster-gallery/${c.id}`}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
                                   <CardDisplayWrapper 
                                     card={c} 
@@ -738,7 +738,7 @@ export default function UserProfilePage() {
               </>
             )}
 
-            {/* Yu-Gi-Oh Collection Tab */}
+            {/* Duel Collection Tab */}
             {activeTab === 1 && (
           <>
             {loadingYugiohCollection && yugiohCollection.length === 0 ? (
@@ -773,7 +773,7 @@ export default function UserProfilePage() {
                   {yugiohCollection.map((card) => (
                     <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
                       <Card>
-                        <CardActionArea component={Link} href={`/yugioh-gallery/${card.id}`}>
+                        <CardActionArea component={Link} href={`/duel-gallery/${card.id}`}>
                           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
                             <YugiohCardDisplayWrapper 
                               cardData={card.cardData}
@@ -802,8 +802,8 @@ export default function UserProfilePage() {
                 
                 {!loadingYugiohCollection && yugiohCollection.length === 0 && (
                   <Box sx={{ textAlign: 'center', py: 8 }}>
-                    <Typography variant="h6" gutterBottom>No Yu-Gi-Oh cards</Typography>
-                    <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't created any Yu-Gi-Oh cards yet.</Typography>
+                    <Typography variant="h6" gutterBottom>No duel cards</Typography>
+                    <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't created any duel cards yet.</Typography>
                   </Box>
                 )}
               </>
@@ -811,7 +811,7 @@ export default function UserProfilePage() {
           </>
         )}
 
-            {/* MTG Collection Tab */}
+            {/* Spell Collection Tab */}
             {activeTab === 2 && (
               <>
                 {loadingMtgCollection && mtgCollection.length === 0 ? (
@@ -846,7 +846,7 @@ export default function UserProfilePage() {
                       {mtgCollection.map((card) => (
                         <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
                           <Card>
-                            <CardActionArea component={Link} href={`/mtg-gallery/${card.id}`}>
+                            <CardActionArea component={Link} href={`/spell-gallery/${card.id}`}>
                               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: '#f8f9fa' }}>
                                 <MTGCardDisplayWrapper 
                                   card={{
@@ -896,8 +896,8 @@ export default function UserProfilePage() {
                     
                     {!loadingMtgCollection && mtgCollection.length === 0 && (
                       <Box sx={{ textAlign: 'center', py: 8 }}>
-                        <Typography variant="h6" gutterBottom>No MTG cards</Typography>
-                        <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't created any Magic: The Gathering cards yet.</Typography>
+                        <Typography variant="h6" gutterBottom>No spell cards</Typography>
+                        <Typography variant="body2" color="text.secondary">{profileName || 'This user'} hasn't created any spell cards yet.</Typography>
                       </Box>
                     )}
                   </>

@@ -7,7 +7,7 @@ export default async function Head(context: { params: Promise<{ id: string; user
   const params = await context.params;
   const id = Number(params.id);
   let title = 'Card | PlayMore TCG';
-  let description = 'Create and share custom Pokémon cards with PlayMore TCG.';
+  let description = 'Create and share custom monster cards with PlayMore TCG.';
   let image: string | undefined = undefined;
   let thumb: string | undefined = undefined;
   let width: number | undefined = undefined;
@@ -18,8 +18,8 @@ export default async function Head(context: { params: Promise<{ id: string; user
     if (!Number.isNaN(id)) {
       const card = await cardQueries.getById(id);
       if (card && card.isPublic) {
-        title = `${card.name} - Pokémon Card | PlayMore TCG`;
-        description = card.description || `Check out ${card.name}, a custom ${card.type}-type Pokémon card.`;
+        title = `${card.name} - Monster Card | PlayMore TCG`;
+        description = card.description || `Check out ${card.name}, a custom ${card.type}-type monster card.`;
         image = (card.imageData as any)?.dataUrl || (Array.isArray((card.imageData as any)?.generated) ? (card.imageData as any).generated?.[0] : undefined);
         thumb = Array.isArray((card.imageData as any)?.thumbs) ? (card.imageData as any).thumbs?.[0] : undefined;
         width = (card.imageData as any)?.width;

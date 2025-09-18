@@ -18,7 +18,7 @@ export default async function Head(context: { params: Promise<{ username: string
     user = await userQueries.getByUsername(username);
     if (user) {
       title = `${user.username} - Profile | PlayMore TCG`;
-      description = `View ${user.username}'s profile and card collection on PlayMore TCG. Browse their custom Pokemon cards and trading card creations.`;
+      description = `View ${user.username}'s profile and card collection on PlayMore TCG. Browse their custom monster cards and trading card creations.`;
       image = user.avatarUrl || `${SITE_URL}/assets/images/metaImage.png`;
 
       // Generate structured data for the user profile
@@ -28,7 +28,7 @@ export default async function Head(context: { params: Promise<{ username: string
         name: user.username,
         url: `${SITE_URL}/u/${username}`,
         image: image,
-        description: `Pokemon card creator and collector on PlayMore TCG`,
+        description: `Monster card creator and collector on PlayMore TCG`,
         ...(user.createdAt && { birthDate: user.createdAt }),
         ...(user.avatarUrl && { image: user.avatarUrl })
       };
@@ -52,13 +52,13 @@ export default async function Head(context: { params: Promise<{ username: string
   // Enhanced keywords based on user data
   const keywords = user ? [
     user.username,
-    'Pokemon card creator',
+    'Monster card creator',
     'custom cards',
     'trading cards',
     'card collection',
     'PlayMore TCG',
     'user profile'
-  ].filter(Boolean).join(', ') : 'Pokemon cards, custom cards, trading cards, PlayMore TCG, user profile';
+  ].filter(Boolean).join(', ') : 'Monster cards, custom cards, trading cards, PlayMore TCG, user profile';
 
   return (
     <>
