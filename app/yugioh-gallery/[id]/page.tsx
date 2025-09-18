@@ -185,7 +185,7 @@ const YugiohCardDetailPage: FC = () => {
   const handleShare = () => {
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
-    const cardUrl = `${siteUrl}/yugioh-gallery/${cardId}`;
+    const cardUrl = `${siteUrl}/duel-gallery/${cardId}`;
 
     if (navigator.share) {
       navigator.share({
@@ -202,7 +202,7 @@ const YugiohCardDetailPage: FC = () => {
   const handleCopyEmbed = async () => {
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
-    const pageUrl = `${siteUrl}/yugioh-gallery/${cardId}`;
+    const pageUrl = `${siteUrl}/duel-gallery/${cardId}`;
     const oembed = `${siteUrl}/api/oembed?url=${encodeURIComponent(pageUrl)}`;
     const iframe = `<iframe src="${siteUrl}/embed/yugioh-card/${card?.id}" width="420" height="680" frameborder="0" allowfullscreen loading="lazy" style="max-width:100%;border:0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);"></iframe>`;
     try {
@@ -461,7 +461,7 @@ const YugiohCardDetailPage: FC = () => {
         <Alert severity="error" sx={{ mb: 4 }}>
           {error || 'Card not found'}
         </Alert>
-        <Button component={Link} href="/yugioh-gallery" variant="outlined">
+        <Button component={Link} href="/duel-gallery" variant="outlined">
           Back to Duel Gallery
         </Button>
       </Container>
@@ -501,7 +501,7 @@ const YugiohCardDetailPage: FC = () => {
           >
             <Button
               component={Link}
-              href="/yugioh-gallery"
+              href="/duel-gallery"
               variant="text"
               sx={{
                 color: 'text.primary',

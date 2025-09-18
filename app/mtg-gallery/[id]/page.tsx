@@ -179,7 +179,7 @@ const MTGCardDetailPage: FC = () => {
   const handleShare = () => {
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
-    const cardUrl = `${siteUrl}/mtg-gallery/${cardId}`;
+    const cardUrl = `${siteUrl}/spell-gallery/${cardId}`;
 
     if (navigator.share) {
       navigator.share({
@@ -196,7 +196,7 @@ const MTGCardDetailPage: FC = () => {
   const handleCopyEmbed = async () => {
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
-    const pageUrl = `${siteUrl}/mtg-gallery/${cardId}`;
+    const pageUrl = `${siteUrl}/spell-gallery/${cardId}`;
     const oembed = `${siteUrl}/api/oembed?url=${encodeURIComponent(pageUrl)}`;
     const iframe = `<iframe src="${siteUrl}/embed/mtg-card/${card?.id}" width="420" height="680" frameborder="0" allowfullscreen loading="lazy" style="max-width:100%;border:0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);"></iframe>`;
     try {

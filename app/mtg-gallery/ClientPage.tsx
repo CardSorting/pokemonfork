@@ -102,7 +102,7 @@ const MTGGalleryCardComponent = ({
   };
 
   const handleCardClick = () => {
-    router.push(`/mtg-gallery/${card.id}`);
+    router.push(`/spell-gallery/${card.id}`);
   };
 
   const getRarityColor = (rarity: string) => {

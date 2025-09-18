@@ -102,7 +102,7 @@ const YugiohGalleryCardComponent = ({
   };
 
   const handleCardClick = () => {
-    router.push(`/yugioh-gallery/${card.id}`);
+    router.push(`/duel-gallery/${card.id}`);
   };
 
   return (
