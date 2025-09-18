@@ -365,8 +365,8 @@ const YugiohGalleryClientPage: FC = () => {
             { type: 'image/png' },
           );
           navigator.share({
-            title: `Check out my ${card.cardData.cardTitle} Yu-Gi-Oh card!`,
-            text: `I created this ${card.cardData.cardTitle} Yu-Gi-Oh card!`,
+            title: `Check out my ${card.cardData.cardTitle} duel card!`,
+            text: `I created this ${card.cardData.cardTitle} duel card!`,
             files: [file],
           });
         })
@@ -377,7 +377,7 @@ const YugiohGalleryClientPage: FC = () => {
     } else {
       if (navigator.clipboard) {
         navigator.clipboard.writeText(
-          `Check out my ${card.cardData.cardTitle} Yu-Gi-Oh card!`,
+          `Check out my ${card.cardData.cardTitle} duel card!`,
         );
         alert('Card description copied to clipboard!');
       } else {
@@ -399,15 +399,15 @@ const YugiohGalleryClientPage: FC = () => {
     return (
       <>
         <SEO
-          title="Yu-Gi-Oh Gallery - Login Required"
-          description="View and manage your Yu-Gi-Oh card collection"
+          title="Duel Gallery - Login Required"
+          description="View and manage your duel card collection"
         />
         <Container maxWidth="md" sx={{ py: 8, textAlign: 'center' }}>
           <Typography variant="h4" component="h1" gutterBottom>
             Login Required
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-            You need to be logged in to view your Yu-Gi-Oh card collection.
+            You need to be logged in to view your duel card collection.
           </Typography>
           <Button
             component={Link}
@@ -415,7 +415,7 @@ const YugiohGalleryClientPage: FC = () => {
             variant="contained"
             size="large"
           >
-            Go to Yu-Gi-Oh Creator
+            Go to Duel Creator
           </Button>
         </Container>
       </>
@@ -425,8 +425,8 @@ const YugiohGalleryClientPage: FC = () => {
   return (
     <>
       <SEO
-        title="My Yu-Gi-Oh Gallery"
-        description="View and manage your Yu-Gi-Oh card collection"
+        title="My Duel Gallery"
+        description="View and manage your duel card collection"
       />
       <Container maxWidth="xl" sx={{ py: 4 }}>
         {/* Header Section */}
@@ -532,14 +532,14 @@ const YugiohGalleryClientPage: FC = () => {
               }}
             >
               <Typography variant="h4" component="h2" gutterBottom>
-                Start Your Yu-Gi-Oh Collection
+                Start Your Duel Collection
               </Typography>
               <Typography
                 variant="body1"
                 color="text.secondary"
                 sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}
               >
-                Create your first custom Yu-Gi-Oh card to begin building your
+                Create your first custom duel card to begin building your
                 personal gallery.
               </Typography>
               <Button
@@ -548,7 +548,7 @@ const YugiohGalleryClientPage: FC = () => {
                 variant="contained"
                 size="large"
               >
-                Create Yu-Gi-Oh Card
+                Create Duel Card
               </Button>
             </Paper>
           </Fade>

@@ -47,7 +47,7 @@ export const YugiohGalleryHeader = ({
               color: 'transparent',
             }}
           >
-            My Yu-Gi-Oh Gallery
+            My Duel Gallery
           </Typography>
           <Typography
             variant="h6"
@@ -57,7 +57,7 @@ export const YugiohGalleryHeader = ({
               fontSize: { xs: '1rem', sm: '1.25rem' },
             }}
           >
-            Your personal collection of custom Yu-Gi-Oh cards
+            Your personal collection of custom duel cards
           </Typography>
         </Box>
 

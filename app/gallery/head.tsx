@@ -3,8 +3,8 @@ import { generateBreadcrumbStructuredData } from '../../src/utils/seo';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
 
 export default function Head() {
-  const title = 'Card Gallery - Browse Custom Pokemon Cards | PlayMore TCG';
-  const description = 'Browse thousands of custom Pokemon cards created by the PlayMore TCG community. Discover unique AI-generated artwork, rare cards, and amazing designs from fellow collectors.';
+  const title = 'Card Gallery - Browse Custom Monster Cards | PlayMore TCG';
+  const description = 'Browse thousands of custom monster cards created by the PlayMore TCG community. Discover unique AI-generated artwork, rare cards, and amazing designs from fellow collectors.';
   const url = `${SITE_URL}/gallery`;
   const image = `${SITE_URL}/assets/images/banner.png`;
 
@@ -20,12 +20,12 @@ export default function Head() {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'PlayMore TCG Card Gallery',
-    description: 'Browse thousands of custom Pokemon cards created by the PlayMore TCG community',
+    description: 'Browse thousands of custom monster cards created by the PlayMore TCG community',
     url: url,
     mainEntity: {
       '@type': 'ItemList',
-      name: 'Custom Pokemon Cards',
-      description: 'Collection of custom Pokemon trading cards created by the community',
+      name: 'Custom Monster Cards',
+      description: 'Collection of custom monster trading cards created by the community',
       numberOfItems: '1000+',
       itemListElement: []
     }
@@ -33,7 +33,7 @@ export default function Head() {
 
   const structuredData = [galleryStructuredData, breadcrumbData];
 
-  const keywords = 'card gallery, Pokemon cards, custom cards, AI generated cards, digital trading cards, card collection, PlayMore TCG, browse cards';
+  const keywords = 'card gallery, monster cards, custom cards, AI generated cards, digital trading cards, card collection, PlayMore TCG, browse cards';
 
   return (
     <>
@@ -55,7 +55,7 @@ export default function Head() {
       <meta property="og:image" content={image} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content="PlayMore TCG Card Gallery - Browse Custom Pokemon Cards" />
+      <meta property="og:image:alt" content="PlayMore TCG Card Gallery - Browse Custom Monster Cards" />
       <meta property="og:locale" content="en_US" />
       
       {/* Twitter */}
@@ -63,7 +63,7 @@ export default function Head() {
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
-      <meta name="twitter:image:alt" content="PlayMore TCG Card Gallery - Browse Custom Pokemon Cards" />
+      <meta name="twitter:image:alt" content="PlayMore TCG Card Gallery - Browse Custom Monster Cards" />
       <meta name="twitter:site" content="@playmoretcg" />
       <meta name="twitter:creator" content="@playmoretcg" />
       

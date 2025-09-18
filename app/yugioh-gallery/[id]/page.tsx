@@ -189,8 +189,8 @@ const YugiohCardDetailPage: FC = () => {
 
     if (navigator.share) {
       navigator.share({
-        title: `Check out my ${card?.name} Yu-Gi-Oh card!`,
-        text: `I created this ${card?.name} Yu-Gi-Oh card using PlayMore TCG`,
+        title: `Check out my ${card?.name} duel card!`,
+        text: `I created this ${card?.name} duel card using PlayMore TCG`,
         url: cardUrl,
       });
     } else if (navigator.clipboard) {
@@ -448,7 +448,7 @@ const YugiohCardDetailPage: FC = () => {
         <Stack spacing={2} alignItems="center">
           <CircularProgress size={48} />
           <Typography variant="body1" color="text.secondary">
-            Loading Yu-Gi-Oh card...
+            Loading duel card...
           </Typography>
         </Stack>
       </Container>
@@ -462,7 +462,7 @@ const YugiohCardDetailPage: FC = () => {
           {error || 'Card not found'}
         </Alert>
         <Button component={Link} href="/yugioh-gallery" variant="outlined">
-          Back to Yu-Gi-Oh Gallery
+          Back to Duel Gallery
         </Button>
       </Container>
     );
@@ -471,10 +471,10 @@ const YugiohCardDetailPage: FC = () => {
   return (
     <>
       <SEO
-        title={`${card.name} - Yu-Gi-Oh Card Collection`}
+        title={`${card.name} - Duel Card Collection`}
         description={`Explore ${card.name}, a custom ${
           card.cardType
-        } Yu-Gi-Oh card${
+        } duel card${
           card.atk !== undefined ? ` with ${card.atk} ATK` : ''
         }${
           card.def !== undefined ? ` and ${card.def} DEF` : ''
@@ -512,7 +512,7 @@ const YugiohCardDetailPage: FC = () => {
                 },
               }}
             >
-              Back to Yu-Gi-Oh Gallery
+              Back to Duel Gallery
             </Button>
 
             <Stack direction="row" spacing={1}>
@@ -789,7 +789,7 @@ const YugiohCardDetailPage: FC = () => {
                   }}
                 >
                   <VisibilityIcon color="primary" />
-                  Yu-Gi-Oh Card Preview
+                  Duel Card Preview
                 </Typography>
 
                 <Stack direction="row" spacing={1}>
@@ -972,7 +972,7 @@ const YugiohCardDetailPage: FC = () => {
                         }}
                         onClose={() => setShowAnimationSuccess(false)}
                       >
-                        🎉 Animation completed successfully! Your Yu-Gi-Oh card
+                        🎉 Animation completed successfully! Your duel card
                         is now animated.
                       </Alert>
                     )}
@@ -1235,7 +1235,7 @@ const YugiohCardDetailPage: FC = () => {
           }}
           required={insufficientCreditsInfo.required}
           available={insufficientCreditsInfo.available}
-          feature="Yu-Gi-Oh card animation"
+          feature="duel card animation"
           action="animate"
         />
       )}

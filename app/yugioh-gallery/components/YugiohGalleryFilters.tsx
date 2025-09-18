@@ -149,7 +149,7 @@ export const YugiohGalleryFilters = ({
                 },
               }}
             >
-              Create New Yu-Gi-Oh Card
+              Create New Duel Card
             </Button>
           </Stack>
         </Box>

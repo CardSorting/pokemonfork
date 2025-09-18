@@ -444,8 +444,8 @@ const MTGCardDetailPage: FC = () => {
         <Alert severity="error" sx={{ mb: 4 }}>
           {error || 'Card not found'}
         </Alert>
-        <Button component={Link} href="/mtg-gallery" variant="outlined">
-          Back to MTG Gallery
+        <Button component={Link} href="/Spell-gallery" variant="outlined">
+          Back to Spell Gallery
         </Button>
       </Container>
     );
@@ -454,10 +454,10 @@ const MTGCardDetailPage: FC = () => {
   return (
     <>
       <SEO
-        title={`${card.name} - MTG Card Collection`}
+        title={`${card.name} - Spell Card Collection`}
         description={`Explore ${card.name}, a custom ${
           card.type
-        } Magic: The Gathering card${
+        } spell card${
           card.description ? `: ${card.description.substring(0, 100)}...` : ''
         }. Created with PlayMore TCG.`}
       />
@@ -482,7 +482,7 @@ const MTGCardDetailPage: FC = () => {
           >
             <Button
               component={Link}
-              href="/mtg-gallery"
+              href="/Spell-gallery"
               variant="text"
               sx={{
                 color: 'text.primary',
@@ -493,7 +493,7 @@ const MTGCardDetailPage: FC = () => {
                 },
               }}
             >
-              Back to MTG Gallery
+              Back to Spell Gallery
             </Button>
 
             <Stack direction="row" spacing={1}>
@@ -676,7 +676,7 @@ const MTGCardDetailPage: FC = () => {
                   }}
                 >
                   <VisibilityIcon color="primary" />
-                  MTG Card Preview
+                  Spell Card Preview
                 </Typography>
 
                 <Stack direction="row" spacing={1}>
@@ -864,7 +864,7 @@ const MTGCardDetailPage: FC = () => {
                         }}
                         onClose={() => setShowAnimationSuccess(false)}
                       >
-                        🎉 Animation completed successfully! Your MTG card is
+                        🎉 Animation completed successfully! Your Spell card is
                         now animated.
                       </Alert>
                     )}
@@ -1099,7 +1099,7 @@ const MTGCardDetailPage: FC = () => {
           }}
           required={insufficientCreditsInfo.required}
           available={insufficientCreditsInfo.available}
-          feature="MTG card animation"
+          feature="Spell card animation"
           action="animate"
         />
       )}

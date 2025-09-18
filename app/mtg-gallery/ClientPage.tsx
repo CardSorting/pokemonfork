@@ -443,8 +443,8 @@ const MTGGalleryClientPage: FC = () => {
   return (
     <>
       <SEO
-        title="My MTG Gallery"
-        description="View and manage your Magic: The Gathering card collection"
+        title="My Spell Gallery"
+        description="View and manage your spell card collection"
       />
       <Container maxWidth="xl" sx={{ py: 4 }}>
         {/* Header Section */}
@@ -454,10 +454,10 @@ const MTGGalleryClientPage: FC = () => {
             component="h1"
             sx={{ fontWeight: 800, mb: 2 }}
           >
-            My MTG Gallery
+            My Spell Gallery
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ mb: 3 }}>
-            Your Magic: The Gathering card collection
+            Your spell card collection
           </Typography>
 
           {/* Stats Section */}
@@ -652,14 +652,14 @@ const MTGGalleryClientPage: FC = () => {
               }}
             >
               <Typography variant="h4" component="h2" gutterBottom>
-                Start Your MTG Collection
+                Start Your Spell Collection
               </Typography>
               <Typography
                 variant="body1"
                 color="text.secondary"
                 sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}
               >
-                Create your first custom Magic: The Gathering card to begin
+                Create your first custom spell card to begin
                 building your personal gallery.
               </Typography>
               <Button
@@ -668,7 +668,7 @@ const MTGGalleryClientPage: FC = () => {
                 variant="contained"
                 size="large"
               >
-                Create MTG Card
+                Create Spell Card
               </Button>
             </Paper>
           </Fade>

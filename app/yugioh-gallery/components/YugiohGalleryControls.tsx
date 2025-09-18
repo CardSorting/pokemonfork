@@ -48,7 +48,7 @@ export const YugiohGalleryControls = ({
             variant="body2"
             sx={{ mb: 1, fontWeight: 600, color: 'text.secondary', height: 20 }}
           >
-            Search Yu-Gi-Oh Cards
+            Search Duel Cards
           </Typography>
           <TextField
             placeholder="Search by name, type, or attribute..."

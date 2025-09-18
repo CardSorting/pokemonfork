@@ -64,14 +64,14 @@ export default async function Head(context: { params: Promise<{ id: string }> })
   // Enhanced keywords based on card data
   const keywords = card ? [
     card.name,
-    'Pokemon card',
+    'Monster card',
     'custom card',
     card.type,
     card.rarity,
     'AI generated',
     'digital trading card',
     'PlayMore TCG'
-  ].filter(Boolean).join(', ') : 'Pokemon cards, custom cards, AI generated, digital trading cards, PlayMore TCG';
+  ].filter(Boolean).join(', ') : 'Monster cards, custom cards, AI generated, digital trading cards, PlayMore TCG';
 
   return (
     <>
@@ -93,7 +93,7 @@ export default async function Head(context: { params: Promise<{ id: string }> })
       <meta property="og:image" content={ogImage} />
       <meta property="og:image:width" content={width ? String(width) : "1200"} />
       <meta property="og:image:height" content={height ? String(height) : "630"} />
-      <meta property="og:image:alt" content={`${card?.name || 'Pokemon'} card - PlayMore TCG`} />
+      <meta property="og:image:alt" content={`${card?.name || 'Monster'} card - PlayMore TCG`} />
       <meta property="og:locale" content="en_US" />
       
       {/* Article-specific Open Graph tags */}

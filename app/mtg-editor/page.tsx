@@ -5,6 +5,6 @@ export default function MTGEditorPage() {
 }
 
 export const metadata = {
-  title: 'MTG Card Editor | Pokemon Card Creator',
-  description: 'Create custom Magic: The Gathering cards with our interactive card editor',
+  title: 'Spell Card Editor | PlayMore TCG',
+  description: 'Create custom spell cards with our interactive card editor',
 };

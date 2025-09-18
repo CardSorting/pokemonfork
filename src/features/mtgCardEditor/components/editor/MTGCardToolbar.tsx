@@ -105,7 +105,7 @@ export function MTGCardToolbar() {
           component="div"
           sx={{ flexGrow: 1, color: 'white' }}
         >
-          🎴 MTG Card Creator
+          🎴 Spell Card Creator
           {card.name && (
             <Typography
               variant="body2"
