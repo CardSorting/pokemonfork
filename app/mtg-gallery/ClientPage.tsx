@@ -429,7 +429,7 @@ const MTGGalleryClientPage: FC = () => {
           </Typography>
           <Button
             component={Link}
-            href="/mtg-creator"
+            href="/spell-editor"
             variant="contained"
             size="large"
           >
@@ -664,7 +664,7 @@ const MTGGalleryClientPage: FC = () => {
               </Typography>
               <Button
                 component={Link}
-                href="/mtg-creator"
+                href="/spell-editor"
                 variant="contained"
                 size="large"
               >

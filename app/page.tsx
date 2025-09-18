@@ -18,6 +18,7 @@ import {
   FAQ,
   FinalCTA,
 } from '../src/home';
+import { urlFriendlySlug } from '../src/routes';
 import { PACKS } from '../src/features/booster/packs';
 
 
@@ -82,7 +83,7 @@ const HomePage: FC = () => {
     if (category.id === 0) {
       return 'special';
     }
-    return category.name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    return urlFriendlySlug(category.name);
   };
 
   const getCategoryColor = (color: string | null | undefined) => {

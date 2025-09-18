@@ -411,7 +411,7 @@ const YugiohGalleryClientPage: FC = () => {
           </Typography>
           <Button
             component={Link}
-            href="/yugioh-creator"
+            href="/duel-creator"
             variant="contained"
             size="large"
           >
@@ -544,7 +544,7 @@ const YugiohGalleryClientPage: FC = () => {
               </Typography>
               <Button
                 component={Link}
-                href="/yugioh-creator"
+                href="/duel-creator"
                 variant="contained"
                 size="large"
               >

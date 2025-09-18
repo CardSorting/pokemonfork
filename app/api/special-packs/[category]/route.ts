@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../auth';
 import { SpecialPackService } from '../../../../src/features/special-packs/service';
+import { urlFriendlySlug } from '../../../../src/routes';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,7 @@ export async function GET(
       // Try to find category by name (slug-like)
       const allCategories = await SpecialPackService.getAllActiveCategories();
       const matchingCategory = allCategories.find(cat => 
-        cat.name.toLowerCase().replace(/[^a-z0-9]/g, '-') === categoryParam.toLowerCase()
+        urlFriendlySlug(cat.name) === categoryParam.toLowerCase()
       );
       
       if (matchingCategory) {

@@ -18,6 +18,7 @@ import {
 import { useRouter } from 'next/navigation';
 import StyleIcon from '@mui/icons-material/Style';
 import GiftIcon from '@mui/icons-material/CardGiftcard';
+import { urlFriendlySlug } from '../../src/routes';
 
 interface SpecialPackCategory {
   id: number;
@@ -59,7 +60,7 @@ export default function SpecialPacksPage() {
     if (category.id === 0) {
       return 'special';
     }
-    return category.name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    return urlFriendlySlug(category.name);
   };
 
   const getCategoryColor = (color: string | null | undefined) => {

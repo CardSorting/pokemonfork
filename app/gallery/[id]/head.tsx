@@ -46,7 +46,7 @@ export default async function Head(context: { params: Promise<{ id: string }> })
         const breadcrumbData = generateBreadcrumbStructuredData({
           items: [
             { name: 'Home', url: SITE_URL },
-            { name: 'Gallery', url: `${SITE_URL}/gallery` },
+            { name: 'Gallery', url: `${SITE_URL}/monster-gallery` },
             { name: card.name, url: `${SITE_URL}/monster-gallery/${params.id}` }
           ]
         });

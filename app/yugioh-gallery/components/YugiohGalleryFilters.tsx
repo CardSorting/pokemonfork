@@ -131,7 +131,7 @@ export const YugiohGalleryFilters = ({
           >
             <Button
               component={Link}
-              href="/yugioh/create"
+              href="/duel-creator"
               variant="contained"
               size="small"
               startIcon={<AddIcon />}

@@ -8,6 +8,7 @@ import GiftIcon from '@mui/icons-material/CardGiftcard';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CategoryIcon from '@mui/icons-material/Category';
 import { PACKS } from '../../../src/features/booster/packs';
+import { urlFriendlySlug } from '../../../src/routes';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -71,7 +72,7 @@ export default function BoosterPacksPage() {
     if (category.id === 0) {
       return 'special';
     }
-    return category.name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    return urlFriendlySlug(category.name);
   };
 
   const getCategoryColor = (color: string | null | undefined) => {

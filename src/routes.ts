@@ -12,6 +12,17 @@ const urlFriendlyUsername = (username: string): string => {
     .toLowerCase(); // Convert to lowercase for consistency
 };
 
+// Helper function to create URL-friendly slugs (for categories, etc.)
+const urlFriendlySlug = (text: string): string => {
+  return text
+    .trim()
+    .replace(/\s+/g, '-') // Replace spaces with hyphens
+    .replace(/[^a-z0-9\-]/gi, '-') // Replace special characters with hyphens
+    .replace(/-+/g, '-') // Replace multiple consecutive hyphens with single hyphen
+    .replace(/^-|-$/g, '') // Remove leading/trailing hyphens
+    .toLowerCase(); // Convert to lowercase for consistency
+};
+
 const Routes = {
   Home: '/',
   Create: '/create',
@@ -22,6 +33,8 @@ const Routes = {
   Gallery: '/gallery',
   Feed: '/feed',
   Profile: (username: string) => `/u/${urlFriendlyUsername(username)}`,
+  SpecialPacks: '/special-packs',
+  SpecialPackCategory: (categoryName: string) => `/special-packs/${urlFriendlySlug(categoryName)}`,
   Admin: '/admin',
   Notifications: '/notifications',
   // NextAuth routes
@@ -54,3 +67,4 @@ const Routes = {
 };
 
 export default Routes;
+export { urlFriendlySlug, urlFriendlyUsername };

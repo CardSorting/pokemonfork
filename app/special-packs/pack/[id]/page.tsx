@@ -28,6 +28,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import StyleIcon from '@mui/icons-material/Style';
 import GiftIcon from '@mui/icons-material/CardGiftcard';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
+import { urlFriendlySlug } from '../../../../src/routes';
 import StarIcon from '@mui/icons-material/Star';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
@@ -288,7 +289,7 @@ export default function SpecialPackDetailPage() {
           {pack.categoryName && (
             <Link 
               color="inherit" 
-              onClick={() => router.push(`/special-packs/${pack.categoryName?.toLowerCase().replace(/[^a-z0-9]/g, '-')}`)}
+              onClick={() => router.push(`/special-packs/${urlFriendlySlug(pack.categoryName || '')}`)}
               sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
             >
               {pack.categoryName}

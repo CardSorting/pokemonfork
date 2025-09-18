@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { urlFriendlySlug } from './src/routes';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -11,6 +12,20 @@ export function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = `/gallery/${cardId}`;
     return NextResponse.redirect(url, 301); // Permanent redirect
+  }
+
+  // Handle special-packs category slug normalization
+  const specialPacksMatch = pathname.match(/^\/special-packs\/([^\/]+)(?:\/.*)?$/);
+  if (specialPacksMatch) {
+    const categorySlug = specialPacksMatch[1];
+    const normalizedSlug = urlFriendlySlug(decodeURIComponent(categorySlug));
+    
+    // If the slug needs normalization, redirect to canonical URL
+    if (categorySlug !== normalizedSlug && normalizedSlug !== '') {
+      const url = request.nextUrl.clone();
+      url.pathname = pathname.replace(`/special-packs/${categorySlug}`, `/special-packs/${normalizedSlug}`);
+      return NextResponse.redirect(url, 301); // Permanent redirect
+    }
   }
 
   const response = NextResponse.next();
