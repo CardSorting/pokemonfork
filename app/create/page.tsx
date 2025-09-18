@@ -32,7 +32,7 @@ export default function CreateCardPage() {
       title: 'Monster Cards',
       description: 'Create custom monster trading cards with professional templates and comprehensive customization options.',
       image: '/assets/preview/monster-preview.png', // You may need to add this image
-      route: '/monster-creator',
+      route: '/creator',
       features: [
         'AI-powered card generation',
         'Professional card template',

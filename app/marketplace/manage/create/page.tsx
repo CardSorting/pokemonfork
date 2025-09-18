@@ -826,7 +826,7 @@ export default function CreateListingPage() {
           </Typography>
           <Button
             component={Link}
-            href="/monster-creator"
+            href="/creator"
             variant="contained"
             size={isSmallMobile ? 'medium' : 'large'}
             sx={{ 

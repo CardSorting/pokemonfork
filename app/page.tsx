@@ -640,12 +640,12 @@ const HomePage: FC = () => {
           {
             byline: 'Riley M. • Streamer',
             quote: 'I opened art packs on stream—chat was amazed by the unique robot-generated monster art!',
-            href: '/monster-gallery',
+            href: '/gallery',
           },
           {
             byline: 'Sam K. • Card collector',
             quote: 'The AI art is incredible—each piece feels like a unique monster masterpiece made by a robot!',
-            href: '/monster-gallery',
+            href: '/gallery',
           },
         ]}
       />

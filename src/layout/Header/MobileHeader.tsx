@@ -159,7 +159,7 @@ const AuthenticatedMobileHeader: FC = () => {
       {
         icon: <CollectionsIcon />,
         text: 'Monster Cards',
-        href: '/monster-gallery',
+        href: '/gallery',
         primary: false,
         category: 'collections',
       },

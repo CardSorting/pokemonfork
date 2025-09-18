@@ -167,7 +167,7 @@ const AuthenticatedDesktopHeader: FC = () => {
             <Box sx={{ display: 'flex', gap: 1 }}>
               <Button
                 component={NextLink}
-                href="/monster-gallery"
+                href="/gallery"
                 color="inherit"
                 size="small"
                 sx={{

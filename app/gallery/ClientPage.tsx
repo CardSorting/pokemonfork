@@ -92,7 +92,7 @@ const GalleryCardComponent = ({ card, onShare }: { card: UserCard; onShare: (car
   };
 
   const handleCardClick = () => {
-    router.push(`/monster-gallery/${card.id}`);
+    router.push(`/gallery/${card.id}`);
   };
 
   return (
