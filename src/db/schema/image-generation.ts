@@ -38,7 +38,9 @@ export const generatedImages = pgTable('generated_images', {
   imageData: text('image_data'), // Optional: store raw base64 data
   mimeType: varchar('mime_type', { length: 100 }).default('image/png'),
   fileSize: integer('file_size'), // Size in bytes
-  model: varchar('model', { length: 100 }).default('gemini-2.5-flash-image-preview'),
+  model: varchar('model', { length: 100 }).default(
+    'gemini-2.5-flash-image-preview',
+  ),
   metadata: json('metadata'), // Additional generation metadata
   isVisible: boolean('is_visible').default(true), // User can hide images
   isFavorite: boolean('is_favorite').default(false), // User can favorite images
@@ -56,8 +58,10 @@ export const imageGenerationMessages = pgTable('image_generation_messages', {
     .notNull(),
   type: varchar('type', { length: 20 }).notNull(), // 'user' or 'assistant'
   content: text('content').notNull(),
-  relatedImageId: integer('related_image_id')
-    .references(() => generatedImages.id, { onDelete: 'set null' }),
+  relatedImageId: integer('related_image_id').references(
+    () => generatedImages.id,
+    { onDelete: 'set null' },
+  ),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -78,17 +82,23 @@ export const imageGenerationUserStats = pgTable('image_generation_user_stats', {
 });
 
 // Type exports for TypeScript
-export type ImageGenerationSession = typeof imageGenerationSessions.$inferSelect;
-export type NewImageGenerationSession = typeof imageGenerationSessions.$inferInsert;
+export type ImageGenerationSession =
+  typeof imageGenerationSessions.$inferSelect;
+export type NewImageGenerationSession =
+  typeof imageGenerationSessions.$inferInsert;
 
 export type GeneratedImage = typeof generatedImages.$inferSelect;
 export type NewGeneratedImage = typeof generatedImages.$inferInsert;
 
-export type ImageGenerationMessage = typeof imageGenerationMessages.$inferSelect;
-export type NewImageGenerationMessage = typeof imageGenerationMessages.$inferInsert;
+export type ImageGenerationMessage =
+  typeof imageGenerationMessages.$inferSelect;
+export type NewImageGenerationMessage =
+  typeof imageGenerationMessages.$inferInsert;
 
-export type ImageGenerationUserStats = typeof imageGenerationUserStats.$inferSelect;
-export type NewImageGenerationUserStats = typeof imageGenerationUserStats.$inferInsert;
+export type ImageGenerationUserStats =
+  typeof imageGenerationUserStats.$inferSelect;
+export type NewImageGenerationUserStats =
+  typeof imageGenerationUserStats.$inferInsert;
 
 // Utility types for API responses
 export interface ImageGenerationResponse {
@@ -105,7 +115,8 @@ export interface ImageGenerationResponse {
   };
 }
 
-export interface ImageGenerationSessionWithImages extends ImageGenerationSession {
+export interface ImageGenerationSessionWithImages
+  extends ImageGenerationSession {
   images: GeneratedImage[];
   messages: ImageGenerationMessage[];
   imageCount: number;

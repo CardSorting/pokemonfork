@@ -26,7 +26,9 @@ export const marketplaceListings = pgTable(
     ),
     soldAt: timestamp('sold_at'),
     // Moderation fields for ATC cards
-    moderationStatus: varchar('moderation_status', { length: 20 }).default('approved'), // approved | pending | rejected
+    moderationStatus: varchar('moderation_status', { length: 20 }).default(
+      'approved',
+    ), // approved | pending | rejected
     moderationReason: varchar('moderation_reason', { length: 500 }),
     moderatedBy: varchar('moderated_by', { length: 255 }).references(
       () => users.userId,

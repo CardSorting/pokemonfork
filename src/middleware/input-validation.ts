@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z, ZodError } from 'zod';
+import { ZodError, z } from 'zod';
 import DOMPurify from 'isomorphic-dompurify';
 
 /**
@@ -9,9 +9,19 @@ import DOMPurify from 'isomorphic-dompurify';
 
 // Common validation schemas
 export const commonSchemas = {
-  userId: z.string().trim().min(1).max(255).regex(/^[a-zA-Z0-9_-]+$/),
+  userId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(255)
+    .regex(/^[a-zA-Z0-9_-]+$/),
   email: z.string().email().toLowerCase(),
-  username: z.string().trim().min(3).max(50).regex(/^[a-zA-Z0-9_-]+$/),
+  username: z
+    .string()
+    .trim()
+    .min(3)
+    .max(50)
+    .regex(/^[a-zA-Z0-9_-]+$/),
   cardName: z.string().trim().min(1).max(100),
   amount: z.number().int().positive().max(1000000),
   reason: z.string().trim().min(1).max(64),
@@ -31,17 +41,19 @@ export interface ValidationRule {
  * Sanitize HTML content to prevent XSS attacks
  */
 export function sanitizeHtml(html: string, allowedTags?: string[]): string {
-  const config = allowedTags ? {
-    ALLOWED_TAGS: allowedTags,
-    ALLOWED_ATTR: ['href', 'target', 'src', 'alt', 'class', 'style'],
-    FORBID_SCRIPT: true,
-    FORBID_TAGS: ['script', 'object', 'embed', 'form', 'input'],
-  } : {
-    ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'br', 'p'],
-    ALLOWED_ATTR: ['href', 'target'],
-    FORBID_SCRIPT: true,
-    ALLOW_DATA_ATTR: false,
-  };
+  const config = allowedTags
+    ? {
+        ALLOWED_TAGS: allowedTags,
+        ALLOWED_ATTR: ['href', 'target', 'src', 'alt', 'class', 'style'],
+        FORBID_SCRIPT: true,
+        FORBID_TAGS: ['script', 'object', 'embed', 'form', 'input'],
+      }
+    : {
+        ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'br', 'p'],
+        ALLOWED_ATTR: ['href', 'target'],
+        FORBID_SCRIPT: true,
+        ALLOW_DATA_ATTR: false,
+      };
 
   return DOMPurify.sanitize(html, config);
 }
@@ -55,7 +67,7 @@ export function sanitizeText(text: string): string {
     .replace(/[<>]/g, '') // Remove potential HTML/XML tags
     .replace(/javascript:/gi, '') // Remove javascript: URLs
     .replace(/on\w+=/gi, '') // Remove event handlers
-    .replace(/[\x00-\x1F\x7F]/g, '') // Remove control characters
+    .replace(/[\u0000-\u001F\u007F]/g, '') // Remove control characters
     .substring(0, 5000); // Enforce length limit
 }
 
@@ -94,9 +106,9 @@ export function withValidation(
       query?: any;
       params?: any;
       user?: any;
-    }
+    },
   ) => Promise<NextResponse>,
-  rules: ValidationRule
+  rules: ValidationRule,
 ) {
   return async (request: NextRequest, context?: any): Promise<NextResponse> => {
     try {
@@ -108,7 +120,7 @@ export function withValidation(
         if (!canProceed) {
           return NextResponse.json(
             { error: 'Rate limit exceeded. Please try again later.' },
-            { status: 429 }
+            { status: 429 },
           );
         }
       }
@@ -132,7 +144,7 @@ export function withValidation(
                   message: e.message,
                 })),
               },
-              { status: 400 }
+              { status: 400 },
             );
           }
           throw error;
@@ -159,7 +171,7 @@ export function withValidation(
                   message: e.message,
                 })),
               },
-              { status: 400 }
+              { status: 400 },
             );
           }
           throw error;
@@ -181,7 +193,7 @@ export function withValidation(
                   message: e.message,
                 })),
               },
-              { status: 400 }
+              { status: 400 },
             );
           }
           throw error;
@@ -198,7 +210,7 @@ export function withValidation(
       console.error('[InputValidation] Validation error:', error);
       return NextResponse.json(
         { error: 'Request validation failed' },
-        { status: 400 }
+        { status: 400 },
       );
     }
   };
@@ -280,7 +292,10 @@ export function addSecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-XSS-Protection', '1; mode=block');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+  response.headers.set(
+    'Cache-Control',
+    'private, no-cache, no-store, must-revalidate',
+  );
   response.headers.set('Pragma', 'no-cache');
   response.headers.set('Expires', '0');
 

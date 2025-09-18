@@ -19,14 +19,21 @@ export interface SecurityContext {
  * Enhanced authentication middleware with security logging
  */
 export async function withSecureAuth(
-  handler: (request: NextRequest, context: SecurityContext) => Promise<NextResponse>,
+  handler: (
+    request: NextRequest,
+    context: SecurityContext,
+  ) => Promise<NextResponse>,
   options: {
     requireAuth?: boolean;
     logAccess?: boolean;
     checkSuspicious?: boolean;
-  } = {}
+  } = {},
 ) {
-  const { requireAuth = true, logAccess = true, checkSuspicious = true } = options;
+  const {
+    requireAuth = true,
+    logAccess = true,
+    checkSuspicious = true,
+  } = options;
 
   return async (request: NextRequest): Promise<NextResponse> => {
     try {
@@ -37,7 +44,7 @@ export async function withSecureAuth(
       if (requireAuth && !currentUser) {
         return NextResponse.json(
           { error: 'Authentication required' },
-          { status: 401 }
+          { status: 401 },
         );
       }
 
@@ -45,20 +52,29 @@ export async function withSecureAuth(
       const clientInfo = {
         ip: getClientIP(request),
         userAgent: request.headers.get('user-agent') || 'Unknown',
-        country: request.headers.get('cf-ipcountry') || request.headers.get('x-vercel-ip-country') || undefined,
+        country:
+          request.headers.get('cf-ipcountry') ||
+          request.headers.get('x-vercel-ip-country') ||
+          undefined,
       };
 
       // Check for suspicious patterns
       if (checkSuspicious && currentUser?.id) {
-        const suspiciousCheck = checkSuspiciousActivity(request, currentUser.id);
+        const suspiciousCheck = checkSuspiciousActivity(
+          request,
+          currentUser.id,
+        );
         if (suspiciousCheck.isSuspicious) {
-          console.warn(`[AuthSecurity] Suspicious activity detected for user ${currentUser.id}:`, suspiciousCheck.reason);
+          console.warn(
+            `[AuthSecurity] Suspicious activity detected for user ${currentUser.id}:`,
+            suspiciousCheck.reason,
+          );
 
           // For now, log but don't block - can be enhanced later
           if (suspiciousCheck.severity === 'high') {
             return NextResponse.json(
               { error: 'Security validation failed' },
-              { status: 403 }
+              { status: 403 },
             );
           }
         }
@@ -66,11 +82,13 @@ export async function withSecureAuth(
 
       // Create security context
       const context: SecurityContext = {
-        user: currentUser ? {
-          id: currentUser.id!,
-          email: currentUser.email || undefined,
-          name: currentUser.name || undefined,
-        } : null as any,
+        user: currentUser
+          ? {
+              id: currentUser.id!,
+              email: currentUser.email || undefined,
+              name: currentUser.name || undefined,
+            }
+          : (null as any),
         clientInfo,
         timestamp: Date.now(),
       };
@@ -85,7 +103,7 @@ export async function withSecureAuth(
       console.error('[AuthSecurity] Authentication error:', error);
       return NextResponse.json(
         { error: 'Authentication failed' },
-        { status: 500 }
+        { status: 500 },
       );
     }
   };
@@ -112,21 +130,28 @@ function getClientIP(request: NextRequest): string {
 /**
  * Check for suspicious activity patterns
  */
-function checkSuspiciousActivity(request: NextRequest, userId: string) {
+function checkSuspiciousActivity(request: NextRequest, _userId: string) {
   const userAgent = request.headers.get('user-agent') || '';
   const ip = getClientIP(request);
 
   // Check for bot/automated traffic
   const suspiciousBots = [
-    /curl/i, /wget/i, /python/i, /node/i, /postman/i,
-    /insomnia/i, /httpie/i, /axios/i, /fetch/i
+    /curl/i,
+    /wget/i,
+    /python/i,
+    /node/i,
+    /postman/i,
+    /insomnia/i,
+    /httpie/i,
+    /axios/i,
+    /fetch/i,
   ];
 
   if (suspiciousBots.some(pattern => pattern.test(userAgent))) {
     return {
       isSuspicious: true,
       severity: 'high' as const,
-      reason: 'Automated client detected'
+      reason: 'Automated client detected',
     };
   }
 
@@ -135,7 +160,7 @@ function checkSuspiciousActivity(request: NextRequest, userId: string) {
     return {
       isSuspicious: true,
       severity: 'medium' as const,
-      reason: 'Missing or invalid user agent'
+      reason: 'Missing or invalid user agent',
     };
   }
 
@@ -144,7 +169,7 @@ function checkSuspiciousActivity(request: NextRequest, userId: string) {
     return {
       isSuspicious: true,
       severity: 'low' as const,
-      reason: 'Suspicious IP address'
+      reason: 'Suspicious IP address',
     };
   }
 
@@ -160,14 +185,24 @@ function logUserAccess(request: NextRequest, userId: string, clientInfo: any) {
 
   // Only log sensitive endpoints to reduce noise
   const sensitiveEndpoints = [
-    '/api/credits', '/api/admin', '/api/paypal', '/api/marketplace',
-    '/api/booster-open', '/api/generate-image'
+    '/api/credits',
+    '/api/admin',
+    '/api/paypal',
+    '/api/marketplace',
+    '/api/booster-open',
+    '/api/generate-image',
   ];
 
-  const isSensitive = sensitiveEndpoints.some(endpoint => pathname.startsWith(endpoint));
+  const isSensitive = sensitiveEndpoints.some(endpoint =>
+    pathname.startsWith(endpoint),
+  );
 
   if (isSensitive || method !== 'GET') {
-    console.log(`[AuthSecurity] ${method} ${pathname} - User: ${userId}, IP: ${clientInfo.ip}, UA: ${clientInfo.userAgent.substring(0, 100)}`);
+    console.log(
+      `[AuthSecurity] ${method} ${pathname} - User: ${userId}, IP: ${
+        clientInfo.ip
+      }, UA: ${clientInfo.userAgent.substring(0, 100)}`,
+    );
   }
 }
 
@@ -190,17 +225,26 @@ export async function requireAdminAccess(request: NextRequest) {
 
   if (adminUserId && currentUser.id === adminUserId) {
     isAdmin = true;
-  } else if (adminEmail && currentUser.email?.toLowerCase() === adminEmail.toLowerCase()) {
+  } else if (
+    adminEmail &&
+    currentUser.email?.toLowerCase() === adminEmail.toLowerCase()
+  ) {
     isAdmin = true;
   }
 
   if (!isAdmin) {
-    console.warn(`[AuthSecurity] Admin access denied for user ${currentUser.id} from IP ${getClientIP(request)}`);
+    console.warn(
+      `[AuthSecurity] Admin access denied for user ${
+        currentUser.id
+      } from IP ${getClientIP(request)}`,
+    );
     throw new Error('Admin access required');
   }
 
   // Log admin access
-  console.log(`[AuthSecurity] Admin access granted to ${currentUser.id} for ${request.method} ${request.nextUrl.pathname}`);
+  console.log(
+    `[AuthSecurity] Admin access granted to ${currentUser.id} for ${request.method} ${request.nextUrl.pathname}`,
+  );
 
   return currentUser;
 }

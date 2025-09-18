@@ -8,13 +8,16 @@ import { sql } from 'drizzle-orm';
 /**
  * Validates SQL parameter values to prevent injection attempts
  */
-export function validateSqlParameter(value: any, type: 'string' | 'number' | 'boolean' | 'uuid'): boolean {
+export function validateSqlParameter(
+  value: any,
+  type: 'string' | 'number' | 'boolean' | 'uuid',
+): boolean {
   if (value === null || value === undefined) {
     return true; // Allow null values
   }
 
   switch (type) {
-    case 'string':
+    case 'string': {
       if (typeof value !== 'string') return false;
       // Check for SQL injection patterns
       const sqlInjectionPatterns = [
@@ -26,6 +29,7 @@ export function validateSqlParameter(value: any, type: 'string' | 'number' | 'bo
         /(\bSYS\b|\bMSYSACCESS\b)/i,
       ];
       return !sqlInjectionPatterns.some(pattern => pattern.test(value));
+    }
 
     case 'number':
       return typeof value === 'number' && !isNaN(value) && isFinite(value);
@@ -33,10 +37,12 @@ export function validateSqlParameter(value: any, type: 'string' | 'number' | 'bo
     case 'boolean':
       return typeof value === 'boolean';
 
-    case 'uuid':
+    case 'uuid': {
       if (typeof value !== 'string') return false;
-      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const uuidPattern =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
       return uuidPattern.test(value);
+    }
 
     default:
       return false;
@@ -48,12 +54,17 @@ export function validateSqlParameter(value: any, type: 'string' | 'number' | 'bo
  */
 export function createSafeQuery(
   template: string,
-  params: Record<string, { value: any; type: 'string' | 'number' | 'boolean' | 'uuid' }>
+  params: Record<
+    string,
+    { value: any; type: 'string' | 'number' | 'boolean' | 'uuid' }
+  >,
 ) {
   // Validate all parameters
   for (const [key, param] of Object.entries(params)) {
     if (!validateSqlParameter(param.value, param.type)) {
-      throw new Error(`Invalid SQL parameter: ${key} with value ${param.value}`);
+      throw new Error(
+        `Invalid SQL parameter: ${key} with value ${param.value}`,
+      );
     }
   }
 
@@ -76,16 +87,57 @@ export function createSafeQuery(
  * Whitelist of allowed table and column names to prevent injection
  */
 const ALLOWED_TABLES = [
-  'users', 'cards', 'credit_transactions', 'marketplace_listings',
-  'booster_jobs', 'auth_user', 'sessions', 'accounts', 'notifications',
-  'seller_balances', 'paypal_transactions', 'image_generation_sessions'
+  'users',
+  'cards',
+  'credit_transactions',
+  'marketplace_listings',
+  'booster_jobs',
+  'auth_user',
+  'sessions',
+  'accounts',
+  'notifications',
+  'seller_balances',
+  'paypal_transactions',
+  'image_generation_sessions',
 ];
 
 const ALLOWED_COLUMNS = {
-  users: ['id', 'user_id', 'email', 'username', 'credits', 'is_active', 'created_at', 'updated_at'],
-  cards: ['id', 'user_id', 'name', 'description', 'image_url', 'created_at', 'updated_at'],
-  credit_transactions: ['id', 'user_id', 'delta', 'reason', 'job_id', 'created_at'],
-  marketplace_listings: ['id', 'card_id', 'seller_user_id', 'buyer_user_id', 'price_credits', 'status', 'created_at'],
+  users: [
+    'id',
+    'user_id',
+    'email',
+    'username',
+    'credits',
+    'is_active',
+    'created_at',
+    'updated_at',
+  ],
+  cards: [
+    'id',
+    'user_id',
+    'name',
+    'description',
+    'image_url',
+    'created_at',
+    'updated_at',
+  ],
+  credit_transactions: [
+    'id',
+    'user_id',
+    'delta',
+    'reason',
+    'job_id',
+    'created_at',
+  ],
+  marketplace_listings: [
+    'id',
+    'card_id',
+    'seller_user_id',
+    'buyer_user_id',
+    'price_credits',
+    'status',
+    'created_at',
+  ],
 };
 
 /**
@@ -107,7 +159,11 @@ export function validateTableColumn(table: string, column?: string): boolean {
 /**
  * Safe dynamic ORDER BY clause builder
  */
-export function createSafeOrderBy(table: string, column: string, direction: 'asc' | 'desc' = 'asc'): string {
+export function createSafeOrderBy(
+  table: string,
+  column: string,
+  direction: 'asc' | 'desc' = 'asc',
+): string {
   if (!validateTableColumn(table, column)) {
     throw new Error(`Invalid table/column combination: ${table}.${column}`);
   }
@@ -122,7 +178,10 @@ export function createSafeOrderBy(table: string, column: string, direction: 'asc
 /**
  * Safe LIMIT and OFFSET validation
  */
-export function validatePagination(limit: number, offset: number): { limit: number; offset: number } {
+export function validatePagination(
+  limit: number,
+  offset: number,
+): { limit: number; offset: number } {
   const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 100); // Max 100 records
   const safeOffset = Math.max(0, Math.floor(offset));
 
@@ -134,24 +193,34 @@ export function validatePagination(limit: number, offset: number): { limit: numb
  */
 export async function executeSecureTransaction<T>(
   callback: () => Promise<T>,
-  context: { userId: string; operation: string }
+  context: { userId: string; operation: string },
 ): Promise<T> {
   const startTime = Date.now();
 
   try {
-    console.log(`[SQLSecurity] Starting transaction: ${context.operation} for user ${context.userId}`);
+    console.log(
+      `[SQLSecurity] Starting transaction: ${context.operation} for user ${context.userId}`,
+    );
     const result = await callback();
     const duration = Date.now() - startTime;
 
-    if (duration > 5000) { // Warn on slow transactions
-      console.warn(`[SQLSecurity] Slow transaction detected: ${context.operation} took ${duration}ms`);
+    if (duration > 5000) {
+      // Warn on slow transactions
+      console.warn(
+        `[SQLSecurity] Slow transaction detected: ${context.operation} took ${duration}ms`,
+      );
     }
 
-    console.log(`[SQLSecurity] Transaction completed: ${context.operation} (${duration}ms)`);
+    console.log(
+      `[SQLSecurity] Transaction completed: ${context.operation} (${duration}ms)`,
+    );
     return result;
   } catch (error) {
     const duration = Date.now() - startTime;
-    console.error(`[SQLSecurity] Transaction failed: ${context.operation} (${duration}ms)`, error);
+    console.error(
+      `[SQLSecurity] Transaction failed: ${context.operation} (${duration}ms)`,
+      error,
+    );
     throw error;
   }
 }
@@ -162,12 +231,18 @@ export async function executeSecureTransaction<T>(
 export class DatabaseSecurityMonitor {
   private static connectionCount = 0;
   private static maxConnections = 20;
-  private static queryLog: Array<{ timestamp: number; query: string; duration: number }> = [];
+  private static queryLog: Array<{
+    timestamp: number;
+    query: string;
+    duration: number;
+  }> = [];
 
   static incrementConnection(): void {
     this.connectionCount++;
     if (this.connectionCount > this.maxConnections) {
-      console.warn(`[DBSecurity] High connection count: ${this.connectionCount}`);
+      console.warn(
+        `[DBSecurity] High connection count: ${this.connectionCount}`,
+      );
     }
   }
 
@@ -189,15 +264,26 @@ export class DatabaseSecurityMonitor {
 
     // Warn on slow queries
     if (duration > 2000) {
-      console.warn(`[DBSecurity] Slow query detected (${duration}ms):`, query.substring(0, 100));
+      console.warn(
+        `[DBSecurity] Slow query detected (${duration}ms):`,
+        query.substring(0, 100),
+      );
     }
   }
 
-  static getStats(): { connectionCount: number; recentQueries: number; avgDuration: number } {
-    const recentQueries = this.queryLog.filter(log => Date.now() - log.timestamp < 60000); // Last minute
-    const avgDuration = recentQueries.length > 0
-      ? recentQueries.reduce((sum, log) => sum + log.duration, 0) / recentQueries.length
-      : 0;
+  static getStats(): {
+    connectionCount: number;
+    recentQueries: number;
+    avgDuration: number;
+  } {
+    const recentQueries = this.queryLog.filter(
+      log => Date.now() - log.timestamp < 60000,
+    ); // Last minute
+    const avgDuration =
+      recentQueries.length > 0
+        ? recentQueries.reduce((sum, log) => sum + log.duration, 0) /
+          recentQueries.length
+        : 0;
 
     return {
       connectionCount: this.connectionCount,

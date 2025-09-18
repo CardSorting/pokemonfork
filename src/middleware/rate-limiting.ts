@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { headers } from 'next/headers';
 
 /**
  * Advanced rate limiting and DDoS protection middleware
@@ -71,14 +70,18 @@ setInterval(() => {
 
   // Clean rate limit store
   for (const [key, entry] of rateLimitStore.entries()) {
-    if (now > entry.resetTime && (!entry.blocked || (entry.blockUntil && now > entry.blockUntil))) {
+    if (
+      now > entry.resetTime &&
+      (!entry.blocked || (entry.blockUntil && now > entry.blockUntil))
+    ) {
       rateLimitStore.delete(key);
     }
   }
 
   // Clean suspicious IPs
   for (const [ip, data] of suspiciousIPs.entries()) {
-    if (now - data.lastAttempt > 60 * 60 * 1000) { // 1 hour
+    if (now - data.lastAttempt > 60 * 60 * 1000) {
+      // 1 hour
       suspiciousIPs.delete(ip);
     }
   }
@@ -101,10 +104,12 @@ function getClientIP(request: NextRequest): string {
     return forwarded.split(',')[0].trim();
   }
 
-  return request.headers.get('x-real-ip') ||
-         request.headers.get('cf-connecting-ip') ||
-         request.headers.get('x-vercel-forwarded-for') ||
-         'unknown';
+  return (
+    request.headers.get('x-real-ip') ||
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-vercel-forwarded-for') ||
+    'unknown'
+  );
 }
 
 /**
@@ -132,7 +137,10 @@ function checkSuspiciousActivity(request: NextRequest): boolean {
 
   if (suspiciousData) {
     // If more than 5 suspicious attempts in last 10 minutes
-    if (suspiciousData.count > 5 && (now - suspiciousData.lastAttempt) < 10 * 60 * 1000) {
+    if (
+      suspiciousData.count > 5 &&
+      now - suspiciousData.lastAttempt < 10 * 60 * 1000
+    ) {
       return true;
     }
   }
@@ -165,15 +173,19 @@ function getRateLimitConfig(pathname: string): RateLimitConfig {
     return RATE_LIMIT_CONFIGS.admin;
   }
 
-  if (pathname.includes('/credits') ||
-      pathname.includes('/paypal') ||
-      pathname.includes('/marketplace')) {
+  if (
+    pathname.includes('/credits') ||
+    pathname.includes('/paypal') ||
+    pathname.includes('/marketplace')
+  ) {
     return RATE_LIMIT_CONFIGS.financial;
   }
 
-  if (pathname.includes('/upload') ||
-      pathname.includes('/generate-image') ||
-      pathname.includes('/animate')) {
+  if (
+    pathname.includes('/upload') ||
+    pathname.includes('/generate-image') ||
+    pathname.includes('/animate')
+  ) {
     return RATE_LIMIT_CONFIGS.media;
   }
 
@@ -185,7 +197,7 @@ function getRateLimitConfig(pathname: string): RateLimitConfig {
  */
 export function withRateLimit(
   handler: (request: NextRequest, context?: any) => Promise<NextResponse>,
-  customConfig?: Partial<RateLimitConfig>
+  customConfig?: Partial<RateLimitConfig>,
 ) {
   return async (request: NextRequest, context?: any): Promise<NextResponse> => {
     const { pathname } = request.nextUrl;
@@ -196,10 +208,14 @@ export function withRateLimit(
 
     // Check for suspicious activity first
     if (checkSuspiciousActivity(request)) {
-      console.warn(`[RateLimit] Suspicious activity detected from ${ip}, User-Agent: ${request.headers.get('user-agent')}`);
+      console.warn(
+        `[RateLimit] Suspicious activity detected from ${ip}, User-Agent: ${request.headers.get(
+          'user-agent',
+        )}`,
+      );
       return NextResponse.json(
         { error: 'Request blocked due to suspicious activity' },
-        { status: 429 }
+        { status: 429 },
       );
     }
 
@@ -232,7 +248,7 @@ export function withRateLimit(
             'X-RateLimit-Remaining': '0',
             'X-RateLimit-Reset': entry.blockUntil.toString(),
           },
-        }
+        },
       );
     }
 
@@ -245,7 +261,11 @@ export function withRateLimit(
       entry.blockUntil = now + config.blockDurationMs;
 
       // Log the rate limit violation
-      console.warn(`[RateLimit] Rate limit exceeded for ${clientId} on ${pathname}. Blocked for ${config.blockDurationMs / 1000} seconds.`);
+      console.warn(
+        `[RateLimit] Rate limit exceeded for ${clientId} on ${pathname}. Blocked for ${
+          config.blockDurationMs / 1000
+        } seconds.`,
+      );
 
       const remainingTime = Math.ceil(config.blockDurationMs / 1000);
       return NextResponse.json(
@@ -261,7 +281,7 @@ export function withRateLimit(
             'X-RateLimit-Remaining': '0',
             'X-RateLimit-Reset': entry.blockUntil.toString(),
           },
-        }
+        },
       );
     }
 
@@ -287,7 +307,7 @@ export function withRateLimit(
  * Specialized rate limiting for high-value operations
  */
 export function withStrictRateLimit(
-  handler: (request: NextRequest, context?: any) => Promise<NextResponse>
+  handler: (request: NextRequest, context?: any) => Promise<NextResponse>,
 ) {
   return withRateLimit(handler, {
     windowMs: 60 * 1000, // 1 minute

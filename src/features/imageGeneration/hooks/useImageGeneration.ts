@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import type {
   ChatMessage,
@@ -20,7 +20,7 @@ export const useImageGeneration = (): ImageGenerationState &
   ImageGenerationActions => {
   const [state, setState] = useState<ImageGenerationState>(initialState);
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [, setIsLoadingHistory] = useState(false);
   const { data: session } = useSession();
 
   // Initialize with welcome message and load user's active session
@@ -34,7 +34,7 @@ export const useImageGeneration = (): ImageGenerationState &
           "Hello! I'm your AI image generator. Describe the image you'd like me to create, and I'll generate it for you using Google's Gemini 2.5 Flash.",
         timestamp: new Date(),
       };
-      
+
       setState(prev => ({
         ...prev,
         chatMessages: [welcomeMessage],
@@ -50,40 +50,50 @@ export const useImageGeneration = (): ImageGenerationState &
 
     try {
       setIsLoadingHistory(true);
-      
+
       // Try to get recent sessions
-      const sessionsResponse = await ImageGenerationService.getUserSessions(1, 0);
-      
+      const sessionsResponse = await ImageGenerationService.getUserSessions(
+        1,
+        0,
+      );
+
       if (sessionsResponse.success && sessionsResponse.sessions.length > 0) {
         const latestSession = sessionsResponse.sessions[0];
         setCurrentSessionId(latestSession.sessionId);
 
         // Load session data with messages and images
-        const sessionResponse = await ImageGenerationService.getSession(latestSession.sessionId);
-        
+        const sessionResponse = await ImageGenerationService.getSession(
+          latestSession.sessionId,
+        );
+
         if (sessionResponse.success) {
           const sessionData = sessionResponse.session;
-          
+
           // Convert database messages to chat messages
-          const chatMessages = sessionData.messages.map((msg: any): ChatMessage => ({
-            id: msg.id.toString(),
-            type: msg.type,
-            content: msg.content,
-            timestamp: new Date(msg.createdAt),
-          }));
+          const chatMessages = sessionData.messages.map(
+            (msg: any): ChatMessage => ({
+              id: msg.id.toString(),
+              type: msg.type,
+              content: msg.content,
+              timestamp: new Date(msg.createdAt),
+            }),
+          );
 
           // Convert database images to generated images
-          const generatedImages = sessionData.images.map((img: any): GeneratedImage => ({
-            id: img.id.toString(),
-            url: img.imageUrl,
-            prompt: img.prompt,
-            timestamp: new Date(img.createdAt),
-            metadata: img.metadata,
-          }));
+          const generatedImages = sessionData.images.map(
+            (img: any): GeneratedImage => ({
+              id: img.id.toString(),
+              url: img.imageUrl,
+              prompt: img.prompt,
+              timestamp: new Date(img.createdAt),
+              metadata: img.metadata,
+            }),
+          );
 
           setState(prev => ({
             ...prev,
-            chatMessages: chatMessages.length > 0 ? chatMessages : prev.chatMessages,
+            chatMessages:
+              chatMessages.length > 0 ? chatMessages : prev.chatMessages,
             generatedImages,
           }));
         }
@@ -163,18 +173,22 @@ export const useImageGeneration = (): ImageGenerationState &
           const jobResult = await ImageGenerationService.pollJobCompletion(
             response.jobId,
             'image-generation',
-            (progress) => {
+            progress => {
               // Update progress in chat
               addChatMessage(
                 'assistant',
                 `Generating image... ${progress}% complete`,
               );
-            }
+            },
           );
 
-          if (jobResult && jobResult.state === 'completed' && jobResult.returnvalue?.success) {
+          if (
+            jobResult &&
+            jobResult.state === 'completed' &&
+            jobResult.returnvalue?.success
+          ) {
             const result = jobResult.returnvalue;
-            
+
             const newImage: GeneratedImage = {
               id: Date.now().toString(),
               url: result.imageUrl!,
@@ -194,7 +208,8 @@ export const useImageGeneration = (): ImageGenerationState &
               `I've generated your image: "${userPrompt}". You can find it in the gallery on the right!`,
             );
           } else {
-            const errorMessage = jobResult?.returnvalue?.error || 'Image generation failed';
+            const errorMessage =
+              jobResult?.returnvalue?.error || 'Image generation failed';
             setState(prev => ({
               ...prev,
               isGenerating: false,
@@ -275,18 +290,22 @@ export const useImageGeneration = (): ImageGenerationState &
           const jobResult = await ImageGenerationService.pollJobCompletion(
             response.jobId,
             'image-editing',
-            (progress) => {
+            progress => {
               // Update progress in chat
               addChatMessage(
                 'assistant',
                 `Editing image... ${progress}% complete`,
               );
-            }
+            },
           );
 
-          if (jobResult && jobResult.state === 'completed' && jobResult.returnvalue?.success) {
+          if (
+            jobResult &&
+            jobResult.state === 'completed' &&
+            jobResult.returnvalue?.success
+          ) {
             const result = jobResult.returnvalue;
-            
+
             const editedImage: GeneratedImage = {
               id: Date.now().toString(),
               url: result.editedImageUrl!,
@@ -307,7 +326,8 @@ export const useImageGeneration = (): ImageGenerationState &
               `I've edited your image with: "${editPrompt}". The edited version is now in the gallery!`,
             );
           } else {
-            const errorMessage = jobResult?.returnvalue?.error || 'Image editing failed';
+            const errorMessage =
+              jobResult?.returnvalue?.error || 'Image editing failed';
             setState(prev => ({
               ...prev,
               isGenerating: false,

@@ -69,13 +69,13 @@ export default function MarketplaceHomePage() {
       isHot: true
     },
     {
-      id: 'mtg',
-      title: 'MTG Cards',
+      id: 'spell',
+      title: 'Spell Cards',
       description: 'Discover powerful spells, creatures, and artifacts',
-      image: '/assets/mtg-category.png',
+      image: '/assets/spell-category.png',
       color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
       accentColor: '#4facfe',
-      href: '/marketplace/mtg',
+      href: '/marketplace/spell',
       icon: '⚔️',
       stats: '2,145 cards',
       badge: 'New',

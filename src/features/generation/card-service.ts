@@ -758,10 +758,7 @@ async function generateCardDataWithAI(
       throw new Error('Pokemon name contains invalid characters');
     }
 
-    if (
-      !process.env.GEMINI_API_KEY ||
-      !process.env.GEMINI_API_KEY.trim()
-    ) {
+    if (!process.env.GEMINI_API_KEY || !process.env.GEMINI_API_KEY.trim()) {
       throw new Error('Gemini API key not configured or empty');
     }
 

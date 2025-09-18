@@ -1,4 +1,4 @@
-import { Queue, Worker } from 'bullmq';
+import { Queue } from 'bullmq';
 import redis from './redis';
 
 // Queue names
@@ -42,21 +42,21 @@ export interface ImageEditJobResult {
 }
 
 // Create queues
-export const imageGenerationQueue = new Queue<ImageGenerationJobData, ImageGenerationJobResult>(
-  QUEUE_NAMES.IMAGE_GENERATION,
-  {
-    connection: redis,
-    defaultJobOptions: {
-      removeOnComplete: 10,
-      removeOnFail: 5,
-      attempts: 3,
-      backoff: {
-        type: 'exponential',
-        delay: 2000,
-      },
+export const imageGenerationQueue = new Queue<
+  ImageGenerationJobData,
+  ImageGenerationJobResult
+>(QUEUE_NAMES.IMAGE_GENERATION, {
+  connection: redis,
+  defaultJobOptions: {
+    removeOnComplete: 10,
+    removeOnFail: 5,
+    attempts: 3,
+    backoff: {
+      type: 'exponential',
+      delay: 2000,
     },
-  }
-);
+  },
+});
 
 export const imageEditQueue = new Queue<ImageEditJobData, ImageEditJobResult>(
   QUEUE_NAMES.IMAGE_EDITING,
@@ -71,7 +71,7 @@ export const imageEditQueue = new Queue<ImageEditJobData, ImageEditJobResult>(
         delay: 2000,
       },
     },
-  }
+  },
 );
 
 // Queue management functions
@@ -88,9 +88,12 @@ export async function addImageEditJob(data: ImageEditJobData) {
 }
 
 export async function getJobStatus(queueName: string, jobId: string) {
-  const queue = queueName === QUEUE_NAMES.IMAGE_GENERATION ? imageGenerationQueue : imageEditQueue;
+  const queue =
+    queueName === QUEUE_NAMES.IMAGE_GENERATION
+      ? imageGenerationQueue
+      : imageEditQueue;
   const job = await queue.getJob(jobId);
-  
+
   if (!job) {
     return null;
   }
@@ -122,8 +125,5 @@ export async function getQueueStats() {
 
 // Cleanup function
 export async function closeQueues() {
-  await Promise.all([
-    imageGenerationQueue.close(),
-    imageEditQueue.close(),
-  ]);
+  await Promise.all([imageGenerationQueue.close(), imageEditQueue.close()]);
 }

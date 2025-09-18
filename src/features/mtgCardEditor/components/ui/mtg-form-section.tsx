@@ -89,7 +89,7 @@ const MTGFormSection = React.forwardRef<
       className,
       variant,
       size,
-      state,
+      state: _state,
       title,
       description,
       icon,

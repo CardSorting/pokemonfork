@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 
 export const useYugiohCardYgoPro = () => {
-  const [ygoproData, setYgoproData] = useState(null);
+  const [ygoproData, _setYgoproData] = useState(null);
 
   const loadYgoProData = useCallback((cardKey: string) => {
     // Stub implementation

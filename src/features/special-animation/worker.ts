@@ -410,9 +410,13 @@ export class SpecialAnimationWorker {
       }
 
       // Convert card image to 16:9 aspect ratio for Veo 3 Fast compatibility
-      console.log(`[Veo3 Animation] Converting card image to 16:9 aspect ratio...`);
+      console.log(
+        `[Veo3 Animation] Converting card image to 16:9 aspect ratio...`,
+      );
       const convertedImageUrl = await this.convertTo16x9(cardImageUrl);
-      console.log(`[Veo3 Animation] Image converted successfully: ${convertedImageUrl}`);
+      console.log(
+        `[Veo3 Animation] Image converted successfully: ${convertedImageUrl}`,
+      );
 
       // Generate animation prompt based on type
       const prompt = this.generateAnimationPrompt(animationType, baseConfig);
@@ -532,7 +536,7 @@ export class SpecialAnimationWorker {
       case 'sparkle':
         return (
           baseConfig.customPrompt ||
-          "Action: Magical sparkles and light particles emerge and float around the image, following natural contours and highlights. Style: Ethereal and mystical with gentle, flowing movements. Camera motion: Subtle zoom-in to focus on sparkle details. Ambiance: Enchanted and magical atmosphere with soft, warm lighting."
+          'Action: Magical sparkles and light particles emerge and float around the image, following natural contours and highlights. Style: Ethereal and mystical with gentle, flowing movements. Camera motion: Subtle zoom-in to focus on sparkle details. Ambiance: Enchanted and magical atmosphere with soft, warm lighting.'
         );
 
       case 'glow':
@@ -562,7 +566,7 @@ export class SpecialAnimationWorker {
       case 'energy':
         return (
           baseConfig.customPrompt ||
-          "Action: Dynamic energy effects flow through and around the image, following existing power lines, focal points, and energy patterns. Style: Electric and powerful with swirling energy waves that enhance the original composition. Camera motion: Dynamic zoom and pan to follow energy flow. Ambiance: Intense and mystical with electric, charged atmosphere."
+          'Action: Dynamic energy effects flow through and around the image, following existing power lines, focal points, and energy patterns. Style: Electric and powerful with swirling energy waves that enhance the original composition. Camera motion: Dynamic zoom and pan to follow energy flow. Ambiance: Intense and mystical with electric, charged atmosphere.'
         );
 
       default:

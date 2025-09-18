@@ -60,13 +60,13 @@ export default function CreateCardPage() {
       badge: 'Classic'
     },
     {
-      id: 'mtg',
-      title: 'MTG',
-      description: 'Create professional MTG cards with authentic frame designs, comprehensive mana system, and all card types.',
-      image: '/assets/preview/mtg-preview.png', // You may need to add this image
-      route: '/mtg-editor',
+      id: 'spell',
+      title: 'Spell Cards',
+      description: 'Create professional spell cards with authentic frame designs, comprehensive mana system, and all card types.',
+      image: '/assets/preview/spell-preview.png', // You may need to add this image
+      route: '/spell-editor',
       features: [
-        'Authentic MTG card frames',
+        'Authentic spell card frames',
         'Complete mana cost system',
         'All card types supported',
         'Professional typography',
@@ -263,10 +263,10 @@ export default function CreateCardPage() {
             </Grid>
             <Grid item xs={12} sm={6} lg={3}>
               <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ fontSize: '0.9rem' }}>
-                MTG Cards
+                Spell Cards
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
-                Complex gameplay, mana system, authentic MTG frames.
+                Complex gameplay, mana system, authentic spell card frames.
               </Typography>
             </Grid>
             <Grid item xs={12} sm={6} lg={3}>

@@ -16,8 +16,8 @@ export const CardDisplayWrapper = ({
   showFrame = true,
   disableParallax = false,
   width = 'responsive',
-  height, // Not used - CardDisplay calculates its own height
-  aspectRatio, // Not used - CardDisplay uses cardImgAspect internally
+  height: _height, // Not used - CardDisplay calculates its own height
+  aspectRatio: _aspectRatio, // Not used - CardDisplay uses cardImgAspect internally
   className,
   children,
   fallbackContent,

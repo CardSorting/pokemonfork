@@ -30,7 +30,7 @@ const FormPanel: React.FC<FormPanelProps> = ({
   onDownload,
   onReset,
 }) => {
-  const currentUi = ui[cardData.uiLang] || ui.en;
+  const _currentUi = ui[cardData.uiLang] || ui.en;
 
   return (
     <Paper

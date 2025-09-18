@@ -216,7 +216,7 @@ export function estimateCardComplexity(card: MTGCard): number {
 
 export function getFrameColorFromCard(card: MTGCard): string {
   const cardColors = getCardColors(card);
-  const cardType = parseCardType(card.type);
+  // const cardType = parseCardType(card.type);
 
   // Check if it's a land
   if (isLand(card)) {

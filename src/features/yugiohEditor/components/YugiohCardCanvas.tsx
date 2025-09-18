@@ -23,7 +23,7 @@ export interface YugiohCardCanvasRef {
 const YugiohCardCanvas = forwardRef<YugiohCardCanvasRef, YugiohCardCanvasProps>(
   ({ cardData, cardMeta, onLoadingChange }, ref) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [images, setImages] = useState<Partial<YugiohCardImages>>({});
+    const [, setImages] = useState<Partial<YugiohCardImages>>({});
 
     useImperativeHandle(ref, () => ({
       drawCard: () => {
@@ -76,7 +76,7 @@ const YugiohCardCanvas = forwardRef<YugiohCardCanvasRef, YugiohCardCanvasProps>(
 
       await Promise.all(
         Object.entries(imageUrls).map(([key, url]) => {
-          return new Promise<void>((resolve, reject) => {
+          return new Promise<void>((resolve, _reject) => {
             const img = new Image();
             img.onload = () => {
               loadedImages[key as keyof YugiohCardImages] = img;
@@ -448,7 +448,7 @@ const YugiohCardCanvas = forwardRef<YugiohCardCanvasRef, YugiohCardCanvasProps>(
           ctx.shadowOffsetX = 0.4;
           ctx.shadowOffsetY = 1.5;
           return '#524100';
-        case '1':
+        case '1': {
           const gradient = ctx.createLinearGradient(0, 0, 600, 0);
           gradient.addColorStop(0, '#ffdabf');
           gradient.addColorStop(0.14, '#fff6bf');
@@ -459,6 +459,7 @@ const YugiohCardCanvas = forwardRef<YugiohCardCanvasRef, YugiohCardCanvasProps>(
           gradient.addColorStop(0.84, '#bfe4ff');
           gradient.addColorStop(1, '#bfc2ff');
           return gradient;
+        }
         default:
           return cardData.titleColor;
       }

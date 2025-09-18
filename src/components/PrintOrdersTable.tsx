@@ -106,7 +106,7 @@ export default function PrintOrdersTable() {
       <Paper sx={{ p: 4, textAlign: 'center' }}>
         <Typography variant="h6">No Print Orders Found</Typography>
         <Typography color="text.secondary">
-          You haven't ordered any physical prints yet.
+          You haven&apos;t ordered any physical prints yet.
         </Typography>
       </Paper>
     );

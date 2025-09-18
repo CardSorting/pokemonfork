@@ -259,11 +259,11 @@ export const LoadingMessage: React.FC<LoadingMessageProps> = ({ prompt }) => {
                       border: '1px solid rgba(0,0,0,0.05)',
                     }}
                   >
-                    "
+                    &quot;
                     {prompt.length > 80
                       ? prompt.substring(0, 80) + '...'
                       : prompt}
-                    "
+                    &quot;
                   </Typography>
                 </Box>
               </Fade>

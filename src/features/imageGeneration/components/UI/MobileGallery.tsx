@@ -2,21 +2,21 @@ import React, { useState } from 'react';
 import {
   Avatar,
   Box,
+  Button,
   Card,
   CardContent,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
+  IconButton,
   Paper,
   Stack,
-  Typography,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   TextField,
-  Button,
+  Typography,
 } from '@mui/material';
-import { PhotoCamera, Edit } from '@mui/icons-material';
+import { Edit, PhotoCamera } from '@mui/icons-material';
 import type { GeneratedImage } from '../../types';
 
 interface MobileGalleryProps {
@@ -32,7 +32,8 @@ export const MobileGallery: React.FC<MobileGalleryProps> = ({
 }) => {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editPrompt, setEditPrompt] = useState('');
-  const [selectedImageForEdit, setSelectedImageForEdit] = useState<GeneratedImage | null>(null);
+  const [selectedImageForEdit, setSelectedImageForEdit] =
+    useState<GeneratedImage | null>(null);
 
   const handleEditClick = (e: React.MouseEvent, image: GeneratedImage) => {
     e.stopPropagation();
@@ -132,7 +133,7 @@ export const MobileGallery: React.FC<MobileGalleryProps> = ({
                   />
                   {onEdit && (
                     <IconButton
-                      onClick={(e) => handleEditClick(e, image)}
+                      onClick={e => handleEditClick(e, image)}
                       sx={{
                         position: 'absolute',
                         top: 4,
@@ -187,11 +188,13 @@ export const MobileGallery: React.FC<MobileGalleryProps> = ({
           },
         }}
       >
-        <DialogTitle sx={{ 
-          background: 'linear-gradient(45deg, #1976d2, #9c27b0)',
-          color: 'white',
-          fontWeight: 600,
-        }}>
+        <DialogTitle
+          sx={{
+            background: 'linear-gradient(45deg, #1976d2, #9c27b0)',
+            color: 'white',
+            fontWeight: 600,
+          }}
+        >
           Edit Image
         </DialogTitle>
         <DialogContent sx={{ p: 3 }}>
@@ -218,7 +221,7 @@ export const MobileGallery: React.FC<MobileGalleryProps> = ({
             label="Describe how you want to edit this image"
             placeholder="e.g., Add a sunset in the background, change the colors to blue, add a cat..."
             value={editPrompt}
-            onChange={(e) => setEditPrompt(e.target.value)}
+            onChange={e => setEditPrompt(e.target.value)}
             variant="outlined"
             sx={{
               '& .MuiOutlinedInput-root': {

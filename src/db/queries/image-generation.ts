@@ -1,16 +1,16 @@
-import { eq, desc, and, count } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 import { db } from '../index';
 import {
-  imageGenerationSessions,
-  generatedImages,
-  imageGenerationMessages,
-  imageGenerationUserStats,
-  type NewImageGenerationSession,
+  type ImageGenerationSessionWithImages,
   type NewGeneratedImage,
   type NewImageGenerationMessage,
+  type NewImageGenerationSession,
   type NewImageGenerationUserStats,
-  type ImageGenerationSessionWithImages,
   type UserGenerationHistory,
+  generatedImages,
+  imageGenerationMessages,
+  imageGenerationSessions,
+  imageGenerationUserStats,
 } from '../schema/image-generation';
 
 export class ImageGenerationQueries {
@@ -77,8 +77,8 @@ export class ImageGenerationQueries {
       .where(
         and(
           eq(imageGenerationSessions.userId, userId),
-          eq(imageGenerationSessions.isActive, true)
-        )
+          eq(imageGenerationSessions.isActive, true),
+        ),
       )
       .orderBy(desc(imageGenerationSessions.lastAccessedAt))
       .limit(1);
@@ -87,10 +87,7 @@ export class ImageGenerationQueries {
 
   // Image management
   static async createImage(data: NewGeneratedImage) {
-    const [image] = await db
-      .insert(generatedImages)
-      .values(data)
-      .returning();
+    const [image] = await db.insert(generatedImages).values(data).returning();
     return image;
   }
 
@@ -137,9 +134,7 @@ export class ImageGenerationQueries {
   }
 
   static async deleteImage(imageId: number) {
-    await db
-      .delete(generatedImages)
-      .where(eq(generatedImages.id, imageId));
+    await db.delete(generatedImages).where(eq(generatedImages.id, imageId));
   }
 
   // Message management
@@ -175,9 +170,12 @@ export class ImageGenerationQueries {
     return stats;
   }
 
-  static async createOrUpdateUserStats(userId: string, data: Partial<NewImageGenerationUserStats>) {
+  static async createOrUpdateUserStats(
+    userId: string,
+    data: Partial<NewImageGenerationUserStats>,
+  ) {
     const existing = await this.getUserStats(userId);
-    
+
     if (existing) {
       const [updated] = await db
         .update(imageGenerationUserStats)
@@ -216,7 +214,9 @@ export class ImageGenerationQueries {
   }
 
   // Complex queries
-  static async getSessionWithImagesAndMessages(sessionId: string): Promise<ImageGenerationSessionWithImages | null> {
+  static async getSessionWithImagesAndMessages(
+    sessionId: string,
+  ): Promise<ImageGenerationSessionWithImages | null> {
     const session = await this.getSessionBySessionId(sessionId);
     if (!session) return null;
 
@@ -233,7 +233,9 @@ export class ImageGenerationQueries {
     };
   }
 
-  static async getUserGenerationHistory(userId: string): Promise<UserGenerationHistory> {
+  static async getUserGenerationHistory(
+    userId: string,
+  ): Promise<UserGenerationHistory> {
     const [sessions, stats, imageCountResult] = await Promise.all([
       this.getUserSessions(userId),
       this.getUserStats(userId),
@@ -245,7 +247,7 @@ export class ImageGenerationQueries {
 
     // Get images and messages for each session
     const sessionsWithData = await Promise.all(
-      sessions.map(async (session) => {
+      sessions.map(async session => {
         const [images, messages] = await Promise.all([
           this.getSessionImages(session.id),
           this.getSessionMessages(session.id),
@@ -257,7 +259,7 @@ export class ImageGenerationQueries {
           messages,
           imageCount: images.length,
         };
-      })
+      }),
     );
 
     return {
@@ -282,14 +284,12 @@ export class ImageGenerationQueries {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
-    await db
-      .delete(imageGenerationSessions)
-      .where(
-        and(
-          eq(imageGenerationSessions.isActive, false),
-          // lastAccessedAt < cutoffDate (using lt function would be better but not available here)
-        )
-      );
+    await db.delete(imageGenerationSessions).where(
+      and(
+        eq(imageGenerationSessions.isActive, false),
+        // lastAccessedAt < cutoffDate (using lt function would be better but not available here)
+      ),
+    );
   }
 
   static async getUserSessionCount(userId: string) {

@@ -15,8 +15,8 @@ export function MTGCardFrame({ card, className }: MTGCardFrameProps) {
   const frameColor = getFrameColorFromCard(card);
   const isCreature = cardType.types.includes('Creature');
   const isPlaneswalker = cardType.types.includes('Planeswalker');
-  const isLand = cardType.types.includes('Land');
-  const isArtifact = cardType.types.includes('Artifact');
+  // const isLand = cardType.types.includes('Land');
+  // const isArtifact = cardType.types.includes('Artifact');
   const isFullArt = card.layout === 'full_art';
 
   // Authentic MTG frame colors based on real cards

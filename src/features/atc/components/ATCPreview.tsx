@@ -1,14 +1,14 @@
 'use client';
 
 import { FC, useCallback, useState } from 'react';
-import { 
-  Box, 
-  Typography, 
+import {
+  Alert,
+  Box,
   Button,
   CircularProgress,
-  Alert,
   Snackbar,
-  styled 
+  Typography,
+  styled,
 } from '@mui/material';
 import { Save as SaveIcon } from '@mui/icons-material';
 import ImageIcon from '@mui/icons-material/Image';
@@ -66,28 +66,33 @@ const ATCPreview: FC<ATCPreviewProps> = ({ imageUrl }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMessage, setSnackMessage] = useState('');
-  const [snackSeverity, setSnackSeverity] = useState<'success' | 'error'>('success');
+  const [snackSeverity, setSnackSeverity] = useState<'success' | 'error'>(
+    'success',
+  );
 
-  const uploadImageToBackblaze = useCallback(async (imageData: string): Promise<string | null> => {
-    if (!imageData) return null;
+  const uploadImageToBackblaze = useCallback(
+    async (imageData: string): Promise<string | null> => {
+      if (!imageData) return null;
 
-    const formData = new FormData();
-    formData.append('imageData', imageData);
-    formData.append('cardName', `ATC-${Date.now()}`);
-    formData.append('imageType', 'atc');
+      const formData = new FormData();
+      formData.append('imageData', imageData);
+      formData.append('cardName', `ATC-${Date.now()}`);
+      formData.append('imageType', 'atc');
 
-    const response = await fetch('/api/upload/image', {
-      method: 'POST',
-      body: formData,
-    });
+      const response = await fetch('/api/upload/image', {
+        method: 'POST',
+        body: formData,
+      });
 
-    if (!response.ok) {
-      throw new Error('Failed to upload ATC image');
-    }
+      if (!response.ok) {
+        throw new Error('Failed to upload ATC image');
+      }
 
-    const result = await response.json();
-    return result.imageUrl;
-  }, []);
+      const result = await response.json();
+      return result.imageUrl;
+    },
+    [],
+  );
 
   const saveATC = useCallback(async () => {
     if (!user) {
@@ -129,13 +134,15 @@ const ATCPreview: FC<ATCPreviewProps> = ({ imageUrl }) => {
         throw new Error(errorData.error || 'Failed to save ATC card');
       }
 
-      const result = await response.json();
+      await response.json();
       setSnackMessage('ATC card saved to your collection!');
       setSnackSeverity('success');
       setSnackOpen(true);
     } catch (error) {
       console.error('ATC save error:', error);
-      setSnackMessage(error instanceof Error ? error.message : 'Failed to save ATC card');
+      setSnackMessage(
+        error instanceof Error ? error.message : 'Failed to save ATC card',
+      );
       setSnackSeverity('error');
       setSnackOpen(true);
     } finally {
@@ -174,7 +181,13 @@ const ATCPreview: FC<ATCPreviewProps> = ({ imageUrl }) => {
         {imageUrl && (
           <Button
             variant="contained"
-            startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
+            startIcon={
+              isSaving ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : (
+                <SaveIcon />
+              )
+            }
             onClick={saveATC}
             disabled={isSaving || !user}
             sx={{
@@ -185,7 +198,11 @@ const ATCPreview: FC<ATCPreviewProps> = ({ imageUrl }) => {
               py: 1.5,
             }}
           >
-            {!user ? 'Login to Save' : isSaving ? 'Saving...' : 'Save to Collection'}
+            {!user
+              ? 'Login to Save'
+              : isSaving
+              ? 'Saving...'
+              : 'Save to Collection'}
           </Button>
         )}
       </Box>

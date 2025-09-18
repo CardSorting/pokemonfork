@@ -257,7 +257,7 @@ const AuthenticatedDesktopHeader: FC = () => {
               </Button>
               <Button
                 component={NextLink}
-                href="/mtg-gallery"
+                href="/spell-gallery"
                 color="inherit"
                 size="small"
                 sx={{
@@ -298,7 +298,7 @@ const AuthenticatedDesktopHeader: FC = () => {
                   },
                 }}
               >
-                MTG
+                Spell
               </Button>
               <Button
                 component={NextLink}

@@ -141,11 +141,11 @@ const YugiohCardForm: React.FC<YugiohCardFormProps> = ({
     label: i.toString(),
   }));
 
-  const isEffectMonster =
-    cardData.cardSubtype === 'Effect' ||
-    (cardData.cardEff2 !== 'none' && cardData.cardSubtype !== 'Normal');
-  const isXyzMonster =
-    cardData.cardType === 'Monster' && cardData.cardSubtype === 'Xyz';
+  // const isEffectMonster =
+  //   cardData.cardSubtype === 'Effect' ||
+  //   (cardData.cardEff2 !== 'none' && cardData.cardSubtype !== 'Normal');
+  // const isXyzMonster =
+  //   cardData.cardType === 'Monster' && cardData.cardSubtype === 'Xyz';
   const isLinkMonster =
     cardData.cardType === 'Monster' && cardData.cardSubtype === 'Link';
   const canPendulumEnabled =

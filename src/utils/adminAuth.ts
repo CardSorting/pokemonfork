@@ -17,7 +17,9 @@ export async function isAdmin(userId: string): Promise<boolean> {
     if (adminUserId) {
       const isAdminUser = userId === adminUserId;
       if (isAdminUser) {
-        console.log(`[AdminAuth] Admin access verified via USER_ID for ${userId}`);
+        console.log(
+          `[AdminAuth] Admin access verified via USER_ID for ${userId}`,
+        );
       }
       return isAdminUser;
     }
@@ -30,14 +32,19 @@ export async function isAdmin(userId: string): Promise<boolean> {
         .where(eq(users.userId, userId))
         .limit(1);
 
-      const isAdminEmail = user?.email?.toLowerCase() === adminEmail.toLowerCase();
+      const isAdminEmail =
+        user?.email?.toLowerCase() === adminEmail.toLowerCase();
       if (isAdminEmail) {
-        console.log(`[AdminAuth] Admin access verified via EMAIL for ${userId}`);
+        console.log(
+          `[AdminAuth] Admin access verified via EMAIL for ${userId}`,
+        );
       }
       return isAdminEmail;
     }
 
-    console.warn('[AdminAuth] ADMIN_USER_ID or ADMIN_EMAIL environment variable not set');
+    console.warn(
+      '[AdminAuth] ADMIN_USER_ID or ADMIN_EMAIL environment variable not set',
+    );
     return false;
   } catch (error) {
     console.error('[AdminAuth] Error checking admin status:', error);

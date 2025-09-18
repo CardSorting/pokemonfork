@@ -1,9 +1,9 @@
 import type {
+  ImageEditRequest,
+  ImageEditResponse,
   ImageGenerationError,
   ImageGenerationRequest,
   ImageGenerationResponse,
-  ImageEditRequest,
-  ImageEditResponse,
   JobStatus,
 } from '../types';
 
@@ -45,7 +45,9 @@ export class ImageGenerationService {
     }
   }
 
-  static async editImage(request: ImageEditRequest): Promise<ImageEditResponse> {
+  static async editImage(
+    request: ImageEditRequest,
+  ): Promise<ImageEditResponse> {
     try {
       const response = await fetch(this.EDIT_API_ENDPOINT, {
         method: 'POST',
@@ -70,16 +72,19 @@ export class ImageGenerationService {
       if (error instanceof Error) {
         throw error;
       }
-      throw new Error(
-        'An unexpected error occurred while editing the image',
-      );
+      throw new Error('An unexpected error occurred while editing the image');
     }
   }
 
-  static async getJobStatus(jobId: string, queueName: string = 'image-generation'): Promise<JobStatus | null> {
+  static async getJobStatus(
+    jobId: string,
+    queueName = 'image-generation',
+  ): Promise<JobStatus | null> {
     try {
-      const response = await fetch(`${this.JOB_STATUS_ENDPOINT}/${jobId}?queue=${queueName}`);
-      
+      const response = await fetch(
+        `${this.JOB_STATUS_ENDPOINT}/${jobId}?queue=${queueName}`,
+      );
+
       if (!response.ok) {
         if (response.status === 404) {
           return null;
@@ -96,17 +101,17 @@ export class ImageGenerationService {
   }
 
   static async pollJobCompletion(
-    jobId: string, 
-    queueName: string = 'image-generation',
+    jobId: string,
+    queueName = 'image-generation',
     onProgress?: (progress: number) => void,
-    maxAttempts: number = 60,
-    intervalMs: number = 2000
+    maxAttempts = 60,
+    intervalMs = 2000,
   ): Promise<JobStatus | null> {
     let attempts = 0;
-    
+
     while (attempts < maxAttempts) {
       const jobStatus = await this.getJobStatus(jobId, queueName);
-      
+
       if (!jobStatus) {
         return null;
       }
@@ -176,7 +181,7 @@ export class ImageGenerationService {
   static async getUserSessions(limit = 20, offset = 0) {
     try {
       const response = await fetch(
-        `/api/image-generation/sessions?limit=${limit}&offset=${offset}`
+        `/api/image-generation/sessions?limit=${limit}&offset=${offset}`,
       );
 
       if (!response.ok) {
@@ -187,13 +192,17 @@ export class ImageGenerationService {
       return await response.json();
     } catch (error) {
       console.error('Error fetching sessions:', error);
-      throw error instanceof Error ? error : new Error('Failed to fetch sessions');
+      throw error instanceof Error
+        ? error
+        : new Error('Failed to fetch sessions');
     }
   }
 
   static async getSession(sessionId: string) {
     try {
-      const response = await fetch(`/api/image-generation/sessions/${sessionId}`);
+      const response = await fetch(
+        `/api/image-generation/sessions/${sessionId}`,
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -203,19 +212,24 @@ export class ImageGenerationService {
       return await response.json();
     } catch (error) {
       console.error('Error fetching session:', error);
-      throw error instanceof Error ? error : new Error('Failed to fetch session');
+      throw error instanceof Error
+        ? error
+        : new Error('Failed to fetch session');
     }
   }
 
   static async updateSessionTitle(sessionId: string, title: string) {
     try {
-      const response = await fetch(`/api/image-generation/sessions/${sessionId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        `/api/image-generation/sessions/${sessionId}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ title }),
         },
-        body: JSON.stringify({ title }),
-      });
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -225,7 +239,9 @@ export class ImageGenerationService {
       return await response.json();
     } catch (error) {
       console.error('Error updating session:', error);
-      throw error instanceof Error ? error : new Error('Failed to update session');
+      throw error instanceof Error
+        ? error
+        : new Error('Failed to update session');
     }
   }
 
@@ -236,18 +252,25 @@ export class ImageGenerationService {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to fetch generation history');
+        throw new Error(
+          errorData.error || 'Failed to fetch generation history',
+        );
       }
 
       return await response.json();
     } catch (error) {
       console.error('Error fetching generation history:', error);
-      throw error instanceof Error ? error : new Error('Failed to fetch generation history');
+      throw error instanceof Error
+        ? error
+        : new Error('Failed to fetch generation history');
     }
   }
 
   // Image management
-  static async updateImage(imageId: number, updates: { isFavorite?: boolean; isVisible?: boolean }) {
+  static async updateImage(
+    imageId: number,
+    updates: { isFavorite?: boolean; isVisible?: boolean },
+  ) {
     try {
       const response = await fetch(`/api/image-generation/images/${imageId}`, {
         method: 'PATCH',
@@ -265,7 +288,9 @@ export class ImageGenerationService {
       return await response.json();
     } catch (error) {
       console.error('Error updating image:', error);
-      throw error instanceof Error ? error : new Error('Failed to update image');
+      throw error instanceof Error
+        ? error
+        : new Error('Failed to update image');
     }
   }
 
@@ -283,7 +308,9 @@ export class ImageGenerationService {
       return await response.json();
     } catch (error) {
       console.error('Error deleting image:', error);
-      throw error instanceof Error ? error : new Error('Failed to delete image');
+      throw error instanceof Error
+        ? error
+        : new Error('Failed to delete image');
     }
   }
 }

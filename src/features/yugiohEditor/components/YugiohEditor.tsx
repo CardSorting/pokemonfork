@@ -25,7 +25,7 @@ const YugiohEditor: React.FC = () => {
     ygoproData,
     isLoading,
     setIsLoading,
-    canvasRef,
+    canvasRef: _canvasRef,
     loadLanguageData,
     loadDefaultData,
     loadYgoProData,

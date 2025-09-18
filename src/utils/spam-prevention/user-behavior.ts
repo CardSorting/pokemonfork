@@ -15,7 +15,7 @@ export function analyzeUserBehavior(
   config: SpamPreventionConfig,
 ): UserBehaviorAnalysisResult {
   const userAgent = request.headers.get('user-agent') || '';
-  const clientIP =
+  const _clientIP =
     request.headers.get('x-forwarded-for') ||
     request.headers.get('x-real-ip') ||
     'unknown';

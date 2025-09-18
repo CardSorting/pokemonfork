@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 import {
   Box,
+  Button,
   Card,
   CardContent,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   IconButton,
   Stack,
-  Typography,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   TextField,
-  Button,
+  Typography,
 } from '@mui/material';
-import { Download, Fullscreen, Edit } from '@mui/icons-material';
+import { Download, Edit, Fullscreen } from '@mui/icons-material';
 import type { GeneratedImage } from '../../types';
 
 interface ImageCardProps {
@@ -195,11 +195,13 @@ export const ImageCard: React.FC<ImageCardProps> = ({
           },
         }}
       >
-        <DialogTitle sx={{ 
-          background: 'linear-gradient(45deg, #1976d2, #9c27b0)',
-          color: 'white',
-          fontWeight: 600,
-        }}>
+        <DialogTitle
+          sx={{
+            background: 'linear-gradient(45deg, #1976d2, #9c27b0)',
+            color: 'white',
+            fontWeight: 600,
+          }}
+        >
           Edit Image
         </DialogTitle>
         <DialogContent sx={{ p: 3 }}>
@@ -224,7 +226,7 @@ export const ImageCard: React.FC<ImageCardProps> = ({
             label="Describe how you want to edit this image"
             placeholder="e.g., Add a sunset in the background, change the colors to blue, add a cat..."
             value={editPrompt}
-            onChange={(e) => setEditPrompt(e.target.value)}
+            onChange={e => setEditPrompt(e.target.value)}
             variant="outlined"
             sx={{
               '& .MuiOutlinedInput-root': {

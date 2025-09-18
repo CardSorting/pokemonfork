@@ -172,8 +172,8 @@ const AuthenticatedMobileHeader: FC = () => {
       },
       {
         icon: <CasinoIcon />,
-        text: 'MTG Cards',
-        href: '/mtg-gallery',
+        text: 'Spell Cards',
+        href: '/spell-gallery',
         primary: false,
         category: 'collections',
       },

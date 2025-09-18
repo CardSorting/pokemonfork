@@ -35,9 +35,7 @@ export const YugiohCardDisplayWrapper = ({
   const {
     cardData,
     updateCardData,
-    ui,
     cardMeta,
-    ygoproData,
     isLoading,
     canvasRef,
     loadLanguageData,
@@ -98,7 +96,9 @@ export const YugiohCardDisplayWrapper = ({
             ref={canvasRef}
             cardData={cardData}
             cardMeta={cardMeta}
-            onLoadingChange={loading => {}}
+            onLoadingChange={() => {
+              // Loading change handler - currently no-op
+            }}
           />
         </Box>
       ) : (

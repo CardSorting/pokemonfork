@@ -85,9 +85,9 @@ export const ImageGenerationStudio: React.FC = () => {
       </Box>
 
       {/* Mobile Image Gallery */}
-      <MobileGallery 
-        images={generatedImages} 
-        onImageClick={handleImageClick} 
+      <MobileGallery
+        images={generatedImages}
+        onImageClick={handleImageClick}
         onEdit={editImage}
       />
 

@@ -1,5 +1,3 @@
-import { db } from '../db';
-
 /**
  * Comprehensive security logging and monitoring system
  * Tracks security events, suspicious activities, and system health
@@ -64,19 +62,30 @@ export class SecurityLogger {
   private static eventQueue: SecurityEvent[] = [];
   private static alertThresholds = {
     [SecurityEventType.LOGIN_FAILURE]: { count: 5, window: 15 * 60 * 1000 }, // 5 failures in 15 min
-    [SecurityEventType.RATE_LIMIT_EXCEEDED]: { count: 3, window: 5 * 60 * 1000 }, // 3 in 5 min
-    [SecurityEventType.UNAUTHORIZED_ACCESS]: { count: 3, window: 10 * 60 * 1000 }, // 3 in 10 min
-    [SecurityEventType.SUSPICIOUS_ACTIVITY]: { count: 2, window: 5 * 60 * 1000 }, // 2 in 5 min
+    [SecurityEventType.RATE_LIMIT_EXCEEDED]: {
+      count: 3,
+      window: 5 * 60 * 1000,
+    }, // 3 in 5 min
+    [SecurityEventType.UNAUTHORIZED_ACCESS]: {
+      count: 3,
+      window: 10 * 60 * 1000,
+    }, // 3 in 10 min
+    [SecurityEventType.SUSPICIOUS_ACTIVITY]: {
+      count: 2,
+      window: 5 * 60 * 1000,
+    }, // 2 in 5 min
   };
 
   /**
    * Log a security event
    */
-  static async logEvent(event: Partial<SecurityEvent> & {
-    type: SecurityEventType;
-    message: string;
-    ip: string;
-  }): Promise<void> {
+  static async logEvent(
+    event: Partial<SecurityEvent> & {
+      type: SecurityEventType;
+      message: string;
+      ip: string;
+    },
+  ): Promise<void> {
     const fullEvent: SecurityEvent = {
       severity: SecurityEventSeverity.LOW,
       userAgent: 'Unknown',
@@ -127,9 +136,10 @@ export class SecurityLogger {
 
     // Count recent events of the same type from the same IP
     const recentEvents = this.eventQueue.filter(
-      e => e.type === event.type &&
-           e.ip === event.ip &&
-           e.timestamp.getTime() >= windowStart
+      e =>
+        e.type === event.type &&
+        e.ip === event.ip &&
+        e.timestamp.getTime() >= windowStart,
     );
 
     if (recentEvents.length >= threshold.count) {
@@ -137,12 +147,16 @@ export class SecurityLogger {
         type: SecurityEventType.SUSPICIOUS_ACTIVITY,
         severity: SecurityEventSeverity.HIGH,
         ip: event.ip,
-        message: `Potential attack detected: ${recentEvents.length} ${event.type} events in ${threshold.window / 1000}s`,
+        message: `Potential attack detected: ${recentEvents.length} ${
+          event.type
+        } events in ${threshold.window / 1000}s`,
         metadata: {
           originalEventType: event.type,
           eventCount: recentEvents.length,
           window: threshold.window,
-          userIds: [...new Set(recentEvents.map(e => e.userId).filter(Boolean))],
+          userIds: [
+            ...new Set(recentEvents.map(e => e.userId).filter(Boolean)),
+          ],
         },
       });
     }
@@ -161,8 +175,10 @@ export class SecurityLogger {
       // In production, you might want to store these in a dedicated security log table
       // For now, we'll use console logging with structured data
       for (const event of events) {
-        if (event.severity === SecurityEventSeverity.HIGH ||
-            event.severity === SecurityEventSeverity.CRITICAL) {
+        if (
+          event.severity === SecurityEventSeverity.HIGH ||
+          event.severity === SecurityEventSeverity.CRITICAL
+        ) {
           // Log high-severity events to external monitoring service
           await this.sendToExternalMonitoring(event);
         }
@@ -177,7 +193,9 @@ export class SecurityLogger {
   /**
    * Send critical events to external monitoring
    */
-  private static async sendToExternalMonitoring(event: SecurityEvent): Promise<void> {
+  private static async sendToExternalMonitoring(
+    event: SecurityEvent,
+  ): Promise<void> {
     // Implementation for external monitoring service (e.g., DataDog, New Relic, Sentry)
     // For now, we'll just log to console with structured format
     const logData = {
@@ -206,22 +224,25 @@ export class SecurityLogger {
     topEventTypes: Array<{ type: string; count: number }>;
   } {
     const now = Date.now();
-    const last24Hours = now - (24 * 60 * 60 * 1000);
+    const last24Hours = now - 24 * 60 * 60 * 1000;
 
     const recentEvents = this.eventQueue.filter(
-      e => e.timestamp.getTime() >= last24Hours
+      e => e.timestamp.getTime() >= last24Hours,
     );
 
     const criticalEvents = recentEvents.filter(
-      e => e.severity === SecurityEventSeverity.CRITICAL ||
-           e.severity === SecurityEventSeverity.HIGH
+      e =>
+        e.severity === SecurityEventSeverity.CRITICAL ||
+        e.severity === SecurityEventSeverity.HIGH,
     ).length;
 
-    const suspiciousIPs = [...new Set(
-      recentEvents
-        .filter(e => e.type === SecurityEventType.SUSPICIOUS_ACTIVITY)
-        .map(e => e.ip)
-    )];
+    const suspiciousIPs = [
+      ...new Set(
+        recentEvents
+          .filter(e => e.type === SecurityEventType.SUSPICIOUS_ACTIVITY)
+          .map(e => e.ip),
+      ),
+    ];
 
     const eventTypeCounts = recentEvents.reduce((acc, event) => {
       acc[event.type] = (acc[event.type] || 0) + 1;
@@ -248,11 +269,15 @@ export class SecurityLogger {
     success: boolean,
     userId: string | null,
     ip: string,
-    userAgent: string
+    userAgent: string,
   ): Promise<void> {
     await this.logEvent({
-      type: success ? SecurityEventType.LOGIN_SUCCESS : SecurityEventType.LOGIN_FAILURE,
-      severity: success ? SecurityEventSeverity.LOW : SecurityEventSeverity.MEDIUM,
+      type: success
+        ? SecurityEventType.LOGIN_SUCCESS
+        : SecurityEventType.LOGIN_FAILURE,
+      severity: success
+        ? SecurityEventSeverity.LOW
+        : SecurityEventSeverity.MEDIUM,
       userId: userId || undefined,
       ip,
       userAgent,
@@ -264,7 +289,7 @@ export class SecurityLogger {
     endpoint: string,
     userId: string | null,
     ip: string,
-    userAgent: string
+    userAgent: string,
   ): Promise<void> {
     await this.logEvent({
       type: SecurityEventType.UNAUTHORIZED_ACCESS,
@@ -282,15 +307,20 @@ export class SecurityLogger {
     amount: number,
     reason: string,
     ip: string,
-    success: boolean
+    success: boolean,
   ): Promise<void> {
     await this.logEvent({
       type: SecurityEventType.CREDIT_TRANSACTION,
-      severity: Math.abs(amount) > 1000 ? SecurityEventSeverity.MEDIUM : SecurityEventSeverity.LOW,
+      severity:
+        Math.abs(amount) > 1000
+          ? SecurityEventSeverity.MEDIUM
+          : SecurityEventSeverity.LOW,
       userId,
       ip,
       userAgent: 'System',
-      message: `Credit transaction: ${success ? 'success' : 'failed'} - ${amount} credits for ${reason}`,
+      message: `Credit transaction: ${
+        success ? 'success' : 'failed'
+      } - ${amount} credits for ${reason}`,
       metadata: { amount, reason, success },
     });
   }
@@ -299,7 +329,7 @@ export class SecurityLogger {
     reason: string,
     ip: string,
     userId?: string,
-    metadata?: Record<string, any>
+    metadata?: Record<string, any>,
   ): Promise<void> {
     await this.logEvent({
       type: SecurityEventType.SUSPICIOUS_ACTIVITY,
@@ -317,7 +347,7 @@ export class SecurityLogger {
     action: string,
     targetId: string,
     ip: string,
-    userAgent: string
+    userAgent: string,
   ): Promise<void> {
     await this.logEvent({
       type: SecurityEventType.ADMIN_ACTION,

@@ -149,7 +149,7 @@ export async function GET(request: NextRequest) {
         .where(where);
       total = totalRows?.[0]?.count ?? 0;
 
-    } else if (category === 'mtg') {
+    } else if (category === 'mtg' || category === 'spell') {
       // MTG cards query
       if (typeFilter) where = and(where, eq(mtgCards.type, typeFilter));
       if (search) where = and(where, sql`${mtgCards.name} ILIKE ${'%' + search + '%'}`);

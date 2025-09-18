@@ -16,7 +16,12 @@ export interface NotificationOptions {
   persistent?: boolean;
 }
 
-export type NotificationType = 'welcome' | 'follower' | 'like' | 'sale' | 'moderation';
+export type NotificationType =
+  | 'welcome'
+  | 'follower'
+  | 'like'
+  | 'sale'
+  | 'moderation';
 
 export interface NotificationData {
   type: NotificationType;
@@ -182,13 +187,19 @@ export const notificationService = {
     cardName?: string,
     reason?: string,
   ): Promise<Notification | null> => {
-    const title = action === 'approved' 
-      ? '✅ Listing Approved!' 
-      : '❌ Listing Rejected';
-    
-    const message = action === 'approved'
-      ? `Your ATC card "${cardName || 'listing'}" has been approved and is now live on the marketplace!`
-      : `Your ATC card "${cardName || 'listing'}" was rejected. ${reason ? `Reason: ${reason}` : 'Please review the content and try again.'}`;
+    const title =
+      action === 'approved' ? '✅ Listing Approved!' : '❌ Listing Rejected';
+
+    const message =
+      action === 'approved'
+        ? `Your ATC card "${
+            cardName || 'listing'
+          }" has been approved and is now live on the marketplace!`
+        : `Your ATC card "${cardName || 'listing'}" was rejected. ${
+            reason
+              ? `Reason: ${reason}`
+              : 'Please review the content and try again.'
+          }`;
 
     return notificationService.createNotification({
       type: 'moderation',
