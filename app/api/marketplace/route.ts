@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
     let rows: any[] = [];
     let total = 0;
 
-    if (category === 'pokemon') {
+    if (category === 'pokemon' || category === 'monster') {
       // Pokemon cards query
       if (typeFilter) where = and(where, eq(cards.type, typeFilter));
       if (search) where = and(where, sql`${cards.name} ILIKE ${'%' + search + '%'}`);
@@ -100,7 +100,7 @@ export async function GET(request: NextRequest) {
         .where(where);
       total = totalRows?.[0]?.count ?? 0;
 
-    } else if (category === 'yugioh') {
+    } else if (category === 'yugioh' || category === 'duel') {
       // YuGiOh cards query
       if (typeFilter) where = and(where, eq(yugiohCards.cardType, typeFilter));
       if (search) where = and(where, sql`${yugiohCards.name} ILIKE ${'%' + search + '%'}`);

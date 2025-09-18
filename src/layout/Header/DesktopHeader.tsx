@@ -167,7 +167,7 @@ const AuthenticatedDesktopHeader: FC = () => {
             <Box sx={{ display: 'flex', gap: 1 }}>
               <Button
                 component={NextLink}
-                href={Routes.Gallery}
+                href="/monster-gallery"
                 color="inherit"
                 size="small"
                 sx={{
@@ -208,11 +208,11 @@ const AuthenticatedDesktopHeader: FC = () => {
                   },
                 }}
               >
-                Pokémon
+                Monster
               </Button>
               <Button
                 component={NextLink}
-                href="/yugioh-gallery"
+                href="/duel-gallery"
                 color="inherit"
                 size="small"
                 sx={{
@@ -253,7 +253,7 @@ const AuthenticatedDesktopHeader: FC = () => {
                   },
                 }}
               >
-                Yu-Gi-Oh
+                Duel
               </Button>
               <Button
                 component={NextLink}

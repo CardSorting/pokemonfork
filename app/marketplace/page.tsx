@@ -37,13 +37,13 @@ export default function MarketplaceHomePage() {
 
   const cardCategories = [
     {
-      id: 'pokemon',
-      title: 'Pokémon Cards',
-      description: 'Discover and collect unique Pokémon trading cards',
-      image: '/assets/pokemon-category.png',
+      id: 'monster',
+      title: 'Monster Cards',
+      description: 'Discover and collect unique monster trading cards',
+      image: '/assets/monster-category.png',
       color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
       accentColor: '#667eea',
-      href: '/marketplace/pokemon',
+      href: '/marketplace/monster',
       icon: '⚡',
       stats: '1,234 cards',
       badge: 'Popular',
@@ -53,13 +53,13 @@ export default function MarketplaceHomePage() {
       isHot: true
     },
     {
-      id: 'yugioh',
-      title: 'Yu-Gi-Oh! Cards',
-      description: 'Find powerful Yu-Gi-Oh! monsters, spells, and traps',
-      image: '/assets/yugioh-category.png',
+      id: 'duel',
+      title: 'Duel Cards',
+      description: 'Find powerful duel monsters, spells, and traps',
+      image: '/assets/duel-category.png',
       color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
       accentColor: '#f093fb',
-      href: '/marketplace/yugioh',
+      href: '/marketplace/duel',
       icon: '🔥',
       stats: '856 cards',
       badge: 'Trending',

@@ -28,11 +28,11 @@ export default function CreateCardPage() {
 
   const cardTypes = [
     {
-      id: 'pokemon',
-      title: 'Pokémon-Inspired Cards',
-      description: 'Create custom Pokémon-style trading cards with professional templates and comprehensive customization options.',
-      image: '/assets/preview/pokemon-preview.png', // You may need to add this image
-      route: '/creator',
+      id: 'monster',
+      title: 'Monster Cards',
+      description: 'Create custom monster trading cards with professional templates and comprehensive customization options.',
+      image: '/assets/preview/monster-preview.png', // You may need to add this image
+      route: '/monster-creator',
       features: [
         'AI-powered card generation',
         'Professional card template',
@@ -43,13 +43,13 @@ export default function CreateCardPage() {
       badge: 'Popular'
     },
     {
-      id: 'yugioh',
-      title: 'Yu-Gi-Oh! Cards',
-      description: 'Design authentic Yu-Gi-Oh! cards with classic styling, multiple card types, and comprehensive customization options.',
-      image: '/assets/preview/yugioh-preview.png', // You may need to add this image
-      route: '/yugioh/create',
+      id: 'duel',
+      title: 'Duel Cards',
+      description: 'Design authentic duel cards with classic styling, multiple card types, and comprehensive customization options.',
+      image: '/assets/preview/duel-preview.png', // You may need to add this image
+      route: '/duel-creator',
       features: [
-        'Authentic Yu-Gi-Oh! styling',
+        'Authentic duel card styling',
         'Monster, Spell & Trap cards',
         'Effect and Normal monsters',
         'Custom artwork support',
@@ -247,7 +247,7 @@ export default function CreateCardPage() {
           <Grid container spacing={2} sx={{ mt: 1 }}>
             <Grid item xs={12} sm={6} lg={3}>
               <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ fontSize: '0.9rem' }}>
-                Pokémon-Inspired Cards
+                Monster Cards
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
                 Creature-based gameplay, AI generation, professional templates.
@@ -255,7 +255,7 @@ export default function CreateCardPage() {
             </Grid>
             <Grid item xs={12} sm={6} lg={3}>
               <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ fontSize: '0.9rem' }}>
-                Yu-Gi-Oh! Cards
+                Duel Cards
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
                 Classic strategic design, spell/trap mechanics, authentic styling.
