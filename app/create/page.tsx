@@ -89,8 +89,7 @@ export default function CreateCardPage() {
         'Instant preview'
       ],
       color: '#10B981', // Emerald green
-      icon: <BrushIcon />,
-      badge: 'Simple'
+      icon: <BrushIcon />
     }
   ];
 
