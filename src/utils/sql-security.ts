@@ -9,7 +9,7 @@ import { sql } from 'drizzle-orm';
  * Validates SQL parameter values to prevent injection attempts
  */
 export function validateSqlParameter(
-  value: any,
+  value: unknown,
   type: 'string' | 'number' | 'boolean' | 'uuid',
 ): boolean {
   if (value === null || value === undefined) {
@@ -56,7 +56,7 @@ export function createSafeQuery(
   template: string,
   params: Record<
     string,
-    { value: any; type: 'string' | 'number' | 'boolean' | 'uuid' }
+    { value: unknown; type: 'string' | 'number' | 'boolean' | 'uuid' }
   >,
 ) {
   // Validate all parameters
@@ -70,17 +70,27 @@ export function createSafeQuery(
 
   // Create parameterized query using Drizzle's sql template
   let query = template;
-  const values: any[] = [];
 
   for (const [key, param] of Object.entries(params)) {
     const placeholder = `\${${key}}`;
     if (query.includes(placeholder)) {
-      query = query.replace(placeholder, '?');
-      values.push(param.value);
+      // Escape the value based on its type
+      let escapedValue: string;
+      if (typeof param.value === 'string') {
+        escapedValue = `'${param.value.replace(/'/g, "''")}'`;
+      } else if (
+        typeof param.value === 'number' ||
+        typeof param.value === 'boolean'
+      ) {
+        escapedValue = String(param.value);
+      } else {
+        escapedValue = `'${String(param.value).replace(/'/g, "''")}'`;
+      }
+      query = query.replace(placeholder, escapedValue);
     }
   }
 
-  return sql.raw(query, values);
+  return sql.raw(query);
 }
 
 /**
@@ -198,6 +208,7 @@ export async function executeSecureTransaction<T>(
   const startTime = Date.now();
 
   try {
+    // eslint-disable-next-line no-console
     console.log(
       `[SQLSecurity] Starting transaction: ${context.operation} for user ${context.userId}`,
     );
@@ -206,11 +217,13 @@ export async function executeSecureTransaction<T>(
 
     if (duration > 5000) {
       // Warn on slow transactions
+      // eslint-disable-next-line no-console
       console.warn(
         `[SQLSecurity] Slow transaction detected: ${context.operation} took ${duration}ms`,
       );
     }
 
+    // eslint-disable-next-line no-console
     console.log(
       `[SQLSecurity] Transaction completed: ${context.operation} (${duration}ms)`,
     );
