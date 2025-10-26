@@ -1,81 +1,79 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# next.js
-/.next
-/out
-.env
-
-# database - keep drizzle for build but exclude large files
-/drizzle/meta/
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-/log
-**/*.tmp
-./scripts/output/
-./scripts/organize/
-
-# testing
-/coverage
-
-# production
-/build
-
-# misc
-.DS_Store
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local.backup
-
-# MCP configuration (may contain sensitive data)
-.cursor/mcp.json
-
+# Dependencies
+node_modules
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.vercel
 
-# Fly.io optimization - exclude large files
-*.log
-*.pid
-*.seed
-*.pid.lock
+# Testing
+coverage
+.nyc_output
+
+# Next.js
+.next/
+out/
+build
+dist
+
+# Misc
+.DS_Store
+*.pem
+.env*.local
+.env
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDEs
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# Git
 .git
 .gitignore
-README.md
-.env.example
-fly.toml
-.dockerignore
-Dockerfile
+.gitattributes
 
-# Exclude development files
-docs/
+# CI/CD
+.github
+
+# Documentation
 *.md
 !README.md
-test-env.js
-*.test.js
+docs/
+
+# Large asset files - these should be served from CDN or external storage
+# public/assets/
+# Uncomment above if assets are too large and served elsewhere
+
+# Build artifacts
+*.log
+
+# OS
+Thumbs.db
+
+# Backup files
+pages-backup/
+*-backup/
+
+# Test files
 *.test.ts
 *.test.tsx
-__tests__/
-test/
-tests/
+*.spec.ts
+*.spec.tsx
+src/tests/
 
-# Exclude large assets that aren't needed for build
-public/assets/*.jpg
-public/assets/*.png
-public/assets/*.webp
-public/assets/*.gif
-!public/assets/logo.*
-!public/assets/favicon.*
-!public/assets/fallbackCard.png
+# Scripts that aren't needed in production
+scripts/
+!scripts/createCardImgPathArray.js
+!scripts/generate-sitemaps.js
+!scripts/generate-rss.js
 
-# Exclude backup and temporary files
-*.backup
-*.tmp
-*.temp
-.cache/
-.parcel-cache/
+# Config files not needed in production
+.eslintrc*
+.prettierrc*
+tsconfig.tsbuildinfo
+madge.json

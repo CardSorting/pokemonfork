@@ -11,34 +11,55 @@ WORKDIR /app
 
 # Set production environment
 ENV NODE_ENV="production"
+# Disable telemetry during build
+ENV NEXT_TELEMETRY_DISABLED=1
 
 
-# Throw-away build stage to reduce size of final image
-FROM base AS build
+# Dependencies stage - cache node_modules separately
+FROM base AS deps
 
 # Install packages needed to build node modules
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y build-essential node-gyp pkg-config python-is-python3 && \
-    npm install -g tsx
+    rm -rf /var/lib/apt/lists/*
 
 # Install node modules
 COPY package-lock.json package.json ./
-RUN npm ci --include=dev
+RUN npm ci --include=dev --prefer-offline --no-audit
 
-# Copy only necessary files for build (exclude large assets)
-COPY src/ ./src/
-COPY app/ ./app/
-COPY public/ ./public/
-COPY drizzle/ ./drizzle/
-COPY scripts/createCardImgPathArray.js ./scripts/
-COPY auth.ts ./
-COPY middleware.ts ./
-COPY next.config.js ./
-COPY tailwind.config.ts ./
-COPY tsconfig.json ./
-COPY components.json ./
-COPY next-sitemap.config.js ./
-COPY docker-entrypoint.js ./
+
+# Build stage
+FROM base AS build
+
+# Copy node_modules from deps stage
+COPY --from=deps /app/node_modules ./node_modules
+
+# Copy only source files needed for build (exclude large assets)
+COPY package.json package.json
+COPY tsconfig.json tsconfig.json
+COPY next.config.js next.config.js
+COPY tailwind.config.ts tailwind.config.ts
+COPY components.json components.json
+COPY next-sitemap.config.js next-sitemap.config.js
+COPY auth.ts auth.ts
+COPY middleware.ts middleware.ts
+COPY instrumentation.ts instrumentation.ts
+COPY drizzle/ drizzle/
+COPY src/ src/
+COPY app/ app/
+
+# Copy only essential public files (not the large assets yet)
+COPY public/favicon public/favicon
+COPY public/fonts public/fonts
+COPY public/*.txt public/
+COPY public/*.json public/
+COPY public/*.xml public/
+
+# Copy scripts needed for build
+COPY scripts/createCardImgPathArray.js scripts/createCardImgPathArray.js
+COPY scripts/generate-sitemaps.js scripts/generate-sitemaps.js
+COPY scripts/generate-rss.js scripts/generate-rss.js
+COPY docker-entrypoint.js docker-entrypoint.js
 
 # Accept build args for Next.js public env vars
 ARG NEXT_PUBLIC_PAYPAL_CLIENT_ID
@@ -52,25 +73,49 @@ ENV NEXT_PUBLIC_ADMIN_EMAIL=$NEXT_PUBLIC_ADMIN_EMAIL
 ENV NEXT_PUBLIC_ADMIN_USER_ID=$NEXT_PUBLIC_ADMIN_USER_ID
 ENV NEXTAUTH_URL=$NEXTAUTH_URL
 
-# Build application with optimized settings
-RUN npx next build --experimental-build-mode compile
+# Skip postbuild scripts during Docker build (they'll run at startup if needed)
+ENV SKIP_POSTBUILD=true
+
+# Build application - using parallel builds and optimizations
+RUN npm run build
 
 # Remove development dependencies
 RUN npm prune --omit=dev
+
+
+# Assets stage - separate stage for large static assets
+FROM base AS assets
+
+# Copy only the large asset directories
+COPY public/assets public/assets
 
 
 # Final stage for app image
 FROM base
 
 # Install tsx globally for worker processes
-RUN npm install -g tsx
+RUN npm install -g tsx && \
+    npm cache clean --force
 
-# Copy built application
-COPY --from=build /app /app
+# Copy built application from build stage
+COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/docker-entrypoint.js ./docker-entrypoint.js
+COPY --from=build /app/.next ./.next
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/drizzle ./drizzle
+COPY --from=build /app/scripts ./scripts
+COPY --from=build /app/auth.ts ./auth.ts
+COPY --from=build /app/middleware.ts ./middleware.ts
+
+# Copy small public files from build stage
+COPY --from=build /app/public ./public
+
+# Copy large assets from assets stage (bypasses build stage)
+COPY --from=assets /app/public/assets ./public/assets
 
 # Entrypoint sets up the container.
 ENTRYPOINT [ "/app/docker-entrypoint.js" ]
 
 # Start the server by default, this can be overwritten at runtime
 EXPOSE 3000
-CMD [ "npx", "next", "start" ]
+CMD [ "npm", "start" ]

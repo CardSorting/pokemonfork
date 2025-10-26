@@ -4,11 +4,32 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  typescript: {
+    // Speed up builds by skipping type checking (run separately in CI)
+    ignoreBuildErrors: true,
+  },
+  // Enable standalone output for smaller Docker images (commented out if causing issues)
+  // output: 'standalone',
+  // Optimize images
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 31536000,
+  },
+  // Performance optimizations
+  productionBrowserSourceMaps: false,
+  poweredByHeader: false,
+  compress: true,
   serverExternalPackages: ['pg', 'pg-boss'],
   webpack: (config, { isServer }) => {
     config.ignoreWarnings = [
       { module: /node_modules\/replicate\/lib\/util\.js/ },
     ];
+
+    // Optimize build performance
+    config.optimization = {
+      ...config.optimization,
+      moduleIds: 'deterministic',
+    };
 
     // Exclude server-only modules from client bundle
     if (!isServer) {
@@ -32,6 +53,7 @@ const nextConfig = {
 let config = nextConfig;
 if (process.env.ANALYZE === 'true') {
   try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const withBundleAnalyzer = require('@next/bundle-analyzer')({
       enabled: true,
     });
