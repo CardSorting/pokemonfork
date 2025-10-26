@@ -199,13 +199,6 @@ const AuthenticatedMobileHeader: FC = () => {
         category: 'other',
       },
       {
-        icon: <ImageIcon />,
-        text: 'Generate Images',
-        href: Routes.Generate,
-        primary: false,
-        category: 'other',
-      },
-      {
         icon: <AutoAwesomeIcon />,
         text: 'Create Card',
         href: Routes.Create,
