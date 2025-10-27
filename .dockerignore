@@ -45,9 +45,10 @@ yarn-error.log*
 !README.md
 docs/
 
-# Large asset files - these should be served from CDN or external storage
-# public/assets/
-# Uncomment above if assets are too large and served elsewhere
+# LARGE ASSET FILES - Exclude from build context (will be copied in assets stage)
+# These 785MB of files are killing the build time
+public/assets/
+!public/assets/.gitkeep
 
 # Build artifacts
 *.log
@@ -71,6 +72,18 @@ scripts/
 !scripts/createCardImgPathArray.js
 !scripts/generate-sitemaps.js
 !scripts/generate-rss.js
+
+# Additional exclusions to reduce context size
+*.tsx.map
+*.ts.map
+.cache/
+.parcel-cache/
+.vscode/
+*.orig
+*.bak
+*.tmp
+*.swp
+.sass-cache/
 
 # Config files not needed in production
 .eslintrc*

@@ -49,11 +49,13 @@ COPY src/ src/
 COPY app/ app/
 
 # Copy only essential public files (not the large assets yet)
+# Large assets are excluded from .dockerignore but copied separately in assets stage
 COPY public/favicon public/favicon
 COPY public/fonts public/fonts
 COPY public/*.txt public/
 COPY public/*.json public/
 COPY public/*.xml public/
+COPY public/*.ico public/
 
 # Copy scripts needed for build
 COPY scripts/createCardImgPathArray.js scripts/createCardImgPathArray.js
@@ -86,8 +88,9 @@ RUN npm prune --omit=dev
 # Assets stage - separate stage for large static assets
 FROM base AS assets
 
-# Copy only the large asset directories
-COPY public/assets public/assets
+# Copy only the large asset directories from the build context
+# Note: These are excluded from .dockerignore but copied here to keep them out of build stage
+COPY --chown=node:node public/assets public/assets
 
 
 # Final stage for app image
