@@ -133,7 +133,14 @@ Add to your `.env.local`:
 
 ```bash
 # Redis connection
-REDIS_URL=redis://:438de0379529144a51c7dee55ce74d9b1240cf4eca6b5ada@108.175.14.173:6379
+# For local development:
+REDIS_URL=redis://localhost:6379
+
+# For production on Fly.io with Upstash Redis:
+# REDIS_URL is automatically set when you attach Upstash Redis
+# Create Upstash Redis: flyctl redis create
+# Attach to app: flyctl redis attach <database-name>
+# Format: redis://default:<password>@fly-<database-name>.upstash.io
 
 # Google AI API keys
 GEMINI_API_KEY=your-gemini-api-key
@@ -143,7 +150,8 @@ GOOGLE_GENAI_API_KEY=your-google-genai-api-key
 ## Running the System
 
 ### 1. Start Redis
-Make sure your Redis instance is running and accessible.
+- **Local Development**: Make sure your local Redis instance is running and accessible
+- **Production (Fly.io)**: Use Upstash Redis (automatically managed by Fly.io)
 
 ### 2. Start the Application
 ```bash

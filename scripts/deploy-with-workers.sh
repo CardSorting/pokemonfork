@@ -20,9 +20,37 @@ fi
 
 echo "✅ Fly.io CLI ready"
 
-# Set Redis URL secret if not already set
-echo "🔧 Setting Redis URL secret..."
-flyctl secrets set REDIS_URL="redis://:438de0379529144a51c7dee55ce74d9b1240cf4eca6b5ada@108.175.14.173:6379"
+# Check if Redis URL is already configured
+echo "🔍 Checking for Redis configuration..."
+REDIS_CONFIGURED=$(flyctl secrets list 2>/dev/null | grep -c "REDIS_URL" || echo "0")
+
+if [ "$REDIS_CONFIGURED" -eq "0" ]; then
+    echo "⚠️  REDIS_URL secret not found."
+    echo ""
+    echo "📝 To set up Upstash Redis on Fly.io:"
+    echo "   1. Create a new Upstash Redis database:"
+    echo "      flyctl redis create"
+    echo ""
+    echo "   2. Attach it to your app (this automatically sets REDIS_URL):"
+    echo "      flyctl redis attach <database-name>"
+    echo ""
+    echo "   Or if you already have a Redis database, attach it:"
+    echo "      flyctl redis attach <database-name>"
+    echo ""
+    echo "   Or set REDIS_URL manually:"
+    echo "      flyctl secrets set REDIS_URL='redis://default:<password>@fly-<database-name>.upstash.io'"
+    echo ""
+    read -p "Press enter after you've configured Redis, or Ctrl+C to cancel..."
+    
+    # Verify it's now set
+    REDIS_CONFIGURED=$(flyctl secrets list 2>/dev/null | grep -c "REDIS_URL" || echo "0")
+    if [ "$REDIS_CONFIGURED" -eq "0" ]; then
+        echo "❌ REDIS_URL still not configured. Please set it up before deploying."
+        exit 1
+    fi
+fi
+
+echo "✅ Redis configuration found"
 
 # Set worker port environment variable
 echo "🔧 Setting worker configuration..."

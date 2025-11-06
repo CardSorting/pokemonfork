@@ -50,8 +50,40 @@ The deployment consists of two separate processes:
 ### 1. Prerequisites
 
 - Fly.io CLI installed and authenticated
-- Redis instance accessible
+- Upstash Redis database created and attached to your app
 - Environment variables configured
+
+#### Setting Up Upstash Redis
+
+If you haven't already created an Upstash Redis database:
+
+```bash
+# Create a new Upstash Redis database
+flyctl redis create
+
+# Follow the prompts to:
+# - Select your organization
+# - Choose a database name
+# - Select primary region (recommended: same as your app region)
+# - Enable eviction if needed
+
+# Attach the database to your app
+flyctl redis attach <database-name>
+```
+
+The `flyctl redis attach` command will automatically:
+- Set the `REDIS_URL` environment variable as a Fly.io secret
+- Configure the connection string for your app
+
+To verify the Redis connection:
+
+```bash
+# List attached Redis databases
+flyctl redis list
+
+# Check Redis status
+flyctl redis status <database-name>
+```
 
 ### 2. Deploy with Workers
 
@@ -84,8 +116,9 @@ curl https://pokecardmaker-net.fly.dev:3001/health
 ### Required Secrets
 
 ```bash
-# Redis connection
-flyctl secrets set REDIS_URL="redis://:438de0379529144a51c7dee55ce74d9b1240cf4eca6b5ada@108.175.14.173:6379"
+# Redis connection (automatically set when you attach Upstash Redis)
+# If you need to set it manually:
+flyctl secrets set REDIS_URL="redis://default:<password>@fly-<database-name>.upstash.io"
 
 # Worker configuration
 flyctl secrets set WORKER_PORT="3001"
@@ -94,6 +127,8 @@ flyctl secrets set WORKER_PORT="3001"
 flyctl secrets set GEMINI_API_KEY="your-gemini-api-key"
 flyctl secrets set GOOGLE_GENAI_API_KEY="your-google-genai-api-key"
 ```
+
+**Note**: The `REDIS_URL` secret is automatically configured when you attach an Upstash Redis database using `flyctl redis attach`. You typically don't need to set it manually.
 
 ### Optional Configuration
 
@@ -190,7 +225,19 @@ flyctl scale memory 1024 --process workers
    flyctl secrets list
    ```
 
-2. **Jobs stuck in queue**
+2. **Redis connection issues**
+   ```bash
+   # Check if Redis is attached
+   flyctl redis list
+   
+   # Verify Redis URL is set
+   flyctl secrets list | grep REDIS_URL
+   
+   # Check Redis status
+   flyctl redis status <database-name>
+   ```
+
+3. **Jobs stuck in queue**
    ```bash
    # Check queue statistics
    curl https://pokecardmaker-net.fly.dev/api/queue-stats
@@ -199,7 +246,7 @@ flyctl scale memory 1024 --process workers
    flyctl machines restart --process workers
    ```
 
-3. **Health check failing**
+4. **Health check failing**
    ```bash
    # Test health endpoint
    curl https://pokecardmaker-net.fly.dev:3001/health
@@ -216,6 +263,9 @@ flyctl ssh console --process workers
 
 # Check Redis connection from worker
 redis-cli -u $REDIS_URL ping
+
+# Or check Redis connection using Upstash status
+flyctl redis status <database-name>
 
 # View worker process details
 flyctl machines list --process workers
@@ -261,9 +311,9 @@ flyctl machines list --process workers
 
 ### Redis Data
 
-- Redis instance should have persistence enabled
-- Regular backups recommended
-- Monitor Redis memory usage
+- Upstash Redis automatically handles persistence and backups
+- Monitor Redis memory usage through Fly.io dashboard
+- Upstash provides automatic backups and point-in-time recovery
 
 ### Worker State
 

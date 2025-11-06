@@ -1,4 +1,5 @@
 import { AbilitySymbol, NameSymbol } from '@cardEditor/cardStyles';
+import { getAssetUrl } from './config/cdn';
 
 const assets = '/assets';
 const icons = `${assets}/icons`;
@@ -17,7 +18,7 @@ const urlFriendlySlug = (text: string): string => {
   return text
     .trim()
     .replace(/\s+/g, '-') // Replace spaces with hyphens
-    .replace(/[^a-z0-9\-]/gi, '-') // Replace special characters with hyphens
+    .replace(/[^a-z0-9-]/gi, '-') // Replace special characters with hyphens
     .replace(/-+/g, '-') // Replace multiple consecutive hyphens with single hyphen
     .replace(/^-|-$/g, '') // Remove leading/trailing hyphens
     .toLowerCase(); // Convert to lowercase for consistency
@@ -34,7 +35,8 @@ const Routes = {
   Feed: '/feed',
   Profile: (username: string) => `/u/${urlFriendlyUsername(username)}`,
   SpecialPacks: '/special-packs',
-  SpecialPackCategory: (categoryName: string) => `/special-packs/${urlFriendlySlug(categoryName)}`,
+  SpecialPackCategory: (categoryName: string) =>
+    `/special-packs/${urlFriendlySlug(categoryName)}`,
   Admin: '/admin',
   Notifications: '/notifications',
   // NextAuth routes
@@ -50,18 +52,22 @@ const Routes = {
     },
   },
   Assets: {
-    Cards: `${assets}/cards`,
+    Cards: getAssetUrl(`${assets}/cards`),
+    CardsPath: (path: string) => getAssetUrl(`${assets}/cards/${path}`),
     Icons: {
-      Set: (slug: string) => `${icons}/sets/${slug}.png`,
-      Rotation: (slug: string) => `${icons}/rotations/${slug}.png`,
-      Rarity: (slug: string) => `${icons}/rarities/${slug}.png`,
-      RarityWhite: (slug: string) => `${icons}/rarities/white/${slug}.png`,
-      Type: (slug: string) => `${icons}/types/${slug}.png`,
-      TypeBorder: (slug: string) => `${icons}/types/border/${slug}.png`,
+      Set: (slug: string) => getAssetUrl(`${icons}/sets/${slug}.png`),
+      Rotation: (slug: string) => getAssetUrl(`${icons}/rotations/${slug}.png`),
+      Rarity: (slug: string) => getAssetUrl(`${icons}/rarities/${slug}.png`),
+      RarityWhite: (slug: string) =>
+        getAssetUrl(`${icons}/rarities/white/${slug}.png`),
+      Type: (slug: string) => getAssetUrl(`${icons}/types/${slug}.png`),
+      TypeBorder: (slug: string) =>
+        getAssetUrl(`${icons}/types/border/${slug}.png`),
     },
     Symbols: {
-      Name: (slug: NameSymbol) => `${symbols}/name/${slug}.png`,
-      Ability: (slug: AbilitySymbol) => `${symbols}/ability/${slug}.png`,
+      Name: (slug: NameSymbol) => getAssetUrl(`${symbols}/name/${slug}.png`),
+      Ability: (slug: AbilitySymbol) =>
+        getAssetUrl(`${symbols}/ability/${slug}.png`),
     },
   },
 };
