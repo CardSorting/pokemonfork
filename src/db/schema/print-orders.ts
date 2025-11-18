@@ -12,7 +12,6 @@ import {
 } from 'drizzle-orm/pg-core';
 import { users } from './users';
 import { cards } from './cards';
-import { paypalTransactions } from './paypal-transactions';
 import { claimedSpecialCards } from './special-collection';
 
 export const printOrders = pgTable(
@@ -31,9 +30,6 @@ export const printOrders = pgTable(
 
     // Card name (denormalized for easier admin access)
     cardName: varchar('card_name', { length: 255 }).notNull(),
-    paypalTransactionId: integer('paypal_transaction_id').references(
-      () => paypalTransactions.id,
-    ),
 
     // Customer Details
     customerName: varchar('customer_name', { length: 255 }).notNull(),

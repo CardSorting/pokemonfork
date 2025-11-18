@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { db } from '../../../src/db';
 import { collections } from '../../../src/db/schema';
 import { auth } from '../../../auth';
@@ -16,10 +16,46 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type'); // Filter by collection type
+    const tag = searchParams.get('tag'); // Filter by specific tag
+    const category = searchParams.get('category'); // Filter by specific category
+    const search = searchParams.get('search'); // Text search in name/description
 
-    const whereConditions = type
-      ? and(eq(collections.userId, session.user.id), eq(collections.type, type))
-      : eq(collections.userId, session.user.id);
+    // Start with base condition
+    let whereConditions = eq(collections.userId, session.user.id);
+
+    // Add type filter
+    if (type) {
+      whereConditions = and(whereConditions, eq(collections.type, type));
+    }
+
+    // Add tag filter (JSONB array contains)
+    if (tag) {
+      whereConditions = and(
+        whereConditions,
+        sql`${collections.tags} @> ${JSON.stringify([tag])}`,
+      );
+    }
+
+    // Add category filter (JSONB array contains)
+    if (category) {
+      whereConditions = and(
+        whereConditions,
+        sql`${collections.categories} @> ${JSON.stringify([category])}`,
+      );
+    }
+
+    // Add text search filter
+    if (search) {
+      const searchLower = search.toLowerCase();
+      whereConditions = and(
+        whereConditions,
+        sql`lower(${
+          collections.name
+        }) LIKE ${`%${searchLower}%`} OR lower(coalesce(${
+          collections.description
+        }, '')) LIKE ${`%${searchLower}%`}`,
+      );
+    }
 
     const userCollections = await db
       .select()
@@ -27,9 +63,36 @@ export async function GET(request: NextRequest) {
       .where(whereConditions)
       .orderBy(collections.updatedAt);
 
+    // Get available tags and categories for filter options
+    const allCollections = await db
+      .select({
+        tags: collections.tags,
+        categories: collections.categories,
+      })
+      .from(collections)
+      .where(eq(collections.userId, session.user.id));
+
+    const availableTags = new Set<string>();
+    const availableCategories = new Set<string>();
+
+    allCollections.forEach(collection => {
+      if (collection.tags && Array.isArray(collection.tags)) {
+        collection.tags.forEach((tag: string) => availableTags.add(tag));
+      }
+      if (collection.categories && Array.isArray(collection.categories)) {
+        collection.categories.forEach((cat: string) =>
+          availableCategories.add(cat),
+        );
+      }
+    });
+
     return NextResponse.json({
       success: true,
       collections: userCollections,
+      filters: {
+        availableTags: Array.from(availableTags).sort(),
+        availableCategories: Array.from(availableCategories).sort(),
+      },
     });
   } catch (error) {
     console.error('Collections fetch error:', error);

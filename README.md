@@ -43,3 +43,11 @@ When adding new card types, there's more things to take care of:
     - For example, check out [the type image folder](.\public\assets\cards\baseSets\swordAndShield\supertypes\pokemon\types). This is where all different Pokémon types are stored. Within that folder, all subtype images can be found. The other folders, like `/basic/rarity` means that this is where all the `rarity` images that fall under the type `basic` are stored.
     - This might not make a lot of sense so feel free to poke around or create an issue on GitHub to ask any questions.
 - After adding new card images, run `npm run create:data` or restart your compiler to refresh the data
+
+## __Next Steps for Your Application:__
+
+### __Immediate Actions:__
+
+1. __Update API Routes__ - Add social endpoints to collections API
+2. __Build UI Components__ - Likes, comments, ratings, followers components
+3. __Implement Search__ - Tag-based discovery interface

@@ -6,7 +6,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Redirect username-based card URLs to canonical gallery route
-  const userCardMatch = pathname.match(/^\/u\/[^\/]+\/card\/(\d+)$/);
+  const userCardMatch = pathname.match(/^\/u\/([^/]+)\/card\/(\d+)$/);
   if (userCardMatch) {
     const cardId = userCardMatch[1];
     const url = request.nextUrl.clone();
@@ -15,15 +15,20 @@ export function middleware(request: NextRequest) {
   }
 
   // Handle special-packs category slug normalization
-  const specialPacksMatch = pathname.match(/^\/special-packs\/([^\/]+)(?:\/.*)?$/);
+  const specialPacksMatch = pathname.match(
+    /^\/special-packs\/([^/]+)(?:\/.*)?$/,
+  );
   if (specialPacksMatch) {
     const categorySlug = specialPacksMatch[1];
     const normalizedSlug = urlFriendlySlug(decodeURIComponent(categorySlug));
-    
+
     // If the slug needs normalization, redirect to canonical URL
     if (categorySlug !== normalizedSlug && normalizedSlug !== '') {
       const url = request.nextUrl.clone();
-      url.pathname = pathname.replace(`/special-packs/${categorySlug}`, `/special-packs/${normalizedSlug}`);
+      url.pathname = pathname.replace(
+        `/special-packs/${categorySlug}`,
+        `/special-packs/${normalizedSlug}`,
+      );
       return NextResponse.redirect(url, 301); // Permanent redirect
     }
   }
@@ -46,8 +51,11 @@ export function middleware(request: NextRequest) {
     response.headers.set('X-RateLimit-Window', '60');
 
     // Prevent caching of sensitive API responses
-    if (pathname.includes('/credits') || pathname.includes('/admin') || pathname.includes('/paypal')) {
-      response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    if (pathname.includes('/credits') || pathname.includes('/admin')) {
+      response.headers.set(
+        'Cache-Control',
+        'private, no-cache, no-store, must-revalidate',
+      );
       response.headers.set('Pragma', 'no-cache');
       response.headers.set('Expires', '0');
     }
@@ -69,24 +77,30 @@ function applySecurityHeaders(response: NextResponse, pathname: string) {
   }
 
   // Enhanced Permissions Policy
-  response.headers.set('Permissions-Policy', [
-    'camera=()',
-    'microphone=()',
-    'geolocation=()',
-    'payment=()',
-    'usb=()',
-    'serial=()',
-    'bluetooth=()',
-    'magnetometer=()',
-    'accelerometer=()',
-    'gyroscope=()',
-    'ambient-light-sensor=()',
-    'autoplay=(self)'
-  ].join(', '));
+  response.headers.set(
+    'Permissions-Policy',
+    [
+      'camera=()',
+      'microphone=()',
+      'geolocation=()',
+      'payment=()',
+      'usb=()',
+      'serial=()',
+      'bluetooth=()',
+      'magnetometer=()',
+      'accelerometer=()',
+      'gyroscope=()',
+      'ambient-light-sensor=()',
+      'autoplay=(self)',
+    ].join(', '),
+  );
 
   // Strict Transport Security for production
   if (process.env.NODE_ENV === 'production') {
-    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    response.headers.set(
+      'Strict-Transport-Security',
+      'max-age=31536000; includeSubDomains; preload',
+    );
   }
 
   // Enhanced Content Security Policy
@@ -94,26 +108,29 @@ function applySecurityHeaders(response: NextResponse, pathname: string) {
   if (cspEnabled) {
     const cspDirectives = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://js.paypal.com https://www.paypal.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https: http:",
       "media-src 'self' blob: data:",
-      "connect-src 'self' https://api.paypal.com https://api-m.paypal.com https://api-m.sandbox.paypal.com https://www.google-analytics.com https://generativelanguage.googleapis.com",
-      "frame-src 'self' https://www.paypal.com https://js.paypal.com",
+      "connect-src 'self' https://www.google-analytics.com https://generativelanguage.googleapis.com",
+      "frame-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self' https://www.paypal.com",
+      "form-action 'self'",
       "frame-ancestors 'none'",
-      "block-all-mixed-content",
-      "upgrade-insecure-requests"
+      'block-all-mixed-content',
+      'upgrade-insecure-requests',
     ];
 
     // Allow more relaxed CSP for development
     if (process.env.NODE_ENV === 'development') {
-      cspDirectives[1] = "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://js.paypal.com https://www.paypal.com https://localhost:* ws: wss:";
-      cspDirectives[4] = "img-src 'self' data: blob: https: http: https://localhost:*";
-      cspDirectives[6] = "connect-src 'self' https://api.paypal.com https://api-m.paypal.com https://api-m.sandbox.paypal.com https://www.google-analytics.com https://generativelanguage.googleapis.com https://localhost:* ws: wss:";
+      cspDirectives[1] =
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://localhost:* ws: wss:";
+      cspDirectives[4] =
+        "img-src 'self' data: blob: https: http: https://localhost:*";
+      cspDirectives[6] =
+        "connect-src 'self' https://www.google-analytics.com https://generativelanguage.googleapis.com https://localhost:* ws: wss:";
     }
 
     response.headers.set('Content-Security-Policy', cspDirectives.join('; '));
@@ -141,5 +158,3 @@ export const config = {
     '/((?!_next/static|_next/image|favicon.ico|public|robots.txt|sitemap.xml).*)',
   ],
 };
-
-

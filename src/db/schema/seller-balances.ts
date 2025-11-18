@@ -8,6 +8,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { users } from './users';
+import { marketplaceListings } from './marketplace';
 
 export const sellerBalances = pgTable(
   'seller_balances',
@@ -15,7 +16,7 @@ export const sellerBalances = pgTable(
     id: serial('id').primaryKey(),
     userId: varchar('user_id', { length: 255 })
       .notNull()
-      .references(() => users.userId)
+      .references(() => users.userId, { onDelete: 'cascade' })
       .unique(),
     availableBalance: decimal('available_balance', { precision: 10, scale: 2 })
       .notNull()
@@ -31,6 +32,9 @@ export const sellerBalances = pgTable(
   },
   table => ({
     idxUserId: index('seller_balances_user_id_idx').on(table.userId),
+    idxAvailableBalance: index('seller_balances_available_balance_idx').on(
+      table.availableBalance,
+    ),
   }),
 );
 
@@ -40,17 +44,28 @@ export const sellerTransactions = pgTable(
     id: serial('id').primaryKey(),
     userId: varchar('user_id', { length: 255 })
       .notNull()
-      .references(() => users.userId),
+      .references(() => users.userId, { onDelete: 'cascade' }),
     type: varchar('type', { length: 32 }).notNull(), // sale | withdrawal | fee
     amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
     description: varchar('description', { length: 255 }).notNull(),
-    listingId: integer('listing_id'),
-    withdrawalId: integer('withdrawal_id'),
+    listingId: integer('listing_id').references(() => marketplaceListings.id, {
+      onDelete: 'set null',
+    }),
+    withdrawalId: integer('withdrawal_id').references(
+      () => withdrawalRequests.id,
+      { onDelete: 'set null' },
+    ),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   table => ({
     idxUserId: index('seller_transactions_user_id_idx').on(table.userId),
     idxType: index('seller_transactions_type_idx').on(table.type),
+    idxListingId: index('seller_transactions_listing_id_idx').on(
+      table.listingId,
+    ),
+    idxWithdrawalId: index('seller_transactions_withdrawal_id_idx').on(
+      table.withdrawalId,
+    ),
     idxCreatedAt: index('seller_transactions_created_at_idx').on(
       table.createdAt,
     ),
@@ -63,7 +78,7 @@ export const withdrawalRequests = pgTable(
     id: serial('id').primaryKey(),
     userId: varchar('user_id', { length: 255 })
       .notNull()
-      .references(() => users.userId),
+      .references(() => users.userId, { onDelete: 'cascade' }),
     amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
     paypalEmail: varchar('paypal_email', { length: 255 }).notNull(),
     status: varchar('status', { length: 32 }).notNull().default('pending'), // pending | processing | completed | failed | cancelled

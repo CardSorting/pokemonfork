@@ -12,6 +12,14 @@ interface Collection {
   totalCards?: number;
   createdAt: string;
   updatedAt: string;
+  tags?: string[];
+  categories?: string[];
+  avgRating?: number;
+}
+
+interface Filters {
+  availableTags: string[];
+  availableCategories: string[];
 }
 
 export default function CollectionsPage() {
@@ -19,6 +27,13 @@ export default function CollectionsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [tagFilter, setTagFilter] = useState<string>('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [availableFilters, setAvailableFilters] = useState<Filters>({
+    availableTags: [],
+    availableCategories: [],
+  });
   const [creatingCollection, setCreatingCollection] = useState(false);
 
   useEffect(() => {
@@ -28,6 +43,15 @@ export default function CollectionsPage() {
         if (typeFilter !== 'all') {
           params.set('type', typeFilter);
         }
+        if (tagFilter) {
+          params.set('tag', tagFilter);
+        }
+        if (categoryFilter) {
+          params.set('category', categoryFilter);
+        }
+        if (searchQuery.trim()) {
+          params.set('search', searchQuery.trim());
+        }
 
         const response = await fetch(`/api/collections?${params}`);
         if (!response.ok) {
@@ -35,6 +59,7 @@ export default function CollectionsPage() {
         }
         const data = await response.json();
         setCollections(data.collections);
+        setAvailableFilters(data.filters);
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unknown error');
@@ -44,7 +69,7 @@ export default function CollectionsPage() {
     };
 
     fetchCollections();
-  }, [typeFilter]);
+  }, [typeFilter, tagFilter, categoryFilter, searchQuery]);
 
   const createCollection = async (name: string, description?: string) => {
     setCreatingCollection(true);
@@ -134,57 +159,162 @@ export default function CollectionsPage() {
           </p>
         </div>
 
-        {/* Controls */}
-        <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        {/* Search and Filters */}
+        <div className="mb-8 flex flex-col gap-4">
+          {/* Search Bar */}
           <div className="flex items-center gap-4">
-            <label
-              htmlFor="typeFilter"
-              className="text-sm font-medium text-gray-700"
-            >
-              Filter by type:
-            </label>
-            <select
-              id="typeFilter"
-              value={typeFilter}
-              onChange={e => setTypeFilter(e.target.value)}
-              className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-            >
-              <option value="all">All Collections</option>
-              <option value="nano_composite">Nano Composites</option>
-              <option value="user_created">User Created</option>
-              <option value="special_pack">Special Packs</option>
-            </select>
+            <div className="flex-1 max-w-md">
+              <label htmlFor="search" className="sr-only">
+                Search collections
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg
+                    className="h-5 w-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  name="search"
+                  id="search"
+                  placeholder="Search collections..."
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+            </div>
           </div>
 
-          <button
-            onClick={handleCreateCollection}
-            disabled={creatingCollection}
-            className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-          >
-            {creatingCollection ? (
-              <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b border-white"></div>
-                Creating...
-              </>
-            ) : (
-              <>
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+          {/* Filters */}
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="typeFilter"
+                className="text-sm font-medium text-gray-700"
+              >
+                Type:
+              </label>
+              <select
+                id="typeFilter"
+                value={typeFilter}
+                onChange={e => setTypeFilter(e.target.value)}
+                className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              >
+                <option value="all">All Collections</option>
+                <option value="nano_composite">Nano Composites</option>
+                <option value="user_created">User Created</option>
+                <option value="special_pack">Special Packs</option>
+              </select>
+            </div>
+
+            {availableFilters.availableTags.length > 0 && (
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="tagFilter"
+                  className="text-sm font-medium text-gray-700"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-                Create Collection
-              </>
+                  Tag:
+                </label>
+                <select
+                  id="tagFilter"
+                  value={tagFilter}
+                  onChange={e => setTagFilter(e.target.value)}
+                  className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                >
+                  <option value="">All Tags</option>
+                  {availableFilters.availableTags.map(tag => (
+                    <option key={tag} value={tag}>
+                      {tag}
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
-          </button>
+
+            {availableFilters.availableCategories.length > 0 && (
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="categoryFilter"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Category:
+                </label>
+                <select
+                  id="categoryFilter"
+                  value={categoryFilter}
+                  onChange={e => setCategoryFilter(e.target.value)}
+                  className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                >
+                  <option value="">All Categories</option>
+                  {availableFilters.availableCategories.map(category => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {(typeFilter !== 'all' ||
+              tagFilter ||
+              categoryFilter ||
+              searchQuery.trim()) && (
+              <button
+                onClick={() => {
+                  setTypeFilter('all');
+                  setTagFilter('');
+                  setCategoryFilter('');
+                  setSearchQuery('');
+                }}
+                className="text-sm text-blue-600 hover:text-blue-800 underline"
+              >
+                Clear filters
+              </button>
+            )}
+
+            <div className="ml-auto">
+              <button
+                onClick={handleCreateCollection}
+                disabled={creatingCollection}
+                className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              >
+                {creatingCollection ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b border-white"></div>
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 4v16m8-8H4"
+                      />
+                    </svg>
+                    Create Collection
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Error Message */}

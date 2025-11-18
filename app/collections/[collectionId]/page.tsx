@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import CollectionLikeButton from '../../../src/components/CollectionLikeButton';
+import CollectionRatingButton from '../../../src/components/CollectionRatingButton';
+import CollectionComments from '../../../src/components/CollectionComments';
 
 interface Card {
   id: number;
@@ -203,6 +206,17 @@ export default function CollectionViewPage() {
             </div>
 
             <div className="flex items-center space-x-3">
+              <CollectionRatingButton
+                collectionId={collection.id}
+                size="small"
+                showStats={true}
+                className="mr-4"
+              />
+              <CollectionLikeButton
+                collectionId={collection.id}
+                size="md"
+                className="text-sm"
+              />
               <button className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors text-sm">
                 Add Cards
               </button>
@@ -420,6 +434,11 @@ export default function CollectionViewPage() {
                   </div>
                 </div>
               ))}
+            </div>
+
+            {/* Comments Section */}
+            <div className="mt-12">
+              <CollectionComments collectionId={collection.id} />
             </div>
           </>
         )}

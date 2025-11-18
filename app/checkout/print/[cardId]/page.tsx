@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   Box,
@@ -19,12 +19,12 @@ import {
   Typography,
 } from '@mui/material';
 import {
-  Print as PrintIcon,
-  LocalShipping as ShippingIcon,
   ArrowBack as ArrowBackIcon,
+  Print as PrintIcon,
   Security as SecurityIcon,
+  LocalShipping as ShippingIcon,
 } from '@mui/icons-material';
-import { useRouter, useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
@@ -98,6 +98,7 @@ export default function PrintCheckoutPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [userCredits, setUserCredits] = useState<number>(0);
 
   // Calculate pricing
   const isInternational = !DOMESTIC_COUNTRIES.includes(
@@ -112,25 +113,25 @@ export default function PrintCheckoutPage() {
   useEffect(() => {
     const loadCard = async () => {
       if (!cardId) return;
-      
+
       setCardLoading(true);
       try {
         // Try both regular cards API and special collection API
         let response = await fetch(`/api/cards/${cardId}`);
         let isSpecialCard = false;
-        
+
         if (!response.ok && response.status === 404) {
           // Try special collection API
           response = await fetch(`/api/special-collection/card/${cardId}`);
           isSpecialCard = true;
         }
-        
+
         if (!response.ok) {
           throw new Error('Card not found');
         }
-        
+
         const data = await response.json();
-        
+
         if (isSpecialCard) {
           setCard({
             id: data.card.id,
@@ -142,7 +143,9 @@ export default function PrintCheckoutPage() {
           setCard({
             id: data.data.id,
             name: data.data.name,
-            imageUrl: data.data.imageData?.dataUrl || data.data.imageData?.generated?.[0],
+            imageUrl:
+              data.data.imageData?.dataUrl ||
+              data.data.imageData?.generated?.[0],
           });
           setIsSpecialCard(false);
         }
@@ -155,6 +158,25 @@ export default function PrintCheckoutPage() {
 
     loadCard();
   }, [cardId]);
+
+  // Load user credits
+  useEffect(() => {
+    const loadCredits = async () => {
+      if (!session?.user?.id) return;
+
+      try {
+        const response = await fetch('/api/credits');
+        if (response.ok) {
+          const data = await response.json();
+          setUserCredits(data.credits || 0);
+        }
+      } catch (err) {
+        console.error('Failed to load user credits:', err);
+      }
+    };
+
+    loadCredits();
+  }, [session?.user?.id]);
 
   // Pre-fill user info if logged in
   useEffect(() => {
@@ -222,12 +244,21 @@ export default function PrintCheckoutPage() {
       return;
     }
 
+    // Check if user has enough credits (convert dollars to credits: $4.99 = 500 credits approx)
+    const totalCreditsNeeded = Math.ceil(totalPrice * 100); // $4.99 becomes 499 credits rounded up
+    if (userCredits < totalCreditsNeeded) {
+      setError(
+        `Insufficient credits. You have ${userCredits} credits but need ${totalCreditsNeeded} credits.`,
+      );
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
-      // Create PayPal order
-      const createResponse = await fetch('/api/paypal/create-print-order', {
+      // Create print order using credits
+      const createResponse = await fetch('/api/print-orders/create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -237,6 +268,9 @@ export default function PrintCheckoutPage() {
           specialCardId: isSpecialCard ? parseInt(cardId) : null,
           customerInfo,
           shippingAddress,
+          paymentMethod: 'credits',
+          totalCredits: totalCreditsNeeded,
+          totalAmount: totalPrice,
         }),
       });
 
@@ -246,14 +280,22 @@ export default function PrintCheckoutPage() {
         throw new Error(createData.error || 'Failed to create order');
       }
 
-      // Redirect to PayPal for payment
-      const approvalUrl = `https://www.paypal.com/checkoutnow?token=${createData.id}`;
-      window.location.href = approvalUrl;
+      // Success - redirect to orders page
+      router.push('/orders?success=true');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to process order');
       setLoading(false);
     }
-  }, [cardId, customerInfo, shippingAddress, validateForm]);
+  }, [
+    cardId,
+    customerInfo,
+    isSpecialCard,
+    router,
+    shippingAddress,
+    totalPrice,
+    userCredits,
+    validateForm,
+  ]);
 
   if (!session) {
     return (
@@ -287,7 +329,12 @@ export default function PrintCheckoutPage() {
         <Alert severity="error" sx={{ mb: 4 }}>
           {error}
         </Alert>
-        <Button component={Link} href="/gallery" variant="outlined" startIcon={<ArrowBackIcon />}>
+        <Button
+          component={Link}
+          href="/gallery"
+          variant="outlined"
+          startIcon={<ArrowBackIcon />}
+        >
           Back to Gallery
         </Button>
       </Container>
@@ -298,7 +345,9 @@ export default function PrintCheckoutPage() {
     <>
       <SEO
         title={`Order Print - ${card?.name || 'Card'}`}
-        description={`Order a high-quality physical print of your ${card?.name || 'card'}.`}
+        description={`Order a high-quality physical print of your ${
+          card?.name || 'card'
+        }.`}
       />
 
       <Container maxWidth="md" sx={{ py: 4 }}>
@@ -314,7 +363,7 @@ export default function PrintCheckoutPage() {
             >
               Back to Card
             </Button>
-            
+
             <Typography variant="h3" fontWeight={800} gutterBottom>
               Order Physical Print
             </Typography>
@@ -340,7 +389,7 @@ export default function PrintCheckoutPage() {
                         maxWidth: 200,
                         height: 'auto',
                         borderRadius: '8px',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
                       }}
                     />
                   </Box>
@@ -365,25 +414,57 @@ export default function PrintCheckoutPage() {
                   )}
 
                   {/* Pricing Summary */}
-                  <Paper sx={{ p: 3, bgcolor: 'background.default', borderRadius: 2 }}>
-                    <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+                  <Paper
+                    sx={{
+                      p: 3,
+                      bgcolor: 'background.default',
+                      borderRadius: 2,
+                    }}
+                  >
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      spacing={1}
+                      sx={{ mb: 2 }}
+                    >
                       <PrintIcon color="primary" />
                       <Typography variant="h6" fontWeight={600}>
                         Order Summary
                       </Typography>
                     </Stack>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        mb: 1,
+                      }}
+                    >
                       <Typography>Print Cost</Typography>
-                      <Typography fontWeight={600}>${PRINT_PRICE.toFixed(2)}</Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography>
-                        Shipping {isInternational ? '(International)' : '(Domestic - Free)'}
+                      <Typography fontWeight={600}>
+                        ${PRINT_PRICE.toFixed(2)}
                       </Typography>
-                      <Typography fontWeight={600}>${shippingPrice.toFixed(2)}</Typography>
+                    </Box>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        mb: 1,
+                      }}
+                    >
+                      <Typography>
+                        Shipping{' '}
+                        {isInternational
+                          ? '(International)'
+                          : '(Domestic - Free)'}
+                      </Typography>
+                      <Typography fontWeight={600}>
+                        ${shippingPrice.toFixed(2)}
+                      </Typography>
                     </Box>
                     <Divider sx={{ my: 2 }} />
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Box
+                      sx={{ display: 'flex', justifyContent: 'space-between' }}
+                    >
                       <Typography variant="h6" fontWeight={700}>
                         Total
                       </Typography>
@@ -404,7 +485,9 @@ export default function PrintCheckoutPage() {
                           fullWidth
                           label="Full Name"
                           value={customerInfo.name}
-                          onChange={e => handleCustomerInfoChange('name', e.target.value)}
+                          onChange={e =>
+                            handleCustomerInfoChange('name', e.target.value)
+                          }
                           required
                         />
                       </Grid>
@@ -414,7 +497,9 @@ export default function PrintCheckoutPage() {
                           label="Email Address"
                           type="email"
                           value={customerInfo.email}
-                          onChange={e => handleCustomerInfoChange('email', e.target.value)}
+                          onChange={e =>
+                            handleCustomerInfoChange('email', e.target.value)
+                          }
                           required
                         />
                       </Grid>
@@ -423,7 +508,9 @@ export default function PrintCheckoutPage() {
                           fullWidth
                           label="Phone Number (Optional)"
                           value={customerInfo.phone}
-                          onChange={e => handleCustomerInfoChange('phone', e.target.value)}
+                          onChange={e =>
+                            handleCustomerInfoChange('phone', e.target.value)
+                          }
                         />
                       </Grid>
                     </Grid>
@@ -446,7 +533,12 @@ export default function PrintCheckoutPage() {
                           fullWidth
                           label="Street Address"
                           value={shippingAddress.address}
-                          onChange={e => handleShippingAddressChange('address', e.target.value)}
+                          onChange={e =>
+                            handleShippingAddressChange(
+                              'address',
+                              e.target.value,
+                            )
+                          }
                           required
                         />
                       </Grid>
@@ -455,7 +547,12 @@ export default function PrintCheckoutPage() {
                           fullWidth
                           label="Apartment, suite, etc. (Optional)"
                           value={shippingAddress.address2}
-                          onChange={e => handleShippingAddressChange('address2', e.target.value)}
+                          onChange={e =>
+                            handleShippingAddressChange(
+                              'address2',
+                              e.target.value,
+                            )
+                          }
                         />
                       </Grid>
                       <Grid item xs={12} sm={6}>
@@ -463,7 +560,9 @@ export default function PrintCheckoutPage() {
                           fullWidth
                           label="City"
                           value={shippingAddress.city}
-                          onChange={e => handleShippingAddressChange('city', e.target.value)}
+                          onChange={e =>
+                            handleShippingAddressChange('city', e.target.value)
+                          }
                           required
                         />
                       </Grid>
@@ -472,7 +571,9 @@ export default function PrintCheckoutPage() {
                           fullWidth
                           label="State/Province"
                           value={shippingAddress.state}
-                          onChange={e => handleShippingAddressChange('state', e.target.value)}
+                          onChange={e =>
+                            handleShippingAddressChange('state', e.target.value)
+                          }
                           required
                         />
                       </Grid>
@@ -481,7 +582,9 @@ export default function PrintCheckoutPage() {
                           fullWidth
                           label="ZIP/Postal Code"
                           value={shippingAddress.zip}
-                          onChange={e => handleShippingAddressChange('zip', e.target.value)}
+                          onChange={e =>
+                            handleShippingAddressChange('zip', e.target.value)
+                          }
                           required
                         />
                       </Grid>
@@ -514,16 +617,21 @@ export default function PrintCheckoutPage() {
                     </Grid>
                   </Box>
 
-                  {/* Payment Security Notice */}
+                  {/* Credit Balance Notice */}
                   <Paper sx={{ p: 2, bgcolor: 'info.light', borderRadius: 2 }}>
                     <Stack direction="row" alignItems="center" spacing={1}>
                       <SecurityIcon color="info" />
                       <Box>
-                        <Typography variant="body2" fontWeight={600} color="info.dark">
-                          Secure Payment with PayPal
+                        <Typography
+                          variant="body2"
+                          fontWeight={600}
+                          color="info.dark"
+                        >
+                          Payment with Credits
                         </Typography>
                         <Typography variant="caption" color="info.dark">
-                          You'll be redirected to PayPal to complete your payment securely.
+                          You have {userCredits} credits. This order will cost{' '}
+                          {Math.ceil(totalPrice * 100)} credits.
                         </Typography>
                       </Box>
                     </Stack>
@@ -537,10 +645,16 @@ export default function PrintCheckoutPage() {
                       size="large"
                       onClick={handleSubmit}
                       disabled={loading}
-                      startIcon={loading ? <CircularProgress size={20} /> : <PrintIcon />}
+                      startIcon={
+                        loading ? <CircularProgress size={20} /> : <PrintIcon />
+                      }
                       sx={{ py: 1.5, fontSize: '1.1rem' }}
                     >
-                      {loading ? 'Processing...' : `Pay $${totalPrice.toFixed(2)} via PayPal`}
+                      {loading
+                        ? 'Processing...'
+                        : `Order Print (${Math.ceil(
+                            totalPrice * 100,
+                          )} Credits)`}
                     </Button>
                   </Box>
                 </Stack>
