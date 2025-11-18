@@ -38,10 +38,12 @@ import { MobileNotificationBell } from '@components/NotificationBell/MobileNotif
 // Styled components for enhanced UI
 const StyledSwipeableDrawer = styled(SwipeableDrawer)(({ theme }) => ({
   '& .MuiDrawer-paper': {
-    maxHeight: '95vh',
+    maxHeight: '90vh',
+    height: 'auto',
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
-    overflow: 'hidden',
+    overflowY: 'auto',
+    overflowX: 'hidden',
     background: `linear-gradient(135deg, ${alpha(
       theme.palette.background.paper,
       0.95,
@@ -50,6 +52,13 @@ const StyledSwipeableDrawer = styled(SwipeableDrawer)(({ theme }) => ({
     border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
     boxShadow:
       theme.custom?.apple?.shadows?.hard || '0 8px 32px rgba(0, 0, 0, 0.12)',
+    [theme.breakpoints.down('sm')]: {
+      maxHeight: '85vh',
+      width: '100vw',
+      maxWidth: '100vw',
+      marginLeft: 0,
+      marginRight: 0,
+    },
   },
 }));
 
@@ -192,6 +201,13 @@ const AuthenticatedMobileHeader: FC = () => {
         category: 'collections',
       },
       {
+        icon: <AutoAwesomeIcon />,
+        text: 'Nano AI Studio',
+        href: '/nano',
+        primary: false,
+        category: 'collections',
+      },
+      {
         icon: <StorefrontIcon />,
         text: 'Marketplace',
         href: '/marketplace',
@@ -305,6 +321,13 @@ const AuthenticatedMobileHeader: FC = () => {
         swipeAreaWidth={20}
         ModalProps={{
           keepMounted: true,
+        }}
+        sx={{
+          zIndex: theme => theme.zIndex.drawer + 1,
+          '& .MuiBackdrop-root': {
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            backdropFilter: 'blur(4px)',
+          },
         }}
       >
         <Box
