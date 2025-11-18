@@ -2,6 +2,30 @@
 
 This project uses Drizzle ORM with Neon PostgreSQL for database management.
 
+## 🚨 Schema Synchronization Issues
+
+### Recent Fixes Applied
+
+The database schema had synchronization issues where:
+- Collections and collection_cards tables were missing from generated schema.ts
+- Migrations would get "stuck" on interactive prompts
+- Foreign key constraints weren't properly handled in schema files
+- Circular dependencies prevented proper relationship definitions
+
+### ✅ What's Been Fixed
+
+1. **Schema Sync**: Added proper exports and relationships for collections tables
+2. **Migration Strategy**: Replaced direct push with proper migration workflow
+3. **Foreign Key Handling**: Implemented relations.ts for complex relationships
+4. **Non-Interactive Migrations**: Created automated migration scripts
+
+### 🔧 New Migration Commands
+
+- `npm run db:migrate:schema` - Complete migration process (generate + migrate + introspect)
+- `npm run db:push:auto` - Automated push with timeout and conflict resolution
++
+**Use `db:migrate:schema` instead of `db:push` to avoid getting stuck on prompts.**
+
 ## 🚀 Quick Start
 
 1. **Set up your database URL**:

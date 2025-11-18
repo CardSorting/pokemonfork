@@ -10,6 +10,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { users } from './users';
+import { cards } from './cards';
 
 export const collections = pgTable(
   'collections',
@@ -55,7 +56,9 @@ export const collectionCards = pgTable(
     collectionId: integer('collection_id')
       .notNull()
       .references(() => collections.id, { onDelete: 'cascade' }),
-    cardId: integer('card_id').notNull(), // References cards.id
+    cardId: integer('card_id')
+      .notNull()
+      .references(() => cards.id), // References cards.id
     userId: varchar('user_id', { length: 255 })
       .notNull()
       .references(() => users.userId), // Ensure owner matches

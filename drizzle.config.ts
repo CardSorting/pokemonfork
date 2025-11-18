@@ -7,8 +7,16 @@ export default {
   dbCredentials: {
     url: process.env.DATABASE_URL!,
   },
-  verbose: false,
+  verbose: true,
   strict: false,
-  tablesFilter: ['!version', '!queue', '!schedule', '!__drizzle_migrations', '!subscription', '!archive', '!j*'],
+  tablesFilter: [
+    '!version',
+    '!queue',
+    '!schedule',
+    '!__drizzle_migrations',
+    '!subscription',
+    '!archive',
+    '!j*',
+  ],
   breakpoints: false,
-} satisfies Config;
+} as Config;

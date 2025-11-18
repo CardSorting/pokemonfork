@@ -20,3 +20,4 @@ export * from './special-collection';
 export * from './collections';
 export * from './yugioh-cards';
 export * from './mtg-cards';
+export * from './relations';
