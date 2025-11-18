@@ -5,21 +5,20 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
   Box,
+  Button,
   Card,
   CardActionArea,
   CardContent,
-  Grid,
-  Stack,
-  Typography,
-  Button,
   Chip,
-  Skeleton,
-  Tabs,
-  Tab,
   CircularProgress,
-  Divider,
-  Paper,
+  Grid,
   Pagination,
+  Paper,
+  Skeleton,
+  Stack,
+  Tab,
+  Tabs,
+  Typography,
 } from '@mui/material';
 import GiftIcon from '@mui/icons-material/CardGiftcard';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';

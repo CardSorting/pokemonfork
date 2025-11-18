@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  eq,
   and,
-  isNotNull,
-  desc,
-  sql,
-  count,
-  inArray,
-  gte,
-  lte,
   avg,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  sql,
   sum,
 } from 'drizzle-orm';
 import { db } from '../../../../../src/db';
@@ -147,7 +146,7 @@ export async function GET(request: NextRequest) {
     const currentUserId = session?.user?.id || userId;
 
     // Enhanced base query with performance optimizations
-    let baseQuery = db
+    const baseQuery = db
       .select({
         // Card fields
         id: cards.id,
@@ -312,7 +311,7 @@ export async function GET(request: NextRequest) {
         break;
 
       default: // 'ranked' - enhanced intelligent ranking
-      // Get more for advanced ranking
+        // Get more for advanced ranking
         result = await baseQuery
           .orderBy(desc(cards.animatedAt))
           .limit(limit * 4);

@@ -1,14 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '../../../../auth';
 import { db } from '@db';
 import {
   customBoosterPackListings,
   customBoosterPacks,
-  customBoosterPackCards,
-  cards,
   users,
 } from '@db/schema';
-import { eq, and, desc, ilike, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, sql } from 'drizzle-orm';
 
 export async function GET(request: NextRequest) {
   try {
@@ -31,7 +28,7 @@ export async function GET(request: NextRequest) {
         break;
     }
 
-    let whereConditions = [
+    const whereConditions = [
       eq(customBoosterPackListings.status, 'active'),
       eq(customBoosterPacks.isActive, true),
     ];

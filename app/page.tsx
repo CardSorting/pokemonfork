@@ -7,40 +7,31 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Box,
+  Button,
   Card,
   CardActionArea,
   CardContent,
-  Grid,
-  Stack,
-  Typography,
-  Button,
   Chip,
-  Skeleton,
-  Tabs,
-  Tab,
   CircularProgress,
-  Divider,
-  Paper,
+  Grid,
   Pagination,
+  Paper,
+  Skeleton,
+  Stack,
+  Tab,
+  Tabs,
+  Typography,
 } from '@mui/material';
 import GiftIcon from '@mui/icons-material/CardGiftcard';
 import CategoryIcon from '@mui/icons-material/Category';
 import { SEO } from '@layout';
+import { AutoAwesome, Palette, Share, Speed } from '@mui/icons-material';
 import {
-  AutoAwesome,
-  Speed,
-  Palette,
-  Share,
-  ExpandMore,
-  ExpandLess,
-} from '@mui/icons-material';
-import NextDynamic from 'next/dynamic';
-import {
-  Hero,
-  FeatureGrid,
   CreatorSpotlights,
   FAQ,
+  FeatureGrid,
   FinalCTA,
+  Hero,
 } from '../src/home';
 import { urlFriendlySlug } from '../src/routes';
 import { PACKS } from '../src/features/booster/packs';

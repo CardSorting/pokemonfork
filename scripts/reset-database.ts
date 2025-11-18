@@ -42,7 +42,6 @@ async function resetDatabase() {
     console.log('✅ Applied comprehensive enhancements');
 
     console.log('🎉 Database reset and migration sync completed successfully!');
-
   } catch (error) {
     console.error('❌ Database reset failed:', error);
     process.exit(1);

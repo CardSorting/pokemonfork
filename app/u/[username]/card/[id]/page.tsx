@@ -2,40 +2,40 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import React, { FC, useEffect, useState, useCallback, useMemo } from 'react';
+import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  Button,
-  CircularProgress,
   Alert,
-  Stack,
+  AppBar,
+  Box,
+  Button,
   Chip,
-  IconButton,
-  Tooltip,
-  Slide,
-  Zoom,
+  CircularProgress,
+  Container,
   Dialog,
   DialogContent,
-  AppBar,
+  IconButton,
+  Slide,
+  Stack,
   Toolbar,
+  Tooltip,
+  Typography,
+  Zoom,
 } from '@mui/material';
 import {
-  Share as ShareIcon,
+  Close as CloseIcon,
   Download as DownloadIcon,
   Fullscreen as FullscreenIcon,
-  ZoomIn as ZoomInIcon,
-  ZoomOut as ZoomOutIcon,
-  Close as CloseIcon,
-  Visibility as VisibilityIcon,
-  Schedule as ScheduleIcon,
+  Lock as LockIcon,
   Person as PersonIcon,
   PhotoLibrary as PhotoLibraryIcon,
   Public as PublicIcon,
-  Lock as LockIcon,
+  Schedule as ScheduleIcon,
+  Share as ShareIcon,
+  Visibility as VisibilityIcon,
+  ZoomIn as ZoomInIcon,
+  ZoomOut as ZoomOutIcon,
 } from '@mui/icons-material';
-import { useRouter, useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
@@ -43,7 +43,7 @@ import Routes from '@routes';
 import { CardOptionsProvider } from '@cardEditor/cardOptions';
 import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
 import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
-import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
+import { cardImgHeight, cardImgWidth } from '@cardEditor/cardStyles';
 
 const Transition = React.forwardRef(function Transition(
   props: any,

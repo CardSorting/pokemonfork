@@ -1,57 +1,41 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  Container,
-  Typography,
-  Grid,
-  Paper,
+  Alert,
   Box,
+  Breadcrumbs,
   Button,
-  TextField,
   Card,
   CardContent,
-  CardActions,
-  Stack,
-  Chip,
-  IconButton,
   Checkbox,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Alert,
-  Stepper,
+  Chip,
+  CircularProgress,
+  Container,
+  Grid,
+  Link as MUILink,
+  Paper,
+  Stack,
   Step,
   StepLabel,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Breadcrumbs,
-  Link as MUILink,
-  Tooltip,
-  CircularProgress,
+  Stepper,
+  TextField,
+  Typography,
 } from '@mui/material';
 import {
-  Add as AddIcon,
-  Remove as RemoveIcon,
-  Preview as PreviewIcon,
-  Save as SaveIcon,
   ArrowBack as ArrowBackIcon,
   ArrowForward as ArrowForwardIcon,
-  CardGiftcard as PackIcon,
+  Save as SaveIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  CardData,
   CardDisplayWrapper,
-  LazyCardRenderer,
+  normalizeCardData,
   useCardLoadingState,
   usePagination,
-  normalizeCardData,
-  CardData,
 } from '@components/CardDisplayWrapper';
 
 interface UserCard extends CardData {

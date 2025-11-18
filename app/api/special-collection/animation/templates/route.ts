@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../../auth';
 import { db } from '../../../../../src/db';
 import { specialAnimationTemplates } from '../../../../../src/db/schema/special-animation-queue';
-import { eq, and } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     const includePremium = searchParams.get('includePremium') === 'true';
 
     // Build where conditions
-    let whereConditions = [eq(specialAnimationTemplates.isActive, true)];
+    const whereConditions = [eq(specialAnimationTemplates.isActive, true)];
 
     if (animationType) {
       whereConditions.push(

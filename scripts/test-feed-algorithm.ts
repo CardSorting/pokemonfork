@@ -5,16 +5,7 @@ import { cards } from '../src/db/schema/cards';
 import { authUsers } from '../src/db/schema/auth';
 import { cardLikes } from '../src/db/schema/card-social';
 import { follows } from '../src/db/schema/follows';
-import {
-  eq,
-  and,
-  isNotNull,
-  desc,
-  sql,
-  count,
-  inArray,
-  gte,
-} from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNotNull } from 'drizzle-orm';
 
 async function testFeedAlgorithm() {
   console.log('🧪 Testing Feed Algorithm...\n');

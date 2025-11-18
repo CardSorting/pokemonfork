@@ -1,11 +1,11 @@
 #!/usr/bin/env tsx
 
 import {
-  addImageGenerationJob,
   addImageEditJob,
+  addImageGenerationJob,
+  closeQueues,
   getJobStatus,
   getQueueStats,
-  closeQueues,
 } from '../src/lib/queues';
 import { v4 as uuidv4 } from 'uuid';
 

@@ -1,32 +1,32 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
+  Alert,
   Avatar,
   Box,
-  Chip,
   Button,
+  Card,
+  CardContent,
+  Chip,
   CircularProgress,
-  Alert,
+  Container,
   Divider,
   IconButton,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Typography,
   useTheme,
 } from '@mui/material';
 import {
+  Favorite as FavoriteIcon,
+  MarkEmailRead as MarkEmailReadIcon,
   Notifications as NotificationsIcon,
   PersonAdd as PersonAddIcon,
-  Favorite as FavoriteIcon,
-  ShoppingCart as ShoppingCartIcon,
-  MarkEmailRead as MarkEmailReadIcon,
   Refresh as RefreshIcon,
+  ShoppingCart as ShoppingCartIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { formatDistanceToNow } from 'date-fns';

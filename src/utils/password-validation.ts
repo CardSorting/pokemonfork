@@ -155,6 +155,6 @@ export function sanitizeEmail(email: string): string {
 export function sanitizeName(name: string): string {
   return name
     .trim()
-    .replace(/[<>\"']/g, '') // Remove potentially dangerous characters
+    .replace(/[<>"']/g, '') // Remove potentially dangerous characters
     .substring(0, 100); // Limit length
 }

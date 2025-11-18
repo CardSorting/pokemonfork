@@ -1,32 +1,29 @@
 'use client';
 
 import {
-  Container,
-  Grid,
-  Card,
-  CardContent,
-  Typography,
-  Button,
-  Stack,
   Box,
-  useMediaQuery,
   Breadcrumbs,
-  Link as MUILink,
-  Paper,
+  Button,
+  Card,
   CardActionArea,
   Chip,
+  Container,
   Fade,
+  Grid,
   Grow,
-  Badge,
-  Tooltip,
-  IconButton,
-  Skeleton,
   LinearProgress,
+  Link as MUILink,
+  Paper,
+  Skeleton,
+  Stack,
+  Tooltip,
+  Typography,
+  useMediaQuery,
 } from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function MarketplaceHomePage() {
   const { data: session } = useSession();

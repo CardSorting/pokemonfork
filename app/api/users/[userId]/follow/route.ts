@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { eq, and } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '../../../../../src/db';
 import { follows } from '../../../../../src/db/schema/follows';
 import { authUsers } from '../../../../../src/db/schema/auth';

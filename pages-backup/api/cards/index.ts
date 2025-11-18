@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { cardQueries } from '../../../src/db/queries';
 import { dbUtils } from '../../../src/db/utils';
-import type { CreateCardRequest, CardFilters } from '../../../src/db/types';
+import type { CardFilters, CreateCardRequest } from '../../../src/db/types';
 
 export default async function handler(
   req: NextApiRequest,

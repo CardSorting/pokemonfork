@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../auth';
 import {
   backblazeStorage,
-  validateBackblazeConfig,
   generateMTGCardFileName,
+  validateBackblazeConfig,
 } from '../../../../src/utils/backblaze';
 
 export async function POST(request: NextRequest) {

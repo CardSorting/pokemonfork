@@ -1,36 +1,36 @@
-import { FC, useState, useEffect } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { SEO } from '@layout';
 import {
+  Avatar,
   Box,
   Button,
-  Container,
-  Typography,
-  Grid,
   Card,
   CardContent,
-  Avatar,
   Chip,
+  Container,
   Fade,
+  Grid,
   Slide,
-  useScrollTrigger,
   Stack,
+  Typography,
   alpha,
+  useScrollTrigger,
   useTheme,
 } from '@mui/material';
 import {
-  AutoAwesome,
-  Speed,
-  Palette,
-  Share,
-  Star,
-  PlayArrow,
   ArrowForward,
+  AutoAwesome,
   Check,
-  Layers,
-  Group,
-  EmojiEvents,
-  PhoneIphone,
   CloudUpload,
+  EmojiEvents,
+  Group,
+  Layers,
+  Palette,
+  PhoneIphone,
+  PlayArrow,
+  Share,
+  Speed,
+  Star,
 } from '@mui/icons-material';
 import Image from 'next/image';
 import NextLink from 'next/link';
@@ -38,7 +38,7 @@ import Routes from '@routes';
 import { useType } from '@cardEditor/cardOptions/type';
 import banner from '@assets/images/banner.png';
 import cardImgPaths from '@utils/cardImgPaths';
-import { styled, keyframes } from '@mui/material/styles';
+import { keyframes, styled } from '@mui/material/styles';
 
 // Modern animations
 const fadeInUp = keyframes`

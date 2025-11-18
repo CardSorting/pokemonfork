@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
-import {
-  sellerBalances,
-  withdrawalRequests,
-  sellerTransactions,
-} from '../../../../src/db/schema';
-import { eq, sql, and, desc } from 'drizzle-orm';
+import { withdrawalRequests } from '../../../../src/db/schema';
+import { desc, eq, sql } from 'drizzle-orm';
 
 export async function POST(request: NextRequest) {
   try {

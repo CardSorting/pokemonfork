@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '../../../../src/db';
 import { marketplaceListings } from '../../../../src/db/schema/marketplace';
-import { and, count, eq, ilike } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
 import { requireAdmin } from '../../../../src/utils/adminAuth';
 
 export const GET = async (req: Request) => {

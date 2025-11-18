@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Typography, Stack, Paper } from '@mui/material';
+import { Box, Paper, Stack, Typography } from '@mui/material';
 import { SpecialCollectionStats } from './SpecialCollectionStats';
 
 interface SpecialCollectionHeaderProps {

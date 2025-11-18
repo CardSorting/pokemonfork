@@ -2,25 +2,25 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import { FC, useEffect, useState, useCallback, memo, useMemo } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  Grid,
-  Button,
-  CircularProgress,
   Alert,
-  Fade,
-  Stack,
-  Chip,
-  Paper,
-  Pagination,
+  Box,
+  Button,
   Card,
-  CardContent,
   CardActions,
+  CardContent,
+  Chip,
+  CircularProgress,
+  Container,
+  Fade,
+  Grid,
   IconButton,
+  Pagination,
+  Paper,
+  Stack,
   Tooltip,
+  Typography,
 } from '@mui/material';
 import { Share as ShareIcon, Style as StyleIcon } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
@@ -28,9 +28,9 @@ import { SEO } from '@layout';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  SpecialCollectionHeader,
   SpecialCollectionControls,
   SpecialCollectionFilters,
+  SpecialCollectionHeader,
 } from './components';
 
 interface ClaimedCard {

@@ -2,7 +2,7 @@
 
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
-import { Box, Typography, Button, Paper, Divider } from '@mui/material';
+import { Box, Button, Paper, Typography } from '@mui/material';
 
 export default function TestAuthPage() {
   const { data: session } = useSession();

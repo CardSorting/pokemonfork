@@ -1,8 +1,5 @@
 import { NextResponse } from 'next/server';
 import { auth } from '../../../auth';
-import { db } from '../../../src/db';
-import { users } from '../../../src/db/schema/users';
-import { eq } from 'drizzle-orm';
 import { dbUtils } from '../../../src/db/utils';
 import { userService } from '../../../src/services/user-service';
 import { notificationService } from '../../../src/services/notification-service';
@@ -66,7 +63,7 @@ export async function GET() {
     const balance = await CreditService.getBalance(currentUser.id!);
     const credits = balance?.balance ?? 0;
 
-    let response = NextResponse.json(
+    const response = NextResponse.json(
       {
         credits,
         isActive: balance?.isActive ?? false,
@@ -83,7 +80,7 @@ export async function GET() {
     return addSecurityHeaders(response);
   } catch (e) {
     console.error('[credits] GET error', e);
-    let response = NextResponse.json(
+    const response = NextResponse.json(
       { credits: null },
       { status: 200, headers: { 'Cache-Control': 'no-store' } },
     );

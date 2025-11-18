@@ -1,41 +1,35 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  Container,
-  Stack,
-  Typography,
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Avatar,
+  Box,
+  Breadcrumbs,
   Button,
   Card,
+  CardActionArea,
   CardContent,
   Chip,
-  Grid,
-  Box,
-  Avatar,
-  Tooltip,
+  Container,
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Breadcrumbs,
-  Link as MUILink,
+  DialogTitle,
   Divider,
-  CardActionArea,
-  Skeleton,
-  useMediaQuery,
+  Grid,
   IconButton,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
+  Link as MUILink,
+  Skeleton,
+  Stack,
+  Tooltip,
+  Typography,
+  useMediaQuery,
 } from '@mui/material';
 import Link from 'next/link';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import BoltIcon from '@mui/icons-material/Bolt';
 import LockIcon from '@mui/icons-material/Lock';
 import ShareIcon from '@mui/icons-material/Share';
@@ -43,21 +37,14 @@ import CloseIcon from '@mui/icons-material/Close';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
-import HelpIcon from '@mui/icons-material/Help';
-import SecurityIcon from '@mui/icons-material/Security';
-import PaymentIcon from '@mui/icons-material/Payment';
 import Routes from '@routes';
 import { useSession } from 'next-auth/react';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import {
   CardDisplayWrapper,
   MTGCardDisplayWrapper,
   YugiohCardDisplayWrapper,
-  LazyCardRenderer,
-  useCardLoadingState,
   normalizeCardData,
+  useCardLoadingState,
 } from '@components/CardDisplayWrapper';
 import { SEO } from '@layout';
 

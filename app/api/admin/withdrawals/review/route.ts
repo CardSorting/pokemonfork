@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../../auth';
 import { db } from '../../../../../src/db';
-import {
-  withdrawalRequests,
-  sellerBalances,
-  sellerTransactions,
-} from '../../../../../src/db/schema';
+import { withdrawalRequests } from '../../../../../src/db/schema';
 import { eq, sql } from 'drizzle-orm';
 
 const PAYPAL_CLIENT_ID = process.env.PAYPAL_CLIENT_ID;

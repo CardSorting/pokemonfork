@@ -53,12 +53,10 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-
     // Build the base URL for internal API calls
     const baseUrl = process.env.NEXTAUTH_URL
       ? process.env.NEXTAUTH_URL
       : 'http://localhost:3000';
-
 
     // First, check if there are any pending jobs
     const healthResponse = await fetch(`${baseUrl}/api/workers/trigger`, {
@@ -74,7 +72,6 @@ export async function GET(request: NextRequest) {
 
     const healthData = await healthResponse.json();
     const pendingJobs = healthData.totalPendingJobs || 0;
-
 
     if (pendingJobs === 0) {
       return NextResponse.json({

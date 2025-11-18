@@ -2,13 +2,13 @@
 
 import {
   Box,
-  Typography,
-  Stack,
   Button,
-  TextField,
-  Select,
-  MenuItem,
   FormControl,
+  MenuItem,
+  Select,
+  Stack,
+  TextField,
+  Typography,
 } from '@mui/material';
 
 interface GalleryControlsProps {

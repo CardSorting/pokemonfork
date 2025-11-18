@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../../src/db';
 import { marketplaceListings } from '../../../../src/db/schema/marketplace';
-import { eq, inArray } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 import { auth } from '../../../../auth';
 
 export async function POST(request: NextRequest) {

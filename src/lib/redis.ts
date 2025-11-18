@@ -15,6 +15,7 @@ redis.on('error', error => {
 });
 
 redis.on('connect', () => {
+  console.log('Redis connected successfully');
 });
 
 export default redis;

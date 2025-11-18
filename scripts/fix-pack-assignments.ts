@@ -3,7 +3,7 @@
 import 'dotenv/config';
 import { db } from '../src/db';
 import { cards } from '../src/db/schema';
-import { eq, and, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { PACKS } from '../src/features/booster/packs';
 
 async function fixPackAssignments() {

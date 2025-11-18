@@ -1,6 +1,6 @@
 import {
-  generatePackStructuredData,
   generateBreadcrumbStructuredData,
+  generatePackStructuredData,
 } from '../../src/utils/seo';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';

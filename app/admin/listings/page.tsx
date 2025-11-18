@@ -30,11 +30,11 @@ import {
   Typography,
 } from '@mui/material';
 import {
-  Edit as EditIcon,
-  Visibility as ViewIcon,
   CheckCircle as ActiveIcon,
   Cancel as CancelledIcon,
+  Edit as EditIcon,
   ShoppingCart as SoldIcon,
+  Visibility as ViewIcon,
 } from '@mui/icons-material';
 import type { ReactElement } from 'react';
 import { MarketplaceListing } from '../../../src/db/schema/marketplace';

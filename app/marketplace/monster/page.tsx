@@ -2,35 +2,31 @@
 
 import { useEffect, useState } from 'react';
 import {
-  Container,
-  Grid,
+  Box,
+  Breadcrumbs,
+  Button,
   Card,
   CardContent,
-  Typography,
-  Button,
-  Stack,
   Chip,
-  TextField,
-  MenuItem,
-  Skeleton,
-  Divider,
-  ToggleButtonGroup,
-  ToggleButton,
-  Box,
-  IconButton,
-  Badge,
+  Container,
   Fade,
-  Zoom,
-  Paper,
-  Pagination,
-  useMediaQuery,
-  Breadcrumbs,
+  Grid,
+  IconButton,
   Link as MUILink,
+  MenuItem,
+  Pagination,
+  Paper,
+  Skeleton,
+  Stack,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+  Zoom,
+  useMediaQuery,
 } from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import FilterListIcon from '@mui/icons-material/FilterList';
 import ViewGridIcon from '@mui/icons-material/ViewModule';
 import ViewListIcon from '@mui/icons-material/ViewList';
 import SortIcon from '@mui/icons-material/Sort';
@@ -41,11 +37,11 @@ import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { useSession } from 'next-auth/react';
 import {
+  CardData,
   CardDisplayWrapper,
   LazyCardRenderer,
-  useCardLoadingState,
   normalizeCardData,
-  CardData,
+  useCardLoadingState,
 } from '@components/CardDisplayWrapper';
 
 interface MonsterListing extends CardData {

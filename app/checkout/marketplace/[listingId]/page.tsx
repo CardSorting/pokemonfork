@@ -1,37 +1,33 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
+  Avatar,
   Box,
   Button,
+  Chip,
   CircularProgress,
   Container,
   Divider,
   Grid,
+  Link as MUILink,
   Paper,
   Stack,
   Typography,
-  Avatar,
-  Chip,
-  Link as MUILink,
 } from '@mui/material';
 import {
   ArrowBack as ArrowBackIcon,
-  Security as SecurityIcon,
+  AccountBalanceWallet as CreditIcon,
   LocalShipping as LocalShippingIcon,
+  Security as SecurityIcon,
   ShoppingCart as ShoppingCartIcon,
   Verified as VerifiedIcon,
-  AccountBalanceWallet as CreditIcon,
 } from '@mui/icons-material';
-import { useRouter, useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
-import {
-  CardDisplayWrapper,
-  normalizeCardData,
-} from '@components/CardDisplayWrapper';
 
 interface MarketplaceListing {
   id: number;

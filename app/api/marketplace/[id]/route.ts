@@ -1,11 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../../src/db';
-import {
-  marketplaceListings,
-  users,
-  cards,
-  creditTransactions,
-} from '../../../../src/db';
+import { cards, marketplaceListings } from '../../../../src/db';
 import { and, eq, sql } from 'drizzle-orm';
 import { auth } from '../../../../auth';
 import { dbUtils } from '../../../../src/db/utils';

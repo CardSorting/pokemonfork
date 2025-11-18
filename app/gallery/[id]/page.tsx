@@ -2,71 +2,61 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import React, { FC, useEffect, useState, useCallback } from 'react';
+import React, { FC, useCallback, useEffect, useState } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  Button,
-  CircularProgress,
   Alert,
-  Card,
-  CardContent,
-  CardActions,
-  Stack,
+  AppBar,
+  Box,
+  Button,
   Chip,
-  IconButton,
-  Tooltip,
-  Fade,
-  Paper,
-  Grid,
+  CircularProgress,
+  Container,
   Dialog,
   DialogContent,
-  DialogActions,
-  AppBar,
-  Toolbar,
-  Slide,
-  Zoom,
-  Avatar,
-  Divider,
+  Fade,
+  Grid,
+  IconButton,
   List,
   ListItem,
   ListItemIcon,
   ListItemText,
+  Paper,
   Skeleton,
-  Backdrop,
+  Slide,
+  Stack,
+  Toolbar,
+  Tooltip,
+  Typography,
+  Zoom,
 } from '@mui/material';
 import {
-  ArrowBack as ArrowBackIcon,
-  Share as ShareIcon,
-  Edit as EditIcon,
-  Delete as DeleteIcon,
+  Close as CloseIcon,
+  FavoriteOutlined as FavoriteIcon,
   Fullscreen as FullscreenIcon,
+  GroupWork as GroupWorkIcon,
+  Info as InfoIcon,
+  Lock as LockIcon,
+  Person as PersonIcon,
+  PhotoLibrary as PhotoLibraryIcon,
+  PlayArrow as PlayArrowIcon,
+  Print as PrintIcon,
+  Public as PublicIcon,
+  Schedule as ScheduleIcon,
+  Share as ShareIcon,
+  Visibility as VisibilityIcon,
   ZoomIn as ZoomInIcon,
   ZoomOut as ZoomOutIcon,
-  Close as CloseIcon,
-  Visibility as VisibilityIcon,
-  FavoriteOutlined as FavoriteIcon,
-  Schedule as ScheduleIcon,
-  Person as PersonIcon,
-  Info as InfoIcon,
-  PhotoLibrary as PhotoLibraryIcon,
-  Public as PublicIcon,
-  Lock as LockIcon,
-  Print as PrintIcon,
-  PlayArrow as PlayArrowIcon,
-  GroupWork as GroupWorkIcon,
 } from '@mui/icons-material';
-import { useRouter, useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import {
+  CardData,
   CardDisplayWrapper,
   normalizeCardData,
-  CardData,
 } from '@components/CardDisplayWrapper';
-import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
+import { cardImgHeight, cardImgWidth } from '@cardEditor/cardStyles';
 import { InsufficientCreditsDialog } from '@components/InsufficientCreditsDialog';
 
 const Transition = React.forwardRef(function Transition(

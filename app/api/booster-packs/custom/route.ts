@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../auth';
 import { db } from '@db';
-import { customBoosterPacks, customBoosterPackCards, cards } from '@db/schema';
-import { eq, and, inArray } from 'drizzle-orm';
+import { cards, customBoosterPackCards, customBoosterPacks } from '@db/schema';
+import { and, eq, inArray } from 'drizzle-orm';
 
 export async function POST(request: NextRequest) {
   try {
@@ -113,7 +113,7 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50);
     const offset = parseInt(searchParams.get('offset') || '0');
 
-    let whereConditions = [eq(customBoosterPacks.isActive, true)];
+    const whereConditions = [eq(customBoosterPacks.isActive, true)];
     if (userId) {
       whereConditions.push(eq(customBoosterPacks.creatorUserId, userId));
     }

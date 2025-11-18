@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Box,
-  Container,
-  Skeleton,
-  Stack,
-  Grid,
-  Chip,
-  Avatar,
-} from '@mui/material';
+import { Box, Container, Grid, Skeleton, Stack } from '@mui/material';
 
 export default function ProfileLoading() {
   return (

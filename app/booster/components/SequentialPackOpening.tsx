@@ -1,16 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Box,
   Button,
-  Typography,
-  Card,
-  CardContent,
-  Stack,
-  LinearProgress,
-  Fade,
   Chip,
+  Fade,
+  LinearProgress,
+  Typography,
 } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { CardDisplayWrapper } from '../../../src/components/CardDisplayWrapper';
@@ -19,8 +16,8 @@ import { CardData } from '../../../src/components/CardDisplayWrapper/types';
 import { useBoosterOpening } from '../hooks/useBoosterOpening';
 import { getPackBySlug } from '../../../src/features/booster/packs';
 import {
-  cardImgWidth,
   cardImgHeight,
+  cardImgWidth,
 } from '../../../src/features/cardEditor/cardStyles';
 
 interface SequentialPackOpeningProps {

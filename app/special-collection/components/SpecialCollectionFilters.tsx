@@ -2,14 +2,14 @@
 
 import {
   Box,
-  Typography,
-  Stack,
   Button,
-  Select,
-  MenuItem,
-  FormControl,
-  Collapse,
   Chip,
+  Collapse,
+  FormControl,
+  MenuItem,
+  Select,
+  Stack,
+  Typography,
 } from '@mui/material';
 
 interface SpecialCollectionFiltersProps {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getJobStatus, QUEUE_NAMES } from '../../../../src/lib/queues';
+import { QUEUE_NAMES, getJobStatus } from '../../../../src/lib/queues';
 
 export async function GET(
   request: NextRequest,

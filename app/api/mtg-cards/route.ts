@@ -1,16 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '../../../auth';
 import { db } from '../../../src/db';
 import { mtgCards } from '../../../src/db/schema/mtg-cards';
-import { eq, desc } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
+
 import {
-  backblazeStorage,
-  validateBackblazeConfig,
-  generateMTGCardFileName,
-} from '../../../src/utils/backblaze';
-import {
-  withSpamPrevention,
   defaultSpamConfig,
+  withSpamPrevention,
 } from '../../../src/middleware/spam-prevention-new';
 
 // Custom spam configuration for MTG card creation
@@ -184,7 +179,7 @@ async function handleMTGCardCreation(
     const sanitizedCardData = sanitizeMTGCardData(cardData);
 
     // Use the provided image URL (already uploaded to Backblaze) or fall back to generated image
-    let imageUrl: string | null = renderedImageUrl || null;
+    const imageUrl: string | null = renderedImageUrl || null;
 
     // Save to database
     const [savedCard] = await db

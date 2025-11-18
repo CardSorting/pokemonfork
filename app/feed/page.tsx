@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import { Container, Box } from '@mui/material';
+import { Container } from '@mui/material';
 import { SEO } from '@layout';
 import SimpleFeed from '../../src/components/feed/SimpleFeed';
 

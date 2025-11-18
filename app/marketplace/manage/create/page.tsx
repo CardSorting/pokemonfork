@@ -1,62 +1,43 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Container,
-  Grid,
+  Alert,
+  Box,
+  Breadcrumbs,
+  Button,
   Card,
   CardContent,
-  Typography,
-  Button,
-  Stack,
-  Chip,
-  Skeleton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Box,
-  Pagination,
   Checkbox,
-  FormControlLabel,
-  MenuItem,
-  Alert,
-  Paper,
-  IconButton,
-  Tooltip,
-  useMediaQuery,
-  Breadcrumbs,
-  Link as MUILink,
+  Chip,
+  Container,
+  Dialog,
   Divider,
-  Stepper,
-  Step,
-  StepLabel,
-  StepContent,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  Link as MUILink,
+  MenuItem,
   MobileStepper,
-  Fab,
-  SpeedDial,
-  SpeedDialAction,
-  SpeedDialIcon,
-  Slide,
-  Fade,
-  useTheme,
+  Pagination,
+  Paper,
+  Skeleton,
+  Stack,
+  TextField,
+  Typography,
   alpha,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import {
   Add as AddIcon,
-  List as ListIcon,
-  Search as SearchIcon,
-  FilterList as FilterIcon,
-  Close as CloseIcon,
-  Check as CheckIcon,
   ArrowBack as ArrowBackIcon,
   ArrowForward as ArrowForwardIcon,
-  KeyboardArrowUp as KeyboardArrowUpIcon,
-  KeyboardArrowDown as KeyboardArrowDownIcon,
+  Close as CloseIcon,
   AccountBalanceWallet as CreditIcon,
-  ShoppingCart as ShoppingCartIcon,
+  List as ListIcon,
+  Search as SearchIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import {
@@ -266,10 +247,7 @@ export default function CreateListingPage() {
   };
 
   // Mobile listing flow functions
-  const startMobileListingFlow = (
-    cards: UserCard[],
-    defaultPrice: string = '100',
-  ) => {
+  const startMobileListingFlow = (cards: UserCard[], defaultPrice = '100') => {
     const steps: ListingStep[] = cards.map(card => ({
       card,
       price: defaultPrice,

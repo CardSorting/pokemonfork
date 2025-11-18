@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import { db } from '../src/db';
 import { marketplaceListings } from '../src/db/schema/marketplace';
-import { creditsToUsd } from '../src/utils/currency';
 import { sql } from 'drizzle-orm';
 
 async function main() {

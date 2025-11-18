@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
 import {
-  marketplaceListings,
   claimedSpecialCards,
+  marketplaceListings,
   users,
 } from '../../../../src/db';
 import { and, desc, eq, sql } from 'drizzle-orm';

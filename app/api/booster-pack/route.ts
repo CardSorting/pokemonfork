@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../src/db';
 import { boosterJobs } from '../../../src/db/schema/booster-jobs';
-import { desc, eq, gt, isNull, lte, or, and, sql, asc } from 'drizzle-orm';
+import { eq, gt, sql } from 'drizzle-orm';
 import { auth } from '../../../auth';
 import { users } from '../../../src/db/schema/users';
 import { dbUtils } from '../../../src/db/utils';

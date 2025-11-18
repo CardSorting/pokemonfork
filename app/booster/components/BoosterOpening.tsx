@@ -3,10 +3,10 @@
 import { FC } from 'react';
 import {
   Box,
-  Typography,
-  Stack,
-  LinearProgress,
   CircularProgress,
+  LinearProgress,
+  Stack,
+  Typography,
 } from '@mui/material';
 import { UseBoosterOpeningResult } from '../hooks/useBoosterOpening';
 

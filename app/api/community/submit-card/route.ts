@@ -3,7 +3,7 @@ import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
 import { cards } from '../../../../src/db/schema';
 import { RateLimitService } from '../../../../src/services/rate-limit-service';
-import { eq, and, count } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
 
 export async function POST(request: NextRequest) {
   console.log('[submit-card] Received card submission request.');

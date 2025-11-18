@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, useRef, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 
 // Types from page.tsx - can be moved to a shared types file
@@ -140,7 +140,7 @@ export function useBoosterOpening(packSlug?: string): UseBoosterOpeningResult {
             break;
           case 'pending':
           default: // 3 minutes per card
-          // Simulate queue position
+            // Simulate queue position
             setLoadingPhase('queued');
             // Estimate queue position and wait time based on opens per hour
             const opensPerHour = drop?.opensLastHour || 10;

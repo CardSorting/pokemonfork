@@ -113,7 +113,6 @@ export class SecurityLogger {
         userId: fullEvent.userId,
         ip: fullEvent.ip,
       });
-    } else {
     }
 
     // Check for patterns that indicate attacks
@@ -212,6 +211,7 @@ export class SecurityLogger {
       metadata: event.metadata,
     };
 
+    console.log('[SecurityLogger] External monitoring event:', logData);
   }
 
   /**

@@ -1,15 +1,14 @@
 import { marketplaceQueries } from '../../../src/db/queries';
 import { dbUtils } from '../../../src/db/utils';
 import {
-  generateProductStructuredData,
   generateBreadcrumbStructuredData,
-  generateMarketplaceListingStructuredData,
-  generateSellerStructuredData,
   generateFAQStructuredData,
-  generateHowToStructuredData,
-  generateMarketplaceFAQData,
   generateHowToBuyCardsData,
   generateHowToSellCardsData,
+  generateHowToStructuredData,
+  generateMarketplaceFAQData,
+  generateMarketplaceListingStructuredData,
+  generateSellerStructuredData,
 } from '../../../src/utils/seo';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';

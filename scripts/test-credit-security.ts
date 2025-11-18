@@ -1,7 +1,7 @@
 import { db } from '../src/db';
-import { users, creditTransactions } from '../src/db/schema';
+import { creditTransactions, users } from '../src/db/schema';
 import { CreditService } from '../src/services/credit-service';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 /**
  * Comprehensive test suite for enhanced credit system security

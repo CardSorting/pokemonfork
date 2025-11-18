@@ -5,28 +5,21 @@ import { useParams } from 'next/navigation';
 import {
   Box,
   Button,
-  Card as MuiCard,
   CardContent,
-  Grid,
-  Stack,
-  Tooltip,
-  Typography,
-  Fade,
   Chip,
+  Grid,
   LinearProgress,
+  Card as MuiCard,
   Skeleton,
+  Stack,
+  Typography,
 } from '@mui/material';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Routes from '@routes';
-import { CardDisplayWrapper } from '@components/CardDisplayWrapper';
 import { CardData } from '@components/CardDisplayWrapper/types';
-import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { useBoosterOpening } from './hooks/useBoosterOpening';
-import BoosterOpening from './components/BoosterOpening';
-import AdvancedBoosterPack from './components/AdvancedBoosterPack';
-import CardPresentationStage from './components/CardPresentationStage';
 import SequentialPackOpening from './components/SequentialPackOpening';
 import { getPackBySlug } from '../../src/features/booster/packs';
 

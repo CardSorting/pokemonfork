@@ -1,6 +1,6 @@
 'use client';
 
-import { Container, Typography, Paper, Box, Divider } from '@mui/material';
+import { Box, Container, Divider, Paper, Typography } from '@mui/material';
 
 export default function TermsOfServicePage() {
   return (

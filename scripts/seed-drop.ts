@@ -79,19 +79,17 @@ async function main() {
       `Updated existing drop '${slug}' to status='${status}' with total=${total}`,
     );
   } else {
-    await db
-      .insert(boosterDrops)
-      .values({
-        slug,
-        packSlug,
-        name,
-        status,
-        totalSupply: total,
-        remainingSupply: total,
-        startsAt: startsAt as any,
-        endsAt: endsAt as any,
-        metadata: Object.keys(metadata).length ? metadata : undefined,
-      });
+    await db.insert(boosterDrops).values({
+      slug,
+      packSlug,
+      name,
+      status,
+      totalSupply: total,
+      remainingSupply: total,
+      startsAt: startsAt as any,
+      endsAt: endsAt as any,
+      metadata: Object.keys(metadata).length ? metadata : undefined,
+    });
     console.log(
       `Created drop '${slug}' status='${status}' with total=${total}`,
     );

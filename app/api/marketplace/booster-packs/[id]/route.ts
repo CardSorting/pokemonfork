@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '../../../../../auth';
 import { db } from '@db';
 import {
+  cards,
+  customBoosterPackCards,
   customBoosterPackListings,
   customBoosterPacks,
-  customBoosterPackCards,
-  cards,
   users,
 } from '@db/schema';
-import { eq, and, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { normalizeCardData } from '@components/CardDisplayWrapper/utils';
 
 export async function GET(

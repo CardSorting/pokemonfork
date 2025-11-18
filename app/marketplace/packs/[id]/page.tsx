@@ -1,48 +1,42 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  Container,
-  Typography,
-  Grid,
-  Paper,
-  Box,
-  Button,
-  Stack,
-  Chip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   Alert,
-  Card,
-  CardContent,
-  Breadcrumbs,
-  Link as MUILink,
   Avatar,
-  Divider,
+  Box,
+  Breadcrumbs,
+  Button,
+  Card,
+  Chip,
   CircularProgress,
+  Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  Grid,
   IconButton,
-  Tooltip,
+  Link as MUILink,
+  Paper,
+  Stack,
+  Typography,
 } from '@mui/material';
 import {
-  ShoppingCart as ShoppingCartIcon,
-  CardGiftcard as PackIcon,
-  Person as PersonIcon,
+  ArrowBack as ArrowBackIcon,
+  CardGiftcard as CardGiftcardIcon,
   CalendarToday as DateIcon,
   Inventory as InventoryIcon,
-  ArrowBack as ArrowBackIcon,
+  CardGiftcard as PackIcon,
+  Person as PersonIcon,
   Share as ShareIcon,
-  CardGiftcard as CardGiftcardIcon,
+  ShoppingCart as ShoppingCartIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import {
-  CardDisplayWrapper,
-  normalizeCardData,
-  CardData,
-} from '@components/CardDisplayWrapper';
+import { CardData, CardDisplayWrapper } from '@components/CardDisplayWrapper';
 
 interface BoosterPackDetail {
   id: number;

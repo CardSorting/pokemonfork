@@ -560,7 +560,9 @@ export const userQueries = {
 
     // Log if welcome credits were given
     if (row.was_inserted) {
-      console.log(`[userQueries.upsertWithWelcomeCredits] New user ${userData.userId} created with ${WELCOME_CREDITS} welcome credits`);
+      console.log(
+        `[userQueries.upsertWithWelcomeCredits] New user ${userData.userId} created with ${WELCOME_CREDITS} welcome credits`,
+      );
     }
 
     return {

@@ -2,24 +2,21 @@
 
 import React from 'react';
 import {
-  Container,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  CardActions,
-  Button,
   Box,
-  Stack,
+  Button,
+  Card,
+  CardActions,
+  CardContent,
   Chip,
-  CardMedia,
+  Container,
+  Grid,
   Paper,
+  Stack,
+  Typography,
 } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import StyleIcon from '@mui/icons-material/Style';
-import PsychologyIcon from '@mui/icons-material/Psychology';
-import FlashOnIcon from '@mui/icons-material/FlashOn';
 import CasinoIcon from '@mui/icons-material/Casino';
 import BrushIcon from '@mui/icons-material/Brush';
 

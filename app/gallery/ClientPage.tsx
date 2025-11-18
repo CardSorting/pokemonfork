@@ -2,31 +2,30 @@
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
-import { FC, useEffect, useState, useCallback, memo, useMemo } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Box,
-  Container,
-  Typography,
-  Grid,
-  Button,
-  CircularProgress,
   Alert,
-  Fade,
-  Stack,
-  Chip,
-  Paper,
-  Pagination,
+  Box,
+  Button,
   Card,
-  CardContent,
   CardActions,
+  CardContent,
+  Chip,
+  Container,
+  Fade,
+  Grid,
   IconButton,
+  Pagination,
+  Paper,
+  Stack,
   Tooltip,
+  Typography,
 } from '@mui/material';
 import {
-  Share as ShareIcon,
-  Visibility as VisibilityIcon,
   FavoriteBorder as FavoriteBorderIcon,
   Favorite as FavoriteIcon,
+  Share as ShareIcon,
+  Visibility as VisibilityIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
@@ -35,15 +34,15 @@ import OpenPackButton from '../../src/components/OpenPackButton';
 import BoosterCardBackSkeleton from '../../src/components/BoosterCardBack/Skeleton';
 import Routes from '@routes';
 import {
+  CardData,
   CardDisplayWrapper,
   LazyCardRenderer,
+  normalizeCardData,
   useCardLoadingState,
   usePagination,
-  normalizeCardData,
-  CardData,
 } from '@components/CardDisplayWrapper';
 import { useRouter } from 'next/navigation';
-import { GalleryHeader, GalleryControls, GalleryFilters } from './components';
+import { GalleryControls, GalleryFilters, GalleryHeader } from './components';
 
 interface UserCard extends CardData {
   isPublic: boolean;

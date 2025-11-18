@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  getInProcessSpecies,
   DEFAULT_SPECIES_CACHE_TTL_MS,
+  getInProcessSpecies,
 } from '../../../src/utils/pokedex';
 
 // This route serves a locally cached species list to avoid public rate limits.
