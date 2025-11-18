@@ -2,18 +2,25 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../auth';
 import { YugiohCardService } from '../../../src/services/yugioh-card-service';
 import { YugiohCardData } from '../../../src/features/yugiohEditor/types';
-import { backblazeStorage, validateBackblazeConfig, generateYugiohCardFileName } from '../../../src/utils/backblaze';
-import { withSpamPrevention, defaultSpamConfig } from '../../../src/middleware/spam-prevention-new';
+import {
+  backblazeStorage,
+  validateBackblazeConfig,
+  generateYugiohCardFileName,
+} from '../../../src/utils/backblaze';
+import {
+  withSpamPrevention,
+  defaultSpamConfig,
+} from '../../../src/middleware/spam-prevention-new';
 import { dbUtils } from '../../../src/db/utils';
 
 // Custom spam configuration for Yu-Gi-Oh card creation with intelligent features
 const yugiohCardSpamConfig = {
   ...defaultSpamConfig,
   maxRequestsPerMinute: 5, // 5 cards per minute
-  maxRequestsPerHour: 30,  // 30 cards per hour
-  maxRequestsPerDay: 200,  // 200 cards per day
-  minContentLength: 10,    // Minimum description length
-  maxContentLength: 2500,  // Maximum description length (Yu-Gi-Oh cards can have longer effects)
+  maxRequestsPerHour: 30, // 30 cards per hour
+  maxRequestsPerDay: 200, // 200 cards per day
+  minContentLength: 10, // Minimum description length
+  maxContentLength: 2500, // Maximum description length (Yu-Gi-Oh cards can have longer effects)
   // Enable all intelligent features
   enableAdaptiveThresholds: true,
   enableUserReputation: true,
@@ -23,13 +30,16 @@ const yugiohCardSpamConfig = {
   // Profanity detection
   enableProfanityFilter: true,
   profanityAction: 'block' as const, // Block submissions with profanity
-  profanityThreshold: 0,    // Any profanity triggers action
+  profanityThreshold: 0, // Any profanity triggers action
 };
 
 /**
  * Validate Yu-Gi-Oh card content for spam prevention
  */
-function validateYugiohCardContent(cardData: YugiohCardData): { isValid: boolean; errors: string[] } {
+function validateYugiohCardContent(cardData: YugiohCardData): {
+  isValid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
 
   // Validate card title
@@ -41,7 +51,10 @@ function validateYugiohCardContent(cardData: YugiohCardData): { isValid: boolean
   }
 
   // Validate card type
-  if (!cardData.cardType || !['Monster', 'Spell', 'Trap'].includes(cardData.cardType)) {
+  if (
+    !cardData.cardType ||
+    !['Monster', 'Spell', 'Trap'].includes(cardData.cardType)
+  ) {
     errors.push('Valid card type is required (Monster, Spell, or Trap)');
   }
 
@@ -53,12 +66,12 @@ function validateYugiohCardContent(cardData: YugiohCardData): { isValid: boolean
     if (cardData.cardInfo.length > 2000) {
       errors.push('Card description must be 2000 characters or less');
     }
-    
+
     // Check for repetitive content
     const words = cardData.cardInfo.trim().split(/\s+/);
     const uniqueWords = new Set(words.map(w => w.toLowerCase()));
     const uniqueRatio = words.length > 0 ? uniqueWords.size / words.length : 1;
-    
+
     if (words.length > 20 && uniqueRatio < 0.4) {
       errors.push('Card description appears to contain repetitive words');
     }
@@ -73,7 +86,7 @@ function validateYugiohCardContent(cardData: YugiohCardData): { isValid: boolean
         errors.push('ATK value must be between 0 and 9999');
       }
     }
-    
+
     if (cardData.cardDEF !== undefined && cardData.cardDEF !== null) {
       const def = parseInt(cardData.cardDEF.toString());
       if (isNaN(def) || def < 0 || def > 9999) {
@@ -97,7 +110,7 @@ function validateYugiohCardContent(cardData: YugiohCardData): { isValid: boolean
           errors.push('Pendulum scale (Blue) must be between 1 and 13');
         }
       }
-      
+
       if (cardData.cardRED !== undefined && cardData.cardRED !== null) {
         const red = parseInt(cardData.cardRED.toString());
         if (isNaN(red) || red < 1 || red > 13) {
@@ -108,17 +121,39 @@ function validateYugiohCardContent(cardData: YugiohCardData): { isValid: boolean
   }
 
   // Check for spam patterns
-  const spamKeywords = ['test', 'spam', 'fake', 'dummy', 'temp', 'tmp', 'asdf', 'qwerty', '123', 'abc'];
-  const contentToCheck = [cardData.cardTitle, cardData.cardInfo, cardData.cardCustomRace].filter(Boolean).join(' ').toLowerCase();
-  
-  const foundSpamKeywords = spamKeywords.filter(keyword => contentToCheck.includes(keyword));
+  const spamKeywords = [
+    'test',
+    'spam',
+    'fake',
+    'dummy',
+    'temp',
+    'tmp',
+    'asdf',
+    'qwerty',
+    '123',
+    'abc',
+  ];
+  const contentToCheck = [
+    cardData.cardTitle,
+    cardData.cardInfo,
+    cardData.cardCustomRace,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  const foundSpamKeywords = spamKeywords.filter(keyword =>
+    contentToCheck.includes(keyword),
+  );
   if (foundSpamKeywords.length >= 2) {
-    errors.push(`Content contains spam keywords: ${foundSpamKeywords.join(', ')}`);
+    errors.push(
+      `Content contains spam keywords: ${foundSpamKeywords.join(', ')}`,
+    );
   }
 
   return {
     isValid: errors.length === 0,
-    errors
+    errors,
   };
 }
 
@@ -140,27 +175,36 @@ function sanitizeYugiohCardData(cardData: YugiohCardData): YugiohCardData {
 
   // Sanitize custom race
   if (sanitized.cardCustomRace) {
-    sanitized.cardCustomRace = dbUtils.sanitizeString(sanitized.cardCustomRace, 50);
+    sanitized.cardCustomRace = dbUtils.sanitizeString(
+      sanitized.cardCustomRace,
+      50,
+    );
   }
 
   // Sanitize pendulum info
   if (sanitized.cardPendulumInfo) {
-    sanitized.cardPendulumInfo = dbUtils.sanitizeString(sanitized.cardPendulumInfo, 500);
+    sanitized.cardPendulumInfo = dbUtils.sanitizeString(
+      sanitized.cardPendulumInfo,
+      500,
+    );
   }
 
   return sanitized;
 }
 
 // Yu-Gi-Oh card creation handler wrapped with intelligent spam prevention
-async function handleYugiohCardCreation(request: NextRequest, user: any): Promise<NextResponse> {
+async function handleYugiohCardCreation(
+  request: NextRequest,
+  user: any,
+): Promise<NextResponse> {
   try {
     const body = await request.json();
     const { cardData, imageDataUrl } = body;
 
     if (!cardData) {
       return NextResponse.json(
-        { error: 'Card data is required' }, 
-        { status: 400 }
+        { error: 'Card data is required' },
+        { status: 400 },
       );
     }
 
@@ -172,7 +216,7 @@ async function handleYugiohCardCreation(request: NextRequest, user: any): Promis
           error: 'Content validation failed',
           details: contentValidation.errors,
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -204,20 +248,16 @@ async function handleYugiohCardCreation(request: NextRequest, user: any): Promis
     const savedCard = await YugiohCardService.saveCard(
       user.id,
       sanitizedCardData as YugiohCardData,
-      imageDataUrl
+      imageDataUrl,
     );
 
     return NextResponse.json({
       success: true,
       card: savedCard,
     });
-
   } catch (error) {
     console.error('Error saving Yu-Gi-Oh card:', error);
-    return NextResponse.json(
-      { error: 'Failed to save card' }, 
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to save card' }, { status: 500 });
   }
 }
 
@@ -229,10 +269,10 @@ export async function POST(request: NextRequest) {
     {
       requireAuth: true,
       validateContent: true,
-      contentField: 'cardInfo'
-    }
+      contentField: 'cardInfo',
+    },
   );
-  
+
   return handler(request);
 }
 
@@ -240,7 +280,7 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const session = await auth();
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -252,10 +292,10 @@ export async function GET(request: NextRequest) {
 
     // For now, just get all user cards (pagination can be added to service later)
     const cards = await YugiohCardService.getUserCards(session.user.id);
-    
+
     // Simple client-side pagination
     const paginatedCards = cards.slice(offset, offset + limit);
-    
+
     return NextResponse.json({
       cards: paginatedCards,
       pagination: {
@@ -265,12 +305,8 @@ export async function GET(request: NextRequest) {
         totalPages: Math.ceil(cards.length / limit),
       },
     });
-
   } catch (error) {
     console.error('Error getting Yu-Gi-Oh cards:', error);
-    return NextResponse.json(
-      { error: 'Failed to get cards' }, 
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to get cards' }, { status: 500 });
   }
 }

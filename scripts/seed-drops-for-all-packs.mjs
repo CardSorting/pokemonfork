@@ -29,7 +29,9 @@ async function main() {
     console.log(`[seed] Upserting ${slug}`);
     await sql`
       INSERT INTO booster_drops (slug, pack_slug, name, status, total_supply, remaining_supply, starts_at, ends_at, created_at, updated_at)
-      VALUES (${slug}, ${pack.slug}, ${pack.name + ' Drop'}, ${defaultStatus}, ${defaultTotal}, ${defaultTotal}, NULL, NULL, NOW(), NOW())
+      VALUES (${slug}, ${pack.slug}, ${
+      pack.name + ' Drop'
+    }, ${defaultStatus}, ${defaultTotal}, ${defaultTotal}, NULL, NULL, NOW(), NOW())
       ON CONFLICT (slug) DO UPDATE SET
         pack_slug = EXCLUDED.pack_slug,
         name = EXCLUDED.name,
@@ -45,5 +47,3 @@ async function main() {
 }
 
 main().then(() => process.exit(0));
-
-

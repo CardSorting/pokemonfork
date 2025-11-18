@@ -114,7 +114,6 @@ export class SecurityLogger {
         ip: fullEvent.ip,
       });
     } else {
-      console.log(`[SecurityLogger] ${fullEvent.type}: ${fullEvent.message}`);
     }
 
     // Check for patterns that indicate attacks
@@ -213,7 +212,6 @@ export class SecurityLogger {
       metadata: event.metadata,
     };
 
-    console.log('[SECURITY_ALERT]', JSON.stringify(logData));
   }
 
   /**

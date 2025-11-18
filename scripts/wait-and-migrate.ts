@@ -41,9 +41,7 @@ async function runMigration() {
     console.error(
       '\n❌ Database is not ready yet. Please wait a few minutes and try again.',
     );
-    console.log(
-      '\nYou can also run the migration manually later with:',
-    );
+    console.log('\nYou can also run the migration manually later with:');
     console.log('  npm run db:push');
     process.exit(1);
   }
@@ -122,4 +120,3 @@ async function runMigration() {
 }
 
 runMigration().catch(console.error);
-

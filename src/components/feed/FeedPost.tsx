@@ -179,7 +179,6 @@ const FeedPost: FC<FeedPostProps> = ({ card, onUpdate, position }) => {
 
     setIsBookmarked(!isBookmarked);
     // TODO: Implement bookmark functionality
-    console.log('Bookmark functionality to be implemented');
   };
 
   const handleFollow = async () => {

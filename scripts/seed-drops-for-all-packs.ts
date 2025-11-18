@@ -35,7 +35,9 @@ async function upsertDrop(params: {
         updatedAt: new Date(),
       })
       .where(eq(boosterDrops.id, existing[0].id));
-    console.log(`Updated drop '${params.slug}' (pack='${params.packSlug}') → status='${params.status}' total=${params.total}`);
+    console.log(
+      `Updated drop '${params.slug}' (pack='${params.packSlug}') → status='${params.status}' total=${params.total}`,
+    );
   } else {
     await db.insert(boosterDrops).values({
       slug: params.slug,
@@ -48,22 +50,42 @@ async function upsertDrop(params: {
       endsAt: params.endsAt as any,
       metadata: params.metadata,
     });
-    console.log(`Created drop '${params.slug}' (pack='${params.packSlug}') → status='${params.status}' total=${params.total}`);
+    console.log(
+      `Created drop '${params.slug}' (pack='${params.packSlug}') → status='${params.status}' total=${params.total}`,
+    );
   }
 }
 
 async function main() {
   const defaultTotal = Number(process.env.SEED_ALL_TOTAL || 100);
-  const defaultStatus = (process.env.SEED_ALL_STATUS || 'scheduled') as 'scheduled' | 'active' | 'sold_out' | 'ended';
-  let defaultStartsAt = process.env.SEED_ALL_STARTS_AT ? new Date(process.env.SEED_ALL_STARTS_AT) : undefined;
-  let defaultEndsAt = process.env.SEED_ALL_ENDS_AT ? new Date(process.env.SEED_ALL_ENDS_AT) : undefined;
+  const defaultStatus = (process.env.SEED_ALL_STATUS || 'scheduled') as
+    | 'scheduled'
+    | 'active'
+    | 'sold_out'
+    | 'ended';
+  let defaultStartsAt = process.env.SEED_ALL_STARTS_AT
+    ? new Date(process.env.SEED_ALL_STARTS_AT)
+    : undefined;
+  let defaultEndsAt = process.env.SEED_ALL_ENDS_AT
+    ? new Date(process.env.SEED_ALL_ENDS_AT)
+    : undefined;
 
   // Optional rarity distribution metadata shared across all
-  const boosterQueueSize = process.env.SEED_ALL_QUEUE_SIZE ? Number(process.env.SEED_ALL_QUEUE_SIZE) : undefined;
-  const weightsCommon = process.env.SEED_ALL_WEIGHT_COMMON ? Number(process.env.SEED_ALL_WEIGHT_COMMON) : undefined;
-  const weightsUncommon = process.env.SEED_ALL_WEIGHT_UNCOMMON ? Number(process.env.SEED_ALL_WEIGHT_UNCOMMON) : undefined;
-  const weightsRare = process.env.SEED_ALL_WEIGHT_RARE ? Number(process.env.SEED_ALL_WEIGHT_RARE) : undefined;
-  const guaranteeRareEvery = process.env.SEED_ALL_GUARANTEE_RARE_EVERY ? Number(process.env.SEED_ALL_GUARANTEE_RARE_EVERY) : undefined;
+  const boosterQueueSize = process.env.SEED_ALL_QUEUE_SIZE
+    ? Number(process.env.SEED_ALL_QUEUE_SIZE)
+    : undefined;
+  const weightsCommon = process.env.SEED_ALL_WEIGHT_COMMON
+    ? Number(process.env.SEED_ALL_WEIGHT_COMMON)
+    : undefined;
+  const weightsUncommon = process.env.SEED_ALL_WEIGHT_UNCOMMON
+    ? Number(process.env.SEED_ALL_WEIGHT_UNCOMMON)
+    : undefined;
+  const weightsRare = process.env.SEED_ALL_WEIGHT_RARE
+    ? Number(process.env.SEED_ALL_WEIGHT_RARE)
+    : undefined;
+  const guaranteeRareEvery = process.env.SEED_ALL_GUARANTEE_RARE_EVERY
+    ? Number(process.env.SEED_ALL_GUARANTEE_RARE_EVERY)
+    : undefined;
   const sharedMetadata: any = {};
   if (boosterQueueSize) sharedMetadata.boosterQueueSize = boosterQueueSize;
   if (weightsCommon != null || weightsUncommon != null || weightsRare != null) {
@@ -73,7 +95,8 @@ async function main() {
       ...(weightsRare != null ? { rare: weightsRare } : {}),
     };
   }
-  if (guaranteeRareEvery) sharedMetadata.guaranteeRareEvery = guaranteeRareEvery;
+  if (guaranteeRareEvery)
+    sharedMetadata.guaranteeRareEvery = guaranteeRareEvery;
 
   // If scheduled and no explicit time, default to start in N minutes and last M minutes
   if (defaultStatus === 'scheduled' && !defaultStartsAt) {
@@ -82,7 +105,9 @@ async function main() {
   }
   if (!defaultEndsAt && defaultStartsAt) {
     const durationMin = Number(process.env.SEED_ALL_DURATION_MIN || 120);
-    defaultEndsAt = new Date(defaultStartsAt.getTime() + durationMin * 60 * 1000);
+    defaultEndsAt = new Date(
+      defaultStartsAt.getTime() + durationMin * 60 * 1000,
+    );
   }
 
   // For each pack, seed a drop with a slug convention: `${packSlug}-${YYYYMMDD}`
@@ -103,9 +128,9 @@ async function main() {
   }
 }
 
-main().then(() => process.exit(0)).catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
-
-
+main()
+  .then(() => process.exit(0))
+  .catch(e => {
+    console.error(e);
+    process.exit(1);
+  });

@@ -1,26 +1,42 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Box, Button, Typography, Card, CardContent, Stack, LinearProgress, Fade, Chip } from '@mui/material';
+import {
+  Box,
+  Button,
+  Typography,
+  Card,
+  CardContent,
+  Stack,
+  LinearProgress,
+  Fade,
+  Chip,
+} from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { CardDisplayWrapper } from '../../../src/components/CardDisplayWrapper';
 import { normalizeCardData } from '../../../src/components/CardDisplayWrapper/utils';
 import { CardData } from '../../../src/components/CardDisplayWrapper/types';
 import { useBoosterOpening } from '../hooks/useBoosterOpening';
 import { getPackBySlug } from '../../../src/features/booster/packs';
-import { cardImgWidth, cardImgHeight } from '../../../src/features/cardEditor/cardStyles';
+import {
+  cardImgWidth,
+  cardImgHeight,
+} from '../../../src/features/cardEditor/cardStyles';
 
 interface SequentialPackOpeningProps {
   packSlug: string;
   onComplete?: () => void;
 }
 
-export default function SequentialPackOpening({ packSlug, onComplete }: SequentialPackOpeningProps) {
+export default function SequentialPackOpening({
+  packSlug,
+  onComplete,
+}: SequentialPackOpeningProps) {
   const pack = getPackBySlug(packSlug);
   const router = useRouter();
   const [actualCardData, setActualCardData] = useState<CardData | null>(null);
   const [isLoadingCard, setIsLoadingCard] = useState(false);
-  
+
   const {
     drawing,
     error,
@@ -83,53 +99,81 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
       return {
         id: card.createdCardId,
         name: card.pokemonName || card.name || '',
-        type: card.card?.typeId ? getTypeNameFromId(card.card.typeId) : 'Colorless',
-        subtype: card.card?.subtypeId ? getSubtypeNameFromId(card.card.subtypeId) : undefined,
-        supertype: card.card?.supertypeId ? getSupertypeNameFromId(card.card.supertypeId) : 'Pokémon',
-        rarity: card.rarity || card.card?.rarityId ? getRarityNameFromId(card.card.rarityId) : 'Common',
+        type: card.card?.typeId
+          ? getTypeNameFromId(card.card.typeId)
+          : 'Colorless',
+        subtype: card.card?.subtypeId
+          ? getSubtypeNameFromId(card.card.subtypeId)
+          : undefined,
+        supertype: card.card?.supertypeId
+          ? getSupertypeNameFromId(card.card.supertypeId)
+          : 'Pokémon',
+        rarity:
+          card.rarity || card.card?.rarityId
+            ? getRarityNameFromId(card.card.rarityId)
+            : 'Common',
         hitpoints: card.card?.hitpoints,
         illustrator: card.card?.illustrator || undefined,
         description: card.card?.description || undefined,
         dexStats: card.card?.dexStats,
 
         ability: card.card?.ability || undefined,
-        moves: card.card?.move1 || card.card?.move2 ? [card.card.move1, card.card.move2].filter(Boolean).map(move => ({
-          name: move!.name,
-          description: move!.description,
-          damageAmount: move!.damageAmount,
-          damageModifier: move!.damageModifier || undefined,
-          energyCost: move!.energyCost,
-        })) : undefined,
+        moves:
+          card.card?.move1 || card.card?.move2
+            ? [card.card.move1, card.card.move2].filter(Boolean).map(move => ({
+                name: move!.name,
+                description: move!.description,
+                damageAmount: move!.damageAmount,
+                damageModifier: move!.damageModifier || undefined,
+                energyCost: move!.energyCost,
+              }))
+            : undefined,
         cardEditorState: card.cardEditorState,
-        imageData: card.imageUrl ? { generated: [card.imageUrl], thumbs: [] } : undefined,
+        imageData: card.imageUrl
+          ? { generated: [card.imageUrl], thumbs: [] }
+          : undefined,
         isPublic: true,
         createdAt: new Date().toISOString(),
       };
     }
-    
+
     // Fallback for cards without createdCardId
     return {
       id: Date.now(),
       name: card.pokemonName || card.name || '',
-      type: card.card?.typeId ? getTypeNameFromId(card.card.typeId) : 'Colorless',
-      subtype: card.card?.subtypeId ? getSubtypeNameFromId(card.card.subtypeId) : undefined,
-      supertype: card.card?.supertypeId ? getSupertypeNameFromId(card.card.supertypeId) : 'Pokémon',
-      rarity: card.rarity || card.card?.rarityId ? getRarityNameFromId(card.card.rarityId) : 'Common',
+      type: card.card?.typeId
+        ? getTypeNameFromId(card.card.typeId)
+        : 'Colorless',
+      subtype: card.card?.subtypeId
+        ? getSubtypeNameFromId(card.card.subtypeId)
+        : undefined,
+      supertype: card.card?.supertypeId
+        ? getSupertypeNameFromId(card.card.supertypeId)
+        : 'Pokémon',
+      rarity:
+        card.rarity || card.card?.rarityId
+          ? getRarityNameFromId(card.card.rarityId)
+          : 'Common',
       hitpoints: card.card?.hitpoints,
       illustrator: card.card?.illustrator || undefined,
       description: card.card?.description || undefined,
       dexStats: card.card?.dexStats,
-      
+
       ability: card.card?.ability || undefined,
-      moves: card.card?.move1 || card.card?.move2 ? [card.card.move1, card.card.move2].filter(Boolean).map(move => ({
-        name: move!.name,
-        description: move!.description,
-        damageAmount: move!.damageAmount,
-        damageModifier: move!.damageModifier || undefined,
-        energyCost: move!.energyCost,
-      })) : undefined,
+      moves:
+        card.card?.move1 || card.card?.move2
+          ? [card.card.move1, card.card.move2].filter(Boolean).map(move => ({
+              name: move!.name,
+              description: move!.description,
+              damageAmount: move!.damageAmount,
+              damageModifier: move!.damageModifier || undefined,
+              energyCost: move!.energyCost,
+            }))
+          : undefined,
       cardEditorState: card.cardEditorState,
-      imageData: card.imageUrl ? { generated: [card.imageUrl], thumbs: [] } : undefined,
+      imageData: card.imageUrl
+        ? { generated: [card.imageUrl], thumbs: [] }
+        : undefined,
       isPublic: true,
       createdAt: new Date().toISOString(),
     };
@@ -160,7 +204,8 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
         </Typography>
         {queuePosition && (
           <Typography variant="body2" color="text.secondary">
-            Queue position: ~{queuePosition} • Estimated wait: ~{estimatedWaitTime} minutes
+            Queue position: ~{queuePosition} • Estimated wait: ~
+            {estimatedWaitTime} minutes
           </Typography>
         )}
       </Box>
@@ -176,7 +221,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
         <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
           This pack contains 1 AI-generated card. Click to open and reveal it!
         </Typography>
-        
+
         <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
           <Box
             sx={{
@@ -216,7 +261,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
         >
           Open Pack
         </Button>
-        
+
         {drop?.creditCost && (
           <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
             Cost: {drop.creditCost} credits
@@ -229,7 +274,7 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
   if (lastCard) {
     // Use actual card data from database if available, otherwise use generated data
     const displayCard = actualCardData || getCardDisplayData(lastCard);
-    
+
     return (
       <Box>
         {/* Card display */}
@@ -237,15 +282,17 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 4 }}>
             <Box sx={{ position: 'relative' }}>
               {isLoadingCard ? (
-                <Box sx={{ 
-                  width: { xs: 280, sm: 350, md: 450, lg: 500 },
-                  aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#f8f9fa',
-                  borderRadius: 2
-                }}>
+                <Box
+                  sx={{
+                    width: { xs: 280, sm: 350, md: 450, lg: 500 },
+                    aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: '#f8f9fa',
+                    borderRadius: 2,
+                  }}
+                >
                   <Typography variant="body2" color="text.secondary">
                     Loading card...
                   </Typography>
@@ -258,15 +305,18 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
                   width={{ xs: 280, sm: 350, md: 450, lg: 500 }}
                 />
               )}
-              
+
               {/* Rarity indicator */}
               <Box sx={{ position: 'absolute', top: -12, right: -12 }}>
                 <Chip
                   label={lastCard.rarity}
                   size="small"
                   color={
-                    lastCard.rarity === 'rare' ? 'warning' :
-                    lastCard.rarity === 'uncommon' ? 'info' : 'default'
+                    lastCard.rarity === 'rare'
+                      ? 'warning'
+                      : lastCard.rarity === 'uncommon'
+                      ? 'info'
+                      : 'default'
                   }
                   sx={{ fontWeight: 600 }}
                 />
@@ -304,29 +354,58 @@ export default function SequentialPackOpening({ packSlug, onComplete }: Sequenti
 // Helper functions to convert IDs to names for CardDisplayWrapper
 const getTypeNameFromId = (typeId?: number): string => {
   const typeMap: Record<number, string> = {
-    1: 'Grass', 2: 'Fire', 3: 'Water', 4: 'Lightning', 5: 'Psychic',
-    6: 'Fighting', 7: 'Dark', 8: 'Metal', 9: 'Dragon', 10: 'Fairy', 11: 'Colorless'
+    1: 'Grass',
+    2: 'Fire',
+    3: 'Water',
+    4: 'Lightning',
+    5: 'Psychic',
+    6: 'Fighting',
+    7: 'Dark',
+    8: 'Metal',
+    9: 'Dragon',
+    10: 'Fairy',
+    11: 'Colorless',
   };
   return typeMap[typeId || 11] || 'Colorless';
 };
 
 const getSupertypeNameFromId = (supertypeId?: number): string => {
-  return supertypeId === 2 ? 'Trainer' : supertypeId === 3 ? 'Energy' : 'Pokémon';
+  return supertypeId === 2
+    ? 'Trainer'
+    : supertypeId === 3
+    ? 'Energy'
+    : 'Pokémon';
 };
 
 const getSubtypeNameFromId = (subtypeId?: number): string => {
   const subtypeMap: Record<number, string> = {
-    1: 'Basic', 2: 'Stage 1', 3: 'Stage 2', 4: 'Baby', 5: 'Restored',
-    6: 'Level-Up', 7: 'MEGA', 8: 'BREAK', 9: 'GX', 10: 'TAG TEAM',
-    11: 'V', 12: 'VMAX', 13: 'VSTAR'
+    1: 'Basic',
+    2: 'Stage 1',
+    3: 'Stage 2',
+    4: 'Baby',
+    5: 'Restored',
+    6: 'Level-Up',
+    7: 'MEGA',
+    8: 'BREAK',
+    9: 'GX',
+    10: 'TAG TEAM',
+    11: 'V',
+    12: 'VMAX',
+    13: 'VSTAR',
   };
   return subtypeMap[subtypeId || 1] || 'Basic';
 };
 
 const getRarityNameFromId = (rarityId?: number): string => {
   const rarityMap: Record<number, string> = {
-    1: 'Common', 2: 'Rare Holo', 3: 'Rare Secret', 4: 'Rainbow',
-    5: 'Supporter Full Art', 6: 'Gold Star', 7: 'Gilded', 8: 'Character Rare'
+    1: 'Common',
+    2: 'Rare Holo',
+    3: 'Rare Secret',
+    4: 'Rainbow',
+    5: 'Supporter Full Art',
+    6: 'Gold Star',
+    7: 'Gilded',
+    8: 'Character Rare',
   };
   return rarityMap[rarityId || 1] || 'Common';
 };

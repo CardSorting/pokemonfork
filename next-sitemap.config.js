@@ -13,7 +13,7 @@ module.exports = {
     '/404',
     '/500',
     '/_next/*',
-    '/static/*'
+    '/static/*',
   ],
   robotsTxtOptions: {
     policies: [
@@ -26,24 +26,19 @@ module.exports = {
           '/embed/',
           '/test-auth',
           '/_next/',
-          '/static/'
-        ]
+          '/static/',
+        ],
       },
       {
         userAgent: 'Googlebot',
         allow: '/',
-        disallow: [
-          '/admin/',
-          '/api/',
-          '/embed/',
-          '/test-auth'
-        ]
-      }
+        disallow: ['/admin/', '/api/', '/embed/', '/test-auth'],
+      },
     ],
     additionalSitemaps: [
       'https://playmoretcg.com/sitemap.xml',
-      'https://playmoretcg.com/sitemap-0.xml'
-    ]
+      'https://playmoretcg.com/sitemap-0.xml',
+    ],
   },
   transform: async (config, path) => {
     // Custom priority and changefreq based on path
@@ -55,25 +50,25 @@ module.exports = {
       priority = 1.0;
       changefreq = 'daily';
     }
-    
+
     // Gallery and marketplace pages get high priority
     else if (path.startsWith('/gallery/') || path.startsWith('/marketplace/')) {
       priority = 0.8;
       changefreq = 'weekly';
     }
-    
+
     // Booster and creator pages get medium-high priority
     else if (path.startsWith('/booster') || path.startsWith('/creator')) {
       priority = 0.7;
       changefreq = 'weekly';
     }
-    
+
     // User profile pages get medium priority
     else if (path.startsWith('/u/')) {
       priority = 0.6;
       changefreq = 'monthly';
     }
-    
+
     // Static pages get medium priority
     else if (['/privacy', '/terms', '/credits'].includes(path)) {
       priority = 0.5;

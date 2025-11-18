@@ -16,17 +16,20 @@ Instead of using original Pokemon names directly from the PokeAPI, the system no
 ### Core Components
 
 #### 1. Name Generation Service (`src/features/generation/name-service.ts`)
+
 - **PokemonNameGeneratorService**: Main class for generating unique names
 - **Caching**: Persistent disk cache to avoid regenerating the same names
 - **Fallback**: Simple fallback generation if AI fails
 - **Batch Processing**: Efficient batch processing for multiple names
 
 #### 2. Pokemon Pool Utilities (`src/utils/pokemon-pool.ts`)
+
 - **getUniquePokemonPool()**: Get a pool of unique names for bulk generation
 - **getRandomUniquePokemonName()**: Get a single random unique name
 - **getOriginalPokemonPool()**: Access to original Pokemon names (unchanged)
 
 #### 3. Updated Processing Files
+
 - **processing.ts** and **processing-safe.ts**: Now use unique name generation
 - **API Integration**: Seamless integration with existing card generation
 
@@ -35,6 +38,7 @@ Instead of using original Pokemon names directly from the PokeAPI, the system no
 #### Test Endpoint: `/api/generate-unique-names`
 
 **GET**: Generate unique names based on original Pokemon names
+
 ```bash
 # Generate 10 random unique names
 GET /api/generate-unique-names?count=10
@@ -44,6 +48,7 @@ GET /api/generate-unique-names?inspiration=Pikachu
 ```
 
 **POST**: Generate unique names from custom inspirations
+
 ```json
 {
   "inspirations": ["Pikachu", "Charmander", "Bulbasaur"]
@@ -63,6 +68,7 @@ GET /api/generate-unique-names?inspiration=Pikachu
 ### Prompt Engineering
 
 The Gemini prompt is designed to:
+
 - Create Pokemon-like names (4-12 characters)
 - Ensure uniqueness from the inspiration
 - Maintain pronounceability and memorability
@@ -89,6 +95,7 @@ The Gemini prompt is designed to:
 The system uses the existing `GEMINI_API_KEY` environment variable.
 
 Optional environment variables:
+
 - `POKEDEX_UPSTREAM_URL`: PokeAPI endpoint (unchanged)
 - `POKEDEX_CACHE_PATH`: Cache path for original names (unchanged)
 
@@ -146,16 +153,19 @@ const randomName = await getRandomUniquePokemonName(baseUrl);
 ### Manual Testing
 
 1. **Test single name generation**:
+
 ```bash
 curl "http://localhost:3000/api/generate-unique-names?inspiration=Pikachu"
 ```
 
 2. **Test batch generation**:
+
 ```bash
 curl "http://localhost:3000/api/generate-unique-names?count=5"
 ```
 
 3. **Test POST endpoint**:
+
 ```bash
 curl -X POST "http://localhost:3000/api/generate-unique-names" \
   -H "Content-Type: application/json" \
@@ -173,26 +183,31 @@ The new system integrates seamlessly with existing booster pack generation. Test
 ## Performance Considerations
 
 ### Caching Benefits
+
 - **First Generation**: ~2-3 seconds per name (AI generation)
 - **Cached Names**: Instant retrieval
 - **Batch Processing**: 5 names processed simultaneously
 
 ### Fallback Performance
+
 - **AI Failures**: Simple fallback generation in <100ms
 - **Network Issues**: Graceful degradation with cached names
 
 ### Memory Usage
+
 - **In-Memory Cache**: Minimal impact (~1KB per 100 cached names)
 - **Disk Cache**: JSON file, typically <100KB for 1000+ names
 
 ## Migration Notes
 
 ### Backward Compatibility
+
 - **Existing Cards**: No changes to existing cards or data
 - **API Compatibility**: All existing endpoints continue to work
 - **Gradual Rollout**: Can be enabled/disabled via feature flags if needed
 
 ### Database Impact
+
 - **No Schema Changes**: No database migrations required
 - **New Cards**: Only new cards will use unique names
 - **Performance**: Minimal impact on database operations
@@ -202,14 +217,17 @@ The new system integrates seamlessly with existing booster pack generation. Test
 ### Common Issues
 
 1. **"Gemini API key not configured"**
+
    - Ensure `GEMINI_API_KEY` is set in environment variables
    - Restart the application after adding the key
 
 2. **Slow name generation**
+
    - First-time generation is slower (AI processing)
    - Subsequent uses of the same inspiration are instant (cached)
 
 3. **Invalid generated names**
+
    - System automatically retries with different parameters
    - Falls back to simple name variants if AI consistently fails
 
@@ -220,6 +238,7 @@ The new system integrates seamlessly with existing booster pack generation. Test
 ### Monitoring
 
 Check cache statistics and performance:
+
 ```typescript
 const generator = await getPokemonNameGenerator();
 const stats = generator.getCacheStats();

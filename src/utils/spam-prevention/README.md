@@ -5,6 +5,7 @@ This directory contains the modular spam prevention system broken down into sepa
 ## Structure
 
 ### Types (`../types/spam-prevention.ts`)
+
 - **SpamPreventionConfig**: Configuration interface for all spam prevention settings
 - **UserBehaviorProfile**: User behavior tracking and reputation scoring
 - **ContentQualityMetrics**: Content quality scoring metrics
@@ -17,9 +18,11 @@ This directory contains the modular spam prevention system broken down into sepa
 - **SpamPreventionError**: Custom error class for spam prevention
 
 ### Configuration (`../config/spam-prevention.ts`)
+
 - **defaultSpamConfig**: Default configuration with sensible defaults for all settings
 
 ### Storage (`./storage.ts`)
+
 - **getUserProfile()**: Get or create user behavior profile
 - **updateUserProfile()**: Update user profile with new activity
 - **calculateUserReputation()**: Calculate user reputation score
@@ -28,30 +31,36 @@ This directory contains the modular spam prevention system broken down into sepa
 - **resetUserBehavior()**: Reset user behavior tracking
 
 ### Rate Limiting (`./rate-limiting.ts`)
+
 - **checkRateLimit()**: Check rate limits with adaptive thresholds
 - **getUserRateLimitStatus()**: Get current rate limit status with reputation info
 
 ### Content Validation (`./content-validation.ts`)
+
 - **validateContent()**: Validate content with quality scoring and profanity detection
 - **detectProfanity()**: Detect profanity using leo-profanity
 - **calculateContentQuality()**: Calculate content quality score using multiple metrics
 
 ### User Behavior (`./user-behavior.ts`)
+
 - **analyzeUserBehavior()**: Analyze user behavior for suspicious activity
 - **detectAnomalies()**: Detect anomalies in user behavior and content
 - **getUserBehaviorAnalytics()**: Get comprehensive user behavior analytics
 
 ### Utilities (`./utilities.ts`)
+
 - **isUserSuspicious()**: Check if a user is marked as suspicious
 - **markUserSuspicious()**: Mark a user as suspicious
 
 ### Main Middleware (`../middleware/spam-prevention-new.ts`)
+
 - **withSpamPrevention()**: Main middleware wrapper function
 - Re-exports of all utility functions for external use
 
 ## Usage
 
 ### Basic Usage
+
 ```typescript
 import { withSpamPrevention } from '../middleware/spam-prevention-new';
 
@@ -62,6 +71,7 @@ export const POST = withSpamPrevention(async (request, user) => {
 ```
 
 ### With Custom Configuration
+
 ```typescript
 import { withSpamPrevention } from '../middleware/spam-prevention-new';
 import { defaultSpamConfig } from '../config/spam-prevention';
@@ -69,7 +79,7 @@ import { defaultSpamConfig } from '../config/spam-prevention';
 const customConfig = {
   ...defaultSpamConfig,
   maxRequestsPerMinute: 20,
-  enableProfanityFilter: false
+  enableProfanityFilter: false,
 };
 
 export const POST = withSpamPrevention(
@@ -78,16 +88,17 @@ export const POST = withSpamPrevention(
     return NextResponse.json({ success: true });
   },
   customConfig,
-  { contentField: 'cardInfo' }
+  { contentField: 'cardInfo' },
 );
 ```
 
 ### Using Utility Functions
+
 ```typescript
-import { 
-  isUserSuspicious, 
+import {
+  isUserSuspicious,
   markUserSuspicious,
-  getUserRateLimitStatus 
+  getUserRateLimitStatus,
 } from '../middleware/spam-prevention-new';
 
 // Check if user is suspicious

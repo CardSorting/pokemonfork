@@ -45,13 +45,9 @@ function AuthErrorContent() {
           <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
             Authentication Error
           </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            {getErrorMessage(error)}
-          </p>
+          <p className="mt-2 text-sm text-gray-600">{getErrorMessage(error)}</p>
           {error && (
-            <p className="mt-4 text-xs text-gray-500">
-              Error code: {error}
-            </p>
+            <p className="mt-4 text-xs text-gray-500">Error code: {error}</p>
           )}
           <div className="mt-6">
             <a
@@ -69,11 +65,13 @@ function AuthErrorContent() {
 
 export default function AuthErrorPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">Loading...</div>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+          <div className="text-center">Loading...</div>
+        </div>
+      }
+    >
       <AuthErrorContent />
     </Suspense>
   );

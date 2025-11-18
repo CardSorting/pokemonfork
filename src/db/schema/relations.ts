@@ -2,6 +2,7 @@ import { relations } from 'drizzle-orm';
 import { cards } from './cards';
 import { collectionCards, collections } from './collections';
 import { users } from './users';
+import { claimedSpecialCards } from './special-collection';
 import {
   cardComments,
   cardLikes,
@@ -20,6 +21,19 @@ import {
   sellerTransactions,
   withdrawalRequests,
 } from './seller-balances';
+import { printOrders } from './print-orders';
+import {
+  adminActionsAudit,
+  adminCapacityManagement,
+  adminPrintOrderWorkflow,
+  adminUserRoles,
+} from './admin-workflow';
+import {
+  adminCreatedCards,
+  adminPackCategories,
+  adminPackCreations,
+  adminPackTemplates,
+} from './admin-packs';
 
 // Define relationships for crds table
 export const cardsRelations = relations(cards, ({ many }) => ({
@@ -294,6 +308,168 @@ export const collectionFollowsRelations = relations(
     }),
     user: one(users, {
       fields: [collectionFollows.userId],
+      references: [users.userId],
+    }),
+  }),
+);
+
+// Define relationships for print orders table
+export const printOrdersRelations = relations(printOrders, ({ one }) => ({
+  user: one(users, {
+    fields: [printOrders.userId],
+    references: [users.userId],
+  }),
+  card: one(cards, {
+    fields: [printOrders.cardId],
+    references: [cards.id],
+  }),
+  specialCard: one(claimedSpecialCards, {
+    fields: [printOrders.specialCardId],
+    references: [claimedSpecialCards.id],
+  }),
+  adminCreatedCard: one(adminCreatedCards, {
+    fields: [printOrders.adminCreatedCardId],
+    references: [adminCreatedCards.id],
+  }),
+  reviewedByAdmin: one(users, {
+    fields: [printOrders.reviewedByAdminId],
+    references: [users.userId],
+    relationName: 'printOrderReviewer',
+  }),
+  lastModifiedByAdmin: one(users, {
+    fields: [printOrders.lastModifiedByAdminId],
+    references: [users.userId],
+    relationName: 'printOrderModifier',
+  }),
+}));
+
+// Define relationships for admin user roles table
+export const adminUserRolesRelations = relations(adminUserRoles, ({ one }) => ({
+  user: one(users, {
+    fields: [adminUserRoles.userId],
+    references: [users.userId],
+  }),
+  assignedByAdmin: one(users, {
+    fields: [adminUserRoles.assignedByAdminId],
+    references: [users.userId],
+    relationName: 'adminRoleAssigner',
+  }),
+}));
+
+// Define relationships for admin actions audit table
+export const adminActionsAuditRelations = relations(
+  adminActionsAudit,
+  ({ one }) => ({
+    adminUser: one(users, {
+      fields: [adminActionsAudit.adminUserId],
+      references: [users.userId],
+    }),
+    targetUser: one(users, {
+      fields: [adminActionsAudit.targetUserId],
+      references: [users.userId],
+      relationName: 'adminAuditTargetUser',
+    }),
+    targetPrintOrder: one(printOrders, {
+      fields: [adminActionsAudit.targetPrintOrderId],
+      references: [printOrders.id],
+    }),
+    targetPackCreation: one(adminPackCreations, {
+      fields: [adminActionsAudit.targetPackCreationId],
+      references: [adminPackCreations.id],
+    }),
+  }),
+);
+
+// Define relationships for admin print order workflow table
+export const adminPrintOrderWorkflowRelations = relations(
+  adminPrintOrderWorkflow,
+  ({ one }) => ({
+    printOrder: one(printOrders, {
+      fields: [adminPrintOrderWorkflow.printOrderId],
+      references: [printOrders.id],
+    }),
+    assignedAdmin: one(users, {
+      fields: [adminPrintOrderWorkflow.assignedAdminId],
+      references: [users.userId],
+      relationName: 'assignedAdmin',
+    }),
+    assignedByAdmin: one(users, {
+      fields: [adminPrintOrderWorkflow.assignedByAdminId],
+      references: [users.userId],
+      relationName: 'assignmentAssigner',
+    }),
+    initialReviewer: one(users, {
+      fields: [adminPrintOrderWorkflow.initialReviewerId],
+      references: [users.userId],
+      relationName: 'initialReviewer',
+    }),
+    finalApprover: one(users, {
+      fields: [adminPrintOrderWorkflow.finalApproverId],
+      references: [users.userId],
+      relationName: 'finalApprover',
+    }),
+  }),
+);
+
+// Define relationships for admin capacity management table
+export const adminCapacityManagementRelations = relations(
+  adminCapacityManagement,
+  ({ one }) => ({
+    adminUser: one(users, {
+      fields: [adminCapacityManagement.adminUserId],
+      references: [users.userId],
+    }),
+  }),
+);
+
+// Define relationships for admin pack templates table
+export const adminPackTemplatesRelations = relations(
+  adminPackTemplates,
+  ({ one, many }) => ({
+    packCreations: many(adminPackCreations),
+    createdByAdmin: one(users, {
+      fields: [adminPackTemplates.createdById],
+      references: [users.userId],
+    }),
+  }),
+);
+
+// Define relationships for admin pack creations table
+export const adminPackCreationsRelations = relations(
+  adminPackCreations,
+  ({ one, many }) => ({
+    template: one(adminPackTemplates, {
+      fields: [adminPackCreations.templateId],
+      references: [adminPackTemplates.id],
+    }),
+    recipientUser: one(users, {
+      fields: [adminPackCreations.recipientUserId],
+      references: [users.userId],
+      relationName: 'packRecipient',
+    }),
+    createdByAdmin: one(users, {
+      fields: [adminPackCreations.createdById],
+      references: [users.userId],
+      relationName: 'packCreator',
+    }),
+    createdCards: many(adminCreatedCards),
+  }),
+);
+
+// Define relationships for admin created cards table
+export const adminCreatedCardsRelations = relations(
+  adminCreatedCards,
+  ({ one }) => ({
+    packCreation: one(adminPackCreations, {
+      fields: [adminCreatedCards.packCreationId],
+      references: [adminPackCreations.id],
+    }),
+    category: one(adminPackCategories, {
+      fields: [adminCreatedCards.categoryId],
+      references: [adminPackCategories.id],
+    }),
+    owner: one(users, {
+      fields: [adminCreatedCards.ownerId],
       references: [users.userId],
     }),
   }),

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface CollectionLikeButtonProps {
   collectionId: number;
@@ -24,12 +24,7 @@ export default function CollectionLikeButton({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    // Fetch current like status when component mounts
-    fetchLikeStatus();
-  }, [collectionId]);
-
-  const fetchLikeStatus = async () => {
+  const fetchLikeStatus = useCallback(async () => {
     try {
       // Check if user has liked this collection
       const response = await fetch(
@@ -43,7 +38,12 @@ export default function CollectionLikeButton({
     } catch (err) {
       console.error('Failed to fetch like status:', err);
     }
-  };
+  }, [collectionId]);
+
+  useEffect(() => {
+    // Fetch current like status when component mounts
+    fetchLikeStatus();
+  }, [fetchLikeStatus]);
 
   const handleToggleLike = async () => {
     if (isLoading) return;

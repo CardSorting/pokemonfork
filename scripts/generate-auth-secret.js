@@ -10,4 +10,6 @@ console.log(secret);
 console.log('\nAdd this to your .env.local file as:');
 console.log(`AUTH_SECRET=${secret}`);
 console.log(`NEXTAUTH_SECRET=${secret}`);
-console.log('\nMake sure to keep this secret secure and never commit it to version control!');
+console.log(
+  '\nMake sure to keep this secret secure and never commit it to version control!',
+);

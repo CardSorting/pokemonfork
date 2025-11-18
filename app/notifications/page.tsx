@@ -106,14 +106,14 @@ export default function NotificationsPage() {
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await fetch('/api/notifications', {
         credentials: 'include',
       });
       if (!response.ok) {
         throw new Error('Failed to fetch notifications');
       }
-      
+
       const data: NotificationResponse = await response.json();
       setNotifications(data.data.notifications);
       setUnreadCount(data.data.unreadCount);
@@ -129,7 +129,7 @@ export default function NotificationsPage() {
 
     try {
       setMarkingAsRead(true);
-      
+
       const response = await fetch('/api/notifications', {
         method: 'POST',
         headers: {
@@ -143,8 +143,8 @@ export default function NotificationsPage() {
 
       if (response.ok) {
         // Update local state
-        setNotifications(prev => 
-          prev.map(notification => ({ ...notification, isRead: true }))
+        setNotifications(prev =>
+          prev.map(notification => ({ ...notification, isRead: true })),
         );
         setUnreadCount(0);
       }
@@ -171,7 +171,14 @@ export default function NotificationsPage() {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          mb: 3,
+        }}
+      >
         <Typography variant="h4" component="h1" fontWeight="bold">
           Notifications
         </Typography>
@@ -195,7 +202,8 @@ export default function NotificationsPage() {
 
       {unreadCount > 0 && (
         <Alert severity="info" sx={{ mb: 3 }}>
-          You have {unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}.
+          You have {unreadCount} unread notification
+          {unreadCount !== 1 ? 's' : ''}.
         </Alert>
       )}
 
@@ -212,12 +220,15 @@ export default function NotificationsPage() {
       ) : notifications.length === 0 ? (
         <Card>
           <CardContent sx={{ textAlign: 'center', py: 6 }}>
-            <NotificationsIcon sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
+            <NotificationsIcon
+              sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }}
+            />
             <Typography variant="h6" color="text.secondary">
               No notifications yet
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              When people follow you, like your cards, or buy from you, you'll see notifications here.
+              When people follow you, like your cards, or buy from you, you'll
+              see notifications here.
             </Typography>
           </CardContent>
         </Card>
@@ -228,8 +239,12 @@ export default function NotificationsPage() {
               <React.Fragment key={notification.id}>
                 <ListItem
                   sx={{
-                    bgcolor: notification.isRead ? 'transparent' : theme.palette.action.hover,
-                    borderLeft: notification.isRead ? 'none' : `4px solid ${theme.palette.primary.main}`,
+                    bgcolor: notification.isRead
+                      ? 'transparent'
+                      : theme.palette.action.hover,
+                    borderLeft: notification.isRead
+                      ? 'none'
+                      : `4px solid ${theme.palette.primary.main}`,
                   }}
                 >
                   <ListItemIcon>
@@ -237,8 +252,19 @@ export default function NotificationsPage() {
                   </ListItemIcon>
                   <ListItemText
                     primary={
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                        <Typography variant="subtitle1" fontWeight={notification.isRead ? 'normal' : 'bold'} component="span">
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1,
+                          mb: 0.5,
+                        }}
+                      >
+                        <Typography
+                          variant="subtitle1"
+                          fontWeight={notification.isRead ? 'normal' : 'bold'}
+                          component="span"
+                        >
                           {notification.title}
                         </Typography>
                         <Chip
@@ -254,14 +280,31 @@ export default function NotificationsPage() {
                     }
                     secondary={
                       <Box>
-                        <Typography variant="body2" color="text.primary" sx={{ mb: 0.5 }} component="span">
+                        <Typography
+                          variant="body2"
+                          color="text.primary"
+                          sx={{ mb: 0.5 }}
+                          component="span"
+                        >
                           {notification.message}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" component="span">
-                          {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          component="span"
+                        >
+                          {formatDistanceToNow(
+                            new Date(notification.createdAt),
+                            { addSuffix: true },
+                          )}
                         </Typography>
                         {notification.fromUsername && (
-                          <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }} component="span">
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ ml: 1 }}
+                            component="span"
+                          >
                             • from {notification.fromUsername}
                           </Typography>
                         )}

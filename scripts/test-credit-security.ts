@@ -35,20 +35,23 @@ function fail(test: string, message: string, details?: any) {
 // Create test user
 async function createTestUser(userId: string): Promise<void> {
   try {
-    await db.insert(users).values({
-      userId,
-      email: `test-${userId}@example.com`,
-      username: `test-${userId}`,
-      credits: 100,
-      isActive: true,
-    }).onConflictDoUpdate({
-      target: users.userId,
-      set: {
+    await db
+      .insert(users)
+      .values({
+        userId,
+        email: `test-${userId}@example.com`,
+        username: `test-${userId}`,
         credits: 100,
         isActive: true,
-        updatedAt: new Date(),
-      }
-    });
+      })
+      .onConflictDoUpdate({
+        target: users.userId,
+        set: {
+          credits: 100,
+          isActive: true,
+          updatedAt: new Date(),
+        },
+      });
   } catch (error) {
     console.error('Failed to create test user:', error);
   }
@@ -57,7 +60,9 @@ async function createTestUser(userId: string): Promise<void> {
 // Clean up test user
 async function cleanupTestUser(userId: string): Promise<void> {
   try {
-    await db.delete(creditTransactions).where(eq(creditTransactions.userId, userId));
+    await db
+      .delete(creditTransactions)
+      .where(eq(creditTransactions.userId, userId));
     await db.delete(users).where(eq(users.userId, userId));
   } catch (error) {
     console.error('Failed to cleanup test user:', error);
@@ -73,13 +78,20 @@ async function testAtomicDeduction() {
     const result = await CreditService.deductCredits({
       userId: testUserId,
       amount: 50,
-      reason: 'booster_open'
+      reason: 'booster_open',
     });
 
     if (result.success && result.newBalance === 50) {
-      pass('Atomic Deduction', 'Credits deducted correctly with proper balance update');
+      pass(
+        'Atomic Deduction',
+        'Credits deducted correctly with proper balance update',
+      );
     } else {
-      fail('Atomic Deduction', 'Credit deduction failed or incorrect balance', result);
+      fail(
+        'Atomic Deduction',
+        'Credit deduction failed or incorrect balance',
+        result,
+      );
     }
 
     // Verify transaction was logged
@@ -88,10 +100,18 @@ async function testAtomicDeduction() {
       .from(creditTransactions)
       .where(eq(creditTransactions.userId, testUserId));
 
-    if (txs.length === 1 && txs[0].delta === -50 && txs[0].reason === 'booster_open') {
+    if (
+      txs.length === 1 &&
+      txs[0].delta === -50 &&
+      txs[0].reason === 'booster_open'
+    ) {
       pass('Transaction Logging', 'Credit transaction properly logged');
     } else {
-      fail('Transaction Logging', 'Credit transaction not logged correctly', txs);
+      fail(
+        'Transaction Logging',
+        'Credit transaction not logged correctly',
+        txs,
+      );
     }
   } catch (error) {
     fail('Atomic Deduction', 'Exception during credit deduction', error);
@@ -109,7 +129,7 @@ async function testInsufficientCredits() {
     const result = await CreditService.deductCredits({
       userId: testUserId,
       amount: 150, // More than available (100)
-      reason: 'booster_open'
+      reason: 'booster_open',
     });
 
     if (!result.success && result.error === 'Insufficient credits') {
@@ -121,12 +141,23 @@ async function testInsufficientCredits() {
     // Verify balance unchanged
     const balance = await CreditService.getBalance(testUserId);
     if (balance && balance.balance === 100) {
-      pass('Balance Preservation', 'User balance preserved after failed deduction');
+      pass(
+        'Balance Preservation',
+        'User balance preserved after failed deduction',
+      );
     } else {
-      fail('Balance Preservation', 'User balance modified after failed deduction', balance);
+      fail(
+        'Balance Preservation',
+        'User balance modified after failed deduction',
+        balance,
+      );
     }
   } catch (error) {
-    fail('Insufficient Credits', 'Exception during insufficient credit test', error);
+    fail(
+      'Insufficient Credits',
+      'Exception during insufficient credit test',
+      error,
+    );
   }
 
   await cleanupTestUser(testUserId);
@@ -143,8 +174,8 @@ async function testRaceConditions() {
       CreditService.deductCredits({
         userId: testUserId,
         amount: 30, // Total would be 150, but user only has 100
-        reason: 'booster_open'
-      })
+        reason: 'booster_open',
+      }),
     );
 
     const results = await Promise.all(promises);
@@ -153,20 +184,42 @@ async function testRaceConditions() {
 
     // Should only allow 3 successful deductions (3 * 30 = 90 <= 100)
     if (successCount <= 3 && failureCount >= 2) {
-      pass('Race Condition Prevention', `Correctly handled concurrent requests: ${successCount} success, ${failureCount} failures`);
+      pass(
+        'Race Condition Prevention',
+        `Correctly handled concurrent requests: ${successCount} success, ${failureCount} failures`,
+      );
     } else {
-      fail('Race Condition Prevention', `Unexpected race condition behavior: ${successCount} success, ${failureCount} failures`, results);
+      fail(
+        'Race Condition Prevention',
+        `Unexpected race condition behavior: ${successCount} success, ${failureCount} failures`,
+        results,
+      );
     }
 
     // Verify final balance
     const finalBalance = await CreditService.getBalance(testUserId);
-    if (finalBalance && finalBalance.balance >= 0 && finalBalance.balance <= 100) {
-      pass('Balance Consistency', `Final balance valid: ${finalBalance.balance}`);
+    if (
+      finalBalance &&
+      finalBalance.balance >= 0 &&
+      finalBalance.balance <= 100
+    ) {
+      pass(
+        'Balance Consistency',
+        `Final balance valid: ${finalBalance.balance}`,
+      );
     } else {
-      fail('Balance Consistency', 'Invalid final balance after race condition', finalBalance);
+      fail(
+        'Balance Consistency',
+        'Invalid final balance after race condition',
+        finalBalance,
+      );
     }
   } catch (error) {
-    fail('Race Condition Prevention', 'Exception during race condition test', error);
+    fail(
+      'Race Condition Prevention',
+      'Exception during race condition test',
+      error,
+    );
   }
 
   await cleanupTestUser(testUserId);
@@ -182,20 +235,24 @@ async function testInputValidation() {
     const result1 = await CreditService.deductCredits({
       userId: testUserId,
       amount: -10,
-      reason: 'booster_open'
+      reason: 'booster_open',
     });
 
     if (!result1.success && result1.error === 'Amount must be positive') {
       pass('Negative Amount Validation', 'Correctly rejected negative amount');
     } else {
-      fail('Negative Amount Validation', 'Failed to reject negative amount', result1);
+      fail(
+        'Negative Amount Validation',
+        'Failed to reject negative amount',
+        result1,
+      );
     }
 
     // Test empty reason
     const result2 = await CreditService.deductCredits({
       userId: testUserId,
       amount: 10,
-      reason: ''
+      reason: '',
     });
 
     if (!result2.success && result2.error === 'Reason is required') {
@@ -208,13 +265,17 @@ async function testInputValidation() {
     const result3 = await CreditService.deductCredits({
       userId: '',
       amount: 10,
-      reason: 'booster_open'
+      reason: 'booster_open',
     });
 
     if (!result3.success && result3.error === 'User ID is required') {
       pass('Empty User ID Validation', 'Correctly rejected empty user ID');
     } else {
-      fail('Empty User ID Validation', 'Failed to reject empty user ID', result3);
+      fail(
+        'Empty User ID Validation',
+        'Failed to reject empty user ID',
+        result3,
+      );
     }
   } catch (error) {
     fail('Input Validation', 'Exception during input validation test', error);
@@ -238,16 +299,27 @@ async function testInactiveAccount() {
     const result = await CreditService.deductCredits({
       userId: testUserId,
       amount: 10,
-      reason: 'booster_open'
+      reason: 'booster_open',
     });
 
     if (!result.success && result.error === 'Account is inactive') {
-      pass('Inactive Account Handling', 'Correctly prevented credit operations on inactive account');
+      pass(
+        'Inactive Account Handling',
+        'Correctly prevented credit operations on inactive account',
+      );
     } else {
-      fail('Inactive Account Handling', 'Failed to prevent operations on inactive account', result);
+      fail(
+        'Inactive Account Handling',
+        'Failed to prevent operations on inactive account',
+        result,
+      );
     }
   } catch (error) {
-    fail('Inactive Account Handling', 'Exception during inactive account test', error);
+    fail(
+      'Inactive Account Handling',
+      'Exception during inactive account test',
+      error,
+    );
   }
 
   await cleanupTestUser(testUserId);
@@ -262,27 +334,41 @@ async function testCreditAddition() {
     const result = await CreditService.addCredits({
       userId: testUserId,
       amount: 50,
-      reason: 'paypal_purchase'
+      reason: 'paypal_purchase',
     });
 
     if (result.success && result.newBalance === 150) {
-      pass('Credit Addition', 'Credits added correctly with proper balance update');
+      pass(
+        'Credit Addition',
+        'Credits added correctly with proper balance update',
+      );
     } else {
-      fail('Credit Addition', 'Credit addition failed or incorrect balance', result);
+      fail(
+        'Credit Addition',
+        'Credit addition failed or incorrect balance',
+        result,
+      );
     }
 
     // Test large credit addition (potential abuse)
     const largeResult = await CreditService.addCredits({
       userId: testUserId,
       amount: 999999,
-      reason: 'paypal_purchase'
+      reason: 'paypal_purchase',
     });
 
     if (largeResult.success) {
       // This should work but we might want to add limits in the future
-      pass('Large Credit Addition', 'Large credit addition processed (consider adding limits)');
+      pass(
+        'Large Credit Addition',
+        'Large credit addition processed (consider adding limits)',
+      );
     } else {
-      fail('Large Credit Addition', 'Large credit addition failed unexpectedly', largeResult);
+      fail(
+        'Large Credit Addition',
+        'Large credit addition failed unexpectedly',
+        largeResult,
+      );
     }
   } catch (error) {
     fail('Credit Addition', 'Exception during credit addition test', error);
@@ -301,7 +387,7 @@ async function testRefundSystem() {
     const deductResult = await CreditService.deductCredits({
       userId: testUserId,
       amount: 30,
-      reason: 'booster_open'
+      reason: 'booster_open',
     });
 
     if (!deductResult.success || !deductResult.transactionId) {
@@ -313,13 +399,17 @@ async function testRefundSystem() {
     const refundResult = await CreditService.refundTransaction(
       testUserId,
       deductResult.transactionId,
-      'processing_failed'
+      'processing_failed',
     );
 
     if (refundResult.success && refundResult.newBalance === 100) {
       pass('Refund System', 'Credit refund processed correctly');
     } else {
-      fail('Refund System', 'Credit refund failed or incorrect balance', refundResult);
+      fail(
+        'Refund System',
+        'Credit refund failed or incorrect balance',
+        refundResult,
+      );
     }
 
     // Verify refund transaction was logged
@@ -332,7 +422,11 @@ async function testRefundSystem() {
     if (refundTx && refundTx.delta === 30) {
       pass('Refund Transaction Logging', 'Refund transaction properly logged');
     } else {
-      fail('Refund Transaction Logging', 'Refund transaction not logged correctly', txs);
+      fail(
+        'Refund Transaction Logging',
+        'Refund transaction not logged correctly',
+        txs,
+      );
     }
   } catch (error) {
     fail('Refund System', 'Exception during refund test', error);
@@ -344,7 +438,7 @@ async function testRefundSystem() {
 // Main test runner
 async function runAllTests() {
   log('Starting comprehensive credit security tests...');
-  
+
   try {
     await testAtomicDeduction();
     await testInsufficientCredits();
@@ -360,7 +454,7 @@ async function runAllTests() {
   // Report results
   const passedTests = results.filter(r => r.passed).length;
   const totalTests = results.length;
-  
+
   log('\n=== TEST RESULTS ===');
   log(`Total tests: ${totalTests}`);
   log(`Passed: ${passedTests}`);

@@ -25,13 +25,13 @@ import {
   Tab,
   Pagination,
   IconButton,
-  Tooltip
+  Tooltip,
 } from '@mui/material';
-import { 
-  CheckCircle as ApproveIcon, 
+import {
+  CheckCircle as ApproveIcon,
   Cancel as RejectIcon,
   Visibility as ViewIcon,
-  Refresh as RefreshIcon
+  Refresh as RefreshIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 
@@ -73,29 +73,34 @@ export default function MarketplaceModerationPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  
+
   // Rejection dialog state
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
-  const [selectedListing, setSelectedListing] = useState<MarketplaceListing | null>(null);
+  const [selectedListing, setSelectedListing] =
+    useState<MarketplaceListing | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
 
   const tabs = [
     { label: 'Pending Review', status: 'pending' },
     { label: 'Approved', status: 'approved' },
-    { label: 'Rejected', status: 'rejected' }
+    { label: 'Rejected', status: 'rejected' },
   ];
 
   const fetchListings = useCallback(async (page = 1, status = 'pending') => {
     try {
       setLoading(true);
       setError(null);
-      
-      const response = await fetch(`/api/admin/marketplace-moderations?status=${status}&limit=10&offset=${(page - 1) * 10}`);
-      
+
+      const response = await fetch(
+        `/api/admin/marketplace-moderations?status=${status}&limit=10&offset=${
+          (page - 1) * 10
+        }`,
+      );
+
       if (!response.ok) {
         throw new Error('Failed to fetch listings');
       }
-      
+
       const data: ModerationResponse = await response.json();
       setListings(data.data);
       setTotalPages(Math.ceil(data.total / data.limit));
@@ -109,11 +114,15 @@ export default function MarketplaceModerationPage() {
     }
   }, []);
 
-  const handleModerationAction = async (listingId: number, action: 'approve' | 'reject', reason?: string) => {
+  const handleModerationAction = async (
+    listingId: number,
+    action: 'approve' | 'reject',
+    reason?: string,
+  ) => {
     try {
       setActionLoading(listingId);
       setError(null);
-      
+
       const response = await fetch('/api/admin/marketplace-moderations', {
         method: 'POST',
         headers: {
@@ -122,22 +131,22 @@ export default function MarketplaceModerationPage() {
         body: JSON.stringify({
           listingId,
           action,
-          reason
-        })
+          reason,
+        }),
       });
-      
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.error || 'Failed to moderate listing');
       }
-      
+
       const result = await response.json();
       setSuccess(result.message);
-      
+
       // Refresh the current tab
       const currentStatus = tabs[selectedTab].status;
       await fetchListings(currentPage, currentStatus);
-      
+
       // Close rejection dialog if open
       if (action === 'reject') {
         setRejectDialogOpen(false);
@@ -146,7 +155,9 @@ export default function MarketplaceModerationPage() {
       }
     } catch (err) {
       console.error('Error moderating listing:', err);
-      setError(err instanceof Error ? err.message : 'Failed to moderate listing');
+      setError(
+        err instanceof Error ? err.message : 'Failed to moderate listing',
+      );
     } finally {
       setActionLoading(null);
     }
@@ -158,7 +169,10 @@ export default function MarketplaceModerationPage() {
     fetchListings(1, tabs[newValue].status);
   };
 
-  const handlePageChange = (event: React.ChangeEvent<unknown>, page: number) => {
+  const handlePageChange = (
+    event: React.ChangeEvent<unknown>,
+    page: number,
+  ) => {
     fetchListings(page, tabs[selectedTab].status);
   };
 
@@ -170,7 +184,11 @@ export default function MarketplaceModerationPage() {
 
   const handleReject = () => {
     if (selectedListing && rejectionReason.trim()) {
-      handleModerationAction(selectedListing.id, 'reject', rejectionReason.trim());
+      handleModerationAction(
+        selectedListing.id,
+        'reject',
+        rejectionReason.trim(),
+      );
     }
   };
 
@@ -182,10 +200,14 @@ export default function MarketplaceModerationPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'warning';
-      case 'approved': return 'success';
-      case 'rejected': return 'error';
-      default: return 'default';
+      case 'pending':
+        return 'warning';
+      case 'approved':
+        return 'success';
+      case 'rejected':
+        return 'error';
+      default:
+        return 'default';
     }
   };
 
@@ -202,7 +224,8 @@ export default function MarketplaceModerationPage() {
             Marketplace Moderation
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Review and approve ATC card marketplace listings for quality and compliance.
+            Review and approve ATC card marketplace listings for quality and
+            compliance.
           </Typography>
         </Box>
 
@@ -256,7 +279,12 @@ export default function MarketplaceModerationPage() {
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={selectedTab} onChange={handleTabChange}>
             {tabs.map((tab, index) => (
-              <Tab key={tab.status} label={`${tab.label} (${index === selectedTab ? totalCount : '—'})`} />
+              <Tab
+                key={tab.status}
+                label={`${tab.label} (${
+                  index === selectedTab ? totalCount : '—'
+                })`}
+              />
             ))}
           </Tabs>
         </Box>
@@ -274,9 +302,15 @@ export default function MarketplaceModerationPage() {
           </Paper>
         ) : (
           <Grid container spacing={3}>
-            {listings.map((listing) => (
+            {listings.map(listing => (
               <Grid item xs={12} md={6} lg={4} key={listing.id}>
-                <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                <Card
+                  sx={{
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
                   {/* Card Image */}
                   {listing.imageUrl && (
                     <CardMedia
@@ -287,7 +321,7 @@ export default function MarketplaceModerationPage() {
                       sx={{ objectFit: 'cover' }}
                     />
                   )}
-                  
+
                   <CardContent sx={{ flexGrow: 1 }}>
                     <Stack spacing={2}>
                       {/* Header */}
@@ -314,10 +348,14 @@ export default function MarketplaceModerationPage() {
                           <Typography variant="body2" color="text.secondary">
                             Category:
                           </Typography>
-                          <Chip 
-                            label={listing.categoryName || listing.cardCategory} 
-                            size="small" 
-                            color={listing.categoryName === 'ATC' ? 'primary' : 'default'}
+                          <Chip
+                            label={listing.categoryName || listing.cardCategory}
+                            size="small"
+                            color={
+                              listing.categoryName === 'ATC'
+                                ? 'primary'
+                                : 'default'
+                            }
                           />
                         </Box>
                         <Box display="flex" justifyContent="space-between">
@@ -341,13 +379,15 @@ export default function MarketplaceModerationPage() {
                       </Stack>
 
                       {/* Rejection Reason */}
-                      {listing.moderationStatus === 'rejected' && listing.moderationReason && (
-                        <Alert severity="error">
-                          <Typography variant="caption">
-                            <strong>Rejection Reason:</strong> {listing.moderationReason}
-                          </Typography>
-                        </Alert>
-                      )}
+                      {listing.moderationStatus === 'rejected' &&
+                        listing.moderationReason && (
+                          <Alert severity="error">
+                            <Typography variant="caption">
+                              <strong>Rejection Reason:</strong>{' '}
+                              {listing.moderationReason}
+                            </Typography>
+                          </Alert>
+                        )}
 
                       {/* Actions */}
                       {listing.moderationStatus === 'pending' && (
@@ -356,8 +396,16 @@ export default function MarketplaceModerationPage() {
                             variant="contained"
                             color="success"
                             size="small"
-                            startIcon={actionLoading === listing.id ? <CircularProgress size={16} /> : <ApproveIcon />}
-                            onClick={() => handleModerationAction(listing.id, 'approve')}
+                            startIcon={
+                              actionLoading === listing.id ? (
+                                <CircularProgress size={16} />
+                              ) : (
+                                <ApproveIcon />
+                              )
+                            }
+                            onClick={() =>
+                              handleModerationAction(listing.id, 'approve')
+                            }
                             disabled={actionLoading === listing.id}
                             sx={{ flex: 1 }}
                           >
@@ -367,7 +415,13 @@ export default function MarketplaceModerationPage() {
                             variant="contained"
                             color="error"
                             size="small"
-                            startIcon={actionLoading === listing.id ? <CircularProgress size={16} /> : <RejectIcon />}
+                            startIcon={
+                              actionLoading === listing.id ? (
+                                <CircularProgress size={16} />
+                              ) : (
+                                <RejectIcon />
+                              )
+                            }
                             onClick={() => openRejectDialog(listing)}
                             disabled={actionLoading === listing.id}
                             sx={{ flex: 1 }}
@@ -379,9 +433,11 @@ export default function MarketplaceModerationPage() {
 
                       {/* Status Chip */}
                       <Box display="flex" justifyContent="center">
-                        <Chip 
-                          label={listing.moderationStatus.toUpperCase()} 
-                          color={getStatusColor(listing.moderationStatus) as any}
+                        <Chip
+                          label={listing.moderationStatus.toUpperCase()}
+                          color={
+                            getStatusColor(listing.moderationStatus) as any
+                          }
                           size="small"
                         />
                       </Box>
@@ -407,11 +463,17 @@ export default function MarketplaceModerationPage() {
       </Stack>
 
       {/* Rejection Dialog */}
-      <Dialog open={rejectDialogOpen} onClose={() => setRejectDialogOpen(false)} maxWidth="sm" fullWidth>
+      <Dialog
+        open={rejectDialogOpen}
+        onClose={() => setRejectDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle>Reject Listing</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" gutterBottom>
-            Please provide a reason for rejecting this listing. This will be shown to the seller.
+            Please provide a reason for rejecting this listing. This will be
+            shown to the seller.
           </Typography>
           <TextField
             autoFocus
@@ -422,15 +484,15 @@ export default function MarketplaceModerationPage() {
             rows={3}
             variant="outlined"
             value={rejectionReason}
-            onChange={(e) => setRejectionReason(e.target.value)}
+            onChange={e => setRejectionReason(e.target.value)}
             placeholder="e.g., Inappropriate content, poor quality image, violates community guidelines..."
           />
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setRejectDialogOpen(false)}>Cancel</Button>
-          <Button 
-            onClick={handleReject} 
-            color="error" 
+          <Button
+            onClick={handleReject}
+            color="error"
             variant="contained"
             disabled={!rejectionReason.trim()}
           >

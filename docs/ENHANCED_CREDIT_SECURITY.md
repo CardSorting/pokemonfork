@@ -44,22 +44,26 @@ SELECT new_balance, transaction_id FROM credit_deduction, transaction_log;
 ### 3. Input Validation & Security
 
 **Credit Amount Validation:**
+
 - Must be positive numbers
 - Maximum limits to prevent abuse
 - Zero and negative amounts rejected
 
 **User Authorization:**
+
 - Authentication required for all operations
 - User can only modify their own credits
 - Account status validation (active/inactive)
 
 **Reason Code Validation:**
+
 - Only whitelisted transaction reasons allowed
 - Prevents arbitrary reason injection
 
 ### 4. Enhanced Logging & Audit Trail
 
 Every credit operation is logged with:
+
 - User ID and timestamp
 - Amount and direction (positive/negative)
 - Reason code for the transaction
@@ -71,11 +75,13 @@ Every credit operation is logged with:
 ### Updated Endpoints
 
 1. **Booster Opening (`/api/booster-open`)**
+
    - Pre-validates credit availability
    - Atomic job creation + credit deduction
    - Automatic refunds on processing failures
 
 2. **PayPal Credit Purchase (`/api/paypal/capture-credit-order`)**
+
    - Uses atomic credit addition service
    - Proper error handling and rollback
    - Enhanced transaction logging
@@ -88,6 +94,7 @@ Every credit operation is logged with:
 ### New Security Middleware
 
 **Credit Validation Middleware:**
+
 - Request authentication and authorization
 - User agent filtering (blocks bots/scrapers)
 - Rate limiting considerations
@@ -98,16 +105,19 @@ Every credit operation is logged with:
 ### 1. Bypass Prevention
 
 **SQL Injection Protection:**
+
 - Parameterized queries exclusively
 - No string concatenation in SQL
 - Drizzle ORM type safety
 
 **Race Condition Protection:**
+
 - Database-level constraints
 - Atomic transaction blocks
 - Proper isolation levels
 
 **Privilege Escalation Prevention:**
+
 - User ID validation in all requests
 - Cannot modify other users' credits
 - Authentication required for all operations
@@ -115,11 +125,12 @@ Every credit operation is logged with:
 ### 2. Input Validation
 
 **Comprehensive Validation:**
+
 ```typescript
 // Amount validation
 if (amount <= 0) return error('Amount must be positive');
 
-// User ID validation  
+// User ID validation
 if (!userId?.trim()) return error('User ID is required');
 
 // Reason validation
@@ -128,6 +139,7 @@ if (!validReasons.includes(reason)) return error('Invalid reason');
 ```
 
 **Suspicious Activity Detection:**
+
 - Large transaction amounts flagged
 - Unusual user agent patterns blocked
 - Failed transaction attempts logged
@@ -135,11 +147,13 @@ if (!validReasons.includes(reason)) return error('Invalid reason');
 ### 3. Error Handling & Recovery
 
 **Automatic Refunds:**
+
 - Processing failures trigger automatic refunds
 - Failed transactions are properly logged
 - User balance restored to previous state
 
 **Graceful Degradation:**
+
 - Fallback mechanisms for database issues
 - Detailed error logging for debugging
 - User-friendly error messages
@@ -172,26 +186,28 @@ npx tsx scripts/test-credit-security.ts
 ### For Existing Code
 
 1. **Replace direct database calls:**
+
    ```typescript
    // Old (vulnerable)
    await db.update(users).set({ credits: credits - amount });
-   
+
    // New (secure)
    const result = await CreditService.deductCredits({
      userId,
      amount,
-     reason: 'booster_open'
+     reason: 'booster_open',
    });
    ```
 
 2. **Add validation middleware:**
+
    ```typescript
    // Add to credit-related endpoints
    import { withCreditValidation } from '../../../src/middleware/credit-validation';
-   
+
    export const POST = withCreditValidation(
      { userId, operation: 'deduct', requiredCredits: amount },
-     handler
+     handler,
    );
    ```
 
@@ -202,7 +218,7 @@ npx tsx scripts/test-credit-security.ts
      await CreditService.addCredits({
        userId,
        amount,
-       reason: 'processing_failed'
+       reason: 'processing_failed',
      });
    }
    ```

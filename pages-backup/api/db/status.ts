@@ -3,7 +3,7 @@ import { dbUtils } from '../../../src/db/utils';
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', ['GET']);
@@ -12,16 +12,16 @@ export default async function handler(
 
   try {
     const status = await dbUtils.testConnection();
-    
+
     if (status.connected) {
       return res.status(200).json({
         success: true,
-        ...status
+        ...status,
       });
     } else {
       return res.status(503).json({
         success: false,
-        ...status
+        ...status,
       });
     }
   } catch (error) {
@@ -29,7 +29,7 @@ export default async function handler(
       success: false,
       connected: false,
       error: error instanceof Error ? error.message : 'Unknown error',
-      timestamp: new Date()
+      timestamp: new Date(),
     });
   }
 }

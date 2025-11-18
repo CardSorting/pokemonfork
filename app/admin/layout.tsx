@@ -3,23 +3,29 @@
 import { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { 
-  Box, 
-  AppBar, 
-  Toolbar, 
-  Typography, 
+import {
+  Box,
+  AppBar,
+  Toolbar,
+  Typography,
   Container,
   Alert,
-  CircularProgress
+  CircularProgress,
 } from '@mui/material';
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { data: session, status } = useSession();
   const user = session?.user;
   const router = useRouter();
 
   // Check if user is admin (implement your own admin check logic)
-  const isAdmin = user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  const isAdmin =
+    user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
+    user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
   useEffect(() => {
     if (status === 'loading') return; // Still loading
@@ -44,7 +50,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!user) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="info">Please sign in to access the admin dashboard.</Alert>
+        <Alert severity="info">
+          Please sign in to access the admin dashboard.
+        </Alert>
       </Container>
     );
   }
@@ -52,7 +60,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!isAdmin) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">Access denied. Admin privileges required.</Alert>
+        <Alert severity="error">
+          Access denied. Admin privileges required.
+        </Alert>
       </Container>
     );
   }
@@ -69,9 +79,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Typography>
         </Toolbar>
       </AppBar>
-      <Box sx={{ minHeight: 'calc(100vh - 64px)' }}>
-        {children}
-      </Box>
+      <Box sx={{ minHeight: 'calc(100vh - 64px)' }}>{children}</Box>
     </Box>
   );
 }

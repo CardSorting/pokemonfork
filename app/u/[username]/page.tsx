@@ -348,7 +348,13 @@ export default function UserProfilePage() {
       return (authUser?.name || authUser?.email || '').toString();
     if (profile?.userId) return `User ${profile.userId.slice(0, 8)}`;
     return '';
-  }, [authUser?.name, authUser?.email, profile?.username, profile?.userId, isOwnProfile]);
+  }, [
+    authUser?.name,
+    authUser?.email,
+    profile?.username,
+    profile?.userId,
+    isOwnProfile,
+  ]);
 
   const avatarLetter = useMemo(() => {
     const letter = isOwnProfile

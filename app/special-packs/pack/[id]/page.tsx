@@ -70,11 +70,13 @@ export default function SpecialPackDetailPage() {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [openingDialog, setOpeningDialog] = useState(false);
-  const [openingResult, setOpeningResult] = useState<PackOpeningResult | null>(null);
+  const [openingResult, setOpeningResult] = useState<PackOpeningResult | null>(
+    null,
+  );
   const [revealedCards, setRevealedCards] = useState<PackCard[]>([]);
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [isRevealing, setIsRevealing] = useState(false);
-  
+
   const router = useRouter();
   const params = useParams();
   const packId = params.id as string;
@@ -97,16 +99,16 @@ export default function SpecialPackDetailPage() {
 
   const startCardReveal = () => {
     if (!openingResult?.claimedCards) return;
-    
+
     const cards = openingResult.claimedCards;
     let index = 0;
-    
+
     const revealNextCard = () => {
       if (index < cards.length) {
         setRevealedCards(prev => [...prev, cards[index]]);
         setCurrentCardIndex(index);
         index++;
-        
+
         // Wait 2 seconds before revealing next card (longer for better experience)
         setTimeout(revealNextCard, 2000);
       } else {
@@ -114,7 +116,7 @@ export default function SpecialPackDetailPage() {
         setIsRevealing(false);
       }
     };
-    
+
     // Start revealing after a small delay
     setTimeout(revealNextCard, 500);
   };
@@ -139,10 +141,10 @@ export default function SpecialPackDetailPage() {
 
   const handleOpenPack = async () => {
     if (!pack) return;
-    
+
     setOpening(true);
     setError(null); // Clear any previous errors
-    
+
     try {
       const response = await fetch(`/api/special-collection/open/${pack.id}`, {
         method: 'POST',
@@ -150,7 +152,7 @@ export default function SpecialPackDetailPage() {
 
       const data = await response.json();
       setOpeningResult(data);
-      
+
       if (data.success) {
         setOpeningDialog(true);
       } else {
@@ -160,16 +162,22 @@ export default function SpecialPackDetailPage() {
     } catch (err) {
       // Network or unexpected errors
       console.error('Pack opening error:', err);
-      setError('Unable to connect to the server. Please check your internet connection and try again.');
+      setError(
+        'Unable to connect to the server. Please check your internet connection and try again.',
+      );
       setOpeningResult(null);
     } finally {
       setOpening(false);
     }
   };
 
-  const handlePackOpeningError = (errorData: PackOpeningResult, statusCode: number) => {
-    const userMessage = errorData.userMessage || errorData.error || 'Failed to open pack';
-    
+  const handlePackOpeningError = (
+    errorData: PackOpeningResult,
+    statusCode: number,
+  ) => {
+    const userMessage =
+      errorData.userMessage || errorData.error || 'Failed to open pack';
+
     // Handle specific error cases with appropriate actions
     switch (errorData.errorCode) {
       case 'PACK_ALREADY_OPENED':
@@ -181,27 +189,29 @@ export default function SpecialPackDetailPage() {
           setError(userMessage);
         }
         break;
-        
+
       case 'INSUFFICIENT_CREDITS':
         setError(userMessage);
         // Could add a purchase credits button here in the future
         break;
-        
+
       case 'PACK_NOT_FOUND':
         setError(userMessage);
         // Could redirect back to pack selection
         setTimeout(() => router.push('/special-packs'), 3000);
         break;
-        
+
       case 'UNAUTHORIZED':
         setError(userMessage);
         // Could trigger a re-authentication flow
         break;
-        
+
       case 'SERVER_ERROR':
-        setError(`${userMessage} ${errorData.retryable ? 'You can try again.' : ''}`);
+        setError(
+          `${userMessage} ${errorData.retryable ? 'You can try again.' : ''}`,
+        );
         break;
-        
+
       default:
         setError(userMessage);
     }
@@ -225,7 +235,7 @@ export default function SpecialPackDetailPage() {
 
   const handleSkipReveal = () => {
     if (!openingResult?.claimedCards) return;
-    
+
     // Show all remaining cards instantly
     setRevealedCards(openingResult.claimedCards);
     setIsRevealing(false);
@@ -237,12 +247,18 @@ export default function SpecialPackDetailPage() {
 
   const getRarityColor = (rarity: string) => {
     switch (rarity.toLowerCase()) {
-      case 'common': return '#9e9e9e';
-      case 'uncommon': return '#4caf50';
-      case 'rare': return '#2196f3';
-      case 'epic': return '#9c27b0';
-      case 'legendary': return '#ff9800';
-      default: return '#1976d2';
+      case 'common':
+        return '#9e9e9e';
+      case 'uncommon':
+        return '#4caf50';
+      case 'rare':
+        return '#2196f3';
+      case 'epic':
+        return '#9c27b0';
+      case 'legendary':
+        return '#ff9800';
+      default:
+        return '#1976d2';
     }
   };
 
@@ -279,18 +295,28 @@ export default function SpecialPackDetailPage() {
       <Stack spacing={4}>
         {/* Breadcrumbs */}
         <Breadcrumbs aria-label="breadcrumb">
-          <Link 
-            color="inherit" 
+          <Link
+            color="inherit"
             onClick={() => router.push('/special-packs')}
-            sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+            sx={{
+              cursor: 'pointer',
+              '&:hover': { textDecoration: 'underline' },
+            }}
           >
             PlayMore Packs
           </Link>
           {pack.categoryName && (
-            <Link 
-              color="inherit" 
-              onClick={() => router.push(`/special-packs/${urlFriendlySlug(pack.categoryName || '')}`)}
-              sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+            <Link
+              color="inherit"
+              onClick={() =>
+                router.push(
+                  `/special-packs/${urlFriendlySlug(pack.categoryName || '')}`,
+                )
+              }
+              sx={{
+                cursor: 'pointer',
+                '&:hover': { textDecoration: 'underline' },
+              }}
             >
               {pack.categoryName}
             </Link>
@@ -310,23 +336,37 @@ export default function SpecialPackDetailPage() {
         </Box>
 
         {error && (
-          <Alert 
-            severity="error" 
+          <Alert
+            severity="error"
             onClose={() => setError(null)}
             action={
               openingResult?.retryable ? (
-                <Button color="inherit" size="small" onClick={() => {
-                  setError(null);
-                  handleOpenPack();
-                }}>
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => {
+                    setError(null);
+                    handleOpenPack();
+                  }}
+                >
                   Retry
                 </Button>
-              ) : openingResult?.supportedActions?.includes('view_collection') ? (
-                <Button color="inherit" size="small" onClick={() => router.push('/special-collection')}>
+              ) : openingResult?.supportedActions?.includes(
+                  'view_collection',
+                ) ? (
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => router.push('/special-collection')}
+                >
                   View Collection
                 </Button>
               ) : openingResult?.supportedActions?.includes('browse_packs') ? (
-                <Button color="inherit" size="small" onClick={() => router.push('/special-packs')}>
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => router.push('/special-packs')}
+                >
                   Browse Packs
                 </Button>
               ) : null
@@ -341,30 +381,34 @@ export default function SpecialPackDetailPage() {
           <Grid container spacing={4}>
             <Grid item xs={12} md={6}>
               {/* Pack Visual */}
-              <Card 
-                sx={{ 
+              <Card
+                sx={{
                   height: 400,
                   display: 'flex',
                   flexDirection: 'column',
-                  background: `linear-gradient(135deg, ${getCategoryColor(pack.categoryColor)}, ${getCategoryColor(pack.categoryColor)}CC)`,
+                  background: `linear-gradient(135deg, ${getCategoryColor(
+                    pack.categoryColor,
+                  )}, ${getCategoryColor(pack.categoryColor)}CC)`,
                   color: 'white',
                   position: 'relative',
                 }}
               >
-                <CardContent sx={{ 
-                  flexGrow: 1, 
-                  display: 'flex', 
-                  flexDirection: 'column', 
-                  alignItems: 'center', 
-                  justifyContent: 'center',
-                  textAlign: 'center'
-                }}>
+                <CardContent
+                  sx={{
+                    flexGrow: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                  }}
+                >
                   <StyleIcon sx={{ fontSize: 80, mb: 2, opacity: 0.9 }} />
-                  
+
                   <Typography variant="h3" fontWeight={800} gutterBottom>
                     PlayMore Pack
                   </Typography>
-                  
+
                   <Typography variant="h5" sx={{ opacity: 0.9 }}>
                     #{pack.id}
                   </Typography>
@@ -392,7 +436,7 @@ export default function SpecialPackDetailPage() {
                   <Typography variant="h4" fontWeight={800} gutterBottom>
                     Premium Card Pack
                   </Typography>
-                  
+
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                     {pack.categoryColor && (
                       <Box
@@ -412,35 +456,43 @@ export default function SpecialPackDetailPage() {
                 </Box>
 
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  <Chip 
+                  <Chip
                     icon={<StyleIcon />}
                     label={`${pack.totalCards} cards`}
                     variant="outlined"
                     color="primary"
                   />
-                  <Chip 
+                  <Chip
                     icon={<CreditCardIcon />}
                     label={`${pack.creditCost} credits`}
                     variant="outlined"
                     color="secondary"
                   />
-                  {Array.from(new Set(pack.cards.map(c => c.rarity))).map(rarity => (
-                    <Chip
-                      key={rarity}
-                      label={rarity}
-                      size="small"
-                      sx={{
-                        backgroundColor: getRarityColor(rarity),
-                        color: 'white',
-                        fontWeight: 'bold',
-                      }}
-                    />
-                  ))}
+                  {Array.from(new Set(pack.cards.map(c => c.rarity))).map(
+                    rarity => (
+                      <Chip
+                        key={rarity}
+                        label={rarity}
+                        size="small"
+                        sx={{
+                          backgroundColor: getRarityColor(rarity),
+                          color: 'white',
+                          fontWeight: 'bold',
+                        }}
+                      />
+                    ),
+                  )}
                 </Stack>
 
-                <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                  This exclusive pack contains {pack.totalCards} carefully curated cards from the {pack.categoryName || 'Special'} collection. 
-                  Each card has been handpicked for its unique artwork and theme, making this a truly premium experience.
+                <Typography
+                  variant="body1"
+                  color="text.secondary"
+                  sx={{ lineHeight: 1.7 }}
+                >
+                  This exclusive pack contains {pack.totalCards} carefully
+                  curated cards from the {pack.categoryName || 'Special'}{' '}
+                  collection. Each card has been handpicked for its unique
+                  artwork and theme, making this a truly premium experience.
                 </Typography>
 
                 <Box sx={{ pt: 2 }}>
@@ -450,7 +502,13 @@ export default function SpecialPackDetailPage() {
                     fullWidth
                     onClick={handleOpenPack}
                     disabled={opening || pack.status !== 'completed'}
-                    startIcon={opening ? <CircularProgress size={20} /> : <OpenInNewIcon />}
+                    startIcon={
+                      opening ? (
+                        <CircularProgress size={20} />
+                      ) : (
+                        <OpenInNewIcon />
+                      )
+                    }
                     sx={{
                       py: 1.5,
                       fontSize: '1.1rem',
@@ -459,10 +517,12 @@ export default function SpecialPackDetailPage() {
                       '&:hover': {
                         backgroundColor: getCategoryColor(pack.categoryColor),
                         filter: 'brightness(0.9)',
-                      }
+                      },
                     }}
                   >
-                    {opening ? 'Opening Pack...' : `Open Pack (${pack.creditCost} credits)`}
+                    {opening
+                      ? 'Opening Pack...'
+                      : `Open Pack (${pack.creditCost} credits)`}
                   </Button>
                 </Box>
               </Stack>
@@ -475,9 +535,9 @@ export default function SpecialPackDetailPage() {
           <Typography variant="h5" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
             What's Inside This Pack
           </Typography>
-          
+
           <Grid container spacing={2}>
-            {pack.cards.map((card) => (
+            {pack.cards.map(card => (
               <Grid item xs={6} sm={4} md={3} lg={2} key={card.id}>
                 <Card sx={{ textAlign: 'center', height: '100%' }}>
                   <CardMedia
@@ -511,23 +571,37 @@ export default function SpecialPackDetailPage() {
       </Stack>
 
       {/* Pack Opening Success Dialog */}
-      <Dialog 
-        open={openingDialog} 
+      <Dialog
+        open={openingDialog}
         onClose={handleCloseDialog}
-        maxWidth="md" 
+        maxWidth="md"
         fullWidth
         TransitionComponent={Fade}
         disableEscapeKeyDown={isRevealing}
       >
         <DialogTitle sx={{ textAlign: 'center', pb: 2 }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
             <GiftIcon sx={{ fontSize: 60, color: 'success.main', mb: 1 }} />
             <Typography variant="h4" fontWeight={800}>
               Pack Opened Successfully! 🎉
             </Typography>
           </Box>
         </DialogTitle>
-        <DialogContent sx={{ minHeight: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <DialogContent
+          sx={{
+            minHeight: 300,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           {openingResult?.claimedCards && (
             <>
               {/* Card Counter */}
@@ -535,15 +609,14 @@ export default function SpecialPackDetailPage() {
                 <Typography variant="h6" gutterBottom>
                   {isRevealing ? (
                     <>
-                      Revealing Cards... ({revealedCards.length}/{openingResult.claimedCards.length})
+                      Revealing Cards... ({revealedCards.length}/
+                      {openingResult.claimedCards.length})
                     </>
                   ) : (
-                    <>
-                      You received {openingResult.claimedCards.length} cards!
-                    </>
+                    <>You received {openingResult.claimedCards.length} cards!</>
                   )}
                 </Typography>
-                
+
                 {/* Skip Button */}
                 {isRevealing && revealedCards.length > 0 && (
                   <Button
@@ -559,18 +632,27 @@ export default function SpecialPackDetailPage() {
 
               {/* Sequential Card Display */}
               {isRevealing ? (
-                <Box sx={{ 
-                  display: 'flex', 
-                  flexDirection: 'column', 
-                  alignItems: 'center',
-                  minHeight: 200,
-                  justifyContent: 'center'
-                }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    minHeight: 200,
+                    justifyContent: 'center',
+                  }}
+                >
                   {revealedCards.length > 0 && (
-                    <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Box
+                      sx={{
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
                       {/* Sparkle Effects */}
-                      <AutoAwesomeIcon 
-                        sx={{ 
+                      <AutoAwesomeIcon
+                        sx={{
                           position: 'absolute',
                           top: -10,
                           left: -10,
@@ -579,13 +661,19 @@ export default function SpecialPackDetailPage() {
                           animation: 'sparkle 1.5s ease-in-out infinite',
                           zIndex: 1,
                           '@keyframes sparkle': {
-                            '0%, 100%': { opacity: 0, transform: 'scale(0.8) rotate(0deg)' },
-                            '50%': { opacity: 1, transform: 'scale(1.2) rotate(180deg)' },
-                          }
-                        }} 
+                            '0%, 100%': {
+                              opacity: 0,
+                              transform: 'scale(0.8) rotate(0deg)',
+                            },
+                            '50%': {
+                              opacity: 1,
+                              transform: 'scale(1.2) rotate(180deg)',
+                            },
+                          },
+                        }}
                       />
-                      <AutoAwesomeIcon 
-                        sx={{ 
+                      <AutoAwesomeIcon
+                        sx={{
                           position: 'absolute',
                           top: -5,
                           right: -15,
@@ -594,13 +682,19 @@ export default function SpecialPackDetailPage() {
                           animation: 'sparkle 1.8s ease-in-out infinite 0.5s',
                           zIndex: 1,
                           '@keyframes sparkle': {
-                            '0%, 100%': { opacity: 0, transform: 'scale(0.8) rotate(0deg)' },
-                            '50%': { opacity: 1, transform: 'scale(1.2) rotate(-180deg)' },
-                          }
-                        }} 
+                            '0%, 100%': {
+                              opacity: 0,
+                              transform: 'scale(0.8) rotate(0deg)',
+                            },
+                            '50%': {
+                              opacity: 1,
+                              transform: 'scale(1.2) rotate(-180deg)',
+                            },
+                          },
+                        }}
                       />
-                      <AutoAwesomeIcon 
-                        sx={{ 
+                      <AutoAwesomeIcon
+                        sx={{
                           position: 'absolute',
                           bottom: -8,
                           left: 10,
@@ -609,52 +703,83 @@ export default function SpecialPackDetailPage() {
                           animation: 'sparkle 2s ease-in-out infinite 1s',
                           zIndex: 1,
                           '@keyframes sparkle': {
-                            '0%, 100%': { opacity: 0, transform: 'scale(0.8) rotate(0deg)' },
-                            '50%': { opacity: 1, transform: 'scale(1.2) rotate(360deg)' },
-                          }
-                        }} 
+                            '0%, 100%': {
+                              opacity: 0,
+                              transform: 'scale(0.8) rotate(0deg)',
+                            },
+                            '50%': {
+                              opacity: 1,
+                              transform: 'scale(1.2) rotate(360deg)',
+                            },
+                          },
+                        }}
                       />
-                      
-                      <Fade in key={revealedCards[revealedCards.length - 1].id} timeout={1000}>
-                        <Card sx={{ 
-                          textAlign: 'center', 
-                          maxWidth: 220,
-                          transform: 'scale(1.15)',
-                          boxShadow: `0 12px 40px rgba(0,0,0,0.4), 0 0 20px ${getRarityColor(revealedCards[revealedCards.length - 1].rarity)}40`,
-                          border: '3px solid',
-                          borderColor: getRarityColor(revealedCards[revealedCards.length - 1].rarity),
-                          borderRadius: 2,
-                          transition: 'all 0.3s ease-in-out',
-                          position: 'relative',
-                          overflow: 'visible',
-                          '&::before': {
-                            content: '""',
-                            position: 'absolute',
-                            top: -2,
-                            left: -2,
-                            right: -2,
-                            bottom: -2,
-                            background: `linear-gradient(45deg, ${getRarityColor(revealedCards[revealedCards.length - 1].rarity)}, transparent, ${getRarityColor(revealedCards[revealedCards.length - 1].rarity)})`,
+
+                      <Fade
+                        in
+                        key={revealedCards[revealedCards.length - 1].id}
+                        timeout={1000}
+                      >
+                        <Card
+                          sx={{
+                            textAlign: 'center',
+                            maxWidth: 220,
+                            transform: 'scale(1.15)',
+                            boxShadow: `0 12px 40px rgba(0,0,0,0.4), 0 0 20px ${getRarityColor(
+                              revealedCards[revealedCards.length - 1].rarity,
+                            )}40`,
+                            border: '3px solid',
+                            borderColor: getRarityColor(
+                              revealedCards[revealedCards.length - 1].rarity,
+                            ),
                             borderRadius: 2,
-                            zIndex: -1,
-                            opacity: 0.3,
-                          }
-                        }}>
+                            transition: 'all 0.3s ease-in-out',
+                            position: 'relative',
+                            overflow: 'visible',
+                            '&::before': {
+                              content: '""',
+                              position: 'absolute',
+                              top: -2,
+                              left: -2,
+                              right: -2,
+                              bottom: -2,
+                              background: `linear-gradient(45deg, ${getRarityColor(
+                                revealedCards[revealedCards.length - 1].rarity,
+                              )}, transparent, ${getRarityColor(
+                                revealedCards[revealedCards.length - 1].rarity,
+                              )})`,
+                              borderRadius: 2,
+                              zIndex: -1,
+                              opacity: 0.3,
+                            },
+                          }}
+                        >
                           <CardMedia
                             component="img"
                             height="180"
-                            image={revealedCards[revealedCards.length - 1].imageUrl}
+                            image={
+                              revealedCards[revealedCards.length - 1].imageUrl
+                            }
                             alt={revealedCards[revealedCards.length - 1].name}
                             sx={{ objectFit: 'cover' }}
                           />
                           <CardContent sx={{ p: 2 }}>
-                            <Typography variant="h6" fontWeight={700} gutterBottom>
+                            <Typography
+                              variant="h6"
+                              fontWeight={700}
+                              gutterBottom
+                            >
                               {revealedCards[revealedCards.length - 1].name}
                             </Typography>
                             <Chip
-                              label={revealedCards[revealedCards.length - 1].rarity}
+                              label={
+                                revealedCards[revealedCards.length - 1].rarity
+                              }
                               sx={{
-                                backgroundColor: getRarityColor(revealedCards[revealedCards.length - 1].rarity),
+                                backgroundColor: getRarityColor(
+                                  revealedCards[revealedCards.length - 1]
+                                    .rarity,
+                                ),
                                 color: 'white',
                                 fontWeight: 'bold',
                                 fontSize: '0.9rem',
@@ -715,14 +840,11 @@ export default function SpecialPackDetailPage() {
           )}
         </DialogContent>
         <DialogActions sx={{ p: 3 }}>
-          <Button 
-            onClick={handleCloseDialog}
-            disabled={isRevealing}
-          >
+          <Button onClick={handleCloseDialog} disabled={isRevealing}>
             Close
           </Button>
-          <Button 
-            variant="contained" 
+          <Button
+            variant="contained"
             onClick={handleGoToCollection}
             disabled={isRevealing}
           >

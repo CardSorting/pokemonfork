@@ -1,6 +1,12 @@
 #!/usr/bin/env tsx
 
-import { addImageGenerationJob, addImageEditJob, getJobStatus, getQueueStats, closeQueues } from '../src/lib/queues';
+import {
+  addImageGenerationJob,
+  addImageEditJob,
+  getJobStatus,
+  getQueueStats,
+  closeQueues,
+} from '../src/lib/queues';
 import { v4 as uuidv4 } from 'uuid';
 
 async function testRedisQueue() {
@@ -40,17 +46,26 @@ async function testRedisQueue() {
 
     // Test 4: Check job status
     console.log('4️⃣ Testing job status retrieval...');
-    const generationStatus = await getJobStatus(generationJobId, 'image-generation');
+    const generationStatus = await getJobStatus(
+      generationJobId,
+      'image-generation',
+    );
     const editStatus = await getJobStatus(editJobId, 'image-editing');
-    
-    console.log('📋 Generation job status:', generationStatus ? 'Found' : 'Not found');
+
+    console.log(
+      '📋 Generation job status:',
+      generationStatus ? 'Found' : 'Not found',
+    );
     console.log('📋 Edit job status:', editStatus ? 'Found' : 'Not found');
     console.log('');
 
     // Test 5: Check updated queue stats
     console.log('5️⃣ Checking updated queue stats...');
     const updatedStats = await getQueueStats();
-    console.log('📊 Updated queue stats:', JSON.stringify(updatedStats, null, 2));
+    console.log(
+      '📊 Updated queue stats:',
+      JSON.stringify(updatedStats, null, 2),
+    );
     console.log('');
 
     console.log('🎉 All Redis queue tests passed!');
@@ -61,7 +76,6 @@ async function testRedisQueue() {
     console.log('   ✅ Image edit queue working');
     console.log('   ✅ Job status tracking working');
     console.log('   ✅ Queue statistics working');
-
   } catch (error) {
     console.error('❌ Test failed:', error);
     process.exit(1);

@@ -95,7 +95,10 @@ const ProfileCardDetailPage: FC = () => {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  const backHref = useMemo(() => Routes.Profile(usernameParam), [usernameParam]);
+  const backHref = useMemo(
+    () => Routes.Profile(usernameParam),
+    [usernameParam],
+  );
 
   // Validate that card belongs to the profile owner; if not, redirect to the correct profile
   useEffect(() => {
@@ -106,7 +109,9 @@ const ProfileCardDetailPage: FC = () => {
       try {
         const response = await fetch(`/api/cards/${cardId}`);
         if (!response.ok) {
-          setError(response.status === 404 ? 'Card not found' : 'Failed to fetch card');
+          setError(
+            response.status === 404 ? 'Card not found' : 'Failed to fetch card',
+          );
           return;
         }
         const data = await response.json();
@@ -127,7 +132,7 @@ const ProfileCardDetailPage: FC = () => {
             illustrator: cardData.illustrator || 'PlayMore TCG',
             cardNumber: cardData.cardNumber || '001',
             totalInSet: cardData.totalInSet || '150',
-    
+
             dexStats: cardData.dexStats || '',
             ...(cardData.imageData?.generated?.[0] && {
               backgroundImg: { src: cardData.imageData.generated[0] },
@@ -138,13 +143,18 @@ const ProfileCardDetailPage: FC = () => {
         // Resolve username for card owner and ensure route matches
         const ownerId = cardData.userId;
         if (ownerId) {
-          const ownerRes = await fetch(`/api/users/profile/${encodeURIComponent(ownerId)}`);
+          const ownerRes = await fetch(
+            `/api/users/profile/${encodeURIComponent(ownerId)}`,
+          );
           if (ownerRes.ok) {
             const ownerJson = await ownerRes.json();
-            const ownerUsername: string | null = ownerJson?.data?.username || null;
+            const ownerUsername: string | null =
+              ownerJson?.data?.username || null;
             const canonicalHandle = ownerUsername || ownerId;
             if (canonicalHandle && canonicalHandle !== usernameParam) {
-              router.replace(`${Routes.Profile(canonicalHandle)}/card/${cardId}`);
+              router.replace(
+                `${Routes.Profile(canonicalHandle)}/card/${cardId}`,
+              );
             }
           }
         }
@@ -161,23 +171,29 @@ const ProfileCardDetailPage: FC = () => {
     if (!card) return undefined;
     return (
       card.imageData?.dataUrl ||
-      (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]) ||
+      (Array.isArray(card.imageData?.generated) &&
+        card.imageData!.generated![0]) ||
       undefined
     );
   };
 
   const getThumbImageUrl = (): string | undefined => {
     if (!card) return undefined;
-    return (Array.isArray(card.imageData?.thumbs) && card.imageData!.thumbs![0]) || undefined;
+    return (
+      (Array.isArray(card.imageData?.thumbs) && card.imageData!.thumbs![0]) ||
+      undefined
+    );
   };
 
   const handleShare = () => {
     const primaryImage = getPrimaryImageUrl();
     if (navigator.share && primaryImage) {
       fetch(primaryImage)
-        .then((res) => res.blob())
-        .then((blob) => {
-          const file = new File([blob], `${card?.name || 'Card'}.png`, { type: 'image/png' });
+        .then(res => res.blob())
+        .then(blob => {
+          const file = new File([blob], `${card?.name || 'Card'}.png`, {
+            type: 'image/png',
+          });
           navigator.share({
             title: `Check out my ${card?.name} card!`,
             text: `I created this ${card?.name} monster card using PlayMore TCG`,
@@ -223,11 +239,11 @@ const ProfileCardDetailPage: FC = () => {
   }, []);
 
   const handleZoomIn = useCallback(() => {
-    setZoomLevel((prev) => Math.min(prev + 0.5, 3));
+    setZoomLevel(prev => Math.min(prev + 0.5, 3));
   }, []);
 
   const handleZoomOut = useCallback(() => {
-    setZoomLevel((prev) => Math.max(prev - 0.5, 0.5));
+    setZoomLevel(prev => Math.max(prev - 0.5, 0.5));
   }, []);
 
   const handleImageLoad = useCallback(() => {
@@ -236,8 +252,14 @@ const ProfileCardDetailPage: FC = () => {
 
   const handleCopyEmbed = async () => {
     const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
-    const oembed = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com'}/api/oembed?url=${encodeURIComponent(pageUrl)}`;
-    const iframe = `<iframe src="${(process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com')}/embed/card/${card?.id}" width="420" height="680" frameborder="0" allowfullscreen loading="lazy" style="max-width:100%;border:0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);"></iframe>`;
+    const oembed = `${
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com'
+    }/api/oembed?url=${encodeURIComponent(pageUrl)}`;
+    const iframe = `<iframe src="${
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com'
+    }/embed/card/${
+      card?.id
+    }" width="420" height="680" frameborder="0" allowfullscreen loading="lazy" style="max-width:100%;border:0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);"></iframe>`;
     try {
       await navigator.clipboard?.writeText(iframe);
       alert('Embed code copied to clipboard!');
@@ -320,14 +342,21 @@ const ProfileCardDetailPage: FC = () => {
         }}
       >
         <Container maxWidth="xl">
-          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 2 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ py: 2 }}
+          >
             <Button
               component={Link}
               href={backHref}
               variant="text"
               sx={{
                 color: 'text.primary',
-                '&:hover': { backgroundColor: `${getCardTypeColor(card.type)}20` },
+                '&:hover': {
+                  backgroundColor: `${getCardTypeColor(card.type)}20`,
+                },
               }}
             >
               Back to Profile
@@ -346,14 +375,27 @@ const ProfileCardDetailPage: FC = () => {
                 <IconButton
                   onClick={handleFullscreenOpen}
                   disabled={!getPrimaryImageUrl()}
-                  sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getCardTypeColor(card.type)}20` } }}
+                  sx={{
+                    color: 'text.primary',
+                    '&:hover': {
+                      backgroundColor: `${getCardTypeColor(card.type)}20`,
+                    },
+                  }}
                 >
                   <FullscreenIcon />
                 </IconButton>
               </Tooltip>
 
               <Tooltip title="Share Card">
-                <IconButton onClick={handleShare} sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getCardTypeColor(card.type)}20` } }}>
+                <IconButton
+                  onClick={handleShare}
+                  sx={{
+                    color: 'text.primary',
+                    '&:hover': {
+                      backgroundColor: `${getCardTypeColor(card.type)}20`,
+                    },
+                  }}
+                >
                   <ShareIcon />
                 </IconButton>
               </Tooltip>
@@ -361,7 +403,12 @@ const ProfileCardDetailPage: FC = () => {
               <Tooltip title="Copy Embed">
                 <IconButton
                   onClick={handleCopyEmbed}
-                  sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getCardTypeColor(card.type)}20` } }}
+                  sx={{
+                    color: 'text.primary',
+                    '&:hover': {
+                      backgroundColor: `${getCardTypeColor(card.type)}20`,
+                    },
+                  }}
                 >
                   <ShareIcon />
                 </IconButton>
@@ -372,7 +419,12 @@ const ProfileCardDetailPage: FC = () => {
                   <IconButton
                     onClick={handleDownload}
                     disabled={!getPrimaryImageUrl()}
-                    sx={{ color: 'text.primary', '&:hover': { backgroundColor: `${getCardTypeColor(card.type)}20` } }}
+                    sx={{
+                      color: 'text.primary',
+                      '&:hover': {
+                        backgroundColor: `${getCardTypeColor(card.type)}20`,
+                      },
+                    }}
                   >
                     <DownloadIcon />
                   </IconButton>
@@ -382,52 +434,122 @@ const ProfileCardDetailPage: FC = () => {
           </Stack>
 
           <Box sx={{ pb: 2 }}>
-            <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'flex-start', md: 'flex-end' }} spacing={2} sx={{ mb: 2 }}>
+            <Stack
+              direction={{ xs: 'column', md: 'row' }}
+              alignItems={{ xs: 'flex-start', md: 'flex-end' }}
+              spacing={2}
+              sx={{ mb: 2 }}
+            >
               <Box sx={{ flex: 1 }}>
                 <Typography
                   variant="h2"
                   component="h1"
-                  sx={{ fontWeight: 800, mb: 1, fontSize: { xs: '2.5rem', md: '3.5rem' }, textShadow: `2px 2px 4px ${getCardTypeColor(card.type)}40` }}
+                  sx={{
+                    fontWeight: 800,
+                    mb: 1,
+                    fontSize: { xs: '2.5rem', md: '3.5rem' },
+                    textShadow: `2px 2px 4px ${getCardTypeColor(card.type)}40`,
+                  }}
                 >
                   {card.name}
                 </Typography>
 
-                <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  flexWrap="wrap"
+                  sx={{ mb: 2 }}
+                >
                   <Chip
                     label={card.supertype}
                     size="medium"
-                    sx={{ backgroundColor: `${getCardTypeColor(card.type)}40`, color: 'text.primary', fontWeight: 600 }}
+                    sx={{
+                      backgroundColor: `${getCardTypeColor(card.type)}40`,
+                      color: 'text.primary',
+                      fontWeight: 600,
+                    }}
                   />
-                  <Chip label={card.type} size="medium" sx={{ backgroundColor: getCardTypeColor(card.type), color: 'white', fontWeight: 600 }} />
-                  {card.subtype && <Chip label={card.subtype} size="medium" variant="outlined" sx={{ borderColor: `${getCardTypeColor(card.type)}80` }} />}
-                  {card.rarity && <Chip label={card.rarity} size="medium" color="warning" variant="filled" />}
+                  <Chip
+                    label={card.type}
+                    size="medium"
+                    sx={{
+                      backgroundColor: getCardTypeColor(card.type),
+                      color: 'white',
+                      fontWeight: 600,
+                    }}
+                  />
+                  {card.subtype && (
+                    <Chip
+                      label={card.subtype}
+                      size="medium"
+                      variant="outlined"
+                      sx={{ borderColor: `${getCardTypeColor(card.type)}80` }}
+                    />
+                  )}
+                  {card.rarity && (
+                    <Chip
+                      label={card.rarity}
+                      size="medium"
+                      color="warning"
+                      variant="filled"
+                    />
+                  )}
                 </Stack>
               </Box>
 
               {card.hitpoints && (
-                <Box sx={{ backgroundColor: `${getCardTypeColor(card.type)}20`, border: `2px solid ${getCardTypeColor(card.type)}80`, borderRadius: 2, p: 2, minWidth: 120, textAlign: 'center' }}>
-                  <Typography variant="h3" component="div" sx={{ fontWeight: 800, color: getCardTypeColor(card.type) }}>
+                <Box
+                  sx={{
+                    backgroundColor: `${getCardTypeColor(card.type)}20`,
+                    border: `2px solid ${getCardTypeColor(card.type)}80`,
+                    borderRadius: 2,
+                    p: 2,
+                    minWidth: 120,
+                    textAlign: 'center',
+                  }}
+                >
+                  <Typography
+                    variant="h3"
+                    component="div"
+                    sx={{ fontWeight: 800, color: getCardTypeColor(card.type) }}
+                  >
                     {card.hitpoints}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ fontWeight: 600 }}
+                  >
                     Hit Points
                   </Typography>
                 </Box>
               )}
             </Stack>
 
-            <Stack direction="row" spacing={3} alignItems="center" flexWrap="wrap">
+            <Stack
+              direction="row"
+              spacing={3}
+              alignItems="center"
+              flexWrap="wrap"
+            >
               <Stack direction="row" spacing={1} alignItems="center">
                 <ScheduleIcon color="action" />
                 <Typography variant="body2" color="text.secondary">
-                  Created {new Date(card.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  Created{' '}
+                  {new Date(card.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
                 </Typography>
               </Stack>
 
               {card.illustrator && (
                 <Stack direction="row" spacing={1} alignItems="center">
                   <PersonIcon color="action" />
-                  <Typography variant="body2" color="text.secondary">Illustrated by {card.illustrator}</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Illustrated by {card.illustrator}
+                  </Typography>
                 </Stack>
               )}
 
@@ -455,8 +577,21 @@ const ProfileCardDetailPage: FC = () => {
               overflow: 'hidden',
             }}
           >
-            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
-              <Typography variant="h5" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              sx={{ mb: 3 }}
+            >
+              <Typography
+                variant="h5"
+                sx={{
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                }}
+              >
                 <VisibilityIcon color="primary" />
                 Card Preview
               </Typography>
@@ -467,31 +602,70 @@ const ProfileCardDetailPage: FC = () => {
                 </Tooltip>
 
                 <Tooltip title="Fullscreen View">
-                <IconButton onClick={handleFullscreenOpen} size="small" disabled={!getPrimaryImageUrl()}>
+                  <IconButton
+                    onClick={handleFullscreenOpen}
+                    size="small"
+                    disabled={!getPrimaryImageUrl()}
+                  >
                     <FullscreenIcon />
                   </IconButton>
                 </Tooltip>
               </Stack>
             </Stack>
 
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: { xs: 400, md: 600 }, position: 'relative' }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                minHeight: { xs: 400, md: 600 },
+                position: 'relative',
+              }}
+            >
               {!imageLoaded && getPrimaryImageUrl() && (
-                <Box sx={{ width: '80%', height: '100%', borderRadius: 3, position: 'absolute', bgcolor: 'rgba(0,0,0,0.05)' }} />
+                <Box
+                  sx={{
+                    width: '80%',
+                    height: '100%',
+                    borderRadius: 3,
+                    position: 'absolute',
+                    bgcolor: 'rgba(0,0,0,0.05)',
+                  }}
+                />
               )}
 
               <Zoom in={true} timeout={600}>
-                <Box sx={{ width: { xs: '100%', sm: '80%', md: '70%' }, maxWidth: 500, aspectRatio: `${cardImgWidth}/${cardImgHeight}`, position: 'relative' }}>
+                <Box
+                  sx={{
+                    width: { xs: '100%', sm: '80%', md: '70%' },
+                    maxWidth: 500,
+                    aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
+                    position: 'relative',
+                  }}
+                >
                   {cardState ? (
-                    <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
+                    <div
+                      onClick={handleFullscreenOpen}
+                      style={{ cursor: 'pointer' }}
+                    >
                       <CardOptionsProvider initialState={cardState}>
                         <CardStylesProvider>
-                          <CardDisplay showFrame={true} disableParallax={false} />
+                          <CardDisplay
+                            showFrame={true}
+                            disableParallax={false}
+                          />
                         </CardStylesProvider>
                       </CardOptionsProvider>
                     </div>
                   ) : getPrimaryImageUrl() ? (
                     <picture>
-                      <source type="image/webp" srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 480w, ${getPrimaryImageUrl()} 800w`} sizes="(max-width: 600px) 80vw, 500px" />
+                      <source
+                        type="image/webp"
+                        srcSet={`${
+                          getThumbImageUrl() || getPrimaryImageUrl()
+                        } 480w, ${getPrimaryImageUrl()} 800w`}
+                        sizes="(max-width: 600px) 80vw, 500px"
+                      />
                       <img
                         src={getPrimaryImageUrl()!}
                         alt={card.name}
@@ -499,7 +673,14 @@ const ProfileCardDetailPage: FC = () => {
                         onClick={handleFullscreenOpen}
                         decoding="async"
                         fetchPriority="high"
-                        style={{ width: '100%', height: 'auto', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', objectFit: 'contain', cursor: 'pointer' }}
+                        style={{
+                          width: '100%',
+                          height: 'auto',
+                          borderRadius: '12px',
+                          boxShadow: '0 20px 40px rgba(0,0,0,0.15)',
+                          objectFit: 'contain',
+                          cursor: 'pointer',
+                        }}
                       />
                     </picture>
                   ) : null}
@@ -511,27 +692,57 @@ const ProfileCardDetailPage: FC = () => {
       </Container>
 
       {/* Fullscreen Dialog */}
-      <Dialog fullScreen open={fullscreenOpen} onClose={handleFullscreenClose} TransitionComponent={Transition}>
-        <AppBar sx={{ position: 'relative', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(10px)' }}>
+      <Dialog
+        fullScreen
+        open={fullscreenOpen}
+        onClose={handleFullscreenClose}
+        TransitionComponent={Transition}
+      >
+        <AppBar
+          sx={{
+            position: 'relative',
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            backdropFilter: 'blur(10px)',
+          }}
+        >
           <Toolbar>
-            <IconButton edge="start" color="inherit" onClick={handleFullscreenClose}>
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={handleFullscreenClose}
+            >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
               {card.name} - Fullscreen View
             </Typography>
             <Stack direction="row" spacing={1}>
-              <IconButton color="inherit" onClick={handleZoomOut} disabled={zoomLevel <= 0.5}>
+              <IconButton
+                color="inherit"
+                onClick={handleZoomOut}
+                disabled={zoomLevel <= 0.5}
+              >
                 <ZoomOutIcon />
               </IconButton>
-              <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', px: 1 }}>
+              <Typography
+                variant="body2"
+                sx={{ display: 'flex', alignItems: 'center', px: 1 }}
+              >
                 {Math.round(zoomLevel * 100)}%
               </Typography>
-              <IconButton color="inherit" onClick={handleZoomIn} disabled={zoomLevel >= 3}>
+              <IconButton
+                color="inherit"
+                onClick={handleZoomIn}
+                disabled={zoomLevel >= 3}
+              >
                 <ZoomInIcon />
               </IconButton>
               {isOwner && (
-                <IconButton color="inherit" onClick={handleDownload} disabled={!getPrimaryImageUrl()}>
+                <IconButton
+                  color="inherit"
+                  onClick={handleDownload}
+                  disabled={!getPrimaryImageUrl()}
+                >
                   <DownloadIcon />
                 </IconButton>
               )}
@@ -539,8 +750,24 @@ const ProfileCardDetailPage: FC = () => {
           </Toolbar>
         </AppBar>
 
-        <DialogContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', p: 0, overflow: 'hidden' }}>
-          <Box sx={{ transform: `scale(${zoomLevel})`, transition: 'transform 0.2s ease', cursor: zoomLevel > 1 ? 'grab' : 'default', maxWidth: '100%', maxHeight: '100%' }}>
+        <DialogContent
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            p: 0,
+            overflow: 'hidden',
+          }}
+        >
+          <Box
+            sx={{
+              transform: `scale(${zoomLevel})`,
+              transition: 'transform 0.2s ease',
+              cursor: zoomLevel > 1 ? 'grab' : 'default',
+              maxWidth: '100%',
+              maxHeight: '100%',
+            }}
+          >
             {cardState ? (
               <div style={{ transform: 'scale(1.5)' }}>
                 <CardOptionsProvider initialState={cardState}>
@@ -551,8 +778,24 @@ const ProfileCardDetailPage: FC = () => {
               </div>
             ) : getPrimaryImageUrl() ? (
               <picture>
-                <source type="image/webp" srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 600w, ${getPrimaryImageUrl()} 1200w`} sizes="(max-width: 900px) 90vw, 1200px" />
-                <img src={getPrimaryImageUrl()!} alt={card.name} decoding="async" style={{ maxWidth: '90vw', maxHeight: '90vh', objectFit: 'contain', borderRadius: '8px' }} />
+                <source
+                  type="image/webp"
+                  srcSet={`${
+                    getThumbImageUrl() || getPrimaryImageUrl()
+                  } 600w, ${getPrimaryImageUrl()} 1200w`}
+                  sizes="(max-width: 900px) 90vw, 1200px"
+                />
+                <img
+                  src={getPrimaryImageUrl()!}
+                  alt={card.name}
+                  decoding="async"
+                  style={{
+                    maxWidth: '90vw',
+                    maxHeight: '90vh',
+                    objectFit: 'contain',
+                    borderRadius: '8px',
+                  }}
+                />
               </picture>
             ) : null}
           </Box>
@@ -563,5 +806,3 @@ const ProfileCardDetailPage: FC = () => {
 };
 
 export default ProfileCardDetailPage;
-
-

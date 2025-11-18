@@ -7,14 +7,17 @@ The application has been successfully migrated from the external Redis instance 
 ## What Was Done
 
 1. **Updated Redis Configuration**
+
    - Updated `src/lib/redis.ts` to support Upstash Redis
    - Added documentation comments about Upstash Redis compatibility
 
 2. **Updated Deployment Scripts**
+
    - Modified `scripts/deploy-with-workers.sh` to check for Upstash Redis configuration
    - Removed hardcoded external Redis URL
 
 3. **Updated Documentation**
+
    - `docs/FLY_IO_WORKERS_DEPLOYMENT.md` - Added Upstash Redis setup instructions
    - `docs/BULLMQ_QUEUE_SYSTEM.md` - Updated environment variable examples
    - `env.example` - Added Upstash Redis configuration notes
@@ -29,19 +32,23 @@ The application has been successfully migrated from the external Redis instance 
 To verify the migration is working:
 
 1. **Check Redis Secret**:
+
    ```bash
    flyctl secrets list --app pokecardmaker-net | grep REDIS_URL
    ```
 
 2. **Check Redis Database Status**:
+
    ```bash
    flyctl redis status aidreambees-redis
    ```
 
 3. **Monitor Worker Logs**:
+
    ```bash
    flyctl logs --app pokecardmaker-net
    ```
+
    Look for "Connected to Redis" messages
 
 4. **Test Queue System**:
@@ -66,13 +73,14 @@ To verify the migration is working:
 
 ## Next Steps
 
-The migration is complete! The application is now using Fly.io's Upstash Redis. 
+The migration is complete! The application is now using Fly.io's Upstash Redis.
 
 - All machines have been restarted with the new Redis configuration
 - Workers should automatically connect to the new Redis instance
 - Monitor the application for any connection issues
 
 If you encounter any issues:
+
 1. Check worker logs for Redis connection errors
 2. Verify the REDIS_URL secret is set correctly
 3. Ensure the Upstash Redis database is running and accessible
@@ -80,12 +88,13 @@ If you encounter any issues:
 ## Rollback (if needed)
 
 If you need to rollback to the previous Redis instance (not recommended):
+
 ```bash
 flyctl secrets set REDIS_URL="<previous-redis-url>" --app pokecardmaker-net
 ```
 
 Then restart the machines:
+
 ```bash
 flyctl machines restart --app pokecardmaker-net
 ```
-

@@ -159,9 +159,9 @@ module.exports = {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/api/', '/embed/']
-      }
-    ]
+        disallow: ['/admin/', '/api/', '/embed/'],
+      },
+    ],
   },
   transform: async (config, path) => {
     // Custom priority and changefreq based on path

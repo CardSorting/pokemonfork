@@ -38,7 +38,7 @@ export default function TestAuthPage() {
       <Typography variant="h4" gutterBottom>
         Authentication Test Page
       </Typography>
-      
+
       <Paper sx={{ p: 3, mb: 3 }}>
         <Typography variant="h6" gutterBottom>
           Authentication State
@@ -66,27 +66,23 @@ export default function TestAuthPage() {
         <Box sx={{ display: 'flex', gap: 2 }}>
           {user ? (
             <>
-              <Button 
-                variant="contained" 
-                color="primary" 
+              <Button
+                variant="contained"
+                color="primary"
                 href="/api/auth/signin"
               >
                 Sign In (New Session)
               </Button>
-              <Button 
-                variant="outlined" 
-                color="secondary" 
+              <Button
+                variant="outlined"
+                color="secondary"
                 onClick={handleSignOut}
               >
                 Sign Out
               </Button>
             </>
           ) : (
-            <Button 
-              variant="contained" 
-              color="primary" 
-              href="/api/auth/signin"
-            >
+            <Button variant="contained" color="primary" href="/api/auth/signin">
               Sign In
             </Button>
           )}
@@ -98,12 +94,16 @@ export default function TestAuthPage() {
           Debug Information
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          <strong>NextAuth Configured:</strong> {Boolean(
-            process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
+          <strong>NextAuth Configured:</strong>{' '}
+          {Boolean(
+            process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
           ).toString()}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          <strong>Auth Secret:</strong> {(process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET) ? 'Set' : 'Not set'}
+          <strong>Auth Secret:</strong>{' '}
+          {process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
+            ? 'Set'
+            : 'Not set'}
         </Typography>
       </Paper>
     </Box>

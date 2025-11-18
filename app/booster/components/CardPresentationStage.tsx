@@ -20,7 +20,6 @@ const CardPresentationStage: FC<CardPresentationStageProps> = ({
   rarity,
   aspectRatio = '3/4',
 }) => {
-
   return (
     <Box
       sx={{

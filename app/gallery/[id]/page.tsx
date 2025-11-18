@@ -3,10 +3,10 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 import React, { FC, useEffect, useState, useCallback } from 'react';
-import { 
-  Box, 
-  Container, 
-  Typography, 
+import {
+  Box,
+  Container,
+  Typography,
   Button,
   CircularProgress,
   Alert,
@@ -34,9 +34,9 @@ import {
   ListItemIcon,
   ListItemText,
   Skeleton,
-  Backdrop
+  Backdrop,
 } from '@mui/material';
-import { 
+import {
   ArrowBack as ArrowBackIcon,
   Share as ShareIcon,
   Edit as EditIcon,
@@ -55,16 +55,16 @@ import {
   Lock as LockIcon,
   Print as PrintIcon,
   PlayArrow as PlayArrowIcon,
-  GroupWork as GroupWorkIcon
+  GroupWork as GroupWorkIcon,
 } from '@mui/icons-material';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
-import { 
-  CardDisplayWrapper, 
+import {
+  CardDisplayWrapper,
   normalizeCardData,
-  CardData 
+  CardData,
 } from '@components/CardDisplayWrapper';
 import { cardImgWidth, cardImgHeight } from '@cardEditor/cardStyles';
 import { InsufficientCreditsDialog } from '@components/InsufficientCreditsDialog';
@@ -96,7 +96,7 @@ const CardDetailPage: FC = () => {
   const { data: session } = useSession();
   const user = session?.user;
   const cardId = params?.id as string;
-  
+
   const [card, setCard] = useState<UserCard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -108,11 +108,14 @@ const CardDetailPage: FC = () => {
   const [animationJobId, setAnimationJobId] = useState<number | null>(null);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [creditError, setCreditError] = useState<string | null>(null);
-  const [showInsufficientCreditsDialog, setShowInsufficientCreditsDialog] = useState(false);
-  const [insufficientCreditsInfo, setInsufficientCreditsInfo] = useState<{required: number, available: number} | null>(null);
+  const [showInsufficientCreditsDialog, setShowInsufficientCreditsDialog] =
+    useState(false);
+  const [insufficientCreditsInfo, setInsufficientCreditsInfo] = useState<{
+    required: number;
+    available: number;
+  } | null>(null);
   const [animationCompleted, setAnimationCompleted] = useState(false);
   const [showAnimationSuccess, setShowAnimationSuccess] = useState(false);
-
 
   // Fetch user credits when component mounts
   useEffect(() => {
@@ -129,10 +132,9 @@ const CardDetailPage: FC = () => {
         }
       }
     };
-    
+
     fetchUserCredits();
   }, [user?.id]);
-
 
   useEffect(() => {
     const fetchCard = async () => {
@@ -152,9 +154,9 @@ const CardDetailPage: FC = () => {
           }
           return;
         }
-        
+
         const data = await response.json();
-        
+
         // Normalize the card data using the shared utility
         const normalizedCard = {
           ...normalizeCardData(data.data),
@@ -167,16 +169,15 @@ const CardDetailPage: FC = () => {
           animationUrl: data.data.animationUrl,
           animationKey: data.data.animationKey,
           animationPrompt: data.data.animationPrompt,
-          animatedAt: data.data.animatedAt
+          animatedAt: data.data.animatedAt,
         };
-        
+
         setCard(normalizedCard);
-        
+
         // If card already has animation, mark as completed to hide button
         if (normalizedCard.animationUrl) {
           setAnimationCompleted(true);
         }
-
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load card');
       } finally {
@@ -191,26 +192,33 @@ const CardDetailPage: FC = () => {
     if (!card) return undefined;
     return (
       card.imageData?.dataUrl ||
-      (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]) ||
+      (Array.isArray(card.imageData?.generated) &&
+        card.imageData!.generated![0]) ||
       undefined
     );
   };
 
   const getThumbImageUrl = (): string | undefined => {
     if (!card) return undefined;
-    return (Array.isArray(card.imageData?.thumbs) && card.imageData!.thumbs![0]) || undefined;
+    return (
+      (Array.isArray(card.imageData?.thumbs) && card.imageData!.thumbs![0]) ||
+      undefined
+    );
   };
 
   const handleShare = () => {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
     const cardUrl = `${siteUrl}/gallery/${cardId}`;
     const primaryImage = getPrimaryImageUrl();
-    
+
     if (navigator.share && primaryImage) {
       fetch(primaryImage)
         .then(res => res.blob())
         .then(blob => {
-          const file = new File([blob], `${card?.name || 'Card'}.png`, { type: 'image/png' });
+          const file = new File([blob], `${card?.name || 'Card'}.png`, {
+            type: 'image/png',
+          });
           navigator.share({
             title: `Check out my ${card?.name} card!`,
             text: `I created this ${card?.name} trading card using PlayMore TCG`,
@@ -235,7 +243,8 @@ const CardDetailPage: FC = () => {
   };
 
   const handleCopyEmbed = async () => {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
     const pageUrl = `${siteUrl}/gallery/${cardId}`;
     const oembed = `${siteUrl}/api/oembed?url=${encodeURIComponent(pageUrl)}`;
     const iframe = `<iframe src="${siteUrl}/embed/card/${card?.id}" width="420" height="680" frameborder="0" allowfullscreen loading="lazy" style="max-width:100%;border:0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);"></iframe>`;
@@ -249,7 +258,6 @@ const CardDetailPage: FC = () => {
       } catch {}
     }
   };
-
 
   const handleFullscreenOpen = useCallback(() => {
     setFullscreenOpen(true);
@@ -275,30 +283,32 @@ const CardDetailPage: FC = () => {
 
   const getCardTypeColor = useCallback((type: string) => {
     const typeColors: Record<string, string> = {
-      'Fire': '#FF4444',
-      'Water': '#4488FF',
-      'Grass': '#44AA44',
-      'Electric': '#FFCC00',
-      'Lightning': '#FFCC00',
-      'Psychic': '#AA44AA',
-      'Fighting': '#CC6644',
-      'Darkness': '#444444',
-      'Dark': '#444444',
-      'Metal': '#888888',
-      'Dragon': '#7744AA',
-      'Fairy': '#FF88CC',
-      'Colorless': '#888888',
+      Fire: '#FF4444',
+      Water: '#4488FF',
+      Grass: '#44AA44',
+      Electric: '#FFCC00',
+      Lightning: '#FFCC00',
+      Psychic: '#AA44AA',
+      Fighting: '#CC6644',
+      Darkness: '#444444',
+      Dark: '#444444',
+      Metal: '#888888',
+      Dragon: '#7744AA',
+      Fairy: '#FF88CC',
+      Colorless: '#888888',
     };
     return typeColors[type] || '#888888';
   }, []);
 
-  const getTypeGradient = useCallback((type: string) => {
-    const color = getCardTypeColor(type);
-    return `linear-gradient(135deg, ${color}22, ${color}08)`;
-  }, [getCardTypeColor]);
+  const getTypeGradient = useCallback(
+    (type: string) => {
+      const color = getCardTypeColor(type);
+      return `linear-gradient(135deg, ${color}22, ${color}08)`;
+    },
+    [getCardTypeColor],
+  );
 
   const isOwner = user?.id === card?.userId;
-
 
   // Print order handler - redirect to checkout page
   const handlePrintOrderOpen = useCallback(() => {
@@ -309,12 +319,12 @@ const CardDetailPage: FC = () => {
 
   const handleAnimate = useCallback(async () => {
     if (!card || !getPrimaryImageUrl()) return;
-    
+
     setCreditError(null);
     setAnimating(true);
     setAnimationCompleted(false);
     setShowAnimationSuccess(false);
-    
+
     try {
       const response = await fetch('/api/animate-card', {
         method: 'POST',
@@ -329,24 +339,28 @@ const CardDetailPage: FC = () => {
             type: card.type,
             supertype: card.supertype,
             subtype: card.subtype,
-            dexStats: card.dexStats
-          }
+            dexStats: card.dexStats,
+          },
         }),
       });
-      
+
       const result = await response.json();
-      
+
       if (!response.ok) {
         if (response.status === 402) {
           // Credit-related error - show the insufficient credits dialog
           if (result.required && result.available !== undefined) {
             setInsufficientCreditsInfo({
               required: result.required,
-              available: result.available
+              available: result.available,
             });
             setShowInsufficientCreditsDialog(true);
           } else {
-            setCreditError(result.message || result.error || 'Insufficient credits for animation generation');
+            setCreditError(
+              result.message ||
+                result.error ||
+                'Insufficient credits for animation generation',
+            );
           }
           setAnimating(false);
           return;
@@ -358,7 +372,7 @@ const CardDetailPage: FC = () => {
           throw new Error(result.error || 'Failed to queue animation job');
         }
       }
-      
+
       if (result.success && result.jobId) {
         setAnimationJobId(result.jobId);
         // Update user credits after successful job creation
@@ -372,98 +386,109 @@ const CardDetailPage: FC = () => {
       }
     } catch (error) {
       console.error('Animation failed:', error);
-      setCreditError(error instanceof Error ? error.message : 'Failed to start animation generation. Please try again.');
+      setCreditError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to start animation generation. Please try again.',
+      );
       setAnimating(false);
     }
   }, [card, cardId, getPrimaryImageUrl, userCredits]);
 
-  const pollForAnimationCompletion = useCallback(async (jobId: number) => {
-    const maxPolls = 60; // 5 minutes with 5-second intervals
-    let pollCount = 0;
-    
-    const poll = async () => {
-      try {
-        const response = await fetch(`/api/animation-jobs/${jobId}/status`);
-        
-        if (!response.ok) {
-          throw new Error('Failed to get job status');
-        }
-        
-        const result = await response.json();
-        
-        if (result.success && result.job) {
-          const job = result.job;
-          
-          if (job.status === 'complete') {
-            console.log('Animation job completed successfully');
-            setAnimating(false);
-            setAnimationJobId(null);
-            setCreditError(null); // Clear any previous errors
-            
-            // Refresh card data to get the new animation URL
-            const cardResponse = await fetch(`/api/cards/${cardId}`);
-            if (cardResponse.ok) {
-              const cardData = await cardResponse.json();
-              const normalizedCard = {
-                ...normalizeCardData(cardData.data),
-                isPublic: cardData.data.isPublic,
-                cardNumber: cardData.data.cardNumber,
-                totalInSet: cardData.data.totalInSet,
-                createdAt: cardData.data.createdAt,
-                updatedAt: cardData.data.updatedAt,
-                userId: cardData.data.userId,
-                animationUrl: cardData.data.animationUrl,
-                animationKey: cardData.data.animationKey,
-                animationPrompt: cardData.data.animationPrompt,
-                animatedAt: cardData.data.animatedAt
-              };
-              setCard(normalizedCard);
-              
-              // Show success message and mark as completed
-              setAnimationCompleted(true);
-              setShowAnimationSuccess(true);
-              
-              // Auto-hide success message after 5 seconds
-              setTimeout(() => {
-                setShowAnimationSuccess(false);
-              }, 5000);
+  const pollForAnimationCompletion = useCallback(
+    async (jobId: number) => {
+      const maxPolls = 60; // 5 minutes with 5-second intervals
+      let pollCount = 0;
+
+      const poll = async () => {
+        try {
+          const response = await fetch(`/api/animation-jobs/${jobId}/status`);
+
+          if (!response.ok) {
+            throw new Error('Failed to get job status');
+          }
+
+          const result = await response.json();
+
+          if (result.success && result.job) {
+            const job = result.job;
+
+            if (job.status === 'complete') {
+              console.log('Animation job completed successfully');
+              setAnimating(false);
+              setAnimationJobId(null);
+              setCreditError(null); // Clear any previous errors
+
+              // Refresh card data to get the new animation URL
+              const cardResponse = await fetch(`/api/cards/${cardId}`);
+              if (cardResponse.ok) {
+                const cardData = await cardResponse.json();
+                const normalizedCard = {
+                  ...normalizeCardData(cardData.data),
+                  isPublic: cardData.data.isPublic,
+                  cardNumber: cardData.data.cardNumber,
+                  totalInSet: cardData.data.totalInSet,
+                  createdAt: cardData.data.createdAt,
+                  updatedAt: cardData.data.updatedAt,
+                  userId: cardData.data.userId,
+                  animationUrl: cardData.data.animationUrl,
+                  animationKey: cardData.data.animationKey,
+                  animationPrompt: cardData.data.animationPrompt,
+                  animatedAt: cardData.data.animatedAt,
+                };
+                setCard(normalizedCard);
+
+                // Show success message and mark as completed
+                setAnimationCompleted(true);
+                setShowAnimationSuccess(true);
+
+                // Auto-hide success message after 5 seconds
+                setTimeout(() => {
+                  setShowAnimationSuccess(false);
+                }, 5000);
+              }
+
+              return;
+            } else if (job.status === 'failed') {
+              console.error('Animation job failed:', job.error);
+              setAnimating(false);
+              setAnimationJobId(null);
+              setCreditError(
+                `Animation generation failed: ${job.error || 'Unknown error'}`,
+              );
+              return;
             }
-            
-            return;
-          } else if (job.status === 'failed') {
-            console.error('Animation job failed:', job.error);
-            setAnimating(false);
-            setAnimationJobId(null);
-            setCreditError(`Animation generation failed: ${job.error || 'Unknown error'}`);
-            return;
-          }
-          
-          // Job is still processing, continue polling
-          if (pollCount < maxPolls) {
-            pollCount++;
-            setTimeout(poll, 5000); // Poll every 5 seconds
+
+            // Job is still processing, continue polling
+            if (pollCount < maxPolls) {
+              pollCount++;
+              setTimeout(poll, 5000); // Poll every 5 seconds
+            } else {
+              console.error('Animation job polling timed out');
+              setAnimating(false);
+              setAnimationJobId(null);
+              setCreditError(
+                'Animation generation is taking longer than expected. Please check back later.',
+              );
+            }
           } else {
-            console.error('Animation job polling timed out');
-            setAnimating(false);
-            setAnimationJobId(null);
-            setCreditError('Animation generation is taking longer than expected. Please check back later.');
+            throw new Error('Invalid job status response');
           }
-        } else {
-          throw new Error('Invalid job status response');
+        } catch (error) {
+          console.error('Failed to poll job status:', error);
+          setAnimating(false);
+          setAnimationJobId(null);
+          setCreditError(
+            'Failed to check animation progress. Please try again.',
+          );
         }
-      } catch (error) {
-        console.error('Failed to poll job status:', error);
-        setAnimating(false);
-        setAnimationJobId(null);
-        setCreditError('Failed to check animation progress. Please try again.');
-      }
-    };
-    
-    // Start polling
-    setTimeout(poll, 2000); // First poll after 2 seconds
-  }, [cardId]);
+      };
 
-
+      // Start polling
+      setTimeout(poll, 2000); // First poll after 2 seconds
+    },
+    [cardId],
+  );
 
   if (loading) {
     return (
@@ -484,11 +509,7 @@ const CardDetailPage: FC = () => {
         <Alert severity="error" sx={{ mb: 4 }}>
           {error || 'Card not found'}
         </Alert>
-        <Button
-          component={Link}
-          href="/gallery"
-          variant="outlined"
-        >
+        <Button component={Link} href="/gallery" variant="outlined">
           Back to My Collection
         </Button>
       </Container>
@@ -501,175 +522,203 @@ const CardDetailPage: FC = () => {
         title={`${card.name} - Trading Card Collection`}
         description={`Explore ${card.name}, a custom ${card.type}-type Trading card with ${card.hitpoints} HP. Created with PlayMore TCG.`}
       />
-      
+
       {/* Hero Section */}
-      <Box 
-        sx={{ 
+      <Box
+        sx={{
           background: getTypeGradient(card.type),
           borderBottom: `2px solid ${getCardTypeColor(card.type)}40`,
           pb: 2,
-          pt: 1
+          pt: 1,
         }}
       >
         <Container maxWidth="xl">
-          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ py: 2 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ py: 2 }}
+          >
             <Button
               component={Link}
               href="/gallery"
               variant="text"
-              sx={{ 
+              sx={{
                 color: 'text.primary',
                 '&:hover': {
-                  backgroundColor: `${getCardTypeColor(card.type)}20`
-                }
+                  backgroundColor: `${getCardTypeColor(card.type)}20`,
+                },
               }}
             >
               Back to My Collection
             </Button>
-            
+
             <Stack direction="row" spacing={1}>
-              <Chip 
+              <Chip
                 icon={card.isPublic ? <PublicIcon /> : <LockIcon />}
-                label={card.isPublic ? "Public" : "Private"} 
-                size="small" 
-                color={card.isPublic ? "success" : "default"}
+                label={card.isPublic ? 'Public' : 'Private'}
+                size="small"
+                color={card.isPublic ? 'success' : 'default'}
                 variant="filled"
               />
-              
+
               <Tooltip title="View Fullscreen">
-                <IconButton 
-                  onClick={handleFullscreenOpen} 
+                <IconButton
+                  onClick={handleFullscreenOpen}
                   disabled={!getPrimaryImageUrl()}
-                  sx={{ 
+                  sx={{
                     color: 'text.primary',
                     '&:hover': {
-                      backgroundColor: `${getCardTypeColor(card.type)}20`
-                    }
+                      backgroundColor: `${getCardTypeColor(card.type)}20`,
+                    },
                   }}
                 >
                   <FullscreenIcon />
                 </IconButton>
               </Tooltip>
-              
-                <Tooltip title="Copy Embed">
-                  <IconButton 
-                    onClick={handleCopyEmbed}
-                    sx={{ 
-                      color: 'text.primary',
-                      '&:hover': {
-                        backgroundColor: `${getCardTypeColor(card.type)}20`
-                      }
-                    }}
-                  >
-                    <ShareIcon />
-                  </IconButton>
-                </Tooltip>
-                
-              <Tooltip title="Share Card">
-                <IconButton 
-                  onClick={handleShare} 
-                  sx={{ 
+
+              <Tooltip title="Copy Embed">
+                <IconButton
+                  onClick={handleCopyEmbed}
+                  sx={{
                     color: 'text.primary',
                     '&:hover': {
-                      backgroundColor: `${getCardTypeColor(card.type)}20`
-                    }
+                      backgroundColor: `${getCardTypeColor(card.type)}20`,
+                    },
                   }}
                 >
                   <ShareIcon />
                 </IconButton>
               </Tooltip>
-              
+
+              <Tooltip title="Share Card">
+                <IconButton
+                  onClick={handleShare}
+                  sx={{
+                    color: 'text.primary',
+                    '&:hover': {
+                      backgroundColor: `${getCardTypeColor(card.type)}20`,
+                    },
+                  }}
+                >
+                  <ShareIcon />
+                </IconButton>
+              </Tooltip>
             </Stack>
           </Stack>
-          
+
           {/* Card Title and Metadata */}
           <Box sx={{ pb: 2 }}>
-            <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ xs: 'flex-start', md: 'flex-end' }} spacing={2} sx={{ mb: 2 }}>
+            <Stack
+              direction={{ xs: 'column', md: 'row' }}
+              alignItems={{ xs: 'flex-start', md: 'flex-end' }}
+              spacing={2}
+              sx={{ mb: 2 }}
+            >
               <Box sx={{ flex: 1 }}>
-                <Typography 
-                  variant="h2" 
-                  component="h1" 
-                  sx={{ 
+                <Typography
+                  variant="h2"
+                  component="h1"
+                  sx={{
                     fontWeight: 800,
                     mb: 1,
                     fontSize: { xs: '2.5rem', md: '3.5rem' },
-                    textShadow: `2px 2px 4px ${getCardTypeColor(card.type)}40`
+                    textShadow: `2px 2px 4px ${getCardTypeColor(card.type)}40`,
                   }}
                 >
                   {card.name}
                 </Typography>
-                
-                <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}>
-                  <Chip 
-                    label={card.supertype} 
-                    size="medium" 
-                    sx={{ 
+
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  flexWrap="wrap"
+                  sx={{ mb: 2 }}
+                >
+                  <Chip
+                    label={card.supertype}
+                    size="medium"
+                    sx={{
                       backgroundColor: `${getCardTypeColor(card.type)}40`,
                       color: 'text.primary',
-                      fontWeight: 600
+                      fontWeight: 600,
                     }}
                   />
-                  <Chip 
-                    label={card.type} 
-                    size="medium" 
-                    sx={{ 
+                  <Chip
+                    label={card.type}
+                    size="medium"
+                    sx={{
                       backgroundColor: getCardTypeColor(card.type),
                       color: 'white',
-                      fontWeight: 600
+                      fontWeight: 600,
                     }}
                   />
                   {card.subtype && (
-                    <Chip 
-                      label={card.subtype} 
-                      size="medium" 
+                    <Chip
+                      label={card.subtype}
+                      size="medium"
                       variant="outlined"
                       sx={{ borderColor: `${getCardTypeColor(card.type)}80` }}
                     />
                   )}
                   {card.rarity && (
-                    <Chip 
-                      label={card.rarity} 
-                      size="medium" 
+                    <Chip
+                      label={card.rarity}
+                      size="medium"
                       color="warning"
                       variant="filled"
                     />
                   )}
                 </Stack>
               </Box>
-              
+
               {card.hitpoints && (
-                <Box 
-                  sx={{ 
+                <Box
+                  sx={{
                     backgroundColor: `${getCardTypeColor(card.type)}20`,
                     border: `2px solid ${getCardTypeColor(card.type)}80`,
                     borderRadius: 2,
                     p: 2,
                     minWidth: 120,
-                    textAlign: 'center'
+                    textAlign: 'center',
                   }}
                 >
-                  <Typography variant="h3" component="div" sx={{ fontWeight: 800, color: getCardTypeColor(card.type) }}>
+                  <Typography
+                    variant="h3"
+                    component="div"
+                    sx={{ fontWeight: 800, color: getCardTypeColor(card.type) }}
+                  >
                     {card.hitpoints}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ fontWeight: 600 }}
+                  >
                     Hit Points
                   </Typography>
                 </Box>
               )}
             </Stack>
-            
-            <Stack direction="row" spacing={3} alignItems="center" flexWrap="wrap">
+
+            <Stack
+              direction="row"
+              spacing={3}
+              alignItems="center"
+              flexWrap="wrap"
+            >
               <Stack direction="row" spacing={1} alignItems="center">
                 <ScheduleIcon color="action" />
                 <Typography variant="body2" color="text.secondary">
-                  Created {new Date(card.createdAt).toLocaleDateString('en-US', { 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
+                  Created{' '}
+                  {new Date(card.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
                   })}
                 </Typography>
               </Stack>
-              
+
               {card.illustrator && (
                 <Stack direction="row" spacing={1} alignItems="center">
                   <PersonIcon color="action" />
@@ -678,7 +727,7 @@ const CardDetailPage: FC = () => {
                   </Typography>
                 </Stack>
               )}
-              
+
               {card.cardNumber && card.totalInSet && (
                 <Stack direction="row" spacing={1} alignItems="center">
                   <PhotoLibraryIcon color="action" />
@@ -711,67 +760,91 @@ const CardDetailPage: FC = () => {
                   left: 0,
                   right: 0,
                   height: 4,
-                  background: `linear-gradient(90deg, ${getCardTypeColor(card.type)}, ${getCardTypeColor(card.type)}80)`
-                }
+                  background: `linear-gradient(90deg, ${getCardTypeColor(
+                    card.type,
+                  )}, ${getCardTypeColor(card.type)}80)`,
+                },
               }}
             >
-              <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
-                <Typography variant="h5" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                sx={{ mb: 3 }}
+              >
+                <Typography
+                  variant="h5"
+                  sx={{
+                    fontWeight: 700,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
+                >
                   <VisibilityIcon color="primary" />
                   Card Preview
                 </Typography>
-                
+
                 <Stack direction="row" spacing={1}>
                   <Tooltip title="Toggle Details">
-                    <IconButton onClick={() => setShowDetails(!showDetails)} size="small">
+                    <IconButton
+                      onClick={() => setShowDetails(!showDetails)}
+                      size="small"
+                    >
                       <InfoIcon />
                     </IconButton>
                   </Tooltip>
-                  
+
                   <Tooltip title="Fullscreen View">
-                    <IconButton onClick={handleFullscreenOpen} size="small" disabled={!getPrimaryImageUrl()}>
+                    <IconButton
+                      onClick={handleFullscreenOpen}
+                      size="small"
+                      disabled={!getPrimaryImageUrl()}
+                    >
                       <FullscreenIcon />
                     </IconButton>
                   </Tooltip>
                 </Stack>
               </Stack>
 
-              
               <Box
                 sx={{
                   display: 'flex',
                   justifyContent: 'center',
                   alignItems: 'center',
                   minHeight: { xs: 400, md: 600 },
-                  position: 'relative'
+                  position: 'relative',
                 }}
               >
                 {!imageLoaded && getPrimaryImageUrl() && (
-                  <Skeleton 
-                    variant="rectangular" 
-                    width="80%" 
-                    height="100%" 
-                    sx={{ 
+                  <Skeleton
+                    variant="rectangular"
+                    width="80%"
+                    height="100%"
+                    sx={{
                       borderRadius: 3,
-                      position: 'absolute'
-                    }} 
+                      position: 'absolute',
+                    }}
                   />
                 )}
-                
+
                 <Zoom in={true} timeout={600}>
                   <Box
                     sx={{
                       width: { xs: '100%', sm: '80%', md: '70%' },
                       maxWidth: 500,
                       aspectRatio: `${cardImgWidth}/${cardImgHeight}`,
-                      position: 'relative'
+                      position: 'relative',
                     }}
                   >
                     {card && (
-                      <div onClick={handleFullscreenOpen} style={{ cursor: 'pointer' }}>
-                        <CardDisplayWrapper 
-                          card={card} 
-                          showFrame={true} 
+                      <div
+                        onClick={handleFullscreenOpen}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        <CardDisplayWrapper
+                          card={card}
+                          showFrame={true}
                           disableParallax={false}
                           width="responsive"
                         />
@@ -781,7 +854,9 @@ const CardDetailPage: FC = () => {
                       <picture>
                         <source
                           type="image/webp"
-                          srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 480w, ${getPrimaryImageUrl()} 800w`}
+                          srcSet={`${
+                            getThumbImageUrl() || getPrimaryImageUrl()
+                          } 480w, ${getPrimaryImageUrl()} 800w`}
                           sizes="(max-width: 600px) 80vw, 500px"
                         />
                         <img
@@ -800,11 +875,12 @@ const CardDetailPage: FC = () => {
                             cursor: 'pointer',
                             transition: 'all 0.3s ease',
                           }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.transform = 'scale(1.02) translateY(-4px)';
+                          onMouseEnter={e => {
+                            e.currentTarget.style.transform =
+                              'scale(1.02) translateY(-4px)';
                             e.currentTarget.style.boxShadow = `0 25px 50px #88888840, 0 12px 20px rgba(0,0,0,0.2)`;
                           }}
-                          onMouseLeave={(e) => {
+                          onMouseLeave={e => {
                             e.currentTarget.style.transform = '';
                             e.currentTarget.style.boxShadow = `0 20px 40px #88888830, 0 8px 16px rgba(0,0,0,0.15)`;
                           }}
@@ -823,10 +899,12 @@ const CardDetailPage: FC = () => {
                           backgroundColor: '#f0f0f0',
                           borderRadius: 3,
                           color: 'text.secondary',
-                          border: '2px dashed #ddd'
+                          border: '2px dashed #ddd',
                         }}
                       >
-                        <PhotoLibraryIcon sx={{ fontSize: 48, mb: 2, opacity: 0.5 }} />
+                        <PhotoLibraryIcon
+                          sx={{ fontSize: 48, mb: 2, opacity: 0.5 }}
+                        />
                         <Typography variant="h6">Card not available</Typography>
                         <Typography variant="body2" color="text.secondary">
                           The card image could not be loaded
@@ -844,7 +922,11 @@ const CardDetailPage: FC = () => {
             <Stack spacing={3}>
               {/* Quick Actions */}
               <Paper sx={{ p: 3, borderRadius: 3 }}>
-                <Typography variant="h6" gutterBottom sx={{ mb: 2, fontWeight: 700 }}>
+                <Typography
+                  variant="h6"
+                  gutterBottom
+                  sx={{ mb: 2, fontWeight: 700 }}
+                >
                   Quick Actions
                 </Typography>
                 <Stack spacing={2}>
@@ -854,16 +936,16 @@ const CardDetailPage: FC = () => {
                     size="large"
                     startIcon={<ShareIcon />}
                     onClick={handleShare}
-                    sx={{ 
+                    sx={{
                       backgroundColor: getCardTypeColor(card.type),
                       '&:hover': {
-                        backgroundColor: `${getCardTypeColor(card.type)}DD`
-                      }
+                        backgroundColor: `${getCardTypeColor(card.type)}DD`,
+                      },
                     }}
                   >
                     Share Card
                   </Button>
-                  
+
                   <Button
                     fullWidth
                     variant="outlined"
@@ -875,33 +957,42 @@ const CardDetailPage: FC = () => {
                     Order Physical Print
                   </Button>
 
-
                   <Stack spacing={1}>
                     {!card.animationUrl && !animationCompleted && isOwner && (
                       <Button
                         fullWidth
                         variant="outlined"
                         size="large"
-                        startIcon={animating ? <CircularProgress size={20} /> : <PlayArrowIcon />}
+                        startIcon={
+                          animating ? (
+                            <CircularProgress size={20} />
+                          ) : (
+                            <PlayArrowIcon />
+                          )
+                        }
                         onClick={handleAnimate}
-                        disabled={animating || !getPrimaryImageUrl() || (userCredits !== null && userCredits < 4)}
+                        disabled={
+                          animating ||
+                          !getPrimaryImageUrl() ||
+                          (userCredits !== null && userCredits < 4)
+                        }
                         sx={{
                           borderColor: getCardTypeColor(card.type),
                           color: getCardTypeColor(card.type),
                           '&:hover': {
                             borderColor: getCardTypeColor(card.type),
-                            backgroundColor: `${getCardTypeColor(card.type)}10`
-                          }
+                            backgroundColor: `${getCardTypeColor(card.type)}10`,
+                          },
                         }}
                       >
-                        {animating 
-                          ? (animationJobId ? 'Processing...' : 'Queuing...') 
-                          : 'Animate (25 credits)'
-                        }
+                        {animating
+                          ? animationJobId
+                            ? 'Processing...'
+                            : 'Queuing...'
+                          : 'Animate (25 credits)'}
                       </Button>
                     )}
 
-                    
                     {/* Credit status and error display */}
                     {user && (
                       <Box sx={{ textAlign: 'center' }}>
@@ -911,7 +1002,10 @@ const CardDetailPage: FC = () => {
                           </Typography>
                         )}
                         {creditError && (
-                          <Alert severity="warning" sx={{ mt: 1, fontSize: '0.875rem' }}>
+                          <Alert
+                            severity="warning"
+                            sx={{ mt: 1, fontSize: '0.875rem' }}
+                          >
                             {creditError}
                             {userCredits !== null && userCredits < 4 && (
                               <Box sx={{ mt: 1 }}>
@@ -933,15 +1027,16 @@ const CardDetailPage: FC = () => {
 
                     {/* Animation completion success message */}
                     {showAnimationSuccess && (
-                      <Alert 
-                        severity="success" 
-                        sx={{ 
+                      <Alert
+                        severity="success"
+                        sx={{
                           mt: 1,
-                          animation: 'fadeIn 0.5s ease-in'
+                          animation: 'fadeIn 0.5s ease-in',
                         }}
                         onClose={() => setShowAnimationSuccess(false)}
                       >
-                        🎉 Animation completed successfully! Your card is now animated.
+                        🎉 Animation completed successfully! Your card is now
+                        animated.
                       </Alert>
                     )}
                   </Stack>
@@ -953,27 +1048,42 @@ const CardDetailPage: FC = () => {
                       size="large"
                       startIcon={<GroupWorkIcon />}
                       onClick={async () => {
-                        if (window.confirm(`Submit "${card.name}" to the community pool? This will make your card available for others to collect.`)) {
+                        if (
+                          window.confirm(
+                            `Submit "${card.name}" to the community pool? This will make your card available for others to collect.`,
+                          )
+                        ) {
                           try {
-                            const response = await fetch('/api/community/submit-card', {
-                              method: 'POST',
-                              headers: {
-                                'Content-Type': 'application/json',
+                            const response = await fetch(
+                              '/api/community/submit-card',
+                              {
+                                method: 'POST',
+                                headers: {
+                                  'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({ cardId: card.id }),
                               },
-                              body: JSON.stringify({ cardId: card.id }),
-                            });
+                            );
 
                             const data = await response.json();
 
                             if (!response.ok) {
-                              throw new Error(data.error || 'Failed to submit card');
+                              throw new Error(
+                                data.error || 'Failed to submit card',
+                              );
                             }
 
-                            alert(`Successfully submitted "${card.name}" to the community pool!`);
+                            alert(
+                              `Successfully submitted "${card.name}" to the community pool!`,
+                            );
                             // Refresh the page to update the card state
                             window.location.reload();
                           } catch (err) {
-                            alert(err instanceof Error ? err.message : 'Failed to submit card');
+                            alert(
+                              err instanceof Error
+                                ? err.message
+                                : 'Failed to submit card',
+                            );
                           }
                         }
                       }}
@@ -982,8 +1092,8 @@ const CardDetailPage: FC = () => {
                         color: '#10b981',
                         '&:hover': {
                           borderColor: '#059669',
-                          backgroundColor: '#10b98110'
-                        }
+                          backgroundColor: '#10b98110',
+                        },
                       }}
                     >
                       Submit to Community
@@ -1007,10 +1117,14 @@ const CardDetailPage: FC = () => {
               {/* Card Statistics */}
               <Fade in={showDetails}>
                 <Paper sx={{ p: 3, borderRadius: 3 }}>
-                  <Typography variant="h6" gutterBottom sx={{ mb: 2, fontWeight: 700 }}>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{ mb: 2, fontWeight: 700 }}
+                  >
                     Card Information
                   </Typography>
-                  
+
                   <List dense>
                     <ListItem>
                       <ListItemIcon>
@@ -1019,23 +1133,31 @@ const CardDetailPage: FC = () => {
                       <ListItemText
                         primary="Type"
                         secondary={
-                          <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                            <Box 
+                          <Box
+                            component="span"
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 1,
+                              mt: 0.5,
+                            }}
+                          >
+                            <Box
                               component="span"
-                              sx={{ 
+                              sx={{
                                 display: 'inline-block',
-                                width: 12, 
-                                height: 12, 
-                                borderRadius: '50%', 
-                                backgroundColor: getCardTypeColor(card.type) 
-                              }} 
+                                width: 12,
+                                height: 12,
+                                borderRadius: '50%',
+                                backgroundColor: getCardTypeColor(card.type),
+                              }}
                             />
                             <Box component="span">{card.type}</Box>
                           </Box>
                         }
                       />
                     </ListItem>
-                    
+
                     {card.hitpoints && (
                       <ListItem>
                         <ListItemIcon>
@@ -1047,23 +1169,26 @@ const CardDetailPage: FC = () => {
                         />
                       </ListItem>
                     )}
-                    
+
                     <ListItem>
                       <ListItemIcon>
                         <ScheduleIcon color="action" />
                       </ListItemIcon>
                       <ListItemText
                         primary="Created"
-                        secondary={new Date(card.createdAt).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
+                        secondary={new Date(card.createdAt).toLocaleDateString(
+                          'en-US',
+                          {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          },
+                        )}
                       />
                     </ListItem>
-                    
+
                     {card.illustrator && (
                       <ListItem>
                         <ListItemIcon>
@@ -1083,11 +1208,19 @@ const CardDetailPage: FC = () => {
               {card.dexStats && (
                 <Fade in={showDetails}>
                   <Paper sx={{ p: 3, borderRadius: 3 }}>
-                    <Typography variant="h6" gutterBottom sx={{ mb: 2, fontWeight: 700 }}>
+                    <Typography
+                      variant="h6"
+                      gutterBottom
+                      sx={{ mb: 2, fontWeight: 700 }}
+                    >
                       Pokédex Information
                     </Typography>
-                    
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontFamily: 'monospace' }}>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ mb: 2, fontFamily: 'monospace' }}
+                    >
                       {card.dexStats}
                     </Typography>
                   </Paper>
@@ -1107,39 +1240,60 @@ const CardDetailPage: FC = () => {
         sx={{
           '& .MuiDialog-paper': {
             backgroundColor: 'rgba(0, 0, 0, 0.95)',
-          }
+          },
         }}
       >
-        <AppBar sx={{ position: 'relative', backgroundColor: 'rgba(0, 0, 0, 0.8)', backdropFilter: 'blur(10px)' }}>
+        <AppBar
+          sx={{
+            position: 'relative',
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            backdropFilter: 'blur(10px)',
+          }}
+        >
           <Toolbar>
-            <IconButton edge="start" color="inherit" onClick={handleFullscreenClose}>
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={handleFullscreenClose}
+            >
               <CloseIcon />
             </IconButton>
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
               {card.name} - Fullscreen View
             </Typography>
             <Stack direction="row" spacing={1}>
-              <IconButton color="inherit" onClick={handleZoomOut} disabled={zoomLevel <= 0.5}>
+              <IconButton
+                color="inherit"
+                onClick={handleZoomOut}
+                disabled={zoomLevel <= 0.5}
+              >
                 <ZoomOutIcon />
               </IconButton>
-              <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', px: 1 }}>
+              <Typography
+                variant="body2"
+                sx={{ display: 'flex', alignItems: 'center', px: 1 }}
+              >
                 {Math.round(zoomLevel * 100)}%
               </Typography>
-              <IconButton color="inherit" onClick={handleZoomIn} disabled={zoomLevel >= 3}>
+              <IconButton
+                color="inherit"
+                onClick={handleZoomIn}
+                disabled={zoomLevel >= 3}
+              >
                 <ZoomInIcon />
               </IconButton>
             </Stack>
           </Toolbar>
         </AppBar>
-        
-        <DialogContent 
-          sx={{ 
-            display: 'flex', 
+
+        <DialogContent
+          sx={{
+            display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center', 
+            alignItems: 'center',
             justifyContent: 'center',
             p: 2,
-            overflow: 'hidden'
+            overflow: 'hidden',
           }}
         >
           <Box
@@ -1151,14 +1305,14 @@ const CardDetailPage: FC = () => {
               maxHeight: '100%',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center'
+              justifyContent: 'center',
             }}
           >
             {card && (
               <div style={{ transform: 'scale(1.5)' }}>
-                <CardDisplayWrapper 
-                  card={card} 
-                  showFrame={true} 
+                <CardDisplayWrapper
+                  card={card}
+                  showFrame={true}
                   disableParallax={true}
                   width="responsive"
                 />
@@ -1168,7 +1322,9 @@ const CardDetailPage: FC = () => {
               <picture>
                 <source
                   type="image/webp"
-                  srcSet={`${getThumbImageUrl() || getPrimaryImageUrl()} 600w, ${getPrimaryImageUrl()} 1200w`}
+                  srcSet={`${
+                    getThumbImageUrl() || getPrimaryImageUrl()
+                  } 600w, ${getPrimaryImageUrl()} 1200w`}
                   sizes="(max-width: 900px) 90vw, 1200px"
                 />
                 <img
@@ -1179,7 +1335,7 @@ const CardDetailPage: FC = () => {
                     maxWidth: '90vw',
                     maxHeight: '90vh',
                     objectFit: 'contain',
-                    borderRadius: '8px'
+                    borderRadius: '8px',
                   }}
                 />
               </picture>

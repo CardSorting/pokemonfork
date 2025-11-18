@@ -6,7 +6,7 @@ import { requireAdmin } from '../../../../../src/utils/adminAuth';
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     // Check admin authentication
@@ -22,7 +22,13 @@ export async function PATCH(
     const { status, trackingNumber, adminNotes } = body;
 
     // Validate status
-    const validStatuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+    const validStatuses = [
+      'pending',
+      'processing',
+      'shipped',
+      'delivered',
+      'cancelled',
+    ];
     if (status && !validStatuses.includes(status)) {
       return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
     }
@@ -33,7 +39,8 @@ export async function PATCH(
     };
 
     if (status) updateData.status = status;
-    if (trackingNumber !== undefined) updateData.trackingNumber = trackingNumber;
+    if (trackingNumber !== undefined)
+      updateData.trackingNumber = trackingNumber;
     if (adminNotes !== undefined) updateData.adminNotes = adminNotes;
 
     // Update the order
@@ -53,13 +60,16 @@ export async function PATCH(
     });
   } catch (error) {
     console.error('Error updating print order:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
   }
 }
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     // Check admin authentication
@@ -84,6 +94,9 @@ export async function GET(
     return NextResponse.json({ order });
   } catch (error) {
     console.error('Error fetching print order:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
   }
 }

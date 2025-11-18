@@ -8,7 +8,6 @@ export const useYugiohCardUI = (
 ) => {
   const downloadCard = useCallback(() => {
     // Stub implementation
-    console.log('Download card functionality not implemented');
   }, []);
 
   return {

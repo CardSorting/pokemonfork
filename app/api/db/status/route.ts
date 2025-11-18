@@ -16,7 +16,7 @@ export async function GET() {
           success: false,
           ...status,
         },
-        { status: 503 }
+        { status: 503 },
       );
     }
   } catch (error) {
@@ -27,7 +27,7 @@ export async function GET() {
         error: error instanceof Error ? error.message : 'Unknown error',
         timestamp: new Date(),
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

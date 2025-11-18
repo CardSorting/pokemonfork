@@ -49,32 +49,38 @@ function MyApp() {
 ## Card Types Supported
 
 ### Creatures
+
 - Basic creatures with power/toughness
 - Creatures with abilities
 - Legendary creatures
 - Artifact creatures
 
 ### Spells
+
 - Instants
 - Sorceries
 - With full mana cost support
 
 ### Artifacts
+
 - Equipment with equip costs
 - Utility artifacts
 - Artifact creatures
 
 ### Enchantments
+
 - Auras with enchant targets
 - Global enchantments
 - Sagas (basic support)
 
 ### Planeswalkers
+
 - Multi-ability planeswalkers
 - Loyalty counters
 - Ultimate abilities
 
 ### Lands
+
 - Basic lands
 - Utility lands with activated abilities
 
@@ -104,19 +110,23 @@ The editor includes comprehensive validation:
 Pre-built templates for quick card creation:
 
 ### Creatures
+
 - Basic Creature (3/2 for 3 mana)
 - Flying Creature (2/1 flyer)
 - Legendary Creature (multicolor with abilities)
 
 ### Spells
+
 - Simple Instant (card draw)
 - Damage Sorcery (direct damage)
 
 ### Artifacts
+
 - Equipment (+2/+1, equip 2)
 - Utility Artifact (activated ability)
 
 ### Others
+
 - Aura enchantment
 - Planeswalker
 - Basic and utility lands
@@ -144,15 +154,15 @@ import { useMTGCard } from '@/src/features/mtgCardEditor';
 
 function MyComponent() {
   const { state, updateCard, validateCard } = useMTGCard();
-  
+
   const handleNameChange = (name: string) => {
     updateCard({ name });
   };
-  
+
   return (
-    <input 
-      value={state.card.name} 
-      onChange={(e) => handleNameChange(e.target.value)}
+    <input
+      value={state.card.name}
+      onChange={e => handleNameChange(e.target.value)}
     />
   );
 }
@@ -166,17 +176,13 @@ import { useMTGCardTemplates } from '@/src/features/mtgCardEditor/components/hoo
 function TemplateSelector() {
   const { loadTemplate } = useMTGCardTemplates();
   const { setCard } = useMTGCard();
-  
+
   const loadCreatureTemplate = () => {
     const template = loadTemplate('basicCreature');
     setCard(template);
   };
-  
-  return (
-    <button onClick={loadCreatureTemplate}>
-      Load Basic Creature
-    </button>
-  );
+
+  return <button onClick={loadCreatureTemplate}>Load Basic Creature</button>;
 }
 ```
 

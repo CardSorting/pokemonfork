@@ -5,7 +5,7 @@ import type { CreateCardRequest, CardFilters } from '../../../src/db/types';
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   try {
     // Validate database connection
@@ -22,9 +22,9 @@ export default async function handler(
     }
   } catch (error) {
     console.error('API Error:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Internal server error',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }
@@ -38,7 +38,7 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
     rarity,
     limit = '50',
     offset = '0',
-    search
+    search,
   } = req.query;
 
   try {
@@ -68,13 +68,13 @@ async function handleGet(req: NextApiRequest, res: NextApiResponse) {
     return res.status(200).json({
       success: true,
       data: cards,
-      count: cards.length
+      count: cards.length,
     });
   } catch (error) {
     console.error('Error fetching cards:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Failed to fetch cards',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }
@@ -87,7 +87,7 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
     if (!cardData.name || !cardData.type || !cardData.supertype) {
       return res.status(400).json({
         error: 'Missing required fields',
-        required: ['name', 'type', 'supertype']
+        required: ['name', 'type', 'supertype'],
       });
     }
 
@@ -101,13 +101,13 @@ async function handlePost(req: NextApiRequest, res: NextApiResponse) {
 
     return res.status(201).json({
       success: true,
-      data: newCard
+      data: newCard,
     });
   } catch (error) {
     console.error('Error creating card:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Failed to create card',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }

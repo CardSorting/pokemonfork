@@ -24,7 +24,7 @@ import {
   Divider,
   CircularProgress,
   IconButton,
-  Tooltip
+  Tooltip,
 } from '@mui/material';
 import {
   ShoppingCart as ShoppingCartIcon,
@@ -34,14 +34,14 @@ import {
   Inventory as InventoryIcon,
   ArrowBack as ArrowBackIcon,
   Share as ShareIcon,
-  CardGiftcard as CardGiftcardIcon
+  CardGiftcard as CardGiftcardIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import {
   CardDisplayWrapper,
   normalizeCardData,
-  CardData
+  CardData,
 } from '@components/CardDisplayWrapper';
 
 interface BoosterPackDetail {
@@ -65,7 +65,7 @@ export default function BoosterPackDetailPage() {
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
-  
+
   const [pack, setPack] = useState<BoosterPackDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -90,19 +90,21 @@ export default function BoosterPackDetailPage() {
         }
       }
     };
-    
+
     fetchUserCredits();
   }, [user?.id]);
 
   useEffect(() => {
     const fetchPackDetails = async () => {
       if (!params.id) return;
-      
+
       setLoading(true);
       setError(null);
-      
+
       try {
-        const response = await fetch(`/api/marketplace/booster-packs/${params.id}`);
+        const response = await fetch(
+          `/api/marketplace/booster-packs/${params.id}`,
+        );
         if (!response.ok) {
           if (response.status === 404) {
             setError('Booster pack not found');
@@ -111,12 +113,13 @@ export default function BoosterPackDetailPage() {
           }
           return;
         }
-        
+
         const data = await response.json();
         setPack(data);
-        
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load pack details');
+        setError(
+          err instanceof Error ? err.message : 'Failed to load pack details',
+        );
       } finally {
         setLoading(false);
       }
@@ -127,18 +130,21 @@ export default function BoosterPackDetailPage() {
 
   const handlePurchase = async () => {
     if (!user || !pack) return;
-    
+
     setCreditError(null);
     setPurchasing(true);
-    
+
     try {
-      const response = await fetch(`/api/marketplace/booster-packs/${pack.id}/purchase`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
+      const response = await fetch(
+        `/api/marketplace/booster-packs/${pack.id}/purchase`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ quantity }),
         },
-        body: JSON.stringify({ quantity })
-      });
+      );
 
       const result = await response.json();
 
@@ -156,15 +162,14 @@ export default function BoosterPackDetailPage() {
           throw new Error(result.error || 'Purchase failed');
         }
       }
-      
+
       // Update user credits after successful purchase
       if (userCredits !== null) {
-        setUserCredits(userCredits - (pack.priceCredits * quantity));
+        setUserCredits(userCredits - pack.priceCredits * quantity);
       }
-      
+
       // Redirect to the opening page or show success
       router.push(`/booster/opening/${result.jobId}`);
-      
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Purchase failed');
       setPurchasing(false);
@@ -175,13 +180,15 @@ export default function BoosterPackDetailPage() {
   const handleShare = () => {
     const url = window.location.href;
     const text = `Check out this custom booster pack: ${pack?.name}`;
-    
+
     if (navigator.share) {
-      navigator.share({
-        title: pack?.name,
-        text,
-        url
-      }).catch(err => console.error('Share failed:', err));
+      navigator
+        .share({
+          title: pack?.name,
+          text,
+          url,
+        })
+        .catch(err => console.error('Share failed:', err));
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(`${text} ${url}`);
       // Could show a toast notification here
@@ -191,7 +198,12 @@ export default function BoosterPackDetailPage() {
   if (loading) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Box display="flex" justifyContent="center" alignItems="center" minHeight={400}>
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          minHeight={400}
+        >
           <CircularProgress size={64} />
         </Box>
       </Container>
@@ -218,9 +230,7 @@ export default function BoosterPackDetailPage() {
   if (!pack) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="warning">
-          Booster pack not found
-        </Alert>
+        <Alert severity="warning">Booster pack not found</Alert>
       </Container>
     );
   }
@@ -233,11 +243,15 @@ export default function BoosterPackDetailPage() {
         {/* Header */}
         <Box>
           <Breadcrumbs aria-label="breadcrumb" sx={{ mb: 2 }}>
-            <MUILink component={Link} href="/">Home</MUILink>
-            <MUILink component={Link} href="/marketplace">Marketplace</MUILink>
+            <MUILink component={Link} href="/">
+              Home
+            </MUILink>
+            <MUILink component={Link} href="/marketplace">
+              Marketplace
+            </MUILink>
             <Typography color="text.primary">Booster Pack</Typography>
           </Breadcrumbs>
-          
+
           <Stack direction="row" alignItems="center" spacing={2}>
             <Button
               startIcon={<ArrowBackIcon />}
@@ -247,9 +261,9 @@ export default function BoosterPackDetailPage() {
             >
               Back
             </Button>
-            
+
             <Box flex={1} />
-            
+
             <IconButton onClick={handleShare} size="small">
               <ShareIcon />
             </IconButton>
@@ -263,12 +277,13 @@ export default function BoosterPackDetailPage() {
               {/* Pack Header */}
               <Box
                 sx={{
-                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  background:
+                    'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                   p: 4,
                   borderRadius: 2,
                   color: 'white',
                   textAlign: 'center',
-                  mb: 4
+                  mb: 4,
                 }}
               >
                 <PackIcon sx={{ fontSize: 80, mb: 2 }} />
@@ -304,43 +319,63 @@ export default function BoosterPackDetailPage() {
                         <Typography variant="h6" fontWeight={600}>
                           {pack.packSize}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" textAlign="center">
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          textAlign="center"
+                        >
                           Cards per pack
                         </Typography>
                       </Stack>
                     </Grid>
-                    
+
                     <Grid item xs={6} sm={3}>
                       <Stack alignItems="center" spacing={1}>
                         <PackIcon color="primary" />
                         <Typography variant="h6" fontWeight={600}>
                           {pack.packsAvailable}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" textAlign="center">
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          textAlign="center"
+                        >
                           Packs available
                         </Typography>
                       </Stack>
                     </Grid>
-                    
+
                     <Grid item xs={6} sm={3}>
                       <Stack alignItems="center" spacing={1}>
                         <CardGiftcardIcon color="primary" />
                         <Typography variant="h6" fontWeight={600}>
                           {pack.totalCards}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" textAlign="center">
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          textAlign="center"
+                        >
                           Total unique cards
                         </Typography>
                       </Stack>
                     </Grid>
-                    
+
                     <Grid item xs={6} sm={3}>
                       <Stack alignItems="center" spacing={1}>
                         <DateIcon color="primary" />
-                        <Typography variant="body2" fontWeight={600} textAlign="center">
+                        <Typography
+                          variant="body2"
+                          fontWeight={600}
+                          textAlign="center"
+                        >
                           {new Date(pack.createdAt).toLocaleDateString()}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" textAlign="center">
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          textAlign="center"
+                        >
                           Listed
                         </Typography>
                       </Stack>
@@ -371,25 +406,32 @@ export default function BoosterPackDetailPage() {
                 {/* Preview Cards */}
                 <Box>
                   <Typography variant="h6" gutterBottom>
-                    Card Preview ({pack.previewCards.length} of {pack.totalCards})
+                    Card Preview ({pack.previewCards.length} of{' '}
+                    {pack.totalCards})
                   </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mb: 2 }}
+                  >
                     Here's a preview of some cards you might find in this pack
                   </Typography>
                   <Grid container spacing={2}>
                     {pack.previewCards.map((card, idx) => (
                       <Grid item xs={6} sm={4} md={3} key={idx}>
                         <Card sx={{ aspectRatio: '5/7' }}>
-                          <Box sx={{ 
-                            height: '100%', 
-                            p: 1, 
-                            bgcolor: '#f8f9fa',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}>
-                            <CardDisplayWrapper 
-                              card={card} 
+                          <Box
+                            sx={{
+                              height: '100%',
+                              p: 1,
+                              bgcolor: '#f8f9fa',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <CardDisplayWrapper
+                              card={card}
                               width="responsive"
                               showFrame={true}
                               disableParallax={true}
@@ -409,7 +451,11 @@ export default function BoosterPackDetailPage() {
             <Paper sx={{ p: 3, position: 'sticky', top: 20 }}>
               <Stack spacing={3}>
                 <Box textAlign="center">
-                  <Typography variant="h4" fontWeight={700} color="success.main">
+                  <Typography
+                    variant="h4"
+                    fontWeight={700}
+                    color="success.main"
+                  >
                     ${parseFloat(pack.priceUsd).toFixed(2)}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
@@ -423,15 +469,15 @@ export default function BoosterPackDetailPage() {
                   <Typography variant="subtitle1" gutterBottom>
                     Available: {pack.packsAvailable} packs
                   </Typography>
-                  
+
                   <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-                    <Chip 
-                      size="small" 
+                    <Chip
+                      size="small"
                       label={`${pack.packSize} cards`}
                       variant="outlined"
                     />
-                    <Chip 
-                      size="small" 
+                    <Chip
+                      size="small"
                       label="Custom pack"
                       color="primary"
                       variant="outlined"
@@ -448,14 +494,18 @@ export default function BoosterPackDetailPage() {
                         size="large"
                         startIcon={<ShoppingCartIcon />}
                         onClick={() => setPurchaseDialog(true)}
-                        disabled={pack.sellerUserId === user.id || (userCredits !== null && userCredits < pack.priceCredits)}
-                      >
-                        {pack.sellerUserId === user.id 
-                          ? 'Your Own Pack' 
-                          : userCredits !== null && userCredits < pack.priceCredits
-                            ? `Need ${pack.priceCredits} Credits`
-                            : 'Open Pack'
+                        disabled={
+                          pack.sellerUserId === user.id ||
+                          (userCredits !== null &&
+                            userCredits < pack.priceCredits)
                         }
+                      >
+                        {pack.sellerUserId === user.id
+                          ? 'Your Own Pack'
+                          : userCredits !== null &&
+                            userCredits < pack.priceCredits
+                          ? `Need ${pack.priceCredits} Credits`
+                          : 'Open Pack'}
                       </Button>
                     ) : (
                       <Button
@@ -478,7 +528,7 @@ export default function BoosterPackDetailPage() {
                       Sign in to Purchase
                     </Button>
                   )}
-                  
+
                   {/* Credit status and error display */}
                   {user && (
                     <Box sx={{ textAlign: 'center' }}>
@@ -488,21 +538,25 @@ export default function BoosterPackDetailPage() {
                         </Typography>
                       )}
                       {creditError && (
-                        <Alert severity="warning" sx={{ mt: 1, fontSize: '0.875rem' }}>
+                        <Alert
+                          severity="warning"
+                          sx={{ mt: 1, fontSize: '0.875rem' }}
+                        >
                           {creditError}
-                          {userCredits !== null && userCredits < pack.priceCredits && (
-                            <Box sx={{ mt: 1 }}>
-                              <Button
-                                component={Link}
-                                href="/credits"
-                                size="small"
-                                variant="text"
-                                color="inherit"
-                              >
-                                Get more credits
-                              </Button>
-                            </Box>
-                          )}
+                          {userCredits !== null &&
+                            userCredits < pack.priceCredits && (
+                              <Box sx={{ mt: 1 }}>
+                                <Button
+                                  component={Link}
+                                  href="/credits"
+                                  size="small"
+                                  variant="text"
+                                  color="inherit"
+                                >
+                                  Get more credits
+                                </Button>
+                              </Box>
+                            )}
                         </Alert>
                       )}
                     </Box>
@@ -521,9 +575,7 @@ export default function BoosterPackDetailPage() {
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>
-          Open Booster Pack
-        </DialogTitle>
+        <DialogTitle>Open Booster Pack</DialogTitle>
         <DialogContent>
           <Stack spacing={3} sx={{ pt: 1 }}>
             <Box>
@@ -531,10 +583,11 @@ export default function BoosterPackDetailPage() {
                 {pack.name}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Each pack contains {pack.packSize} random cards from this collection
+                Each pack contains {pack.packSize} random cards from this
+                collection
               </Typography>
             </Box>
-            
+
             <Box>
               <Typography variant="h6" color="success.main">
                 ${parseFloat(pack.priceUsd).toFixed(2)} per pack
@@ -542,20 +595,20 @@ export default function BoosterPackDetailPage() {
             </Box>
 
             <Alert severity="info">
-              You'll receive {pack.packSize} random cards from this custom pack. 
+              You'll receive {pack.packSize} random cards from this custom pack.
               The pack will open immediately after purchase.
             </Alert>
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setPurchaseDialog(false)}>
-            Cancel
-          </Button>
+          <Button onClick={() => setPurchaseDialog(false)}>Cancel</Button>
           <Button
             onClick={handlePurchase}
             variant="contained"
             disabled={purchasing}
-            startIcon={purchasing ? <CircularProgress size={20} /> : <ShoppingCartIcon />}
+            startIcon={
+              purchasing ? <CircularProgress size={20} /> : <ShoppingCartIcon />
+            }
           >
             {purchasing ? 'Opening...' : 'Open Pack'}
           </Button>

@@ -4,7 +4,10 @@ import { marketplaceListings } from '../../../../../src/db/schema/marketplace';
 import { eq } from 'drizzle-orm';
 import { requireAdmin } from '../../../../../src/utils/adminAuth';
 
-export const GET = async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const GET = async (
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) => {
   try {
     await requireAdmin();
   } catch (error) {
@@ -27,11 +30,17 @@ export const GET = async (req: Request, { params }: { params: Promise<{ id: stri
     return NextResponse.json(listing[0]);
   } catch (error) {
     console.error('Failed to fetch listing:', error);
-    return NextResponse.json({ error: 'Failed to fetch listing' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch listing' },
+      { status: 500 },
+    );
   }
 };
 
-export const PATCH = async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const PATCH = async (
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) => {
   try {
     await requireAdmin();
   } catch (error) {
@@ -52,11 +61,17 @@ export const PATCH = async (req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json(updatedListing[0]);
   } catch (error) {
     console.error('Failed to update listing:', error);
-    return NextResponse.json({ error: 'Failed to update listing' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to update listing' },
+      { status: 500 },
+    );
   }
 };
 
-export const DELETE = async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const DELETE = async (
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) => {
   try {
     await requireAdmin();
   } catch (error) {
@@ -71,6 +86,9 @@ export const DELETE = async (req: Request, { params }: { params: Promise<{ id: s
     return NextResponse.json({ message: 'Listing deleted successfully' });
   } catch (error) {
     console.error('Failed to delete listing:', error);
-    return NextResponse.json({ error: 'Failed to delete listing' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to delete listing' },
+      { status: 500 },
+    );
   }
 };

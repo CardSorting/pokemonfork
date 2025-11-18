@@ -101,7 +101,6 @@ export const imageGenerationWorker = new Worker<
 
 // Worker event handlers
 imageGenerationWorker.on('completed', job => {
-  console.log(`Image generation job ${job.id} completed`);
 });
 
 imageGenerationWorker.on('failed', (job, err) => {

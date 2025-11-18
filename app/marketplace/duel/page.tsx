@@ -1,7 +1,32 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Container, Grid, Card, CardContent, Typography, Button, Stack, Chip, TextField, MenuItem, Skeleton, Divider, ToggleButtonGroup, ToggleButton, Box, IconButton, Badge, Fade, Zoom, Paper, Pagination, useMediaQuery, Breadcrumbs, Link as MUILink } from '@mui/material';
+import {
+  Container,
+  Grid,
+  Card,
+  CardContent,
+  Typography,
+  Button,
+  Stack,
+  Chip,
+  TextField,
+  MenuItem,
+  Skeleton,
+  Divider,
+  ToggleButtonGroup,
+  ToggleButton,
+  Box,
+  IconButton,
+  Badge,
+  Fade,
+  Zoom,
+  Paper,
+  Pagination,
+  useMediaQuery,
+  Breadcrumbs,
+  Link as MUILink,
+} from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import FilterListIcon from '@mui/icons-material/FilterList';
@@ -43,34 +68,40 @@ export default function DuelMarketplacePage() {
   const router = useRouter();
   const isMobile = useMediaQuery('(max-width:960px)');
   const isSmallMobile = useMediaQuery('(max-width:480px)');
-  
+
   // Card listings state
   const [listings, setListings] = useState<DuelListing[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Search and filtering state
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<'new'|'price_asc'|'price_desc'>('new');
+  const [sort, setSort] = useState<'new' | 'price_asc' | 'price_desc'>('new');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedRarities, setSelectedRarities] = useState<string[]>([]);
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
-  const [debouncedMin, setDebouncedMin] = useState<number | undefined>(undefined);
-  const [debouncedMax, setDebouncedMax] = useState<number | undefined>(undefined);
-  
+  const [debouncedMin, setDebouncedMin] = useState<number | undefined>(
+    undefined,
+  );
+  const [debouncedMax, setDebouncedMax] = useState<number | undefined>(
+    undefined,
+  );
+
   // UI state
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [favoriteListings, setFavoriteListings] = useState<Set<number>>(new Set());
-  
+  const [favoriteListings, setFavoriteListings] = useState<Set<number>>(
+    new Set(),
+  );
+
   // Duel-specific filters
   const cardTypes = ['Monster', 'Spell', 'Trap'];
   const cardRarities = ['N', 'R', 'SR', 'UR'];
   const sortOptions = [
     { value: 'new', label: 'Newest First' },
     { value: 'price_asc', label: 'Price: Low to High' },
-    { value: 'price_desc', label: 'Price: High to Low' }
+    { value: 'price_desc', label: 'Price: High to Low' },
   ];
 
   const filteredListings = (items: DuelListing[]) => {
@@ -79,7 +110,9 @@ export default function DuelMarketplacePage() {
       filtered = filtered.filter(i => selectedTypes.includes(i.cardType));
     }
     if (selectedRarities.length > 0) {
-      filtered = filtered.filter(i => i.cardRare && selectedRarities.includes(i.cardRare));
+      filtered = filtered.filter(
+        i => i.cardRare && selectedRarities.includes(i.cardRare),
+      );
     }
     return filtered;
   };
@@ -96,7 +129,12 @@ export default function DuelMarketplacePage() {
     });
   };
 
-  const activeFiltersCount = selectedTypes.length + selectedRarities.length + (debouncedMin ? 1 : 0) + (debouncedMax ? 1 : 0) + (search.trim() ? 1 : 0);
+  const activeFiltersCount =
+    selectedTypes.length +
+    selectedRarities.length +
+    (debouncedMin ? 1 : 0) +
+    (debouncedMax ? 1 : 0) +
+    (search.trim() ? 1 : 0);
 
   const clearAllFilters = () => {
     setSearch('');
@@ -110,25 +148,31 @@ export default function DuelMarketplacePage() {
     let active = true;
     async function load() {
       try {
-        const params = new URLSearchParams({ 
-          limit: '30', 
+        const params = new URLSearchParams({
+          limit: '30',
           offset: String((page - 1) * 30),
-          category: 'duel'
+          category: 'duel',
         });
         if (debouncedMin != null) params.set('minPrice', String(debouncedMin));
         if (debouncedMax != null) params.set('maxPrice', String(debouncedMax));
         if (search.trim()) params.set('search', search.trim());
         if (sort) params.set('sort', sort);
-        
+
         const res = await fetch(`/api/marketplace?${params.toString()}`);
         if (!res.ok) {
-          console.error('Duel marketplace API error:', res.status, res.statusText);
+          console.error(
+            'Duel marketplace API error:',
+            res.status,
+            res.statusText,
+          );
           return;
         }
         const data = await res.json();
         if (!active) return;
-        
-        const duelListings: DuelListing[] = Array.isArray(data?.data) ? data.data : [];
+
+        const duelListings: DuelListing[] = Array.isArray(data?.data)
+          ? data.data
+          : [];
         setTotal(Number(data?.total || 0));
         setListings(duelListings);
       } catch (error) {
@@ -139,7 +183,9 @@ export default function DuelMarketplacePage() {
       }
     }
     load();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [search, sort, page, debouncedMin, debouncedMax]);
 
   // Reset pagination when filters change
@@ -155,7 +201,7 @@ export default function DuelMarketplacePage() {
     }, 300);
     return () => clearTimeout(t);
   }, [minPrice]);
-  
+
   useEffect(() => {
     const t = setTimeout(() => {
       const val = parseInt(maxPrice, 10);
@@ -165,25 +211,45 @@ export default function DuelMarketplacePage() {
   }, [maxPrice]);
 
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}>
+    <Container
+      maxWidth="xl"
+      sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}
+    >
       {/* Header Section */}
       <Stack spacing={{ xs: 1.5, sm: 2 }} sx={{ mb: { xs: 3, md: 4 } }}>
         <Breadcrumbs aria-label="breadcrumb">
-          <MUILink component={Link} href="/">Home</MUILink>
-          <MUILink component={Link} href="/marketplace">Marketplace</MUILink>
+          <MUILink component={Link} href="/">
+            Home
+          </MUILink>
+          <MUILink component={Link} href="/marketplace">
+            Marketplace
+          </MUILink>
           <Typography color="text.primary">Duel Cards</Typography>
         </Breadcrumbs>
-        
-        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" gap={2}>
+
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          alignItems={{ xs: 'flex-start', sm: 'center' }}
+          justifyContent="space-between"
+          gap={2}
+        >
           <Box>
-            <Typography variant={isSmallMobile ? 'h4' : 'h3'} fontWeight={700} sx={{ mb: 1 }}>
+            <Typography
+              variant={isSmallMobile ? 'h4' : 'h3'}
+              fontWeight={700}
+              sx={{ mb: 1 }}
+            >
               Duel Marketplace
             </Typography>
-            <Typography variant="body1" color="text.secondary" sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
+            <Typography
+              variant="body1"
+              color="text.secondary"
+              sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}
+            >
               Discover and collect unique duel cards from the community
             </Typography>
           </Box>
-          
+
           {/* Desktop View Toggle */}
           {!isMobile && (
             <ToggleButtonGroup
@@ -204,42 +270,63 @@ export default function DuelMarketplacePage() {
 
         {/* Search and Quick Actions Bar */}
         <Paper elevation={1} sx={{ p: { xs: 1.5, sm: 2 } }}>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={{ xs: 1.5, md: 2 }} alignItems={{ xs: 'stretch', md: 'center' }}>
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            spacing={{ xs: 1.5, md: 2 }}
+            alignItems={{ xs: 'stretch', md: 'center' }}
+          >
             {/* Search */}
-            <Box sx={{ position: 'relative', flex: 1, maxWidth: { xs: '100%', md: 400 } }}>
+            <Box
+              sx={{
+                position: 'relative',
+                flex: 1,
+                maxWidth: { xs: '100%', md: 400 },
+              }}
+            >
               <TextField
                 fullWidth
                 size={isSmallMobile ? 'medium' : 'small'}
                 placeholder="Search duel cards..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={e => setSearch(e.target.value)}
                 InputProps={{
-                  startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+                  startAdornment: (
+                    <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />
+                  ),
                   endAdornment: search && (
-                    <IconButton size={isSmallMobile ? 'medium' : 'small'} onClick={() => setSearch('')}>
+                    <IconButton
+                      size={isSmallMobile ? 'medium' : 'small'}
+                      onClick={() => setSearch('')}
+                    >
                       <ClearIcon fontSize="small" />
                     </IconButton>
-                  )
+                  ),
                 }}
               />
             </Box>
 
             {/* Sort */}
-            <Stack direction="row" spacing={1} sx={{ width: { xs: '100%', md: 'auto' } }}>
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ width: { xs: '100%', md: 'auto' } }}
+            >
               <TextField
                 select
                 size={isSmallMobile ? 'medium' : 'small'}
                 value={sort}
-                onChange={(e) => setSort(e.target.value as any)}
-                sx={{ 
+                onChange={e => setSort(e.target.value as any)}
+                sx={{
                   minWidth: { xs: 140, sm: 180 },
-                  flex: { xs: 1, md: 'none' }
+                  flex: { xs: 1, md: 'none' },
                 }}
                 InputProps={{
-                  startAdornment: <SortIcon sx={{ mr: 1, color: 'text.secondary' }} />
+                  startAdornment: (
+                    <SortIcon sx={{ mr: 1, color: 'text.secondary' }} />
+                  ),
                 }}
               >
-                {sortOptions.map((option) => (
+                {sortOptions.map(option => (
                   <MenuItem key={option.value} value={option.value}>
                     {option.label}
                   </MenuItem>
@@ -249,13 +336,13 @@ export default function DuelMarketplacePage() {
 
             {/* Results Count */}
             {!loading && (
-              <Typography 
-                variant="body2" 
-                color="text.secondary" 
-                sx={{ 
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{
                   whiteSpace: 'nowrap',
                   fontSize: { xs: '0.8rem', sm: '0.875rem' },
-                  textAlign: { xs: 'center', md: 'left' }
+                  textAlign: { xs: 'center', md: 'left' },
                 }}
               >
                 {total} {total === 1 ? 'card' : 'cards'} found
@@ -265,40 +352,55 @@ export default function DuelMarketplacePage() {
         </Paper>
 
         {/* Quick Filters */}
-        {(selectedTypes.length > 0 || selectedRarities.length > 0 || search.trim()) && (
+        {(selectedTypes.length > 0 ||
+          selectedRarities.length > 0 ||
+          search.trim()) && (
           <Paper elevation={1} sx={{ p: 2 }}>
-            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              sx={{ mb: 1 }}
+            >
               <Typography variant="subtitle2">Active Filters</Typography>
-              <Button size="small" onClick={clearAllFilters} startIcon={<ClearIcon />}>
+              <Button
+                size="small"
+                onClick={clearAllFilters}
+                startIcon={<ClearIcon />}
+              >
                 Clear All
               </Button>
             </Stack>
             <Stack direction="row" flexWrap="wrap" gap={0.5}>
               {search.trim() && (
-                <Chip 
-                  size="small" 
-                  label={`"${search.trim()}"`} 
+                <Chip
+                  size="small"
+                  label={`"${search.trim()}"`}
                   onDelete={() => setSearch('')}
                   color="primary"
                   variant="outlined"
                 />
               )}
-              {selectedTypes.map((type) => (
+              {selectedTypes.map(type => (
                 <Chip
                   key={type}
                   size="small"
                   label={type}
-                  onDelete={() => setSelectedTypes(prev => prev.filter(t => t !== type))}
+                  onDelete={() =>
+                    setSelectedTypes(prev => prev.filter(t => t !== type))
+                  }
                   color="primary"
                   variant="outlined"
                 />
               ))}
-              {selectedRarities.map((rarity) => (
+              {selectedRarities.map(rarity => (
                 <Chip
                   key={rarity}
                   size="small"
                   label={rarity}
-                  onDelete={() => setSelectedRarities(prev => prev.filter(r => r !== rarity))}
+                  onDelete={() =>
+                    setSelectedRarities(prev => prev.filter(r => r !== rarity))
+                  }
                   color="primary"
                   variant="outlined"
                 />
@@ -313,28 +415,29 @@ export default function DuelMarketplacePage() {
         {/* Top Pagination */}
         {total > 0 && (
           <Grid item xs={12}>
-            <Stack 
-              direction={{ xs: 'column', sm: 'row' }} 
-              justifyContent="space-between" 
-              alignItems={{ xs: 'center', sm: 'center' }} 
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              justifyContent="space-between"
+              alignItems={{ xs: 'center', sm: 'center' }}
               spacing={{ xs: 1, sm: 0 }}
               sx={{ mb: { xs: 2, md: 3 } }}
             >
-              <Typography 
-                variant="body2" 
+              <Typography
+                variant="body2"
                 color="text.secondary"
-                sx={{ 
+                sx={{
                   fontSize: { xs: '0.8rem', sm: '0.875rem' },
-                  textAlign: 'center'
+                  textAlign: 'center',
                 }}
               >
-                Showing {Math.min((page - 1) * 30 + 1, total)} - {Math.min(page * 30, total)} of {total} results
+                Showing {Math.min((page - 1) * 30 + 1, total)} -{' '}
+                {Math.min(page * 30, total)} of {total} results
               </Typography>
-              <Pagination 
-                count={Math.ceil(total / 30)} 
-                page={page} 
-                onChange={(_, p) => setPage(p)} 
-                color="primary" 
+              <Pagination
+                count={Math.ceil(total / 30)}
+                page={page}
+                onChange={(_, p) => setPage(p)}
+                color="primary"
                 size={isSmallMobile ? 'small' : 'medium'}
                 showFirstButton={!isSmallMobile}
                 showLastButton={!isSmallMobile}
@@ -348,29 +451,31 @@ export default function DuelMarketplacePage() {
         {/* Product Grid */}
         {loading ? (
           // Loading Skeletons
-          (Array.from({ length: 8 }).map((_, idx) => (
-            <Grid 
-              item 
-              xs={6} 
-              sm={6} 
-              md={viewMode === 'list' ? 12 : 4} 
-              lg={viewMode === 'list' ? 12 : 3} 
+          Array.from({ length: 8 }).map((_, idx) => (
+            <Grid
+              item
+              xs={6}
+              sm={6}
+              md={viewMode === 'list' ? 12 : 4}
+              lg={viewMode === 'list' ? 12 : 3}
               key={`skeleton-${idx}`}
             >
               <Card elevation={2}>
-                <Box sx={{ 
-                  p: { xs: 1, sm: 2 }, 
-                  bgcolor: '#f8f9fa', 
-                  display: 'flex', 
-                  justifyContent: 'center' 
-                }}>
-                  <Skeleton 
-                    variant="rectangular" 
-                    sx={{ 
+                <Box
+                  sx={{
+                    p: { xs: 1, sm: 2 },
+                    bgcolor: '#f8f9fa',
+                    display: 'flex',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Skeleton
+                    variant="rectangular"
+                    sx={{
                       borderRadius: 2,
                       width: { xs: 120, sm: 180, md: 240 },
-                      height: { xs: 180, sm: 270, md: 360 } // Different aspect ratio for YuGiOh
-                    }} 
+                      height: { xs: 180, sm: 270, md: 360 }, // Different aspect ratio for YuGiOh
+                    }}
                   />
                 </Box>
                 <CardContent sx={{ p: { xs: 1, sm: 2 } }}>
@@ -382,11 +487,14 @@ export default function DuelMarketplacePage() {
                 </CardContent>
               </Card>
             </Grid>
-          )))
+          ))
         ) : filteredListings(listings).length === 0 ? (
           // No Results
-          (<Grid item xs={12}>
-            <Paper elevation={0} sx={{ p: 6, textAlign: 'center', bgcolor: 'grey.50' }}>
+          <Grid item xs={12}>
+            <Paper
+              elevation={0}
+              sx={{ p: 6, textAlign: 'center', bgcolor: 'grey.50' }}
+            >
               <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
                 No duel cards found
               </Typography>
@@ -399,16 +507,16 @@ export default function DuelMarketplacePage() {
                 </Button>
               )}
             </Paper>
-          </Grid>)
+          </Grid>
         ) : (
           // Product Cards
-          (filteredListings(listings).map((listing) => (
-            <Grid 
-              item 
-              xs={6} 
-              sm={6} 
-              md={viewMode === 'list' ? 12 : 4} 
-              lg={viewMode === 'list' ? 12 : 3} 
+          filteredListings(listings).map(listing => (
+            <Grid
+              item
+              xs={6}
+              sm={6}
+              md={viewMode === 'list' ? 12 : 4}
+              lg={viewMode === 'list' ? 12 : 3}
               key={listing.id}
             >
               <Fade in timeout={300}>
@@ -417,22 +525,28 @@ export default function DuelMarketplacePage() {
                   sx={{
                     height: '100%',
                     display: 'flex',
-                    flexDirection: viewMode === 'list' && !isMobile ? 'row' : 'column',
+                    flexDirection:
+                      viewMode === 'list' && !isMobile ? 'row' : 'column',
                     transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                     cursor: 'pointer',
                     '&:hover': {
-                      transform: viewMode === 'grid' && !isMobile ? 'translateY(-8px)' : isMobile ? 'translateY(-4px)' : 'none',
-                      boxShadow: (theme) => theme.shadows[12],
+                      transform:
+                        viewMode === 'grid' && !isMobile
+                          ? 'translateY(-8px)'
+                          : isMobile
+                          ? 'translateY(-4px)'
+                          : 'none',
+                      boxShadow: theme => theme.shadows[12],
                       '& .cardImage': {
-                        transform: isMobile ? 'scale(1.02)' : 'scale(1.05)'
+                        transform: isMobile ? 'scale(1.02)' : 'scale(1.05)',
                       },
                       '& .priceTag': {
-                        transform: 'scale(1.1)'
+                        transform: 'scale(1.1)',
                       },
                       '& .favoriteBtn': {
-                        opacity: 1
-                      }
-                    }
+                        opacity: 1,
+                      },
+                    },
                   }}
                   onClick={() => router.push(`/marketplace/${listing.id}`)}
                 >
@@ -441,36 +555,36 @@ export default function DuelMarketplacePage() {
                     sx={{
                       position: 'relative',
                       bgcolor: '#f8f9fa',
-                      p: { 
-                        xs: 1, 
-                        sm: viewMode === 'list' && !isMobile ? 1 : 2 
+                      p: {
+                        xs: 1,
+                        sm: viewMode === 'list' && !isMobile ? 1 : 2,
                       },
                       display: 'flex',
                       justifyContent: 'center',
                       alignItems: 'center',
-                      minHeight: { 
-                        xs: 180, 
+                      minHeight: {
+                        xs: 180,
                         sm: viewMode === 'list' && !isMobile ? 140 : 240,
-                        md: viewMode === 'list' ? 140 : 320 
+                        md: viewMode === 'list' ? 140 : 320,
                       },
                       width: viewMode === 'list' && !isMobile ? 160 : '100%',
-                      overflow: 'hidden'
+                      overflow: 'hidden',
                     }}
                   >
                     <Box
                       className="cardImage"
                       sx={{
                         transition: 'transform 0.3s ease',
-                        width: { 
-                          xs: 100, 
+                        width: {
+                          xs: 100,
                           sm: viewMode === 'list' && !isMobile ? 120 : 160,
-                          md: viewMode === 'list' ? 120 : 280 
+                          md: viewMode === 'list' ? 120 : 280,
                         },
                         display: 'flex',
-                        justifyContent: 'center'
+                        justifyContent: 'center',
                       }}
                     >
-                      <YugiohCardDisplayWrapper 
+                      <YugiohCardDisplayWrapper
                         cardData={{
                           cardTitle: listing.name || '',
                           cardType: listing.cardType as any,
@@ -501,7 +615,7 @@ export default function DuelMarketplacePage() {
                           pendulumSize: 0,
                           cardPendulumInfo: listing.cardPendulumInfo || '',
                           links: {},
-                          infoSize: '12'
+                          infoSize: '12',
                         }}
                         width="100%"
                         aspectRatio="4/3"
@@ -524,7 +638,7 @@ export default function DuelMarketplacePage() {
                           fontSize: { xs: '0.75rem', sm: '0.875rem' },
                           fontWeight: 700,
                           boxShadow: 2,
-                          transition: 'transform 0.2s ease'
+                          transition: 'transform 0.2s ease',
                         }}
                       >
                         {listing.priceCredits} credits
@@ -535,7 +649,7 @@ export default function DuelMarketplacePage() {
                     <IconButton
                       className="favoriteBtn"
                       size={isSmallMobile ? 'medium' : 'small'}
-                      onClick={(e) => {
+                      onClick={e => {
                         e.stopPropagation();
                         toggleFavorite(listing.id);
                       }}
@@ -550,77 +664,90 @@ export default function DuelMarketplacePage() {
                         minHeight: { xs: 36, sm: 'auto' },
                         '&:hover': {
                           bgcolor: 'rgba(255, 255, 255, 1)',
-                          transform: 'scale(1.1)'
-                        }
+                          transform: 'scale(1.1)',
+                        },
                       }}
                     >
                       {favoriteListings.has(listing.id) ? (
-                        <FavoriteIcon color="error" fontSize={isSmallMobile ? 'medium' : 'small'} />
+                        <FavoriteIcon
+                          color="error"
+                          fontSize={isSmallMobile ? 'medium' : 'small'}
+                        />
                       ) : (
-                        <FavoriteBorderIcon fontSize={isSmallMobile ? 'medium' : 'small'} />
+                        <FavoriteBorderIcon
+                          fontSize={isSmallMobile ? 'medium' : 'small'}
+                        />
                       )}
                     </IconButton>
                   </Box>
 
                   {/* Card Details */}
-                  <CardContent sx={{ 
-                    flex: 1, 
-                    p: { xs: 1, sm: 1.5, md: 2 },
-                    '&:last-child': { pb: { xs: 1, sm: 1.5, md: 2 } }
-                  }}>
+                  <CardContent
+                    sx={{
+                      flex: 1,
+                      p: { xs: 1, sm: 1.5, md: 2 },
+                      '&:last-child': { pb: { xs: 1, sm: 1.5, md: 2 } },
+                    }}
+                  >
                     <Stack spacing={{ xs: 1, sm: 1.5 }} sx={{ height: '100%' }}>
                       {/* Card Name */}
-                      <Typography 
-                        variant={isSmallMobile ? 'subtitle2' : 'h6'} 
+                      <Typography
+                        variant={isSmallMobile ? 'subtitle2' : 'h6'}
                         fontWeight={600}
-                        sx={{ 
+                        sx={{
                           lineHeight: 1.2,
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           display: '-webkit-box',
                           WebkitLineClamp: { xs: 1, sm: 2 },
                           WebkitBoxOrient: 'vertical',
-                          fontSize: { xs: '0.9rem', sm: '1rem', md: '1.25rem' }
+                          fontSize: { xs: '0.9rem', sm: '1rem', md: '1.25rem' },
                         }}
                       >
                         {listing.name}
                       </Typography>
 
                       {/* Card Type and Rarity */}
-                      <Stack 
-                        direction={{ xs: 'column', sm: 'row' }} 
-                        justifyContent="space-between" 
+                      <Stack
+                        direction={{ xs: 'column', sm: 'row' }}
+                        justifyContent="space-between"
                         alignItems={{ xs: 'flex-start', sm: 'center' }}
                         spacing={{ xs: 0.5, sm: 0 }}
                       >
                         <Stack direction="row" spacing={0.5}>
-                          <Chip 
-                            size="small" 
-                            label={listing.cardType} 
+                          <Chip
+                            size="small"
+                            label={listing.cardType}
                             variant="outlined"
-                            sx={{ 
+                            sx={{
                               fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                              height: { xs: 24, sm: 32 }
+                              height: { xs: 24, sm: 32 },
                             }}
                           />
                           {listing.cardRare && (
-                            <Chip 
-                              size="small" 
-                              label={listing.cardRare} 
+                            <Chip
+                              size="small"
+                              label={listing.cardRare}
                               color="secondary"
                               variant="filled"
-                              sx={{ 
+                              sx={{
                                 fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                                height: { xs: 24, sm: 32 }
+                                height: { xs: 24, sm: 32 },
                               }}
                             />
                           )}
                         </Stack>
-                        <Typography 
-                          variant={isSmallMobile ? 'subtitle1' : 'h6'} 
-                          fontWeight={700} 
+                        <Typography
+                          variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                          fontWeight={700}
                           color="success.main"
-                          sx={{ fontSize: { xs: '0.9rem', sm: '1rem', md: '1.1rem' } }}
+                          sx={{
+                            fontSize: {
+                              xs: '0.9rem',
+                              sm: '1rem',
+                              md: '1.1rem',
+                            },
+                          }}
                         >
                           {listing.priceCredits} credits
                         </Typography>
@@ -633,12 +760,12 @@ export default function DuelMarketplacePage() {
                             variant="contained"
                             size={isSmallMobile ? 'small' : 'medium'}
                             startIcon={!isSmallMobile && <ShoppingCartIcon />}
-                            sx={{ 
+                            sx={{
                               flex: 1,
                               fontSize: { xs: '0.8rem', sm: '0.875rem' },
-                              py: { xs: 0.5, sm: 0.75 }
+                              py: { xs: 0.5, sm: 0.75 },
                             }}
-                            onClick={(e) => {
+                            onClick={e => {
                               e.stopPropagation();
                               router.push(`/marketplace/${listing.id}`);
                             }}
@@ -652,18 +779,18 @@ export default function DuelMarketplacePage() {
                 </Card>
               </Fade>
             </Grid>
-          )))
+          ))
         )}
-        
+
         {/* Bottom Pagination */}
         {total > 0 && (
           <Grid item xs={12}>
             <Stack alignItems="center" sx={{ mt: { xs: 3, md: 4 } }}>
-              <Pagination 
-                count={Math.ceil(total / 30)} 
-                page={page} 
-                onChange={(_, p) => setPage(p)} 
-                color="primary" 
+              <Pagination
+                count={Math.ceil(total / 30)}
+                page={page}
+                onChange={(_, p) => setPage(p)}
+                color="primary"
                 size={isSmallMobile ? 'medium' : 'large'}
                 showFirstButton={!isSmallMobile}
                 showLastButton={!isSmallMobile}

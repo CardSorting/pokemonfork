@@ -5,7 +5,7 @@ import type { UpdateCardRequest } from '../../../src/db/types';
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   const { id } = req.query;
 
@@ -35,9 +35,9 @@ export default async function handler(
     }
   } catch (error) {
     console.error('API Error:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Internal server error',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }
@@ -52,18 +52,22 @@ async function handleGet(cardId: number, res: NextApiResponse) {
 
     return res.status(200).json({
       success: true,
-      data: card
+      data: card,
     });
   } catch (error) {
     console.error('Error fetching card:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Failed to fetch card',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }
 
-async function handlePut(cardId: number, req: NextApiRequest, res: NextApiResponse) {
+async function handlePut(
+  cardId: number,
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
   try {
     const updateData: Partial<UpdateCardRequest> = req.body;
 
@@ -75,7 +79,10 @@ async function handlePut(cardId: number, req: NextApiRequest, res: NextApiRespon
       updateData.name = dbUtils.sanitizeString(updateData.name);
     }
     if (updateData.description) {
-      updateData.description = dbUtils.sanitizeString(updateData.description, 1000);
+      updateData.description = dbUtils.sanitizeString(
+        updateData.description,
+        1000,
+      );
     }
 
     const updatedCard = await cardQueries.update(cardId, updateData);
@@ -86,13 +93,13 @@ async function handlePut(cardId: number, req: NextApiRequest, res: NextApiRespon
 
     return res.status(200).json({
       success: true,
-      data: updatedCard
+      data: updatedCard,
     });
   } catch (error) {
     console.error('Error updating card:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Failed to update card',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }
@@ -107,13 +114,13 @@ async function handleDelete(cardId: number, res: NextApiResponse) {
 
     return res.status(200).json({
       success: true,
-      message: 'Card deleted successfully'
+      message: 'Card deleted successfully',
     });
   } catch (error) {
     console.error('Error deleting card:', error);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Failed to delete card',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 }

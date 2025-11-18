@@ -6,7 +6,7 @@ import { YugiohCardData } from '../../../../src/features/yugiohEditor/types';
 // GET - Get a specific Yu-Gi-Oh card
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const session = await auth();
@@ -30,24 +30,20 @@ export async function GET(
     }
 
     return NextResponse.json({ card });
-
   } catch (error) {
     console.error('Error getting Yu-Gi-Oh card:', error);
-    return NextResponse.json(
-      { error: 'Failed to get card' }, 
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to get card' }, { status: 500 });
   }
 }
 
 // PUT - Update a Yu-Gi-Oh card
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const session = await auth();
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -64,8 +60,8 @@ export async function PUT(
 
     if (!cardData) {
       return NextResponse.json(
-        { error: 'Card data is required' }, 
-        { status: 400 }
+        { error: 'Card data is required' },
+        { status: 400 },
       );
     }
 
@@ -73,13 +69,13 @@ export async function PUT(
       cardId,
       session.user.id,
       cardData as YugiohCardData,
-      imageDataUrl
+      imageDataUrl,
     );
 
     if (!updatedCard) {
       return NextResponse.json(
-        { error: 'Card not found or you do not have permission to update it' }, 
-        { status: 404 }
+        { error: 'Card not found or you do not have permission to update it' },
+        { status: 404 },
       );
     }
 
@@ -87,12 +83,11 @@ export async function PUT(
       success: true,
       card: updatedCard,
     });
-
   } catch (error) {
     console.error('Error updating Yu-Gi-Oh card:', error);
     return NextResponse.json(
-      { error: 'Failed to update card' }, 
-      { status: 500 }
+      { error: 'Failed to update card' },
+      { status: 500 },
     );
   }
 }
@@ -100,11 +95,11 @@ export async function PUT(
 // DELETE - Delete a Yu-Gi-Oh card
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const session = await auth();
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -120,18 +115,17 @@ export async function DELETE(
 
     if (!success) {
       return NextResponse.json(
-        { error: 'Card not found or you do not have permission to delete it' }, 
-        { status: 404 }
+        { error: 'Card not found or you do not have permission to delete it' },
+        { status: 404 },
       );
     }
 
     return NextResponse.json({ success: true });
-
   } catch (error) {
     console.error('Error deleting Yu-Gi-Oh card:', error);
     return NextResponse.json(
-      { error: 'Failed to delete card' }, 
-      { status: 500 }
+      { error: 'Failed to delete card' },
+      { status: 500 },
     );
   }
 }

@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../auth';
-import { backblazeStorage, validateBackblazeConfig, generateMTGCardFileName } from '../../../../src/utils/backblaze';
+import {
+  backblazeStorage,
+  validateBackblazeConfig,
+  generateMTGCardFileName,
+} from '../../../../src/utils/backblaze';
 
 export async function POST(request: NextRequest) {
   try {
@@ -9,7 +13,7 @@ export async function POST(request: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: 'Authentication required' },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -18,12 +22,12 @@ export async function POST(request: NextRequest) {
 
     const formData = await request.formData();
     const imageData = formData.get('imageData') as string;
-    const cardName = formData.get('cardName') as string || 'untitled';
+    const cardName = (formData.get('cardName') as string) || 'untitled';
 
     if (!imageData) {
       return NextResponse.json(
         { error: 'Image data is required' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -31,7 +35,7 @@ export async function POST(request: NextRequest) {
     if (!imageData.startsWith('data:image/')) {
       return NextResponse.json(
         { error: 'Invalid image data format' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -39,14 +43,16 @@ export async function POST(request: NextRequest) {
     const fileName = generateMTGCardFileName(session.user.id, cardName);
 
     // Upload to Backblaze
-    const imageUrl = await backblazeStorage.uploadBase64Image(imageData, fileName);
+    const imageUrl = await backblazeStorage.uploadBase64Image(
+      imageData,
+      fileName,
+    );
 
     return NextResponse.json({
       success: true,
       imageUrl,
       fileName,
     });
-
   } catch (error) {
     console.error('MTG image upload error:', error);
     return NextResponse.json(
@@ -54,7 +60,7 @@ export async function POST(request: NextRequest) {
         error: 'Failed to upload image',
         message: error instanceof Error ? error.message : 'Unknown error',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

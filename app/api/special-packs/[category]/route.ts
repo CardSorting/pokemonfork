@@ -7,12 +7,15 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ category: string }> }
+  { params }: { params: Promise<{ category: string }> },
 ) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 },
+      );
     }
 
     const resolvedParams = await params;
@@ -27,26 +30,38 @@ export async function GET(
     } else {
       // Try to find category by name (slug-like)
       const allCategories = await SpecialPackService.getAllActiveCategories();
-      const matchingCategory = allCategories.find(cat => 
-        urlFriendlySlug(cat.name) === categoryParam.toLowerCase()
+      const matchingCategory = allCategories.find(
+        cat => urlFriendlySlug(cat.name) === categoryParam.toLowerCase(),
       );
-      
+
       if (matchingCategory) {
         categoryId = matchingCategory.id;
       } else {
-        return NextResponse.json({ error: 'Category not found' }, { status: 404 });
+        return NextResponse.json(
+          { error: 'Category not found' },
+          { status: 404 },
+        );
       }
     }
 
-    const packs = await SpecialPackService.getPacksByCategory(session.user.id, categoryId);
-    
-    return NextResponse.json({ 
+    const packs = await SpecialPackService.getPacksByCategory(
+      session.user.id,
+      categoryId,
+    );
+
+    return NextResponse.json({
       packs,
       category: categoryParam,
-      message: packs.length === 0 ? 'No PlayMore packs available in this category' : undefined
+      message:
+        packs.length === 0
+          ? 'No PlayMore packs available in this category'
+          : undefined,
     });
   } catch (error) {
     console.error('[PlayMore Packs] GET category packs error:', error);
-    return NextResponse.json({ error: 'Failed to fetch PlayMore packs' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch PlayMore packs' },
+      { status: 500 },
+    );
   }
 }

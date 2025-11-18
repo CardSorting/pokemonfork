@@ -12,18 +12,18 @@ const runCommand = (command, args, description) => {
 
     const child = spawn(command, args, {
       stdio: ['pipe', 'inherit', 'inherit'],
-      cwd: process.cwd()
+      cwd: process.cwd(),
     });
 
     let hasError = false;
 
-    child.on('error', (error) => {
+    child.on('error', error => {
       console.error(`❌ Error running ${description}:`, error.message);
       hasError = true;
       reject(error);
     });
 
-    child.on('close', (code) => {
+    child.on('close', code => {
       if (code === 0) {
         console.log(`✅ ${description} completed successfully`);
         resolve(code);
@@ -53,13 +53,17 @@ const runCommand = (command, args, description) => {
 const migrateSchema = async () => {
   try {
     // Step 1: Generate migration files
-    await runCommand('npx', ['drizzle-kit', 'generate'], 'Generating migration files');
+    await runCommand(
+      'npx',
+      ['drizzle-kit', 'generate'],
+      'Generating migration files',
+    );
 
     // Step 2: Check if migration files were created
     const drizzleDir = path.join(process.cwd(), 'drizzle');
-    const files = fs.readdirSync(drizzleDir).filter(file =>
-      file.endsWith('.sql') && file !== 'schema.ts'
-    );
+    const files = fs
+      .readdirSync(drizzleDir)
+      .filter(file => file.endsWith('.sql') && file !== 'schema.ts');
 
     if (files.length === 0) {
       console.log('ℹ️  No new migrations needed - schema is up to date');
@@ -69,7 +73,11 @@ const migrateSchema = async () => {
     console.log(`📄 Generated ${files.length} migration file(s):`, files);
 
     // Step 3: Run migrations
-    await runCommand('npx', ['drizzle-kit', 'migrate'], 'Running database migrations');
+    await runCommand(
+      'npx',
+      ['drizzle-kit', 'migrate'],
+      'Running database migrations',
+    );
 
     // Step 4: Regenerate schema.ts to sync with database
     console.log('\n🔄 Regenerating schema.ts file...');
@@ -98,7 +106,6 @@ const migrateSchema = async () => {
     console.log(
       '💡 All tables, constraints, and relationships should now be synchronized',
     );
-
   } catch (error) {
     console.error('\n❌ Schema migration failed:', error.message);
     console.log('\n🔧 Troubleshooting:');

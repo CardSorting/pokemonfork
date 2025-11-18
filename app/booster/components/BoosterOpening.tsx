@@ -1,7 +1,13 @@
 'use client';
 
 import { FC } from 'react';
-import { Box, Typography, Stack, LinearProgress, CircularProgress } from '@mui/material';
+import {
+  Box,
+  Typography,
+  Stack,
+  LinearProgress,
+  CircularProgress,
+} from '@mui/material';
 import { UseBoosterOpeningResult } from '../hooks/useBoosterOpening';
 
 type BoosterOpeningProps = {
@@ -30,19 +36,19 @@ const BoosterOpening: FC<BoosterOpeningProps> = ({ state }) => {
     <Box sx={{ mb: 4, textAlign: 'center', py: 4 }}>
       <Stack spacing={3} alignItems="center">
         {/* Loading Indicator */}
-        <CircularProgress 
+        <CircularProgress
           size={60}
-          sx={{ 
+          sx={{
             color: 'primary.main',
           }}
         />
 
         {/* Status Message */}
-        <Typography 
-          variant="h6" 
-          sx={{ 
+        <Typography
+          variant="h6"
+          sx={{
             fontWeight: 600,
-            color: 'text.primary'
+            color: 'text.primary',
           }}
         >
           {getStatusMessage()}
@@ -50,11 +56,11 @@ const BoosterOpening: FC<BoosterOpeningProps> = ({ state }) => {
 
         {/* Dynamic Message */}
         {dynamicMessage && (
-          <Typography 
-            variant="body1" 
-            sx={{ 
+          <Typography
+            variant="body1"
+            sx={{
               color: 'text.secondary',
-              maxWidth: 400
+              maxWidth: 400,
             }}
           >
             {dynamicMessage}
@@ -63,13 +69,13 @@ const BoosterOpening: FC<BoosterOpeningProps> = ({ state }) => {
 
         {/* Simple Progress Bar */}
         <Box sx={{ width: '100%', maxWidth: 300 }}>
-          <LinearProgress 
+          <LinearProgress
             variant={loadingPhase === 'ready' ? 'determinate' : 'indeterminate'}
             value={loadingPhase === 'ready' ? 100 : undefined}
-            sx={{ 
-              height: 6, 
+            sx={{
+              height: 6,
               borderRadius: 3,
-            }} 
+            }}
           />
         </Box>
       </Stack>

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../auth';
 import { db } from '../../../../src/db';
-import { sellerBalances, withdrawalRequests, sellerTransactions } from '../../../../src/db/schema';
+import {
+  sellerBalances,
+  withdrawalRequests,
+  sellerTransactions,
+} from '../../../../src/db/schema';
 import { eq, sql, and, desc } from 'drizzle-orm';
 
 export async function POST(request: NextRequest) {
@@ -16,22 +20,34 @@ export async function POST(request: NextRequest) {
     const { amount, paypalEmail } = body;
 
     if (!amount || !paypalEmail) {
-      return NextResponse.json({ error: 'Amount and PayPal email are required' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Amount and PayPal email are required' },
+        { status: 400 },
+      );
     }
 
     const withdrawAmount = parseFloat(amount);
     if (!Number.isFinite(withdrawAmount) || withdrawAmount <= 0) {
-      return NextResponse.json({ error: 'Invalid withdrawal amount' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid withdrawal amount' },
+        { status: 400 },
+      );
     }
 
-    if (withdrawAmount < 1.00) {
-      return NextResponse.json({ error: 'Minimum withdrawal amount is $1.00' }, { status: 400 });
+    if (withdrawAmount < 1.0) {
+      return NextResponse.json(
+        { error: 'Minimum withdrawal amount is $1.00' },
+        { status: 400 },
+      );
     }
 
     // Validate PayPal email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(paypalEmail)) {
-      return NextResponse.json({ error: 'Invalid PayPal email format' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid PayPal email format' },
+        { status: 400 },
+      );
     }
 
     // Process withdrawal request atomically
@@ -70,22 +86,35 @@ export async function POST(request: NextRequest) {
 
     const outcome = result?.rows?.[0];
     if (!outcome || !outcome.balance_ok) {
-      return NextResponse.json({ error: 'Insufficient balance' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Insufficient balance' },
+        { status: 400 },
+      );
     }
 
-    if (!outcome.update_ok || !outcome.withdrawal_id || !outcome.transaction_ok) {
-      return NextResponse.json({ error: 'Withdrawal request failed' }, { status: 500 });
+    if (
+      !outcome.update_ok ||
+      !outcome.withdrawal_id ||
+      !outcome.transaction_ok
+    ) {
+      return NextResponse.json(
+        { error: 'Withdrawal request failed' },
+        { status: 500 },
+      );
     }
 
     return NextResponse.json({
       success: true,
       withdrawalId: outcome.withdrawal_id,
-      message: 'Withdrawal request submitted successfully. Processing may take 1-3 business days.'
+      message:
+        'Withdrawal request submitted successfully. Processing may take 1-3 business days.',
     });
-
   } catch (error) {
     console.error('Error processing withdrawal request:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
   }
 }
 
@@ -107,6 +136,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ withdrawals });
   } catch (error) {
     console.error('Error fetching withdrawal requests:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
   }
 }

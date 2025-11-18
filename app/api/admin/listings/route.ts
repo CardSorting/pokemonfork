@@ -38,6 +38,9 @@ export const GET = async (req: Request) => {
     return NextResponse.json({ listings, total: total[0].value });
   } catch (error) {
     console.error('Failed to fetch listings:', error);
-    return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch listings' },
+      { status: 500 },
+    );
   }
 };

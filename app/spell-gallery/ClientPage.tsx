@@ -659,8 +659,8 @@ const SpellGalleryClientPage: FC = () => {
                 color="text.secondary"
                 sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}
               >
-                Create your first custom spell card to begin
-                building your personal gallery.
+                Create your first custom spell card to begin building your
+                personal gallery.
               </Typography>
               <Button
                 component={Link}

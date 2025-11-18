@@ -46,9 +46,9 @@ export async function GET(request: NextRequest) {
         'Content-Type': ct,
         // Disable caching to avoid stale images during HTML->canvas capture
         'Cache-Control': 'no-store, no-cache, must-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0',
-        'Vary': 'Accept-Encoding',
+        Pragma: 'no-cache',
+        Expires: '0',
+        Vary: 'Accept-Encoding',
         // Allow drawing to canvas without taint when used through same-origin proxy
         'Access-Control-Allow-Origin': '*',
       },
@@ -58,5 +58,3 @@ export async function GET(request: NextRequest) {
     return new NextResponse('Failed to proxy image', { status: 500 });
   }
 }
-
-

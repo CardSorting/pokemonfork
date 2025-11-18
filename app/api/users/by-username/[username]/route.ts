@@ -5,12 +5,12 @@ import { dbUtils } from '../../../../../src/db/utils';
 // Helper function to convert URL-friendly username back to possible original formats
 const possibleUsernames = (handle: string): string[] => {
   const candidates = [handle]; // Try as-is first
-  
+
   // If it contains hyphens, try converting back to spaces
   if (handle.includes('-')) {
     candidates.push(handle.replace(/-/g, ' '));
   }
-  
+
   // Try different case variations
   const titleCase = handle.replace(/\b\w/g, l => l.toUpperCase());
   if (titleCase !== handle) {
@@ -19,16 +19,22 @@ const possibleUsernames = (handle: string): string[] => {
       candidates.push(titleCase.replace(/-/g, ' '));
     }
   }
-  
+
   return Array.from(new Set(candidates)); // Remove duplicates
 };
 
-export async function GET(_request: NextRequest, context: { params: Promise<{ username: string }> }) {
+export async function GET(
+  _request: NextRequest,
+  context: { params: Promise<{ username: string }> },
+) {
   try {
     dbUtils.validateEnv();
     const { username: rawUsername } = await context.params;
     if (!rawUsername || typeof rawUsername !== 'string') {
-      return NextResponse.json({ success: false, error: 'Username is required' }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: 'Username is required' },
+        { status: 400 },
+      );
     }
 
     // Decode the username to handle URL-encoded usernames (e.g., "Bozo%20Egg" -> "Bozo Egg")
@@ -37,13 +43,16 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ us
     // Try multiple username variations (URL-friendly -> original format)
     let user = null;
     const usernameCandidates = possibleUsernames(username);
-    
+
     for (const candidate of usernameCandidates) {
       user = await userQueries.getByUsername(candidate);
       if (user) break;
     }
     if (!user) {
-      return NextResponse.json({ success: false, error: 'User not found' }, { status: 404 });
+      return NextResponse.json(
+        { success: false, error: 'User not found' },
+        { status: 404 },
+      );
     }
 
     // Only expose minimal public profile data
@@ -57,8 +66,9 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ us
     });
   } catch (error) {
     console.error('Error fetching user by username:', error);
-    return NextResponse.json({ success: false, error: 'Failed to fetch user' }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: 'Failed to fetch user' },
+      { status: 500 },
+    );
   }
 }
-
-

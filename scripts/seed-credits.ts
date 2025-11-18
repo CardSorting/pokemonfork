@@ -10,15 +10,18 @@ async function main() {
 
   const updated = await db
     .update(users)
-    .set({ credits: sql`${users.credits} + ${amount}`, updatedAt: new Date() } as any)
+    .set({
+      credits: sql`${users.credits} + ${amount}`,
+      updatedAt: new Date(),
+    } as any)
     .where(eq(users.userId, userId))
     .returning();
   console.log(`User ${userId} credits: ${updated[0]?.credits}`);
 }
 
-main().then(() => process.exit(0)).catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
-
-
+main()
+  .then(() => process.exit(0))
+  .catch(e => {
+    console.error(e);
+    process.exit(1);
+  });

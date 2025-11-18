@@ -3,11 +3,11 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 import { FC, useEffect, useState, useCallback, memo, useMemo } from 'react';
-import { 
-  Box, 
-  Container, 
-  Typography, 
-  Grid, 
+import {
+  Box,
+  Container,
+  Typography,
+  Grid,
   Button,
   CircularProgress,
   Alert,
@@ -20,17 +20,18 @@ import {
   CardContent,
   CardActions,
   IconButton,
-  Tooltip
+  Tooltip,
 } from '@mui/material';
-import { 
-  Share as ShareIcon, 
-  Style as StyleIcon
-} from '@mui/icons-material';
+import { Share as ShareIcon, Style as StyleIcon } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { SpecialCollectionHeader, SpecialCollectionControls, SpecialCollectionFilters } from './components';
+import {
+  SpecialCollectionHeader,
+  SpecialCollectionControls,
+  SpecialCollectionFilters,
+} from './components';
 
 interface ClaimedCard {
   id: number;
@@ -52,11 +53,11 @@ interface CollectionStats {
 }
 
 // Special collection card component
-const SpecialCollectionCardComponent = ({ 
-  card, 
-  onShare
-}: { 
-  card: ClaimedCard; 
+const SpecialCollectionCardComponent = ({
+  card,
+  onShare,
+}: {
+  card: ClaimedCard;
   onShare: (card: ClaimedCard) => void;
 }) => {
   const getCategoryColor = (color: string | null | undefined) => {
@@ -65,12 +66,18 @@ const SpecialCollectionCardComponent = ({
 
   const getRarityColor = (rarity: string) => {
     switch (rarity.toLowerCase()) {
-      case 'common': return '#9e9e9e';
-      case 'uncommon': return '#4caf50';
-      case 'rare': return '#2196f3';
-      case 'epic': return '#9c27b0';
-      case 'legendary': return '#ff9800';
-      default: return '#1976d2';
+      case 'common':
+        return '#9e9e9e';
+      case 'uncommon':
+        return '#4caf50';
+      case 'rare':
+        return '#2196f3';
+      case 'epic':
+        return '#9c27b0';
+      case 'legendary':
+        return '#ff9800';
+      default:
+        return '#1976d2';
     }
   };
 
@@ -83,44 +90,46 @@ const SpecialCollectionCardComponent = ({
   };
 
   return (
-    <Card sx={{ 
-      height: '100%', 
-      display: 'flex', 
-      flexDirection: 'column',
-      transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
-      '&:hover': {
-        transform: 'translateY(-4px)',
-        boxShadow: 4,
-      }
-    }}>
-      <Box 
-        sx={{ 
-          p: 1, 
-          backgroundColor: '#f8f9fa', 
-          display: 'flex', 
-          justifyContent: 'center'
+    <Card
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+        '&:hover': {
+          transform: 'translateY(-4px)',
+          boxShadow: 4,
+        },
+      }}
+    >
+      <Box
+        sx={{
+          p: 1,
+          backgroundColor: '#f8f9fa',
+          display: 'flex',
+          justifyContent: 'center',
         }}
       >
         <img
           src={card.imageUrl}
           alt={card.cardName}
-          style={{ 
-            width: '100%', 
-            height: '140px', 
+          style={{
+            width: '100%',
+            height: '140px',
             objectFit: 'cover',
-            borderRadius: '4px'
+            borderRadius: '4px',
           }}
         />
       </Box>
-      
+
       <CardContent sx={{ flexGrow: 1 }}>
         <Typography variant="h6" component="h3" gutterBottom>
           {card.cardName}
         </Typography>
         <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-          <Chip 
-            label={card.rarity} 
-            size="small" 
+          <Chip
+            label={card.rarity}
+            size="small"
             sx={{
               backgroundColor: getRarityColor(card.rarity),
               color: 'white',
@@ -128,9 +137,9 @@ const SpecialCollectionCardComponent = ({
             }}
           />
           {card.categoryName && (
-            <Chip 
-              label={card.categoryName} 
-              size="small" 
+            <Chip
+              label={card.categoryName}
+              size="small"
               sx={{
                 backgroundColor: getCategoryColor(card.categoryColor),
                 color: 'white',
@@ -142,12 +151,12 @@ const SpecialCollectionCardComponent = ({
           Claimed {formatDate(card.claimedAt)}
         </Typography>
       </CardContent>
-      
+
       <CardActions sx={{ justifyContent: 'center', px: 2, pb: 2 }}>
         <Stack direction="row" spacing={1}>
           <Tooltip title="View Card">
-            <IconButton 
-              size="small" 
+            <IconButton
+              size="small"
               component={Link}
               href={`/special-collection/card/${card.id}`}
             >
@@ -155,10 +164,7 @@ const SpecialCollectionCardComponent = ({
             </IconButton>
           </Tooltip>
           <Tooltip title="Share Card">
-            <IconButton 
-              size="small" 
-              onClick={() => onShare(card)}
-            >
+            <IconButton size="small" onClick={() => onShare(card)}>
               <ShareIcon />
             </IconButton>
           </Tooltip>
@@ -182,15 +188,17 @@ const SpecialCollectionClientPage: FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [initialRender, setInitialRender] = useState(true);
-  
+
   // Search and Filter state
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'name' | 'date' | 'rarity' | 'category'>('date');
+  const [sortBy, setSortBy] = useState<'name' | 'date' | 'rarity' | 'category'>(
+    'date',
+  );
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [filterRarity, setFilterRarity] = useState<string>('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [showFilters, setShowFilters] = useState(false);
-  
+
   // Pagination
   const itemsPerPage = 20;
   const [page, setPage] = useState(1);
@@ -207,29 +215,40 @@ const SpecialCollectionClientPage: FC = () => {
     if (!user) return;
     setLoading(true);
     setError(null);
-    
+
     try {
       const cacheBuster = Date.now();
-      const response = await fetch(`/api/special-collection?_t=${cacheBuster}`, {
-        cache: 'no-store'
-      });
-      
+      const response = await fetch(
+        `/api/special-collection?_t=${cacheBuster}`,
+        {
+          cache: 'no-store',
+        },
+      );
+
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('Failed to fetch special collection: HTTP', response.status, response.statusText);
+        console.error(
+          'Failed to fetch special collection: HTTP',
+          response.status,
+          response.statusText,
+        );
         console.error('Response body:', errorText);
-        throw new Error(`Failed to fetch special collection: ${response.status} ${response.statusText}`);
+        throw new Error(
+          `Failed to fetch special collection: ${response.status} ${response.statusText}`,
+        );
       }
-      
+
       const data = await response.json();
       const collection = Array.isArray(data.collection) ? data.collection : [];
-      
+
       // Extract all cards from packs
       const allCards = collection.flatMap((pack: any) => pack.cards || []);
       setAllCards(allCards);
-      
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to load special collection';
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : 'Failed to load special collection';
       setError(errorMessage);
       console.error('Special collection fetch error:', err);
     } finally {
@@ -244,12 +263,16 @@ const SpecialCollectionClientPage: FC = () => {
     try {
       setStatsLoading(true);
       const response = await fetch('/api/special-collection/stats');
-      
+
       if (!response.ok) {
-        console.error('Failed to load stats: HTTP', response.status, response.statusText);
+        console.error(
+          'Failed to load stats: HTTP',
+          response.status,
+          response.statusText,
+        );
         return;
       }
-      
+
       const data = await response.json();
 
       if (data.stats) {
@@ -270,10 +293,11 @@ const SpecialCollectionClientPage: FC = () => {
     // Apply search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(card => 
-        card.cardName?.toLowerCase().includes(query) ||
-        card.rarity?.toLowerCase().includes(query) ||
-        card.categoryName?.toLowerCase().includes(query)
+      filtered = filtered.filter(
+        card =>
+          card.cardName?.toLowerCase().includes(query) ||
+          card.rarity?.toLowerCase().includes(query) ||
+          card.categoryName?.toLowerCase().includes(query),
       );
     }
 
@@ -290,22 +314,35 @@ const SpecialCollectionClientPage: FC = () => {
     // Apply sorting
     filtered.sort((a, b) => {
       let compareResult = 0;
-      
+
       switch (sortBy) {
         case 'name':
           compareResult = (a.cardName || '').localeCompare(b.cardName || '');
           break;
         case 'date':
-          compareResult = new Date(a.claimedAt).getTime() - new Date(b.claimedAt).getTime();
+          compareResult =
+            new Date(a.claimedAt).getTime() - new Date(b.claimedAt).getTime();
           break;
         case 'rarity':
-          const rarityOrder = { 'legendary': 5, 'epic': 4, 'rare': 3, 'uncommon': 2, 'common': 1 };
-          const aRarity = rarityOrder[a.rarity.toLowerCase() as keyof typeof rarityOrder] || 0;
-          const bRarity = rarityOrder[b.rarity.toLowerCase() as keyof typeof rarityOrder] || 0;
+          const rarityOrder = {
+            legendary: 5,
+            epic: 4,
+            rare: 3,
+            uncommon: 2,
+            common: 1,
+          };
+          const aRarity =
+            rarityOrder[a.rarity.toLowerCase() as keyof typeof rarityOrder] ||
+            0;
+          const bRarity =
+            rarityOrder[b.rarity.toLowerCase() as keyof typeof rarityOrder] ||
+            0;
           compareResult = aRarity - bRarity;
           break;
         case 'category':
-          compareResult = (a.categoryName || '').localeCompare(b.categoryName || '');
+          compareResult = (a.categoryName || '').localeCompare(
+            b.categoryName || '',
+          );
           break;
       }
 
@@ -325,20 +362,38 @@ const SpecialCollectionClientPage: FC = () => {
   // Update cards and total when filtered results change
   useEffect(() => {
     setTotal(filteredAndSortedCards.length);
-    if (page > 1 && paginatedCards.length === 0 && filteredAndSortedCards.length > 0) {
+    if (
+      page > 1 &&
+      paginatedCards.length === 0 &&
+      filteredAndSortedCards.length > 0
+    ) {
       setPage(1);
     }
   }, [paginatedCards, filteredAndSortedCards.length, page]);
 
   // Get unique values for filter options
-  const uniqueRarities = useMemo(() => 
-    [...new Set(allCards.map(card => card.rarity).filter((rarity): rarity is string => Boolean(rarity)))].sort(),
-    [allCards]
+  const uniqueRarities = useMemo(
+    () =>
+      [
+        ...new Set(
+          allCards
+            .map(card => card.rarity)
+            .filter((rarity): rarity is string => Boolean(rarity)),
+        ),
+      ].sort(),
+    [allCards],
   );
 
-  const uniqueCategories = useMemo(() => 
-    [...new Set(allCards.map(card => card.categoryName).filter((category): category is string => Boolean(category)))].sort(),
-    [allCards]
+  const uniqueCategories = useMemo(
+    () =>
+      [
+        ...new Set(
+          allCards
+            .map(card => card.categoryName)
+            .filter((category): category is string => Boolean(category)),
+        ),
+      ].sort(),
+    [allCards],
   );
 
   useEffect(() => {
@@ -358,29 +413,34 @@ const SpecialCollectionClientPage: FC = () => {
 
   const handleShareCard = (card: ClaimedCard) => {
     if (navigator.share) {
-      navigator.share({
-        title: `Check out my ${card.cardName} special card!`,
-        text: `I claimed this ${card.rarity} ${card.cardName} special card!`,
-        url: window.location.href,
-      }).catch(err => {
-        console.error('Sharing failed:', err);
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(`Check out my ${card.cardName} special card!`);
-          alert('Card description copied to clipboard!');
-        } else {
-          alert('Sharing is not supported on this device');
-        }
-      });
+      navigator
+        .share({
+          title: `Check out my ${card.cardName} special card!`,
+          text: `I claimed this ${card.rarity} ${card.cardName} special card!`,
+          url: window.location.href,
+        })
+        .catch(err => {
+          console.error('Sharing failed:', err);
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(
+              `Check out my ${card.cardName} special card!`,
+            );
+            alert('Card description copied to clipboard!');
+          } else {
+            alert('Sharing is not supported on this device');
+          }
+        });
     } else {
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(`Check out my ${card.cardName} special card!`);
+        navigator.clipboard.writeText(
+          `Check out my ${card.cardName} special card!`,
+        );
         alert('Card description copied to clipboard!');
       } else {
         alert('Sharing is not supported on this device');
       }
     }
   };
-
 
   if (!user) {
     return (
@@ -418,20 +478,26 @@ const SpecialCollectionClientPage: FC = () => {
       <Container maxWidth="xl" sx={{ py: 4 }}>
         {/* Header Section */}
         <Box sx={{ mb: 4 }}>
-          <SpecialCollectionHeader stats={stats} showStats={allCards.length > 0} statsLoading={statsLoading} />
+          <SpecialCollectionHeader
+            stats={stats}
+            showStats={allCards.length > 0}
+            statsLoading={statsLoading}
+          />
 
           {/* ATC Tab Indicator */}
           {activeTab === 'atc' && (
-            <Box sx={{ 
-              bgcolor: '#10B981', 
-              color: 'white', 
-              p: 2, 
-              borderRadius: 2, 
-              mt: 3,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 2
-            }}>
+            <Box
+              sx={{
+                bgcolor: '#10B981',
+                color: 'white',
+                p: 2,
+                borderRadius: 2,
+                mt: 3,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+              }}
+            >
               <StyleIcon />
               <Typography variant="h6" sx={{ fontWeight: 600 }}>
                 Artist Trading Cards Collection
@@ -443,12 +509,12 @@ const SpecialCollectionClientPage: FC = () => {
           )}
 
           {/* Control Panel */}
-          <Paper 
-            elevation={1} 
-            sx={{ 
-              p: 3, 
+          <Paper
+            elevation={1}
+            sx={{
+              p: 3,
               borderRadius: 3,
-              border: '1px solid rgba(0,0,0,0.08)'
+              border: '1px solid rgba(0,0,0,0.08)',
             }}
           >
             <SpecialCollectionControls
@@ -463,7 +529,7 @@ const SpecialCollectionClientPage: FC = () => {
               showViewOptions={false}
               setShowViewOptions={() => {}}
             />
-            
+
             <SpecialCollectionFilters
               showFilters={showFilters}
               showViewOptions={false}
@@ -493,12 +559,36 @@ const SpecialCollectionClientPage: FC = () => {
             {Array.from(new Array(8)).map((_, index) => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
                 <Card>
-                  <Box sx={{ p: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400, backgroundColor: '#f8f9fa' }}>
+                  <Box
+                    sx={{
+                      p: 1,
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      minHeight: 400,
+                      backgroundColor: '#f8f9fa',
+                    }}
+                  >
                     <CircularProgress />
                   </Box>
                   <CardContent>
-                    <Box sx={{ width: '80%', height: 24, backgroundColor: '#e0e0e0', borderRadius: 1, mb: 1 }} />
-                    <Box sx={{ width: '60%', height: 20, backgroundColor: '#e0e0e0', borderRadius: 1 }} />
+                    <Box
+                      sx={{
+                        width: '80%',
+                        height: 24,
+                        backgroundColor: '#e0e0e0',
+                        borderRadius: 1,
+                        mb: 1,
+                      }}
+                    />
+                    <Box
+                      sx={{
+                        width: '60%',
+                        height: 20,
+                        backgroundColor: '#e0e0e0',
+                        borderRadius: 1,
+                      }}
+                    />
                   </CardContent>
                 </Card>
               </Grid>
@@ -514,15 +604,23 @@ const SpecialCollectionClientPage: FC = () => {
                 p: { xs: 4, md: 6 },
                 borderStyle: 'dashed',
                 borderColor: 'divider',
-                bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : 'grey.50'),
-                textAlign: 'center'
+                bgcolor: theme =>
+                  theme.palette.mode === 'dark'
+                    ? 'background.default'
+                    : 'grey.50',
+                textAlign: 'center',
               }}
             >
               <Typography variant="h4" component="h2" gutterBottom>
                 Start Your Special Collection
               </Typography>
-              <Typography variant="body1" color="text.secondary" sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}>
-                Claim your first PlayMore pack to begin building your exclusive collection.
+              <Typography
+                variant="body1"
+                color="text.secondary"
+                sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}
+              >
+                Claim your first PlayMore pack to begin building your exclusive
+                collection.
               </Typography>
               <Button
                 component={Link}
@@ -539,10 +637,10 @@ const SpecialCollectionClientPage: FC = () => {
         {allCards.length > 0 && (
           <>
             <Grid container spacing={3}>
-              {paginatedCards.map((card) => (
+              {paginatedCards.map(card => (
                 <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
-                  <SpecialCollectionCardComponent 
-                    card={card} 
+                  <SpecialCollectionCardComponent
+                    card={card}
                     onShare={handleShareCard}
                   />
                 </Grid>
@@ -561,33 +659,40 @@ const SpecialCollectionClientPage: FC = () => {
                   showFirstButton
                   showLastButton
                 />
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                  Showing {((page - 1) * itemsPerPage) + 1} - {Math.min(page * itemsPerPage, total)} of {total} cards
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mt: 1 }}
+                >
+                  Showing {(page - 1) * itemsPerPage + 1} -{' '}
+                  {Math.min(page * itemsPerPage, total)} of {total} cards
                 </Typography>
               </Stack>
             )}
           </>
         )}
 
-        {!loading && allCards.length > 0 && filteredAndSortedCards.length === 0 && (
-          <Fade in={true}>
-            <Box textAlign="center" py={8}>
-              <Typography variant="h6" gutterBottom color="text.secondary">
-                No cards match your filters
-              </Typography>
-              <Button
-                variant="outlined"
-                onClick={() => {
-                  setFilterRarity('all');
-                  setFilterCategory('all');
-                  setSearchQuery('');
-                }}
-              >
-                Clear All Filters
-              </Button>
-            </Box>
-          </Fade>
-        )}
+        {!loading &&
+          allCards.length > 0 &&
+          filteredAndSortedCards.length === 0 && (
+            <Fade in={true}>
+              <Box textAlign="center" py={8}>
+                <Typography variant="h6" gutterBottom color="text.secondary">
+                  No cards match your filters
+                </Typography>
+                <Button
+                  variant="outlined"
+                  onClick={() => {
+                    setFilterRarity('all');
+                    setFilterCategory('all');
+                    setSearchQuery('');
+                  }}
+                >
+                  Clear All Filters
+                </Button>
+              </Box>
+            </Fade>
+          )}
 
         {/* Footer Actions */}
         {allCards.length > 0 && (
@@ -609,7 +714,6 @@ const SpecialCollectionClientPage: FC = () => {
             </Button>
           </Box>
         )}
-
       </Container>
     </>
   );

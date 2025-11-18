@@ -4,19 +4,25 @@ async function testAPIEndpoints() {
   console.log('🧪 Testing API Endpoints with Queue System...\n');
 
   const baseUrl = 'http://localhost:3000';
-  
+
   try {
     // Test 1: Test job status endpoint
     console.log('1️⃣ Testing job status endpoint...');
     try {
-      const response = await fetch(`${baseUrl}/api/job-status/test-job-id?queue=image-generation`);
+      const response = await fetch(
+        `${baseUrl}/api/job-status/test-job-id?queue=image-generation`,
+      );
       if (response.status === 404) {
-        console.log('   ✅ Job status endpoint working (404 for non-existent job is expected)');
+        console.log(
+          '   ✅ Job status endpoint working (404 for non-existent job is expected)',
+        );
       } else {
         console.log(`   📊 Job status response: ${response.status}`);
       }
     } catch (error) {
-      console.log('   ⚠️  Job status endpoint not accessible (server may not be running)');
+      console.log(
+        '   ⚠️  Job status endpoint not accessible (server may not be running)',
+      );
     }
     console.log('');
 
@@ -29,17 +35,21 @@ async function testAPIEndpoints() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          prompt: 'A test image for queue system'
-        })
+          prompt: 'A test image for queue system',
+        }),
       });
-      
+
       if (response.status === 401) {
-        console.log('   ✅ Image generation endpoint working (401 for unauthenticated request is expected)');
+        console.log(
+          '   ✅ Image generation endpoint working (401 for unauthenticated request is expected)',
+        );
       } else {
         console.log(`   📊 Image generation response: ${response.status}`);
       }
     } catch (error) {
-      console.log('   ⚠️  Image generation endpoint not accessible (server may not be running)');
+      console.log(
+        '   ⚠️  Image generation endpoint not accessible (server may not be running)',
+      );
     }
     console.log('');
 
@@ -53,17 +63,21 @@ async function testAPIEndpoints() {
         },
         body: JSON.stringify({
           imageUrl: 'https://example.com/test-image.png',
-          editPrompt: 'Add a rainbow'
-        })
+          editPrompt: 'Add a rainbow',
+        }),
       });
-      
+
       if (response.status === 401) {
-        console.log('   ✅ Image edit endpoint working (401 for unauthenticated request is expected)');
+        console.log(
+          '   ✅ Image edit endpoint working (401 for unauthenticated request is expected)',
+        );
       } else {
         console.log(`   📊 Image edit response: ${response.status}`);
       }
     } catch (error) {
-      console.log('   ⚠️  Image edit endpoint not accessible (server may not be running)');
+      console.log(
+        '   ⚠️  Image edit endpoint not accessible (server may not be running)',
+      );
     }
     console.log('');
 
@@ -80,14 +94,15 @@ async function testAPIEndpoints() {
     console.log('   1. Start the server: npm run dev');
     console.log('   2. Sign in through the UI');
     console.log('   3. Test image generation and editing');
-
   } catch (error) {
     console.error('❌ API test failed:', error);
   }
 }
 
 console.log('🔧 Testing API endpoints...');
-console.log('   Note: These tests expect the server to be running on localhost:3000');
+console.log(
+  '   Note: These tests expect the server to be running on localhost:3000',
+);
 console.log('   If the server is not running, some tests will show warnings');
 console.log('');
 

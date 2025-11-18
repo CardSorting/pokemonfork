@@ -13,9 +13,14 @@ export async function GET(request: NextRequest) {
     }
 
     // Check if user is admin (implement your own admin check logic)
-    const isAdmin = currentUser.email === process.env.ADMIN_EMAIL || currentUser.id === process.env.ADMIN_USER_ID;
+    const isAdmin =
+      currentUser.email === process.env.ADMIN_EMAIL ||
+      currentUser.id === process.env.ADMIN_USER_ID;
     if (!isAdmin) {
-      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'Admin access required' },
+        { status: 403 },
+      );
     }
 
     const withdrawals = await db
@@ -27,6 +32,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ withdrawals });
   } catch (error) {
     console.error('Error fetching withdrawals:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
   }
 }

@@ -5,7 +5,16 @@ import { cards } from '../src/db/schema/cards';
 import { authUsers } from '../src/db/schema/auth';
 import { cardLikes } from '../src/db/schema/card-social';
 import { follows } from '../src/db/schema/follows';
-import { eq, and, isNotNull, desc, sql, count, inArray, gte } from 'drizzle-orm';
+import {
+  eq,
+  and,
+  isNotNull,
+  desc,
+  sql,
+  count,
+  inArray,
+  gte,
+} from 'drizzle-orm';
 
 async function testFeedAlgorithm() {
   console.log('🧪 Testing Feed Algorithm...\n');
@@ -23,29 +32,28 @@ async function testFeedAlgorithm() {
       })
       .from(cards)
       .leftJoin(authUsers, eq(cards.userId, authUsers.id))
-      .where(
-        and(
-          eq(cards.isPublic, true),
-          isNotNull(cards.animatedAt)
-        )
-      )
+      .where(and(eq(cards.isPublic, true), isNotNull(cards.animatedAt)))
       .orderBy(desc(cards.animatedAt))
       .limit(5);
 
     console.log(`✅ Found ${animatedCards.length} animated cards`);
     animatedCards.forEach(card => {
-      console.log(`   - ${card.name} by ${card.username || 'Anonymous'} (${card.animatedAt})`);
+      console.log(
+        `   - ${card.name} by ${card.username || 'Anonymous'} (${
+          card.animatedAt
+        })`,
+      );
     });
 
     // Test 2: Engagement data
     if (animatedCards.length > 0) {
       console.log('\n2. Testing engagement data...');
       const cardIds = animatedCards.map(card => card.id);
-      
+
       const likesData = await db
         .select({
           cardId: cardLikes.cardId,
-          count: count(cardLikes.id)
+          count: count(cardLikes.id),
         })
         .from(cardLikes)
         .where(inArray(cardLikes.cardId, cardIds))
@@ -71,8 +79,8 @@ async function testFeedAlgorithm() {
         and(
           eq(cards.isPublic, true),
           isNotNull(cards.animatedAt),
-          gte(cards.animatedAt, sevenDaysAgo)
-        )
+          gte(cards.animatedAt, sevenDaysAgo),
+        ),
       )
       .orderBy(desc(cards.animatedAt))
       .limit(10);
@@ -92,13 +100,16 @@ async function testFeedAlgorithm() {
     if (animatedCards.length > 0) {
       const testCard = animatedCards[0];
       if (testCard.animatedAt) {
-        const hoursSinceAnimation = (Date.now() - testCard.animatedAt.getTime()) / (1000 * 60 * 60);
-        const timeDecay = Math.max(0.1, 1 - (hoursSinceAnimation / 168));
-        
+        const hoursSinceAnimation =
+          (Date.now() - testCard.animatedAt.getTime()) / (1000 * 60 * 60);
+        const timeDecay = Math.max(0.1, 1 - hoursSinceAnimation / 168);
+
         console.log(`   - Test card: ${testCard.name}`);
-        console.log(`   - Hours since animation: ${hoursSinceAnimation.toFixed(1)}`);
+        console.log(
+          `   - Hours since animation: ${hoursSinceAnimation.toFixed(1)}`,
+        );
         console.log(`   - Time decay factor: ${timeDecay.toFixed(3)}`);
-        
+
         // Simulate different engagement levels
         const engagementLevels = [0, 5, 10, 25, 50];
         engagementLevels.forEach(likes => {
@@ -107,9 +118,15 @@ async function testFeedAlgorithm() {
           const hasPrompt = 10; // Bonus for having prompt
           const rarityBonus = 10; // Assume rare card
           const creatorBonus = likes > 10 ? 25 : likes > 5 ? 15 : 0;
-          
-          const totalScore = (engagementScore + hasAnimation + hasPrompt + rarityBonus + creatorBonus) * timeDecay;
-          
+
+          const totalScore =
+            (engagementScore +
+              hasAnimation +
+              hasPrompt +
+              rarityBonus +
+              creatorBonus) *
+            timeDecay;
+
           console.log(`   - ${likes} likes: ${totalScore.toFixed(1)} points`);
         });
       }
@@ -120,8 +137,9 @@ async function testFeedAlgorithm() {
     console.log(`   - Animated cards: ${animatedCards.length}`);
     console.log(`   - Follow relationships: ${followCount[0].count}`);
     console.log(`   - Recent cards (7 days): ${trendingCards.length}`);
-    console.log('\n🚀 The feed algorithm is ready to provide personalized content!');
-
+    console.log(
+      '\n🚀 The feed algorithm is ready to provide personalized content!',
+    );
   } catch (error) {
     console.error('❌ Error testing feed algorithm:', error);
     process.exit(1);
@@ -129,9 +147,11 @@ async function testFeedAlgorithm() {
 }
 
 // Run the test
-testFeedAlgorithm().then(() => {
-  process.exit(0);
-}).catch((error) => {
-  console.error('❌ Test failed:', error);
-  process.exit(1);
-});
+testFeedAlgorithm()
+  .then(() => {
+    process.exit(0);
+  })
+  .catch(error => {
+    console.error('❌ Test failed:', error);
+    process.exit(1);
+  });

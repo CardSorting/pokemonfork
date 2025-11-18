@@ -79,7 +79,10 @@ interface PrintOrder {
   paypalCaptureId: string | null;
 }
 
-const statusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'> = {
+const statusColors: Record<
+  string,
+  'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'
+> = {
   pending: 'warning',
   processing: 'info',
   shipped: 'primary',
@@ -121,7 +124,7 @@ export default function PrintOrdersAdmin() {
         limit: itemsPerPage.toString(),
         offset: ((page - 1) * itemsPerPage).toString(),
       });
-      
+
       if (statusFilter) {
         params.append('status', statusFilter);
       }
@@ -163,17 +166,20 @@ export default function PrintOrdersAdmin() {
 
     try {
       setUpdating(true);
-      const response = await fetch(`/api/admin/print-orders/${selectedOrder.id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        `/api/admin/print-orders/${selectedOrder.id}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            status: editStatus,
+            trackingNumber: editTrackingNumber || null,
+            adminNotes: editAdminNotes || null,
+          }),
         },
-        body: JSON.stringify({
-          status: editStatus,
-          trackingNumber: editTrackingNumber || null,
-          adminNotes: editAdminNotes || null,
-        }),
-      });
+      );
 
       if (!response.ok) {
         throw new Error('Failed to update order');
@@ -199,7 +205,9 @@ export default function PrintOrdersAdmin() {
   };
 
   const formatAddress = (address: PrintOrder['shippingAddress']) => {
-    return `${address.address}${address.address2 ? `, ${address.address2}` : ''}, ${address.city}, ${address.state} ${address.zip}, ${address.country}`;
+    return `${address.address}${
+      address.address2 ? `, ${address.address2}` : ''
+    }, ${address.city}, ${address.state} ${address.zip}, ${address.country}`;
   };
 
   if (loading && orders.length === 0) {
@@ -234,8 +242,10 @@ export default function PrintOrdersAdmin() {
 
         {/* Summary Cards */}
         <Grid container spacing={3}>
-          {['pending', 'processing', 'shipped', 'delivered'].map((status) => {
-            const count = orders.filter(order => order.status === status).length;
+          {['pending', 'processing', 'shipped', 'delivered'].map(status => {
+            const count = orders.filter(
+              order => order.status === status,
+            ).length;
             return (
               <Grid item xs={12} sm={6} md={3} key={status}>
                 <Card>
@@ -246,7 +256,11 @@ export default function PrintOrdersAdmin() {
                         <Typography variant="h4" fontWeight={700}>
                           {count}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{ textTransform: 'capitalize' }}
+                        >
                           {status}
                         </Typography>
                       </Box>
@@ -265,7 +279,7 @@ export default function PrintOrdersAdmin() {
               <InputLabel>Filter by Status</InputLabel>
               <Select
                 value={statusFilter}
-                onChange={(e) => {
+                onChange={e => {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
@@ -300,7 +314,7 @@ export default function PrintOrdersAdmin() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {orders.map((order) => (
+              {orders.map(order => (
                 <TableRow key={order.id} hover>
                   <TableCell>
                     <Typography fontWeight={600}>#{order.id}</Typography>
@@ -308,10 +322,22 @@ export default function PrintOrdersAdmin() {
                   <TableCell>
                     <Box>
                       <Typography variant="body2" fontWeight={600}>
-                        {order.cardName || order.regularCardName || order.specialCardName || 'Unknown Card'}
+                        {order.cardName ||
+                          order.regularCardName ||
+                          order.specialCardName ||
+                          'Unknown Card'}
                       </Typography>
-                      <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
-                        {order.cardType} Card {order.cardId ? `#${order.cardId}` : order.specialCardId ? `#${order.specialCardId}` : ''}
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ textTransform: 'capitalize' }}
+                      >
+                        {order.cardType} Card{' '}
+                        {order.cardId
+                          ? `#${order.cardId}`
+                          : order.specialCardId
+                          ? `#${order.specialCardId}`
+                          : ''}
                       </Typography>
                     </Box>
                   </TableCell>
@@ -336,7 +362,10 @@ export default function PrintOrdersAdmin() {
                   <TableCell>
                     <Chip
                       icon={statusIcons[order.status] ?? <PendingIcon />}
-                      label={order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                      label={
+                        order.status.charAt(0).toUpperCase() +
+                        order.status.slice(1)
+                      }
                       color={statusColors[order.status]}
                       size="small"
                     />
@@ -349,12 +378,18 @@ export default function PrintOrdersAdmin() {
                   <TableCell>
                     <Stack direction="row" spacing={1}>
                       <Tooltip title="View Details">
-                        <IconButton size="small" onClick={() => handleViewOrder(order)}>
+                        <IconButton
+                          size="small"
+                          onClick={() => handleViewOrder(order)}
+                        >
                           <ViewIcon />
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="Edit Order">
-                        <IconButton size="small" onClick={() => handleEditOrder(order)}>
+                        <IconButton
+                          size="small"
+                          onClick={() => handleEditOrder(order)}
+                        >
                           <EditIcon />
                         </IconButton>
                       </Tooltip>
@@ -379,17 +414,20 @@ export default function PrintOrdersAdmin() {
         )}
 
         {/* Edit Dialog */}
-        <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth="sm" fullWidth>
-          <DialogTitle>
-            Edit Order #{selectedOrder?.id}
-          </DialogTitle>
+        <Dialog
+          open={editDialogOpen}
+          onClose={() => setEditDialogOpen(false)}
+          maxWidth="sm"
+          fullWidth
+        >
+          <DialogTitle>Edit Order #{selectedOrder?.id}</DialogTitle>
           <DialogContent>
             <Stack spacing={3} sx={{ mt: 1 }}>
               <FormControl fullWidth>
                 <InputLabel>Status</InputLabel>
                 <Select
                   value={editStatus}
-                  onChange={(e) => setEditStatus(e.target.value)}
+                  onChange={e => setEditStatus(e.target.value)}
                   label="Status"
                 >
                   <MenuItem value="pending">Pending</MenuItem>
@@ -399,20 +437,20 @@ export default function PrintOrdersAdmin() {
                   <MenuItem value="cancelled">Cancelled</MenuItem>
                 </Select>
               </FormControl>
-              
+
               <TextField
                 fullWidth
                 label="Tracking Number"
                 value={editTrackingNumber}
-                onChange={(e) => setEditTrackingNumber(e.target.value)}
+                onChange={e => setEditTrackingNumber(e.target.value)}
                 placeholder="Enter tracking number (optional)"
               />
-              
+
               <TextField
                 fullWidth
                 label="Admin Notes"
                 value={editAdminNotes}
-                onChange={(e) => setEditAdminNotes(e.target.value)}
+                onChange={e => setEditAdminNotes(e.target.value)}
                 placeholder="Internal notes for this order"
                 multiline
                 rows={3}
@@ -421,9 +459,9 @@ export default function PrintOrdersAdmin() {
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setEditDialogOpen(false)}>Cancel</Button>
-            <Button 
-              onClick={handleUpdateOrder} 
-              variant="contained" 
+            <Button
+              onClick={handleUpdateOrder}
+              variant="contained"
               disabled={updating}
               startIcon={updating ? <CircularProgress size={16} /> : null}
             >
@@ -433,85 +471,147 @@ export default function PrintOrdersAdmin() {
         </Dialog>
 
         {/* View Dialog */}
-        <Dialog open={viewDialogOpen} onClose={() => setViewDialogOpen(false)} maxWidth="md" fullWidth>
-          <DialogTitle>
-            Order Details #{selectedOrder?.id}
-          </DialogTitle>
+        <Dialog
+          open={viewDialogOpen}
+          onClose={() => setViewDialogOpen(false)}
+          maxWidth="md"
+          fullWidth
+        >
+          <DialogTitle>Order Details #{selectedOrder?.id}</DialogTitle>
           <DialogContent>
             {selectedOrder && (
               <Stack spacing={3} sx={{ mt: 1 }}>
                 <Grid container spacing={3}>
                   <Grid item xs={12} md={6}>
-                    <Typography variant="h6" gutterBottom>Customer Information</Typography>
+                    <Typography variant="h6" gutterBottom>
+                      Customer Information
+                    </Typography>
                     <Stack spacing={1}>
-                      <Typography><strong>Name:</strong> {selectedOrder.customerName}</Typography>
-                      <Typography><strong>Email:</strong> {selectedOrder.customerEmail}</Typography>
+                      <Typography>
+                        <strong>Name:</strong> {selectedOrder.customerName}
+                      </Typography>
+                      <Typography>
+                        <strong>Email:</strong> {selectedOrder.customerEmail}
+                      </Typography>
                       {selectedOrder.customerPhone && (
-                        <Typography><strong>Phone:</strong> {selectedOrder.customerPhone}</Typography>
+                        <Typography>
+                          <strong>Phone:</strong> {selectedOrder.customerPhone}
+                        </Typography>
                       )}
                     </Stack>
                   </Grid>
-                  
+
                   <Grid item xs={12} md={6}>
-                    <Typography variant="h6" gutterBottom>Order Information</Typography>
+                    <Typography variant="h6" gutterBottom>
+                      Order Information
+                    </Typography>
                     <Stack spacing={1}>
                       <Typography>
-                        <strong>Card:</strong> {selectedOrder.cardName || selectedOrder.regularCardName || selectedOrder.specialCardName || 'Unknown Card'}
-                        {' '}({selectedOrder.cardType} #{selectedOrder.cardId || selectedOrder.specialCardId})
+                        <strong>Card:</strong>{' '}
+                        {selectedOrder.cardName ||
+                          selectedOrder.regularCardName ||
+                          selectedOrder.specialCardName ||
+                          'Unknown Card'}{' '}
+                        ({selectedOrder.cardType} #
+                        {selectedOrder.cardId || selectedOrder.specialCardId})
                       </Typography>
-                      <Typography><strong>Print Price:</strong> ${selectedOrder.printPrice}</Typography>
-                      <Typography><strong>Shipping:</strong> ${selectedOrder.shippingPrice} ({selectedOrder.isInternational ? 'International' : 'Domestic'})</Typography>
-                      <Typography><strong>Total:</strong> ${selectedOrder.totalPrice}</Typography>
+                      <Typography>
+                        <strong>Print Price:</strong> $
+                        {selectedOrder.printPrice}
+                      </Typography>
+                      <Typography>
+                        <strong>Shipping:</strong> $
+                        {selectedOrder.shippingPrice} (
+                        {selectedOrder.isInternational
+                          ? 'International'
+                          : 'Domestic'}
+                        )
+                      </Typography>
+                      <Typography>
+                        <strong>Total:</strong> ${selectedOrder.totalPrice}
+                      </Typography>
                     </Stack>
                   </Grid>
-                  
+
                   <Grid item xs={12}>
-                    <Typography variant="h6" gutterBottom>Shipping Address</Typography>
-                    <Typography>{formatAddress(selectedOrder.shippingAddress)}</Typography>
+                    <Typography variant="h6" gutterBottom>
+                      Shipping Address
+                    </Typography>
+                    <Typography>
+                      {formatAddress(selectedOrder.shippingAddress)}
+                    </Typography>
                   </Grid>
-                  
+
                   <Grid item xs={12} md={6}>
-                    <Typography variant="h6" gutterBottom>Status & Tracking</Typography>
+                    <Typography variant="h6" gutterBottom>
+                      Status & Tracking
+                    </Typography>
                     <Stack spacing={1}>
                       <Typography>
                         <strong>Status:</strong>{' '}
                         <Chip
-                          icon={statusIcons[selectedOrder.status] ?? <PendingIcon />}
-                          label={selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1)}
+                          icon={
+                            statusIcons[selectedOrder.status] ?? <PendingIcon />
+                          }
+                          label={
+                            selectedOrder.status.charAt(0).toUpperCase() +
+                            selectedOrder.status.slice(1)
+                          }
                           color={statusColors[selectedOrder.status]}
                           size="small"
                         />
                       </Typography>
                       {selectedOrder.trackingNumber && (
-                        <Typography><strong>Tracking:</strong> {selectedOrder.trackingNumber}</Typography>
+                        <Typography>
+                          <strong>Tracking:</strong>{' '}
+                          {selectedOrder.trackingNumber}
+                        </Typography>
                       )}
                     </Stack>
                   </Grid>
-                  
+
                   <Grid item xs={12} md={6}>
-                    <Typography variant="h6" gutterBottom>Payment Information</Typography>
+                    <Typography variant="h6" gutterBottom>
+                      Payment Information
+                    </Typography>
                     <Stack spacing={1}>
                       {selectedOrder.paypalOrderId && (
-                        <Typography><strong>PayPal Order:</strong> {selectedOrder.paypalOrderId}</Typography>
+                        <Typography>
+                          <strong>PayPal Order:</strong>{' '}
+                          {selectedOrder.paypalOrderId}
+                        </Typography>
                       )}
                       {selectedOrder.paypalCaptureId && (
-                        <Typography><strong>PayPal Capture:</strong> {selectedOrder.paypalCaptureId}</Typography>
+                        <Typography>
+                          <strong>PayPal Capture:</strong>{' '}
+                          {selectedOrder.paypalCaptureId}
+                        </Typography>
                       )}
                     </Stack>
                   </Grid>
-                  
+
                   {selectedOrder.adminNotes && (
                     <Grid item xs={12}>
-                      <Typography variant="h6" gutterBottom>Admin Notes</Typography>
+                      <Typography variant="h6" gutterBottom>
+                        Admin Notes
+                      </Typography>
                       <Typography>{selectedOrder.adminNotes}</Typography>
                     </Grid>
                   )}
-                  
+
                   <Grid item xs={12}>
-                    <Typography variant="h6" gutterBottom>Timestamps</Typography>
+                    <Typography variant="h6" gutterBottom>
+                      Timestamps
+                    </Typography>
                     <Stack spacing={1}>
-                      <Typography><strong>Created:</strong> {formatDate(selectedOrder.createdAt)}</Typography>
-                      <Typography><strong>Updated:</strong> {formatDate(selectedOrder.updatedAt)}</Typography>
+                      <Typography>
+                        <strong>Created:</strong>{' '}
+                        {formatDate(selectedOrder.createdAt)}
+                      </Typography>
+                      <Typography>
+                        <strong>Updated:</strong>{' '}
+                        {formatDate(selectedOrder.updatedAt)}
+                      </Typography>
                     </Stack>
                   </Grid>
                 </Grid>
@@ -520,7 +620,7 @@ export default function PrintOrdersAdmin() {
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setViewDialogOpen(false)}>Close</Button>
-            <Button 
+            <Button
               onClick={() => {
                 setViewDialogOpen(false);
                 if (selectedOrder) handleEditOrder(selectedOrder);

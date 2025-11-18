@@ -1,46 +1,48 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
   Container,
-  Typography,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControl,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Pagination,
   Paper,
+  Select,
+  Stack,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Chip,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Box,
-  Stack,
-  IconButton,
   Tooltip,
-  Alert,
-  CircularProgress,
-  Pagination,
+  Typography,
 } from '@mui/material';
 import {
   Edit as EditIcon,
   Visibility as ViewIcon,
-  Cancel as CancelledIcon,
   CheckCircle as ActiveIcon,
+  Cancel as CancelledIcon,
   ShoppingCart as SoldIcon,
 } from '@mui/icons-material';
 import type { ReactElement } from 'react';
 import { MarketplaceListing } from '../../../src/db/schema/marketplace';
 
-const statusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'> = {
+const statusColors: Record<
+  string,
+  'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'
+> = {
   active: 'success',
   sold: 'primary',
   cancelled: 'error',
@@ -56,7 +58,8 @@ export default function ListingsAdmin() {
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedListing, setSelectedListing] = useState<MarketplaceListing | null>(null);
+  const [selectedListing, setSelectedListing] =
+    useState<MarketplaceListing | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -76,7 +79,7 @@ export default function ListingsAdmin() {
         limit: itemsPerPage.toString(),
         offset: ((page - 1) * itemsPerPage).toString(),
       });
-      
+
       if (statusFilter) {
         params.append('status', statusFilter);
       }
@@ -116,15 +119,18 @@ export default function ListingsAdmin() {
 
     try {
       setUpdating(true);
-      const response = await fetch(`/api/admin/listings/${selectedListing.id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        `/api/admin/listings/${selectedListing.id}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            status: editStatus,
+          }),
         },
-        body: JSON.stringify({
-          status: editStatus,
-        }),
-      });
+      );
 
       if (!response.ok) {
         throw new Error('Failed to update listing');
@@ -184,7 +190,7 @@ export default function ListingsAdmin() {
               <InputLabel>Filter by Status</InputLabel>
               <Select
                 value={statusFilter}
-                onChange={(e) => {
+                onChange={e => {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
@@ -216,7 +222,7 @@ export default function ListingsAdmin() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {listings.map((listing) => (
+              {listings.map(listing => (
                 <TableRow key={listing.id} hover>
                   <TableCell>
                     <Typography fontWeight={600}>#{listing.id}</Typography>
@@ -239,7 +245,10 @@ export default function ListingsAdmin() {
                   <TableCell>
                     <Chip
                       icon={statusIcons[listing.status] ?? <ActiveIcon />}
-                      label={listing.status.charAt(0).toUpperCase() + listing.status.slice(1)}
+                      label={
+                        listing.status.charAt(0).toUpperCase() +
+                        listing.status.slice(1)
+                      }
                       color={statusColors[listing.status]}
                       size="small"
                     />
@@ -252,12 +261,18 @@ export default function ListingsAdmin() {
                   <TableCell>
                     <Stack direction="row" spacing={1}>
                       <Tooltip title="View Details">
-                        <IconButton size="small" onClick={() => handleViewListing(listing)}>
+                        <IconButton
+                          size="small"
+                          onClick={() => handleViewListing(listing)}
+                        >
                           <ViewIcon />
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="Edit Listing">
-                        <IconButton size="small" onClick={() => handleEditListing(listing)}>
+                        <IconButton
+                          size="small"
+                          onClick={() => handleEditListing(listing)}
+                        >
                           <EditIcon />
                         </IconButton>
                       </Tooltip>
@@ -281,17 +296,20 @@ export default function ListingsAdmin() {
         )}
 
         {/* Edit Dialog */}
-        <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth="sm" fullWidth>
-          <DialogTitle>
-            Edit Listing #{selectedListing?.id}
-          </DialogTitle>
+        <Dialog
+          open={editDialogOpen}
+          onClose={() => setEditDialogOpen(false)}
+          maxWidth="sm"
+          fullWidth
+        >
+          <DialogTitle>Edit Listing #{selectedListing?.id}</DialogTitle>
           <DialogContent>
             <Stack spacing={3} sx={{ mt: 1 }}>
               <FormControl fullWidth>
                 <InputLabel>Status</InputLabel>
                 <Select
                   value={editStatus}
-                  onChange={(e) => setEditStatus(e.target.value)}
+                  onChange={e => setEditStatus(e.target.value)}
                   label="Status"
                 >
                   <MenuItem value="active">Active</MenuItem>
@@ -303,9 +321,9 @@ export default function ListingsAdmin() {
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setEditDialogOpen(false)}>Cancel</Button>
-            <Button 
-              onClick={handleUpdateListing} 
-              variant="contained" 
+            <Button
+              onClick={handleUpdateListing}
+              variant="contained"
               disabled={updating}
               startIcon={updating ? <CircularProgress size={16} /> : null}
             >
@@ -315,19 +333,36 @@ export default function ListingsAdmin() {
         </Dialog>
 
         {/* View Dialog */}
-        <Dialog open={viewDialogOpen} onClose={() => setViewDialogOpen(false)} maxWidth="md" fullWidth>
-          <DialogTitle>
-            Listing Details #{selectedListing?.id}
-          </DialogTitle>
+        <Dialog
+          open={viewDialogOpen}
+          onClose={() => setViewDialogOpen(false)}
+          maxWidth="md"
+          fullWidth
+        >
+          <DialogTitle>Listing Details #{selectedListing?.id}</DialogTitle>
           <DialogContent>
             {selectedListing && (
               <Stack spacing={3} sx={{ mt: 1 }}>
-                <Typography><strong>Card ID:</strong> {selectedListing.cardId}</Typography>
-                <Typography><strong>Seller ID:</strong> {selectedListing.sellerUserId}</Typography>
-                <Typography><strong>Price:</strong> {selectedListing.priceCredits} Credits</Typography>
-                <Typography><strong>Status:</strong> {selectedListing.status}</Typography>
-                <Typography><strong>Created At:</strong> {formatDate(selectedListing.createdAt.toISOString())}</Typography>
-                <Typography><strong>Updated At:</strong> {formatDate(selectedListing.updatedAt.toISOString())}</Typography>
+                <Typography>
+                  <strong>Card ID:</strong> {selectedListing.cardId}
+                </Typography>
+                <Typography>
+                  <strong>Seller ID:</strong> {selectedListing.sellerUserId}
+                </Typography>
+                <Typography>
+                  <strong>Price:</strong> {selectedListing.priceCredits} Credits
+                </Typography>
+                <Typography>
+                  <strong>Status:</strong> {selectedListing.status}
+                </Typography>
+                <Typography>
+                  <strong>Created At:</strong>{' '}
+                  {formatDate(selectedListing.createdAt.toISOString())}
+                </Typography>
+                <Typography>
+                  <strong>Updated At:</strong>{' '}
+                  {formatDate(selectedListing.updatedAt.toISOString())}
+                </Typography>
               </Stack>
             )}
           </DialogContent>

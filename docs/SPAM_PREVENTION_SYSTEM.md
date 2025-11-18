@@ -7,35 +7,41 @@ This document describes the **intelligent and smart** spam prevention system imp
 ## 🧠 **Intelligent Features Overview**
 
 ### 1. **Adaptive Thresholds**
+
 - **Dynamic Rate Limiting**: Rate limits automatically adjust based on user reputation
 - **Content Quality Thresholds**: Quality requirements adapt to user behavior
 - **Suspicious Flag Thresholds**: Tolerance levels adjust based on user history
 
 ### 2. **User Reputation Scoring**
+
 - **0-100 Reputation Scale**: Comprehensive scoring based on multiple factors
 - **Success Rate Analysis**: Tracks successful vs. failed requests
 - **Content Quality History**: Rolling average of content quality scores
 - **Behavioral Pattern Recognition**: Identifies and tracks suspicious actions
 
 ### 3. **Content Quality Scoring**
+
 - **Multi-Metric Analysis**: Readability, uniqueness, complexity, and relevance
 - **Flesch Reading Ease**: Approximated readability scoring
 - **Vocabulary Diversity**: Measures content uniqueness and variety
 - **Adaptive Quality Requirements**: Thresholds adjust based on user reputation
 
 ### 4. **Anomaly Detection**
+
 - **Timing Anomalies**: Detects unusual request patterns
 - **Content Anomalies**: Identifies content that deviates from user's normal quality
 - **Behavioral Anomalies**: Recognizes suspicious behavior patterns
 - **Weighted Scoring**: Combines multiple anomaly factors for comprehensive detection
 
 ### 5. **Machine Learning Concepts**
+
 - **Pattern Weighting**: Different patterns have different importance scores
 - **Context-Aware Detection**: Thresholds adapt based on content length and context
 - **Behavioral Learning**: System learns from user behavior over time
 - **Adaptive Filtering**: Spam detection becomes more sophisticated with usage
 
 ### 6. **Profanity Detection** 🚫
+
 - **Leo-Profanity Integration**: Uses the `leo-profanity` npm package for comprehensive profanity detection
 - **Multi-Language Support**: Detects inappropriate language across multiple languages
 - **Configurable Actions**: Choose to block, flag, or warn users about profanity
@@ -49,6 +55,7 @@ This document describes the **intelligent and smart** spam prevention system imp
 #### **Pokemon Card Creator** (`SaveToGalleryButton` component)
 
 **Features**:
+
 - **Content Quality Validation**: Ensures minimum and maximum length requirements
 - **Pattern Detection**: Identifies suspicious content patterns
 - **Spam Keyword Filtering**: Blocks common spam words and phrases
@@ -58,6 +65,7 @@ This document describes the **intelligent and smart** spam prevention system imp
 #### **Yu-Gi-Oh Card Creator** (`useYugiohCardEditor` hook)
 
 **Features**:
+
 - **Card Title Validation**: Length and spam pattern detection
 - **Card Type Validation**: Ensures valid Monster/Spell/Trap types
 - **Description Validation**: Content quality and spam keyword filtering
@@ -67,12 +75,14 @@ This document describes the **intelligent and smart** spam prevention system imp
 #### **Validation Rules**
 
 **Pokemon Cards**:
+
 - **Card Name**: 2-50 characters, no repetitive characters, no spam patterns
 - **Description**: 10-1000 characters, unique word ratio > 30%, no spam keywords
 - **Moves & Abilities**: 2-30 chars name, 10-200 chars description
 - **Numeric Fields**: HP (10-999), Retreat Cost (0-5), Weakness (1-5), Resistance (10-100)
 
 **Yu-Gi-Oh Cards**:
+
 - **Card Title**: 2-100 characters, no repetitive characters, no spam patterns
 - **Description**: 10-2000 characters, unique word ratio > 40%, no spam keywords
 - **Monster Stats**: ATK/DEF (0-9999), Level (1-12), Pendulum scales (1-13)
@@ -83,6 +93,7 @@ This document describes the **intelligent and smart** spam prevention system imp
 #### **Pokemon Cards API** (`app/api/cards/route.ts`)
 
 **Features**:
+
 - **Intelligent Rate Limiting**: Adaptive thresholds based on user reputation
 - **Content Quality Scoring**: ML-based content quality assessment
 - **Enhanced Sanitization**: Comprehensive input sanitization
@@ -92,6 +103,7 @@ This document describes the **intelligent and smart** spam prevention system imp
 #### **Yu-Gi-Oh Cards API** (`app/api/yugioh-cards/route.ts`)
 
 **Features**:
+
 - **Intelligent Rate Limiting**: Same adaptive system as Pokemon cards
 - **Yu-Gi-Oh Specific Validation**: Card type, monster stats, pendulum properties
 - **Content Quality Scoring**: ML-based quality assessment for Yu-Gi-Oh content
@@ -101,11 +113,13 @@ This document describes the **intelligent and smart** spam prevention system imp
 #### **Intelligent Rate Limiting Configuration**
 
 **Pokemon Cards**:
+
 - **Per Minute**: 5 cards per minute per user (adjustable based on reputation)
 - **Per Hour**: 30 cards per hour per user (adaptive burst capacity)
 - **Per Day**: 200 cards per day per user (flexible for legitimate users)
 
 **Yu-Gi-Oh Cards**:
+
 - **Per Minute**: 5 cards per minute per user (adjustable based on reputation)
 - **Per Hour**: 30 cards per hour per user (adaptive burst capacity)
 - **Per Day**: 200 cards per day per user (flexible for legitimate users)
@@ -127,6 +141,7 @@ X-User-Reputation: 78
 **Location**: `src/middleware/spam-prevention.ts`
 
 **Features**:
+
 - **Multi-level Rate Limiting**: Minute, hour, and daily limits with adaptive thresholds
 - **User Behavior Analysis**: Advanced pattern recognition and anomaly detection
 - **Content Quality Scoring**: Multi-metric content quality assessment
@@ -138,39 +153,39 @@ X-User-Reputation: 78
 ```typescript
 export interface SpamPreventionConfig {
   // Rate limiting
-  maxRequestsPerMinute: number;    // Default: 10
-  maxRequestsPerHour: number;      // Default: 100
-  maxRequestsPerDay: number;       // Default: 1000
-  
+  maxRequestsPerMinute: number; // Default: 10
+  maxRequestsPerHour: number; // Default: 100
+  maxRequestsPerDay: number; // Default: 1000
+
   // Content validation
-  minContentLength: number;        // Default: 10
-  maxContentLength: number;        // Default: 10000
+  minContentLength: number; // Default: 10
+  maxContentLength: number; // Default: 10000
   maxRepetitiveCharacters: number; // Default: 5
-  maxRepetitiveWords: number;      // Default: 3
-  
+  maxRepetitiveWords: number; // Default: 3
+
   // Suspicious pattern detection
-  suspiciousPatterns: RegExp[];    // Custom patterns
-  spamKeywords: string[];          // Blocked keywords
-  
+  suspiciousPatterns: RegExp[]; // Custom patterns
+  spamKeywords: string[]; // Blocked keywords
+
   // User behavior analysis
-  maxFailedAttempts: number;       // Default: 5
+  maxFailedAttempts: number; // Default: 5
   suspiciousUserAgentPatterns: RegExp[]; // Bot detection
-  
+
   // Image validation
-  maxImageSize: number;            // Default: 10MB
-  allowedImageTypes: string[];     // Allowed formats
-  
+  maxImageSize: number; // Default: 10MB
+  allowedImageTypes: string[]; // Allowed formats
+
   // Intelligent features
-  enableAdaptiveThresholds: boolean;     // Default: true
-  enableUserReputation: boolean;         // Default: true
-  enableContentQualityScoring: boolean;  // Default: true
-  enableBehavioralAnalysis: boolean;     // Default: true
-  enableAnomalyDetection: boolean;       // Default: true
-  
+  enableAdaptiveThresholds: boolean; // Default: true
+  enableUserReputation: boolean; // Default: true
+  enableContentQualityScoring: boolean; // Default: true
+  enableBehavioralAnalysis: boolean; // Default: true
+  enableAnomalyDetection: boolean; // Default: true
+
   // Profanity detection
-  enableProfanityFilter: boolean;        // Default: true
+  enableProfanityFilter: boolean; // Default: true
   profanityAction: 'block' | 'flag' | 'warn'; // Default: 'block'
-  profanityThreshold: number;            // Default: 0 (any profanity triggers action)
+  profanityThreshold: number; // Default: 0 (any profanity triggers action)
 }
 ```
 
@@ -213,16 +228,19 @@ const monitorConfig = {
 #### **Intelligent Pattern Detection**
 
 **Character Patterns**:
+
 - 6+ consecutive repeated characters (adaptive based on content length)
 - All letters or all numbers
 - Excessive punctuation
 
 **Content Patterns**:
+
 - Repetitive words (adaptive unique ratio thresholds)
 - Multiple spam keywords (context-aware thresholds)
 - Generic placeholder text
 
 **User Behavior Patterns**:
+
 - Rapid-fire requests (adaptive timing thresholds)
 - Suspicious user agents (bots, scrapers)
 - Excessive failed attempts
@@ -234,15 +252,16 @@ const monitorConfig = {
 
 ```typescript
 interface ContentQualityMetrics {
-  readability: number;    // 0-100 (Flesch Reading Ease approximation)
-  uniqueness: number;     // 0-100 (vocabulary diversity)
-  complexity: number;     // 0-100 (word length and variety)
-  relevance: number;      // 0-100 (content structure and length)
-  overallScore: number;   // 0-100 (weighted average)
+  readability: number; // 0-100 (Flesch Reading Ease approximation)
+  uniqueness: number; // 0-100 (vocabulary diversity)
+  complexity: number; // 0-100 (word length and variety)
+  relevance: number; // 0-100 (content structure and length)
+  overallScore: number; // 0-100 (weighted average)
 }
 ```
 
 **Scoring Factors**:
+
 - **Readability**: Sentence length, word complexity, syllable count
 - **Uniqueness**: Vocabulary diversity, repeated word ratio
 - **Complexity**: Word length variety, content structure
@@ -253,24 +272,25 @@ interface ContentQualityMetrics {
 ```typescript
 function calculateUserReputation(profile: UserBehaviorProfile): number {
   let reputation = 50; // Base neutral score
-  
+
   // Success rate impact (0-30 points)
   reputation += successRate * 30;
-  
+
   // Suspicious behavior penalty (0-50 points)
   reputation -= suspiciousFlags * 10;
-  
+
   // Content quality bonus (0-20 points)
   reputation += averageQualityScore / 2;
-  
+
   // Activity bonus (0-5 points)
   if (recentActivity) reputation += 5;
-  
+
   return Math.max(0, Math.min(100, reputation));
 }
 ```
 
 **Reputation Factors**:
+
 - **Success Rate**: Percentage of successful vs. failed requests
 - **Content Quality**: Rolling average of content quality scores
 - **Suspicious Actions**: Count and types of suspicious behaviors
@@ -280,14 +300,15 @@ function calculateUserReputation(profile: UserBehaviorProfile): number {
 
 ```typescript
 interface AnomalyScore {
-  timingAnomaly: number;    // 0-100 (request timing patterns)
-  contentAnomaly: number;   // 0-100 (content quality deviation)
-  behaviorAnomaly: number;  // 0-100 (behavioral pattern changes)
-  overallAnomaly: number;   // 0-100 (weighted combination)
+  timingAnomaly: number; // 0-100 (request timing patterns)
+  contentAnomaly: number; // 0-100 (content quality deviation)
+  behaviorAnomaly: number; // 0-100 (behavioral pattern changes)
+  overallAnomaly: number; // 0-100 (weighted combination)
 }
 ```
 
 **Anomaly Factors**:
+
 - **Timing**: Deviation from user's normal request timing
 - **Content**: Quality score deviation from user's normal content
 - **Behavior**: Suspicious flags and failed attempts ratio
@@ -296,23 +317,22 @@ interface AnomalyScore {
 
 ```typescript
 interface AdaptiveThresholds {
-  rateLimitMultiplier: number;        // 0.5x to 1.5x based on reputation
-  contentQualityThreshold: number;    // 20-50 based on reputation
-  suspiciousFlagThreshold: number;    // 3-7 based on user history
+  rateLimitMultiplier: number; // 0.5x to 1.5x based on reputation
+  contentQualityThreshold: number; // 20-50 based on reputation
+  suspiciousFlagThreshold: number; // 3-7 based on user history
 }
 ```
 
 **Threshold Adjustments**:
+
 - **High Reputation (80+)**:
   - Rate limits: 1.5x normal
   - Quality threshold: 20 (more lenient)
   - Flag threshold: 7 (more tolerant)
-  
 - **Low Reputation (30-)**:
   - Rate limits: 0.5x normal
   - Quality threshold: 50 (stricter)
   - Flag threshold: 3 (less tolerant)
-  
 - **Average Reputation (30-80)**:
   - Rate limits: 1.0x normal
   - Quality threshold: 30 (standard)
@@ -323,6 +343,7 @@ interface AdaptiveThresholds {
 ### Frontend Validation Flow
 
 #### **Pokemon Cards**:
+
 1. **User Input**: User fills out Pokemon card creation form
 2. **Real-time Validation**: Validation runs on each field change
 3. **Save Attempt**: User clicks "Save to Gallery"
@@ -331,6 +352,7 @@ interface AdaptiveThresholds {
 6. **API Call**: Only valid data sent to backend
 
 #### **Yu-Gi-Oh Cards**:
+
 1. **User Input**: User fills out Yu-Gi-Oh card creation form
 2. **Real-time Validation**: Validation runs on each field change
 3. **Save Attempt**: User clicks save button
@@ -341,6 +363,7 @@ interface AdaptiveThresholds {
 ### Backend Intelligent Validation Flow
 
 #### **Pokemon Cards**:
+
 1. **Authentication**: Verify user session
 2. **User Profile Analysis**: Load user behavior profile and reputation
 3. **Intelligent Rate Limiting**: Check adaptive rate limits
@@ -351,6 +374,7 @@ interface AdaptiveThresholds {
 8. **Profile Update**: Update user behavior and reputation scores
 
 #### **Yu-Gi-Oh Cards**:
+
 1. **Authentication**: Verify user session
 2. **User Profile Analysis**: Load user behavior profile and reputation
 3. **Intelligent Rate Limiting**: Check adaptive rate limits
@@ -365,15 +389,11 @@ interface AdaptiveThresholds {
 
 ```typescript
 // Pokemon cards API route with intelligent features
-export const POST = withSpamPrevention(
-  handleCardCreation,
-  cardSpamConfig,
-  {
-    requireAuth: true,
-    validateContent: true,
-    contentField: 'description'
-  }
-);
+export const POST = withSpamPrevention(handleCardCreation, cardSpamConfig, {
+  requireAuth: true,
+  validateContent: true,
+  contentField: 'description',
+});
 
 // Yu-Gi-Oh cards API route with intelligent features
 export const POST = withSpamPrevention(
@@ -382,8 +402,8 @@ export const POST = withSpamPrevention(
   {
     requireAuth: true,
     validateContent: true,
-    contentField: 'cardInfo'
-  }
+    contentField: 'cardInfo',
+  },
 );
 ```
 
@@ -403,7 +423,7 @@ function detectProfanity(content: string, config: SpamPreventionConfig) {
 
   const profaneWords: string[] = [];
   const words = content.toLowerCase().split(/\s+/);
-  
+
   words.forEach(word => {
     const cleanWord = word.replace(/[^\w]/g, '');
     if (cleanWord && check(cleanWord)) {
@@ -412,11 +432,11 @@ function detectProfanity(content: string, config: SpamPreventionConfig) {
   });
 
   const hasProfanity = profaneWords.length > config.profanityThreshold;
-  
+
   return {
     hasProfanity,
     profaneWords: [...new Set(profaneWords)], // Remove duplicates
-    action: config.profanityAction
+    action: config.profanityAction,
   };
 }
 ```
@@ -457,19 +477,23 @@ if (!contentValidation.isValid) {
   if (contentValidation.profanityCheck?.hasProfanity) {
     if (contentValidation.profanityCheck.action === 'block') {
       errorMessage = 'Content contains inappropriate language';
-      errorDetails = contentValidation.errors.filter(error => 
-        error.includes('inappropriate language')
+      errorDetails = contentValidation.errors.filter(error =>
+        error.includes('inappropriate language'),
       );
     }
   }
-  
-  return NextResponse.json({
-    error: errorMessage,
-    message: 'Content does not meet quality standards',
-    details: errorDetails,
-    profanityDetected: contentValidation.profanityCheck?.hasProfanity || false,
-    profaneWords: contentValidation.profanityCheck?.profaneWords || [],
-  }, { status: 400 });
+
+  return NextResponse.json(
+    {
+      error: errorMessage,
+      message: 'Content does not meet quality standards',
+      details: errorDetails,
+      profanityDetected:
+        contentValidation.profanityCheck?.hasProfanity || false,
+      profaneWords: contentValidation.profanityCheck?.profaneWords || [],
+    },
+    { status: 400 },
+  );
 }
 ```
 
@@ -492,10 +516,11 @@ export function getUserBehaviorAnalytics(userId: string): {
   contentQualityTrend: number[];
   behavioralPatterns: any;
   anomalyScore?: AnomalyScore;
-}
+};
 ```
 
 **Analytics Data**:
+
 - **Content Quality Trends**: Rolling 20-score history
 - **Behavioral Patterns**: Request timing, error patterns, suspicious actions
 - **Anomaly Scores**: Real-time anomaly detection results
@@ -511,10 +536,11 @@ export function getUserRateLimitStatus(userId: string): {
   reputationScore: number;
   contentQualityThreshold: number;
   rateLimitMultiplier: number;
-}
+};
 ```
 
 **Status Information**:
+
 - **Current Limits**: Remaining requests and reset times
 - **Reputation Score**: Current user reputation (0-100)
 - **Adaptive Thresholds**: Current quality and rate limit multipliers
@@ -536,11 +562,11 @@ export function getUserRateLimitStatus(userId: string): {
 // Enable/disable specific intelligent features
 const cardSpamConfig = {
   ...defaultSpamConfig,
-  enableAdaptiveThresholds: true,     // Dynamic rate limiting
-  enableUserReputation: true,         // Reputation-based scoring
-  enableContentQualityScoring: true,  // ML-based quality assessment
-  enableBehavioralAnalysis: true,     // Behavior pattern recognition
-  enableAnomalyDetection: true,       // Anomaly detection
+  enableAdaptiveThresholds: true, // Dynamic rate limiting
+  enableUserReputation: true, // Reputation-based scoring
+  enableContentQualityScoring: true, // ML-based quality assessment
+  enableBehavioralAnalysis: true, // Behavior pattern recognition
+  enableAnomalyDetection: true, // Anomaly detection
 };
 ```
 
@@ -549,13 +575,13 @@ const cardSpamConfig = {
 ```typescript
 // Adjust quality scoring parameters
 const qualityConfig = {
-  minContentLength: 10,           // Minimum content length
-  maxContentLength: 1000,         // Maximum content length
+  minContentLength: 10, // Minimum content length
+  maxContentLength: 1000, // Maximum content length
   qualityThresholds: {
-    low: 20,                      // Threshold for trusted users
-    medium: 30,                   // Threshold for average users
-    high: 50                      // Threshold for suspicious users
-  }
+    low: 20, // Threshold for trusted users
+    medium: 30, // Threshold for average users
+    high: 50, // Threshold for suspicious users
+  },
 };
 ```
 
@@ -564,11 +590,11 @@ const qualityConfig = {
 ```typescript
 // Adjust reputation calculation weights
 const reputationConfig = {
-  successRateWeight: 30,          // Impact of success rate
-  suspiciousPenalty: 10,          // Penalty per suspicious action
-  qualityBonusWeight: 0.5,        // Quality score bonus multiplier
-  activityBonus: 5,               // Recent activity bonus
-  decayRate: 0.1                  // Reputation decay per day
+  successRateWeight: 30, // Impact of success rate
+  suspiciousPenalty: 10, // Penalty per suspicious action
+  qualityBonusWeight: 0.5, // Quality score bonus multiplier
+  activityBonus: 5, // Recent activity bonus
+  decayRate: 0.1, // Reputation decay per day
 };
 ```
 
@@ -577,11 +603,11 @@ const reputationConfig = {
 ```typescript
 // Adjust anomaly detection sensitivity
 const anomalyConfig = {
-  timingWeight: 0.3,             // Weight for timing anomalies
-  contentWeight: 0.4,            // Weight for content anomalies
-  behaviorWeight: 0.3,            // Weight for behavior anomalies
-  threshold: 80,                  // Overall anomaly threshold
-  sensitivity: 'medium'           // low, medium, high
+  timingWeight: 0.3, // Weight for timing anomalies
+  contentWeight: 0.4, // Weight for content anomalies
+  behaviorWeight: 0.3, // Weight for behavior anomalies
+  threshold: 80, // Overall anomaly threshold
+  sensitivity: 'medium', // low, medium, high
 };
 ```
 

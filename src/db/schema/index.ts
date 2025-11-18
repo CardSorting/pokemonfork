@@ -17,7 +17,12 @@ export * from './generated-cards';
 export * from './custom-booster-packs';
 export * from './animation-jobs';
 export * from './admin-packs';
+export * from './admin-workflow';
 export * from './special-collection';
 export * from './yugioh-cards';
 export * from './mtg-cards';
 export * from './relations';
+
+// Advanced database features for industrial-grade performance and compliance
+export * from './advanced-audit';
+export * from './advanced-performance';

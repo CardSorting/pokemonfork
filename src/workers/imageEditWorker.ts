@@ -123,7 +123,6 @@ export const imageEditWorker = new Worker<ImageEditJobData, ImageEditJobResult>(
 
 // Worker event handlers
 imageEditWorker.on('completed', job => {
-  console.log(`Image edit job ${job.id} completed`);
 });
 
 imageEditWorker.on('failed', (job, err) => {

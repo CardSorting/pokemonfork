@@ -31,12 +31,15 @@ export async function GET(request: NextRequest) {
       balance: balance || {
         availableBalance: '0.00',
         pendingBalance: '0.00',
-        totalEarnings: '0.00'
+        totalEarnings: '0.00',
       },
-      transactions
+      transactions,
     });
   } catch (error) {
     console.error('Error fetching seller balance:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
   }
 }

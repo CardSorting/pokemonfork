@@ -14,7 +14,7 @@ async function getBossInstance(): Promise<PgBoss> {
     if (!connectionString) {
       throw new Error('DATABASE_URL environment variable is not set');
     }
-    
+
     boss = new PgBoss(connectionString);
     await boss.start();
   }
@@ -40,41 +40,54 @@ interface ErrorResponse {
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ cardId: string }> }
+  { params }: { params: Promise<{ cardId: string }> },
 ) {
   try {
     // Authentication check
     const session = await auth();
     if (!session?.user?.id) {
-      return NextResponse.json({
-        success: false,
-        error: 'Authentication required',
-        errorCode: 'UNAUTHORIZED',
-        userMessage: 'Please sign in to check animation status.',
-      } as ErrorResponse, { status: 401 });
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Authentication required',
+          errorCode: 'UNAUTHORIZED',
+          userMessage: 'Please sign in to check animation status.',
+        } as ErrorResponse,
+        { status: 401 },
+      );
     }
 
     // Parameter validation
     const resolvedParams = await params;
     const cardIdParam = resolvedParams.cardId;
-    
-    if (!cardIdParam || typeof cardIdParam !== 'string' || cardIdParam.trim().length === 0) {
-      return NextResponse.json({
-        success: false,
-        error: 'Invalid card ID provided',
-        errorCode: 'INVALID_CARD_ID',
-        userMessage: 'The card ID is invalid.',
-      } as ErrorResponse, { status: 400 });
+
+    if (
+      !cardIdParam ||
+      typeof cardIdParam !== 'string' ||
+      cardIdParam.trim().length === 0
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Invalid card ID provided',
+          errorCode: 'INVALID_CARD_ID',
+          userMessage: 'The card ID is invalid.',
+        } as ErrorResponse,
+        { status: 400 },
+      );
     }
 
     const cardId = parseInt(cardIdParam, 10);
     if (isNaN(cardId) || cardId <= 0) {
-      return NextResponse.json({
-        success: false,
-        error: 'Card ID must be a positive integer',
-        errorCode: 'INVALID_CARD_ID',
-        userMessage: 'The card ID must be a valid number.',
-      } as ErrorResponse, { status: 400 });
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Card ID must be a positive integer',
+          errorCode: 'INVALID_CARD_ID',
+          userMessage: 'The card ID must be a valid number.',
+        } as ErrorResponse,
+        { status: 400 },
+      );
     }
 
     // Get animation worker
@@ -82,15 +95,17 @@ export async function GET(
     const animationWorker = SpecialAnimationWorker.getInstance(bossInstance);
 
     // Check if card can be animated
-    const result = await animationWorker.canCardBeAnimated(cardId, session.user.id);
-    
+    const result = await animationWorker.canCardBeAnimated(
+      cardId,
+      session.user.id,
+    );
+
     return NextResponse.json({
       success: true,
       canAnimate: result.canAnimate,
       reason: result.reason,
       animationUrl: result.animationUrl,
     } as CanAnimateResponse);
-
   } catch (error) {
     console.error('[CanAnimateAPI] GET error:', {
       error: error instanceof Error ? error.message : error,
@@ -102,11 +117,14 @@ export async function GET(
       ip: request.headers.get('x-forwarded-for') || 'unknown',
     });
 
-    return NextResponse.json({
-      success: false,
-      error: 'Internal server error',
-      errorCode: 'SERVER_ERROR',
-      userMessage: 'Unable to check animation eligibility at this time.',
-    } as ErrorResponse, { status: 500 });
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'Internal server error',
+        errorCode: 'SERVER_ERROR',
+        userMessage: 'Unable to check animation eligibility at this time.',
+      } as ErrorResponse,
+      { status: 500 },
+    );
   }
 }

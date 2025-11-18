@@ -58,9 +58,7 @@ const ClientLayout: FC<ClientLayoutProps> = ({ children }) => {
                         <Header />
                       </Suspense>
                     )}
-                    <MainContainer as="main">
-                      {children}
-                    </MainContainer>
+                    <MainContainer as="main">{children}</MainContainer>
                     {!isEmbedRoute && <Footer />}
                   </Background>
                 </AnalyticsProvider>

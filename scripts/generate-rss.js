@@ -21,26 +21,40 @@ function createRSSFeed(items, filename, title, description, link) {
     <link>${link}</link>
     <description>${description}</description>
     <language>en-US</language>
-    <lastBuildDate>${format(new Date(), 'EEE, dd MMM yyyy HH:mm:ss')} GMT</lastBuildDate>
+    <lastBuildDate>${format(
+      new Date(),
+      'EEE, dd MMM yyyy HH:mm:ss',
+    )} GMT</lastBuildDate>
     <atom:link href="${SITE_URL}/${filename}" rel="self" type="application/rss+xml" />
     <image>
       <url>${SITE_URL}/assets/images/logo.png</url>
       <title>${title}</title>
       <link>${link}</link>
     </image>
-${items.map(item => `    <item>
+${items
+  .map(
+    item => `    <item>
       <title>${item.title}</title>
       <link>${item.link}</link>
       <guid>${item.guid || item.link}</guid>
-      <pubDate>${format(new Date(item.pubDate), 'EEE, dd MMM yyyy HH:mm:ss')} GMT</pubDate>
+      <pubDate>${format(
+        new Date(item.pubDate),
+        'EEE, dd MMM yyyy HH:mm:ss',
+      )} GMT</pubDate>
       <description><![CDATA[${item.description}]]></description>
-      ${item.image ? `<image:image>
+      ${
+        item.image
+          ? `<image:image>
         <image:url>${item.image}</image:url>
         <image:title>${item.title}</image:title>
-      </image:image>` : ''}
+      </image:image>`
+          : ''
+      }
       ${item.author ? `<dc:creator>${item.author}</dc:creator>` : ''}
       ${item.category ? `<category>${item.category}</category>` : ''}
-    </item>`).join('\n')}
+    </item>`,
+  )
+  .join('\n')}
   </channel>
 </rss>`;
 
@@ -55,21 +69,23 @@ const latestCards = [
     link: `${SITE_URL}/gallery/1`,
     guid: `${SITE_URL}/gallery/1`,
     pubDate: new Date(),
-    description: 'Check out this amazing custom Fire-type Pokemon card created by the community!',
+    description:
+      'Check out this amazing custom Fire-type Pokemon card created by the community!',
     image: `${SITE_URL}/assets/images/card1.png`,
     author: 'PokemonCreator123',
-    category: 'Fire Pokemon'
+    category: 'Fire Pokemon',
   },
   {
     title: 'Rare Water Pokemon Card',
     link: `${SITE_URL}/gallery/2`,
     guid: `${SITE_URL}/gallery/2`,
     pubDate: new Date(Date.now() - 86400000), // 1 day ago
-    description: 'A rare Water-type Pokemon card with stunning artwork and powerful abilities.',
+    description:
+      'A rare Water-type Pokemon card with stunning artwork and powerful abilities.',
     image: `${SITE_URL}/assets/images/card2.png`,
     author: 'WaterMaster',
-    category: 'Water Pokemon'
-  }
+    category: 'Water Pokemon',
+  },
   // Would be populated from database with actual card data
 ];
 
@@ -80,21 +96,23 @@ const latestListings = [
     link: `${SITE_URL}/marketplace/1`,
     guid: `${SITE_URL}/marketplace/1`,
     pubDate: new Date(),
-    description: 'Rare Legendary Pokemon card available for purchase. Don\'t miss this opportunity!',
+    description:
+      "Rare Legendary Pokemon card available for purchase. Don't miss this opportunity!",
     image: `${SITE_URL}/assets/images/listing1.png`,
     author: 'CardTrader',
-    category: 'Legendary Pokemon'
+    category: 'Legendary Pokemon',
   },
   {
     title: 'Vintage Pokemon Card Collection',
     link: `${SITE_URL}/marketplace/2`,
     guid: `${SITE_URL}/marketplace/2`,
     pubDate: new Date(Date.now() - 172800000), // 2 days ago
-    description: 'Complete vintage Pokemon card collection available for serious collectors.',
+    description:
+      'Complete vintage Pokemon card collection available for serious collectors.',
     image: `${SITE_URL}/assets/images/listing2.png`,
     author: 'VintageCollector',
-    category: 'Vintage Cards'
-  }
+    category: 'Vintage Cards',
+  },
   // Would be populated from database with actual listing data
 ];
 
@@ -105,28 +123,31 @@ const siteNews = [
     link: `${SITE_URL}/news/ai-features`,
     guid: `${SITE_URL}/news/ai-features`,
     pubDate: new Date(),
-    description: 'We\'ve released exciting new AI-powered features for creating even more amazing Pokemon cards!',
+    description:
+      "We've released exciting new AI-powered features for creating even more amazing Pokemon cards!",
     author: 'PlayMore TCG Team',
-    category: 'Updates'
+    category: 'Updates',
   },
   {
     title: 'Community Spotlight: Best Cards of the Month',
     link: `${SITE_URL}/news/community-spotlight`,
     guid: `${SITE_URL}/news/community-spotlight`,
     pubDate: new Date(Date.now() - 259200000), // 3 days ago
-    description: 'Check out the most amazing Pokemon cards created by our community this month!',
+    description:
+      'Check out the most amazing Pokemon cards created by our community this month!',
     author: 'PlayMore TCG Team',
-    category: 'Community'
+    category: 'Community',
   },
   {
     title: 'New Booster Pack Series Available',
     link: `${SITE_URL}/news/new-booster-series`,
     guid: `${SITE_URL}/news/new-booster-series`,
     pubDate: new Date(Date.now() - 604800000), // 1 week ago
-    description: 'Introducing our latest booster pack series with exclusive Pokemon cards!',
+    description:
+      'Introducing our latest booster pack series with exclusive Pokemon cards!',
     author: 'PlayMore TCG Team',
-    category: 'Products'
-  }
+    category: 'Products',
+  },
 ];
 
 // Generate RSS feeds
@@ -135,7 +156,7 @@ createRSSFeed(
   'rss-latest-cards.xml',
   'PlayMore TCG - Latest Cards',
   'Latest custom Pokemon cards created by the PlayMore TCG community',
-  `${SITE_URL}/gallery`
+  `${SITE_URL}/gallery`,
 );
 
 createRSSFeed(
@@ -143,7 +164,7 @@ createRSSFeed(
   'rss-marketplace.xml',
   'PlayMore TCG - Latest Marketplace Listings',
   'Latest Pokemon cards available for purchase in the PlayMore TCG marketplace',
-  `${SITE_URL}/marketplace`
+  `${SITE_URL}/marketplace`,
 );
 
 createRSSFeed(
@@ -151,7 +172,7 @@ createRSSFeed(
   'rss-news.xml',
   'PlayMore TCG - News and Updates',
   'Latest news, updates, and announcements from PlayMore TCG',
-  `${SITE_URL}/news`
+  `${SITE_URL}/news`,
 );
 
 console.log('\n🎉 All RSS feeds generated successfully!');

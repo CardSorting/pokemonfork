@@ -34,28 +34,33 @@ The system now uses BullMQ with Redis for background processing of image generat
 ## Components
 
 ### 1. Redis Configuration (`src/lib/redis.ts`)
+
 - Connection to Redis instance
 - Error handling and connection monitoring
 - Lazy connection for better performance
 
 ### 2. Queue Management (`src/lib/queues.ts`)
+
 - Queue definitions for image generation and editing
 - Job data types and result types
 - Queue management functions
 - Job status tracking
 
 ### 3. Workers
+
 - **Image Generation Worker** (`src/workers/imageGenerationWorker.ts`)
 - **Image Edit Worker** (`src/workers/imageEditWorker.ts`)
 - Background processing with progress updates
 - Error handling and retry logic
 
 ### 4. API Endpoints
+
 - **Image Generation** (`/api/generate-image`) - Queues generation jobs
 - **Image Editing** (`/api/edit-image`) - Queues editing jobs
 - **Job Status** (`/api/job-status/[jobId]`) - Returns job status
 
 ### 5. Frontend Integration
+
 - Polling mechanism for job completion
 - Progress updates in chat interface
 - Real-time status updates
@@ -63,12 +68,14 @@ The system now uses BullMQ with Redis for background processing of image generat
 ## Queue Configuration
 
 ### Image Generation Queue
+
 - **Name**: `image-generation`
 - **Concurrency**: 3 jobs
 - **Retry**: 3 attempts with exponential backoff
 - **Cleanup**: Keep 10 completed, 5 failed jobs
 
 ### Image Editing Queue
+
 - **Name**: `image-editing`
 - **Concurrency**: 2 jobs
 - **Retry**: 3 attempts with exponential backoff
@@ -77,6 +84,7 @@ The system now uses BullMQ with Redis for background processing of image generat
 ## Job Data Types
 
 ### Image Generation Job
+
 ```typescript
 interface ImageGenerationJobData {
   prompt: string;
@@ -87,6 +95,7 @@ interface ImageGenerationJobData {
 ```
 
 ### Image Edit Job
+
 ```typescript
 interface ImageEditJobData {
   imageUrl: string;
@@ -99,6 +108,7 @@ interface ImageEditJobData {
 ## API Response Changes
 
 ### Before (Synchronous)
+
 ```json
 {
   "success": true,
@@ -109,6 +119,7 @@ interface ImageEditJobData {
 ```
 
 ### After (Asynchronous)
+
 ```json
 {
   "success": true,
@@ -150,15 +161,18 @@ GOOGLE_GENAI_API_KEY=your-google-genai-api-key
 ## Running the System
 
 ### 1. Start Redis
+
 - **Local Development**: Make sure your local Redis instance is running and accessible
 - **Production (Fly.io)**: Use Upstash Redis (automatically managed by Fly.io)
 
 ### 2. Start the Application
+
 ```bash
 npm run dev
 ```
 
 ### 3. Start Workers (in separate terminal)
+
 ```bash
 # Development with auto-reload
 npm run workers:image:dev
@@ -168,7 +182,9 @@ npm run workers:image
 ```
 
 ### 4. Monitor Queues
+
 You can monitor queue status through the API:
+
 ```bash
 curl http://localhost:3000/api/job-status/{jobId}?queue=image-generation
 ```
@@ -185,16 +201,19 @@ curl http://localhost:3000/api/job-status/{jobId}?queue=image-generation
 ## Error Handling
 
 ### Worker Level
+
 - Automatic retries with exponential backoff
 - Detailed error logging
 - Graceful failure handling
 
 ### API Level
+
 - Input validation
 - Authentication checks
 - Queue availability checks
 
 ### Frontend Level
+
 - Polling timeout handling
 - Progress update failures
 - Network error recovery
@@ -202,16 +221,19 @@ curl http://localhost:3000/api/job-status/{jobId}?queue=image-generation
 ## Performance Considerations
 
 ### Concurrency Limits
+
 - Image generation: 3 concurrent jobs
 - Image editing: 2 concurrent jobs
 - Adjust based on your Redis instance capacity
 
 ### Memory Management
+
 - Jobs are automatically cleaned up after completion
 - Failed jobs are kept for debugging
 - Progress updates are stored in Redis
 
 ### Scaling
+
 - Add more worker processes for higher throughput
 - Use Redis Cluster for high availability
 - Monitor queue lengths and processing times
@@ -219,6 +241,7 @@ curl http://localhost:3000/api/job-status/{jobId}?queue=image-generation
 ## Monitoring and Debugging
 
 ### Queue Statistics
+
 ```typescript
 import { getQueueStats } from '@lib/queues';
 
@@ -227,6 +250,7 @@ console.log(stats);
 ```
 
 ### Job Details
+
 ```typescript
 import { getJobStatus } from '@lib/queues';
 
@@ -235,7 +259,9 @@ console.log(jobStatus);
 ```
 
 ### Worker Logs
+
 Workers log important events:
+
 - Job completion
 - Job failures
 - Worker errors
@@ -255,16 +281,19 @@ The system maintains backward compatibility while providing the new queue-based 
 ### Common Issues
 
 1. **Redis Connection Failed**
+
    - Check REDIS_URL format
    - Verify Redis instance is running
    - Check network connectivity
 
 2. **Workers Not Processing Jobs**
+
    - Ensure workers are running
    - Check worker logs for errors
    - Verify API keys are configured
 
 3. **Jobs Stuck in Queue**
+
    - Check worker concurrency limits
    - Monitor Redis memory usage
    - Restart workers if needed

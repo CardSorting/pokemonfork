@@ -49,6 +49,7 @@ aws configure
 ```
 
 When prompted, enter:
+
 - **AWS Access Key ID**: Get from Cloudflare → R2 → Manage R2 API Tokens
 - **AWS Secret Access Key**: From the same place
 - **Default region**: `auto`
@@ -190,6 +191,7 @@ If CDN is not configured, the app falls back to local assets automatically.
 ### Cost Concerns
 
 Free tier is very generous:
+
 - 785MB assets = ~0.08 GB (way under 10GB limit)
 - Unless you have millions of requests, you'll stay within free tier
 - Monitor usage in Cloudflare Dashboard
@@ -197,18 +199,21 @@ Free tier is very generous:
 ## 📊 Expected Results
 
 ### Before (with assets in build)
+
 - Build context: 290MB
 - Upload time: 30+ minutes
 - Build time: 10-15 minutes
 - Often times out ❌
 
 ### After (with CDN)
+
 - Build context: ~50MB
 - Upload time: 2-3 minutes
 - Build time: 3-5 minutes
 - Never times out ✅
 
 ### Performance
+
 - Local delivery: 50-200ms latency
 - CDN delivery: 20-50ms latency (global)
 - Faster page loads: 40-60% improvement
@@ -216,6 +221,7 @@ Free tier is very generous:
 ## 🎉 Success!
 
 Once set up, your builds will be:
+
 - ⚡ **70% faster**
 - 🎯 **100% reliable** (no timeouts)
 - 🌍 **Better performance** (global CDN)
@@ -226,24 +232,28 @@ Once set up, your builds will be:
 ## 📝 Quick Reference
 
 ### Upload new assets
+
 ```bash
 aws s3 sync public/assets/ s3://pokecardmaker-assets/assets/ \
   --endpoint-url=https://<account-id>.r2.cloudflarestorage.com
 ```
 
 ### Check asset in R2
+
 ```bash
 aws s3 ls s3://pokecardmaker-assets/assets/ \
   --endpoint-url=https://<account-id>.r2.cloudflarestorage.com
 ```
 
 ### Delete old assets
+
 ```bash
 aws s3 rm s3://pokecardmaker-assets/assets/old-file.png \
   --endpoint-url=https://<account-id>.r2.cloudflarestorage.com
 ```
 
 ### Get R2 credentials
+
 Cloudflare Dashboard → R2 → Manage R2 API Tokens
 
 ---

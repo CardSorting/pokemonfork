@@ -1,3 +1,4 @@
+// Enhanced admin packs schema with better relationships
 import {
   boolean,
   integer,

@@ -16,7 +16,10 @@ export async function POST(request: NextRequest) {
     const { cardIds } = body;
 
     if (!Array.isArray(cardIds) || cardIds.length === 0) {
-      return NextResponse.json({ error: 'Invalid cardIds array' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid cardIds array' },
+        { status: 400 },
+      );
     }
 
     // Validate all cardIds are numbers
@@ -32,7 +35,7 @@ export async function POST(request: NextRequest) {
         cardId: marketplaceListings.cardId,
         status: marketplaceListings.status,
         priceCredits: marketplaceListings.priceCredits,
-        createdAt: marketplaceListings.createdAt
+        createdAt: marketplaceListings.createdAt,
       })
       .from(marketplaceListings)
       .where(inArray(marketplaceListings.cardId, validCardIds));
@@ -40,6 +43,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ data: listings });
   } catch (error) {
     console.error('[marketplace/status] POST error:', error);
-    return NextResponse.json({ error: 'Failed to get listing status' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to get listing status' },
+      { status: 500 },
+    );
   }
 }

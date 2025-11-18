@@ -27,48 +27,55 @@
 
 /* Color-specific frame backgrounds */
 .mtg-card-frame.white {
-  background: linear-gradient(135deg, #FFFBD5 0%, #F8F6E8 50%, #E8E4D0 100%);
-  border: 2px solid #D4C5A9;
+  background: linear-gradient(135deg, #fffbd5 0%, #f8f6e8 50%, #e8e4d0 100%);
+  border: 2px solid #d4c5a9;
 }
 
 .mtg-card-frame.blue {
-  background: linear-gradient(135deg, #0E68AB 0%, #1E88C7 50%, #2196F3 100%);
-  border: 2px solid #0D47A1;
+  background: linear-gradient(135deg, #0e68ab 0%, #1e88c7 50%, #2196f3 100%);
+  border: 2px solid #0d47a1;
 }
 
 .mtg-card-frame.black {
-  background: linear-gradient(135deg, #150B00 0%, #2D1B00 50%, #3E2723 100%);
-  border: 2px solid #1C0E00;
+  background: linear-gradient(135deg, #150b00 0%, #2d1b00 50%, #3e2723 100%);
+  border: 2px solid #1c0e00;
 }
 
 .mtg-card-frame.red {
-  background: linear-gradient(135deg, #D3202A 0%, #E53935 50%, #F44336 100%);
-  border: 2px solid #B71C1C;
+  background: linear-gradient(135deg, #d3202a 0%, #e53935 50%, #f44336 100%);
+  border: 2px solid #b71c1c;
 }
 
 .mtg-card-frame.green {
-  background: linear-gradient(135deg, #00733E 0%, #2E7D32 50%, #4CAF50 100%);
-  border: 2px solid #1B5E20;
+  background: linear-gradient(135deg, #00733e 0%, #2e7d32 50%, #4caf50 100%);
+  border: 2px solid #1b5e20;
 }
 
 .mtg-card-frame.colorless {
-  background: linear-gradient(135deg, #CCCCCC 0%, #999999 50%, #757575 100%);
+  background: linear-gradient(135deg, #cccccc 0%, #999999 50%, #757575 100%);
   border: 2px solid #424242;
 }
 
 .mtg-card-frame.multicolor {
-  background: linear-gradient(135deg, #FFD700 0%, #FFA500 25%, #FF6B35 50%, #D32F2F 75%, #9C27B0 100%);
-  border: 2px solid #B8860B;
+  background: linear-gradient(
+    135deg,
+    #ffd700 0%,
+    #ffa500 25%,
+    #ff6b35 50%,
+    #d32f2f 75%,
+    #9c27b0 100%
+  );
+  border: 2px solid #b8860b;
 }
 
 .mtg-card-frame.artifact {
-  background: linear-gradient(135deg, #B8860B 0%, #DAA520 50%, #FFC107 100%);
+  background: linear-gradient(135deg, #b8860b 0%, #daa520 50%, #ffc107 100%);
   border: 2px solid #795548;
 }
 
 .mtg-card-frame.land {
-  background: linear-gradient(135deg, #8B4513 0%, #A0522D 50%, #8D6E63 100%);
-  border: 2px solid #3E2723;
+  background: linear-gradient(135deg, #8b4513 0%, #a0522d 50%, #8d6e63 100%);
+  border: 2px solid #3e2723;
 }
 
 /* Card inner border */
@@ -128,10 +135,10 @@
 }
 
 .mtg-card-artwork.no-image {
-  background: linear-gradient(45deg, #e0e0e0 25%, transparent 25%), 
-              linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), 
-              linear-gradient(45deg, transparent 75%, #e0e0e0 75%), 
-              linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
+  background: linear-gradient(45deg, #e0e0e0 25%, transparent 25%),
+    linear-gradient(-45deg, #e0e0e0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e0e0e0 75%),
+    linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
   background-size: 20px 20px;
   background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
 }
@@ -312,27 +319,27 @@
 }
 
 .mana-symbol.white {
-  background-color: #FFFBD5;
+  background-color: #fffbd5;
   color: #000;
 }
 
 .mana-symbol.blue {
-  background-color: #0E68AB;
+  background-color: #0e68ab;
   color: #fff;
 }
 
 .mana-symbol.black {
-  background-color: #150B00;
+  background-color: #150b00;
   color: #fff;
 }
 
 .mana-symbol.red {
-  background-color: #D3202A;
+  background-color: #d3202a;
   color: #fff;
 }
 
 .mana-symbol.green {
-  background-color: #00733E;
+  background-color: #00733e;
   color: #fff;
 }
 
@@ -347,15 +354,15 @@
     width: 300px;
     height: 418px;
   }
-  
+
   .mtg-card-name {
     font-size: 12px;
   }
-  
+
   .mtg-card-type {
     font-size: 10px;
   }
-  
+
   .mtg-card-rules-text {
     font-size: 9px;
   }

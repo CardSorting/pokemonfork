@@ -6,7 +6,7 @@ import type { UpdateCardRequest } from '../../../../src/db/types';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     // Validate database connection
@@ -17,7 +17,7 @@ export async function GET(
     if (Number.isNaN(cardId)) {
       return NextResponse.json(
         { error: 'Card ID must be a number' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -32,7 +32,13 @@ export async function GET(
         success: true,
         data: card,
       },
-      { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300', 'Vary': 'Accept-Encoding' } },
+      {
+        headers: {
+          'Cache-Control':
+            'public, max-age=60, s-maxage=120, stale-while-revalidate=300',
+          Vary: 'Accept-Encoding',
+        },
+      },
     );
   } catch (error) {
     console.error('Error fetching card:', error);
@@ -41,14 +47,14 @@ export async function GET(
         error: 'Failed to fetch card',
         message: error instanceof Error ? error.message : 'Unknown error',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     // Validate database connection
@@ -59,7 +65,7 @@ export async function PUT(
     if (Number.isNaN(cardId)) {
       return NextResponse.json(
         { error: 'Card ID must be a number' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -75,7 +81,7 @@ export async function PUT(
     if (updateData.description) {
       updateData.description = dbUtils.sanitizeString(
         updateData.description,
-        1000
+        1000,
       );
     }
 
@@ -92,10 +98,15 @@ export async function PUT(
       if (incomingImageData.dataUrl) {
         try {
           if (backblazeStorage.isConfigured()) {
-            const { url, thumbUrl } = await backblazeStorage.uploadImageVariantsFromDataUrl(
-              incomingImageData.dataUrl,
-              { keyPrefix: `cards/${cardId}`, webpQuality: 82, thumbWidth: 480 },
-            );
+            const { url, thumbUrl } =
+              await backblazeStorage.uploadImageVariantsFromDataUrl(
+                incomingImageData.dataUrl,
+                {
+                  keyPrefix: `cards/${cardId}`,
+                  webpQuality: 82,
+                  thumbWidth: 480,
+                },
+              );
             uploadedMainUrl = url;
             uploadedThumbUrl = thumbUrl;
           }
@@ -111,12 +122,16 @@ export async function PUT(
       const nextThumbs: string[] = [];
 
       if (uploadedMainUrl) nextGenerated.push(uploadedMainUrl);
-      if (Array.isArray(incomingImageData.generated)) nextGenerated.push(...incomingImageData.generated);
-      if (Array.isArray(existingImageData.generated)) nextGenerated.push(...existingImageData.generated);
+      if (Array.isArray(incomingImageData.generated))
+        nextGenerated.push(...incomingImageData.generated);
+      if (Array.isArray(existingImageData.generated))
+        nextGenerated.push(...existingImageData.generated);
 
       if (uploadedThumbUrl) nextThumbs.push(uploadedThumbUrl);
-      if (Array.isArray(incomingImageData.thumbs)) nextThumbs.push(...incomingImageData.thumbs);
-      if (Array.isArray(existingImageData.thumbs)) nextThumbs.push(...existingImageData.thumbs);
+      if (Array.isArray(incomingImageData.thumbs))
+        nextThumbs.push(...incomingImageData.thumbs);
+      if (Array.isArray(existingImageData.thumbs))
+        nextThumbs.push(...existingImageData.thumbs);
 
       // De-duplicate while preserving order (newest first)
       const dedup = (arr: string[]) => Array.from(new Set(arr.filter(Boolean)));
@@ -126,7 +141,10 @@ export async function PUT(
       const { dataUrl: incomingDataUrl, ...incomingRest } = incomingImageData;
 
       // Keep dataUrl only when we couldn't persist to object storage
-      const shouldKeepDataUrl = !uploadedMainUrl && typeof incomingDataUrl === 'string' && incomingDataUrl.startsWith('data:');
+      const shouldKeepDataUrl =
+        !uploadedMainUrl &&
+        typeof incomingDataUrl === 'string' &&
+        incomingDataUrl.startsWith('data:');
 
       updateData.imageData = {
         ...existingImageData,
@@ -154,14 +172,14 @@ export async function PUT(
         error: 'Failed to update card',
         message: error instanceof Error ? error.message : 'Unknown error',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     // Validate database connection
@@ -172,7 +190,7 @@ export async function DELETE(
     if (Number.isNaN(cardId)) {
       return NextResponse.json(
         { error: 'Card ID must be a number' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -193,7 +211,7 @@ export async function DELETE(
         error: 'Failed to delete card',
         message: error instanceof Error ? error.message : 'Unknown error',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

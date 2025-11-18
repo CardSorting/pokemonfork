@@ -21,16 +21,24 @@ function createSitemapXML(urls, filename) {
         xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0" 
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" 
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-${urls.map(url => `  <url>
+${urls
+  .map(
+    url => `  <url>
     <loc>${url.loc}</loc>
     <lastmod>${url.lastmod}</lastmod>
     <changefreq>${url.changefreq}</changefreq>
     <priority>${url.priority}</priority>
-    ${url.image ? `<image:image>
+    ${
+      url.image
+        ? `<image:image>
       <image:loc>${url.image}</image:loc>
       <image:title>${url.imageTitle || ''}</image:title>
-    </image:image>` : ''}
-  </url>`).join('\n')}
+    </image:image>`
+        : ''
+    }
+  </url>`,
+  )
+  .join('\n')}
 </urlset>`;
 
   fs.writeFileSync(path.join(OUTPUT_DIR, filename), xml);
@@ -41,10 +49,14 @@ ${urls.map(url => `  <url>
 function createSitemapIndex(sitemaps, filename) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemaps.map(sitemap => `  <sitemap>
+${sitemaps
+  .map(
+    sitemap => `  <sitemap>
     <loc>${SITE_URL}/${sitemap.filename}</loc>
     <lastmod>${sitemap.lastmod}</lastmod>
-  </sitemap>`).join('\n')}
+  </sitemap>`,
+  )
+  .join('\n')}
 </sitemapindex>`;
 
   fs.writeFileSync(path.join(OUTPUT_DIR, filename), xml);
@@ -57,50 +69,50 @@ const mainUrls = [
     loc: SITE_URL,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'daily',
-    priority: '1.0'
+    priority: '1.0',
   },
   {
     loc: `${SITE_URL}/booster`,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'weekly',
-    priority: '0.8'
+    priority: '0.8',
   },
   {
     loc: `${SITE_URL}/creator`,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'weekly',
-    priority: '0.8'
+    priority: '0.8',
   },
   {
     loc: `${SITE_URL}/gallery`,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'daily',
-    priority: '0.9'
+    priority: '0.9',
   },
   {
     loc: `${SITE_URL}/marketplace`,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'daily',
-    priority: '0.9'
+    priority: '0.9',
   },
   {
     loc: `${SITE_URL}/credits`,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'monthly',
-    priority: '0.6'
+    priority: '0.6',
   },
   {
     loc: `${SITE_URL}/privacy`,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'monthly',
-    priority: '0.3'
+    priority: '0.3',
   },
   {
     loc: `${SITE_URL}/terms`,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'monthly',
-    priority: '0.3'
-  }
+    priority: '0.3',
+  },
 ];
 
 // Gallery sitemap URLs (example - would be populated from database)
@@ -111,7 +123,7 @@ const galleryUrls = [
     changefreq: 'weekly',
     priority: '0.7',
     image: `${SITE_URL}/assets/images/card1.png`,
-    imageTitle: 'Custom Pokemon Card 1'
+    imageTitle: 'Custom Pokemon Card 1',
   },
   {
     loc: `${SITE_URL}/gallery/2`,
@@ -119,8 +131,8 @@ const galleryUrls = [
     changefreq: 'weekly',
     priority: '0.7',
     image: `${SITE_URL}/assets/images/card2.png`,
-    imageTitle: 'Custom Pokemon Card 2'
-  }
+    imageTitle: 'Custom Pokemon Card 2',
+  },
   // Would be populated from database with actual card data
 ];
 
@@ -132,7 +144,7 @@ const marketplaceUrls = [
     changefreq: 'daily',
     priority: '0.8',
     image: `${SITE_URL}/assets/images/listing1.png`,
-    imageTitle: 'Pokemon Card for Sale 1'
+    imageTitle: 'Pokemon Card for Sale 1',
   },
   {
     loc: `${SITE_URL}/marketplace/2`,
@@ -140,8 +152,8 @@ const marketplaceUrls = [
     changefreq: 'daily',
     priority: '0.8',
     image: `${SITE_URL}/assets/images/listing2.png`,
-    imageTitle: 'Pokemon Card for Sale 2'
-  }
+    imageTitle: 'Pokemon Card for Sale 2',
+  },
   // Would be populated from database with actual listing data
 ];
 
@@ -151,14 +163,14 @@ const userUrls = [
     loc: `${SITE_URL}/u/user1`,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'weekly',
-    priority: '0.6'
+    priority: '0.6',
   },
   {
     loc: `${SITE_URL}/u/user2`,
     lastmod: format(new Date(), 'yyyy-MM-dd'),
     changefreq: 'weekly',
-    priority: '0.6'
-  }
+    priority: '0.6',
+  },
   // Would be populated from database with actual user data
 ];
 
@@ -172,20 +184,20 @@ createSitemapXML(userUrls, 'sitemap-users.xml');
 const sitemapIndex = [
   {
     filename: 'sitemap-main.xml',
-    lastmod: format(new Date(), 'yyyy-MM-dd')
+    lastmod: format(new Date(), 'yyyy-MM-dd'),
   },
   {
     filename: 'sitemap-gallery.xml',
-    lastmod: format(new Date(), 'yyyy-MM-dd')
+    lastmod: format(new Date(), 'yyyy-MM-dd'),
   },
   {
     filename: 'sitemap-marketplace.xml',
-    lastmod: format(new Date(), 'yyyy-MM-dd')
+    lastmod: format(new Date(), 'yyyy-MM-dd'),
   },
   {
     filename: 'sitemap-users.xml',
-    lastmod: format(new Date(), 'yyyy-MM-dd')
-  }
+    lastmod: format(new Date(), 'yyyy-MM-dd'),
+  },
 ];
 
 createSitemapIndex(sitemapIndex, 'sitemap.xml');

@@ -10,6 +10,3 @@ export default function ManageIndexRedirect() {
   }, [router]);
   return null;
 }
-
-
-

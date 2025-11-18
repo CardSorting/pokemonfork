@@ -7,7 +7,6 @@ export const useYugiohCardYgoPro = () => {
 
   const loadYgoProData = useCallback((cardKey: string) => {
     // Stub implementation
-    console.log('Loading YGOPro data for:', cardKey);
   }, []);
 
   return {

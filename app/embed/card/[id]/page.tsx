@@ -14,7 +14,11 @@ interface UserCard {
   };
 }
 
-export default function EmbedCardPage({ params }: { params: Promise<{ id: string }> }) {
+export default function EmbedCardPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const [card, setCard] = useState<UserCard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,7 +34,7 @@ export default function EmbedCardPage({ params }: { params: Promise<{ id: string
 
   useEffect(() => {
     if (!cardId) return;
-    
+
     const run = async () => {
       try {
         const res = await fetch(`/api/cards/${cardId}`, { cache: 'no-store' });
@@ -53,14 +57,23 @@ export default function EmbedCardPage({ params }: { params: Promise<{ id: string
     if (!card) return undefined;
     return (
       card.imageData?.dataUrl ||
-      (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]) ||
+      (Array.isArray(card.imageData?.generated) &&
+        card.imageData!.generated![0]) ||
       undefined
     );
   };
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 300, color: '#888' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: 300,
+          color: '#888',
+        }}
+      >
         Loading…
       </div>
     );
@@ -68,7 +81,15 @@ export default function EmbedCardPage({ params }: { params: Promise<{ id: string
 
   if (error || !card) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 300, color: '#b71c1c' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: 300,
+          color: '#b71c1c',
+        }}
+      >
         {error || 'Card not found'}
       </div>
     );
@@ -107,5 +128,3 @@ export default function EmbedCardPage({ params }: { params: Promise<{ id: string
     </div>
   );
 }
-
-

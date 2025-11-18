@@ -3,40 +3,48 @@
 ## What Was Done
 
 ### 1. Created CDN Configuration (`src/config/cdn.ts`)
+
 - Helper functions to generate CDN URLs
 - Environment-aware (uses CDN in production, local in dev)
 - Automatic fallback to local assets if CDN not configured
 
 ### 2. Updated Routes (`src/routes.ts`)
+
 - Modified all asset paths to use CDN helper
 - Backward compatible
 - All icons, symbols, and cards now support CDN
 
 ### 3. Updated Docker Configuration
+
 - `.dockerignore` excludes `public/assets/` (785MB)
 - Build context reduced from 290MB to ~50MB
 - No more timeout issues!
 
 ### 4. Created Documentation
+
 - `CDN_SETUP_GUIDE.md` - Full setup instructions
 - `CDN_SETUP.md` - Quick reference
 
 ## Next Steps
 
 ### Immediate (Required)
+
 1. **Setup Cloudflare R2 bucket**
+
    - Go to https://dash.cloudflare.com
    - Create bucket named `pokecardmaker-assets`
    - Enable public access
    - Get your public URL
 
 2. **Upload assets to R2**
+
    ```bash
    aws s3 sync public/assets/ s3://pokecardmaker-assets/assets/ \
      --endpoint-url=https://<account-id>.r2.cloudflarestorage.com
    ```
 
 3. **Set environment variable**
+
    ```bash
    fly secrets set NEXT_PUBLIC_CDN_BASE_URL=https://your-cdn-url.com
    ```

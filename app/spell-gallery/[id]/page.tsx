@@ -455,9 +455,7 @@ const MTGCardDetailPage: FC = () => {
     <>
       <SEO
         title={`${card.name} - Spell Card Collection`}
-        description={`Explore ${card.name}, a custom ${
-          card.type
-        } spell card${
+        description={`Explore ${card.name}, a custom ${card.type} spell card${
           card.description ? `: ${card.description.substring(0, 100)}...` : ''
         }. Created with PlayMore TCG.`}
       />

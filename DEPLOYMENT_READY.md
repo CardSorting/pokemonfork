@@ -3,6 +3,7 @@
 ## 🎯 Problem Solved
 
 Your Fly.io builds were timing out due to:
+
 - ❌ **785MB of assets** slowing down the build stage
 - ❌ Inefficient Docker layer caching
 - ❌ Slow postbuild scripts running during build
@@ -37,11 +38,11 @@ Stage 4: final    → Merge everything
 
 ## 📊 Expected Results
 
-| Metric | Before | After | Improvement |
-|--------|--------|-------|-------------|
-| Build Time | 10-15 min | 3-5 min | **70% faster** |
-| Build Success Rate | 50-60% | 95%+ | **Reliable** |
-| Build Stage Size | 900MB | 100MB | **90% smaller** |
+| Metric             | Before    | After   | Improvement     |
+| ------------------ | --------- | ------- | --------------- |
+| Build Time         | 10-15 min | 3-5 min | **70% faster**  |
+| Build Success Rate | 50-60%    | 95%+    | **Reliable**    |
+| Build Stage Size   | 900MB     | 100MB   | **90% smaller** |
 
 ## 🎬 Deploy Now
 
@@ -58,6 +59,7 @@ fly deploy --verbose
 ```
 
 Watch for these stages in the logs:
+
 1. `[deps]` Installing dependencies (~1-2 min)
 2. `[build]` Building Next.js (~2-3 min)
 3. `[assets]` Copying assets (~1-2 min, parallel)
@@ -93,11 +95,13 @@ curl -I https://pokecardmaker.net/assets/yugioh/[some-file].png
 Try these in order:
 
 1. **Use more powerful build machine**:
+
    ```bash
    fly deploy --vm-size performance-2x
    ```
 
 2. **Clear build cache**:
+
    ```bash
    fly deploy --no-cache
    ```
@@ -126,19 +130,20 @@ fly logs
 ### Assets Not Loading?
 
 If you see 404 errors for assets:
+
 1. Assets should be at `/app/public/assets`
 2. Check the container: `fly ssh console -C "ls -lh /app/public/assets"`
 3. Verify the Dockerfile copied assets correctly
 
 ## 🎨 Files Modified
 
-| File | Status | Purpose |
-|------|--------|---------|
-| `.dockerignore` | ✨ Created | Exclude unnecessary files |
-| `Dockerfile` | 🔧 Optimized | 4-stage build with parallel assets |
-| `next.config.js` | ⚡ Enhanced | Build optimizations |
-| `package.json` | 🛠️ Modified | Conditional postbuild scripts |
-| `fly.toml` | 📝 Updated | Added comment about build resources |
+| File             | Status       | Purpose                             |
+| ---------------- | ------------ | ----------------------------------- |
+| `.dockerignore`  | ✨ Created   | Exclude unnecessary files           |
+| `Dockerfile`     | 🔧 Optimized | 4-stage build with parallel assets  |
+| `next.config.js` | ⚡ Enhanced  | Build optimizations                 |
+| `package.json`   | 🛠️ Modified  | Conditional postbuild scripts       |
+| `fly.toml`       | 📝 Updated   | Added comment about build resources |
 
 ## 💡 Pro Tips
 
@@ -152,6 +157,7 @@ If you see 404 errors for assets:
 If you want even faster builds in the future:
 
 ### Option 1: Move Assets to CDN (Recommended)
+
 ```bash
 # Upload assets to Cloudflare R2, AWS S3, etc.
 # Benefits:
@@ -162,12 +168,14 @@ If you want even faster builds in the future:
 ```
 
 ### Option 2: Compress Assets
+
 ```bash
 # Convert to WebP, optimize quality
 # Potential: 50-70% size reduction
 ```
 
 ### Option 3: CI/CD Pipeline
+
 ```bash
 # Build in GitHub Actions, deploy pre-built image
 # Potential: Even faster, more control
@@ -175,13 +183,15 @@ If you want even faster builds in the future:
 
 ## ✨ Summary
 
-**Before**: 
+**Before**:
+
 - 10-15 minute builds
 - Frequent timeouts
 - 900MB processed during build
 - 50-60% success rate
 
 **After**:
+
 - 3-5 minute builds ⚡
 - Rare timeouts
 - 100MB processed during build
@@ -202,6 +212,7 @@ And you should see a successful build in 3-5 minutes!
 ## 📞 Support
 
 If you need help:
+
 - See detailed docs in `CRITICAL_OPTIMIZATION.md`
 - Check troubleshooting in `BUILD_OPTIMIZATION_SUMMARY.md`
 - Review Fly.io status: https://status.fly.io/
@@ -210,7 +221,6 @@ If you need help:
 
 **Optimization Date**: October 26, 2025  
 **Estimated Build Time**: 3-5 minutes  
-**Expected Success Rate**: 95%+  
+**Expected Success Rate**: 95%+
 
 **🎉 You're ready to deploy!**
-

@@ -6,7 +6,10 @@ export const dynamic = 'force-dynamic';
 
 // Check if user is admin using same logic as admin layout
 async function isAdmin(user: any): Promise<boolean> {
-  return user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  return (
+    user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
+    user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID
+  );
 }
 
 export async function GET(request: NextRequest) {
@@ -17,20 +20,29 @@ export async function GET(request: NextRequest) {
     }
 
     if (!(await isAdmin(session.user))) {
-      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'Admin access required' },
+        { status: 403 },
+      );
     }
 
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
 
     if (!userId) {
-      return NextResponse.json({ error: 'userId parameter required' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'userId parameter required' },
+        { status: 400 },
+      );
     }
 
     const cards = await AdminPackService.getUserCards(userId);
     return NextResponse.json({ cards, userId });
   } catch (error) {
     console.error('[Admin Packs] GET user-cards error:', error);
-    return NextResponse.json({ error: 'Failed to fetch user cards' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch user cards' },
+      { status: 500 },
+    );
   }
 }

@@ -7,7 +7,7 @@ import { auth } from '../../../../../auth';
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ userId: string }> }
+  { params }: { params: Promise<{ userId: string }> },
 ) {
   try {
     const session = await auth();
@@ -16,7 +16,7 @@ export async function POST(
     if (!currentUserId) {
       return NextResponse.json(
         { error: 'Authentication required' },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -26,7 +26,7 @@ export async function POST(
     if (currentUserId === targetUserId) {
       return NextResponse.json(
         { error: 'Cannot follow yourself' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -38,10 +38,7 @@ export async function POST(
       .limit(1);
 
     if (targetUser.length === 0) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
     // Check if already following
@@ -51,15 +48,15 @@ export async function POST(
       .where(
         and(
           eq(follows.followerUserId, currentUserId),
-          eq(follows.followingUserId, targetUserId)
-        )
+          eq(follows.followingUserId, targetUserId),
+        ),
       )
       .limit(1);
 
     if (existingFollow.length > 0) {
       return NextResponse.json(
         { error: 'Already following this user' },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -71,21 +68,20 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      isFollowing: true
+      isFollowing: true,
     });
-
   } catch (error) {
     console.error('Error following user:', error);
     return NextResponse.json(
       { error: 'Failed to follow user' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ userId: string }> }
+  { params }: { params: Promise<{ userId: string }> },
 ) {
   try {
     const session = await auth();
@@ -94,7 +90,7 @@ export async function DELETE(
     if (!currentUserId) {
       return NextResponse.json(
         { error: 'Authentication required' },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -107,28 +103,27 @@ export async function DELETE(
       .where(
         and(
           eq(follows.followerUserId, currentUserId),
-          eq(follows.followingUserId, targetUserId)
-        )
+          eq(follows.followingUserId, targetUserId),
+        ),
       )
       .returning({ followerUserId: follows.followerUserId });
 
     if (result.length === 0) {
       return NextResponse.json(
         { error: 'Follow relationship not found' },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     return NextResponse.json({
       success: true,
-      isFollowing: false
+      isFollowing: false,
     });
-
   } catch (error) {
     console.error('Error unfollowing user:', error);
     return NextResponse.json(
       { error: 'Failed to unfollow user' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

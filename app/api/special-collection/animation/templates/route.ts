@@ -36,12 +36,15 @@ export async function GET(request: NextRequest) {
     // Authentication check
     const session = await auth();
     if (!session?.user?.id) {
-      return NextResponse.json({
-        success: false,
-        error: 'Authentication required',
-        errorCode: 'UNAUTHORIZED',
-        userMessage: 'Please sign in to view animation templates.',
-      } as ErrorResponse, { status: 401 });
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Authentication required',
+          errorCode: 'UNAUTHORIZED',
+          userMessage: 'Please sign in to view animation templates.',
+        } as ErrorResponse,
+        { status: 401 },
+      );
     }
 
     // Get query parameters for filtering
@@ -52,17 +55,20 @@ export async function GET(request: NextRequest) {
 
     // Build where conditions
     let whereConditions = [eq(specialAnimationTemplates.isActive, true)];
-    
+
     if (animationType) {
-      whereConditions.push(eq(specialAnimationTemplates.animationType, animationType));
+      whereConditions.push(
+        eq(specialAnimationTemplates.animationType, animationType),
+      );
     }
-    
+
     if (rarity) {
       // Add rarity filter - can be null for universal templates or match specific rarity
-      whereConditions.push(
+      whereConditions
+        .push
         // Template is universal (no rarity filter) OR matches the specified rarity
         // Note: This would need proper null handling in a real implementation
-      );
+        ();
     }
 
     if (!includePremium) {
@@ -84,7 +90,10 @@ export async function GET(request: NextRequest) {
       })
       .from(specialAnimationTemplates)
       .where(and(...whereConditions))
-      .orderBy(specialAnimationTemplates.creditCost, specialAnimationTemplates.name);
+      .orderBy(
+        specialAnimationTemplates.creditCost,
+        specialAnimationTemplates.name,
+      );
 
     // Parse animation configs
     const parsedTemplates = templates.map(template => {
@@ -92,7 +101,10 @@ export async function GET(request: NextRequest) {
       try {
         parsedConfig = JSON.parse(template.animationConfig);
       } catch (error) {
-        console.error(`[Animation Templates API] Failed to parse config for template ${template.id}:`, error);
+        console.error(
+          `[Animation Templates API] Failed to parse config for template ${template.id}:`,
+          error,
+        );
         parsedConfig = {};
       }
 
@@ -113,7 +125,6 @@ export async function GET(request: NextRequest) {
       success: true,
       templates: parsedTemplates,
     } as TemplateResponse);
-
   } catch (error) {
     console.error('[Animation Templates API] GET error:', {
       error: error instanceof Error ? error.message : error,
@@ -124,11 +135,14 @@ export async function GET(request: NextRequest) {
       ip: request.headers.get('x-forwarded-for') || 'unknown',
     });
 
-    return NextResponse.json({
-      success: false,
-      error: 'Internal server error',
-      errorCode: 'SERVER_ERROR',
-      userMessage: 'Unable to load animation templates at this time.',
-    } as ErrorResponse, { status: 500 });
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'Internal server error',
+        errorCode: 'SERVER_ERROR',
+        userMessage: 'Unable to load animation templates at this time.',
+      } as ErrorResponse,
+      { status: 500 },
+    );
   }
 }

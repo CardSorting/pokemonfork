@@ -5,5 +5,3 @@ import BoosterClientPage from '../ClientPage';
 export default function BoosterPackSlugPage() {
   return <BoosterClientPage />;
 }
-
-

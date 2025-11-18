@@ -2,22 +2,22 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { 
-  Container, 
-  Grid, 
-  Card, 
-  CardContent, 
-  Typography, 
-  Button, 
-  Stack, 
-  Chip, 
-  Skeleton, 
-  Dialog, 
-  DialogTitle, 
-  DialogContent, 
-  DialogActions, 
-  TextField, 
-  Box, 
+import {
+  Container,
+  Grid,
+  Card,
+  CardContent,
+  Typography,
+  Button,
+  Stack,
+  Chip,
+  Skeleton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Box,
   Pagination,
   Checkbox,
   FormControlLabel,
@@ -42,9 +42,9 @@ import {
   Slide,
   Fade,
   useTheme,
-  alpha
+  alpha,
 } from '@mui/material';
-import { 
+import {
   Add as AddIcon,
   List as ListIcon,
   Search as SearchIcon,
@@ -56,13 +56,13 @@ import {
   KeyboardArrowUp as KeyboardArrowUpIcon,
   KeyboardArrowDown as KeyboardArrowDownIcon,
   AccountBalanceWallet as CreditIcon,
-  ShoppingCart as ShoppingCartIcon
+  ShoppingCart as ShoppingCartIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
-import { 
-  CardDisplayWrapper, 
-  LazyCardRenderer, 
-  useCardLoadingState 
+import {
+  CardDisplayWrapper,
+  LazyCardRenderer,
+  useCardLoadingState,
 } from '@components/CardDisplayWrapper';
 
 interface UserCard {
@@ -97,8 +97,6 @@ interface UserCard {
   source?: 'booster' | 'custom'; // Added source field
 }
 
-
-
 interface ListingStep {
   card: UserCard;
   price: string;
@@ -116,22 +114,22 @@ export default function CreateListingPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [initialRender, setInitialRender] = useState(true);
-  
+
   // Use the card loading hook
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
-  
+
   // Filters and search
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'booster' | 'custom'>('all');
+  const [sourceFilter, setSourceFilter] = useState<
+    'all' | 'booster' | 'custom'
+  >('all');
   const itemsPerPage = 24;
-  
+
   // Selection and bulk operations
   const [selectedCards, setSelectedCards] = useState<number[]>([]);
   const [bulkPrice, setBulkPrice] = useState('');
-  
-
 
   // Mobile listing flow states
   const [showMobileListingFlow, setShowMobileListingFlow] = useState(false);
@@ -142,10 +140,10 @@ export default function CreateListingPage() {
 
   const fetchCards = useCallback(async () => {
     if (!user?.id) return;
-    
+
     setLoading(true);
     setError(null);
-    
+
     try {
       const params = new URLSearchParams({
         userId: user.id,
@@ -154,10 +152,10 @@ export default function CreateListingPage() {
         view: 'full', // Get full card data for proper rendering
         // Removed excludeCustom filter to allow creator-made cards to be sold
       });
-      
+
       // Include both public and private cards for owner
       // Don't set isPublic parameter to get both public and private cards
-      
+
       if (searchTerm.trim()) {
         params.set('search', searchTerm.trim());
       }
@@ -165,19 +163,20 @@ export default function CreateListingPage() {
       if (sourceFilter !== 'all') {
         params.set('source', sourceFilter);
       }
-      
+
       const response = await fetch(`/api/cards?${params.toString()}`);
       if (!response.ok) {
         throw new Error('Failed to fetch cards');
       }
-      
+
       const data = await response.json();
-      const cardsWithListingStatus = await enrichCardsWithListingStatus(data.data);
-      
+      const cardsWithListingStatus = await enrichCardsWithListingStatus(
+        data.data,
+      );
+
       // Always replace cards for pagination (not append)
       setCards(cardsWithListingStatus);
       setTotal(data.total || cardsWithListingStatus.length);
-      
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load cards');
     } finally {
@@ -190,35 +189,47 @@ export default function CreateListingPage() {
   }, [user?.id, page, searchTerm, initialRender, sourceFilter]);
 
   // Enrich cards with current listing status
-  const enrichCardsWithListingStatus = async (cards: UserCard[]): Promise<UserCard[]> => {
+  const enrichCardsWithListingStatus = async (
+    cards: UserCard[],
+  ): Promise<UserCard[]> => {
     if (!cards.length) return cards;
-    
+
     try {
       const cardIds = cards.map(c => c.id);
       const response = await fetch('/api/marketplace/status', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cardIds })
+        body: JSON.stringify({ cardIds }),
       });
-      
+
       if (!response.ok) {
-        return cards.map(card => ({ ...card, listingStatus: 'unlisted' as const }));
+        return cards.map(card => ({
+          ...card,
+          listingStatus: 'unlisted' as const,
+        }));
       }
-      
+
       const listingData = await response.json();
-      const listingMap = new Map(listingData.data?.map((l: any) => [l.cardId, l]) || []);
-      
+      const listingMap = new Map(
+        listingData.data?.map((l: any) => [l.cardId, l]) || [],
+      );
+
       return cards.map(card => {
         const listing: any = listingMap.get(card.id);
         return {
           ...card,
-          listingStatus: listing ? (listing.status as 'active' | 'sold' | 'canceled') : ('unlisted' as const),
+          listingStatus: listing
+            ? (listing.status as 'active' | 'sold' | 'canceled')
+            : ('unlisted' as const),
           currentListingId: listing?.id,
-          currentPrice: listing?.priceCredits || undefined
+          currentPrice: listing?.priceCredits || undefined,
         };
       });
     } catch {
-      return cards.map(card => ({ ...card, listingStatus: 'unlisted' as const }));
+      return cards.map(card => ({
+        ...card,
+        listingStatus: 'unlisted' as const,
+      }));
     }
   };
 
@@ -234,17 +245,19 @@ export default function CreateListingPage() {
   const filteredCards = cards.filter(card => card.listingStatus === 'unlisted');
 
   const handleCardSelect = (cardId: number, selected: boolean) => {
-    setSelectedCards(prev => 
-      selected 
-        ? [...prev, cardId]
-        : prev.filter(id => id !== cardId)
+    setSelectedCards(prev =>
+      selected ? [...prev, cardId] : prev.filter(id => id !== cardId),
     );
   };
 
   const handleSelectAll = () => {
-    const selectableCards = filteredCards.filter(card => card.listingStatus === 'unlisted');
-    const allSelected = selectableCards.every(card => selectedCards.includes(card.id));
-    
+    const selectableCards = filteredCards.filter(
+      card => card.listingStatus === 'unlisted',
+    );
+    const allSelected = selectableCards.every(card =>
+      selectedCards.includes(card.id),
+    );
+
     if (allSelected) {
       setSelectedCards([]);
     } else {
@@ -252,27 +265,30 @@ export default function CreateListingPage() {
     }
   };
 
-
-
   // Mobile listing flow functions
-  const startMobileListingFlow = (cards: UserCard[], defaultPrice: string = '100') => {
+  const startMobileListingFlow = (
+    cards: UserCard[],
+    defaultPrice: string = '100',
+  ) => {
     const steps: ListingStep[] = cards.map(card => ({
       card,
       price: defaultPrice,
-      isValid: !!(defaultPrice && parseInt(defaultPrice, 10) > 0)
+      isValid: !!(defaultPrice && parseInt(defaultPrice, 10) > 0),
     }));
-    
+
     setListingSteps(steps);
     setCurrentStepIndex(0);
     setShowMobileListingFlow(true);
   };
 
   const updateStepPrice = (stepIndex: number, price: string) => {
-    setListingSteps(prev => prev.map((step, index) => 
-      index === stepIndex 
-        ? { ...step, price, isValid: !!(price && parseInt(price, 10) > 0) }
-        : step
-    ));
+    setListingSteps(prev =>
+      prev.map((step, index) =>
+        index === stepIndex
+          ? { ...step, price, isValid: !!(price && parseInt(price, 10) > 0) }
+          : step,
+      ),
+    );
   };
 
   const goToNextStep = () => {
@@ -290,20 +306,20 @@ export default function CreateListingPage() {
   const handleMobileListingCreate = async () => {
     setMobileListingBusy(true);
     try {
-      const promises = listingSteps.map(step => 
+      const promises = listingSteps.map(step =>
         fetch('/api/marketplace', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             cardId: step.card.id,
-            priceCredits: parseInt(step.price, 10)
-          })
-        })
+            priceCredits: parseInt(step.price, 10),
+          }),
+        }),
       );
-      
+
       const results = await Promise.allSettled(promises);
       const successful = results.filter(r => r.status === 'fulfilled').length;
-      
+
       if (successful > 0) {
         // Refresh cards to update listing status
         await fetchCards();
@@ -312,11 +328,12 @@ export default function CreateListingPage() {
         setListingSteps([]);
         setCurrentStepIndex(0);
       }
-      
+
       if (successful < listingSteps.length) {
-        setError(`Created ${successful} of ${listingSteps.length} listings. Some may have failed.`);
+        setError(
+          `Created ${successful} of ${listingSteps.length} listings. Some may have failed.`,
+        );
       }
-      
     } catch (err) {
       setError('Failed to create listings');
     } finally {
@@ -334,50 +351,64 @@ export default function CreateListingPage() {
 
   if (!user?.id) {
     return (
-      <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}>
-        <Alert severity="warning">
-          Please sign in to create listings.
-        </Alert>
+      <Container
+        maxWidth="lg"
+        sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}
+      >
+        <Alert severity="warning">Please sign in to create listings.</Alert>
       </Container>
     );
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}>
+    <Container
+      maxWidth="lg"
+      sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}
+    >
       {/* Breadcrumbs */}
       <Breadcrumbs aria-label="breadcrumb" sx={{ mb: 2 }}>
-        <MUILink component={Link} href="/">Home</MUILink>
-        <MUILink component={Link} href="/marketplace">Marketplace</MUILink>
-        <MUILink component={Link} href="/marketplace/manage">Manage</MUILink>
+        <MUILink component={Link} href="/">
+          Home
+        </MUILink>
+        <MUILink component={Link} href="/marketplace">
+          Marketplace
+        </MUILink>
+        <MUILink component={Link} href="/marketplace/manage">
+          Manage
+        </MUILink>
         <Typography color="text.primary">Create Listing</Typography>
       </Breadcrumbs>
 
       {/* Header */}
-      <Stack 
-        direction={{ xs: 'column', sm: 'row' }} 
-        alignItems={{ xs: 'flex-start', sm: 'center' }} 
-        justifyContent="space-between" 
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        justifyContent="space-between"
         spacing={{ xs: 2, sm: 0 }}
         sx={{ mb: { xs: 2, md: 3 } }}
       >
         <Box>
-          <Typography 
-            variant={isSmallMobile ? 'h5' : 'h4'} 
-            fontWeight={800} 
+          <Typography
+            variant={isSmallMobile ? 'h5' : 'h4'}
+            fontWeight={800}
             gutterBottom
             sx={{ fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' } }}
           >
             Create New Listings
           </Typography>
-          <Typography 
-            variant="body1" 
+          <Typography
+            variant="body1"
             color="text.secondary"
             sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}
           >
             Select cards from your collection to list on the marketplace
           </Typography>
         </Box>
-        <Stack direction={{ xs: 'row', sm: 'row' }} spacing={1} sx={{ width: { xs: '100%', sm: 'auto' } }}>
+        <Stack
+          direction={{ xs: 'row', sm: 'row' }}
+          spacing={1}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
+        >
           <Button
             component={Link}
             href="/marketplace/manage/listings"
@@ -396,44 +427,49 @@ export default function CreateListingPage() {
         <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={{ xs: 2, md: 3 }}>
             {/* Header Row */}
-            <Stack 
-              direction={{ xs: 'column', sm: 'row' }} 
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
               spacing={{ xs: 2, sm: 3 }}
               alignItems={{ xs: 'stretch', sm: 'center' }}
               justifyContent="space-between"
               sx={{ mb: 3 }}
             >
-              <Typography 
-                variant={isSmallMobile ? 'subtitle1' : 'h6'} 
-                color="primary" 
-                sx={{ fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}
+              <Typography
+                variant={isSmallMobile ? 'subtitle1' : 'h6'}
+                color="primary"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: { xs: '1rem', sm: '1.25rem' },
+                }}
               >
                 Cards Available to List
               </Typography>
-              
+
               {/* Search Field */}
               <TextField
                 size={isSmallMobile ? 'medium' : 'small'}
                 placeholder="Search cards..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                sx={{ 
+                onChange={e => setSearchTerm(e.target.value)}
+                sx={{
                   width: { xs: '100%', sm: 280 },
-                  maxWidth: '100%'
+                  maxWidth: '100%',
                 }}
                 InputProps={{
-                  startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />
+                  startAdornment: (
+                    <SearchIcon sx={{ mr: 1, color: 'text.secondary' }} />
+                  ),
                 }}
               />
             </Stack>
-            
+
             {/* Information about card types */}
-            <Alert 
-              severity="info" 
+            <Alert
+              severity="info"
               sx={{ mb: 3 }}
               action={
-                <Button 
-                  color="inherit" 
+                <Button
+                  color="inherit"
                   size="small"
                   onClick={() => setShowInstructions(!showInstructions)}
                 >
@@ -442,14 +478,16 @@ export default function CreateListingPage() {
               }
             >
               <Typography variant="body2">
-                You can now sell both <strong>booster pack cards</strong> and <strong>creator-made cards</strong> on the marketplace! 
-                Creator-made cards are marked with a "Creator" badge, while booster pack cards show "Booster".
+                You can now sell both <strong>booster pack cards</strong> and{' '}
+                <strong>creator-made cards</strong> on the marketplace!
+                Creator-made cards are marked with a "Creator" badge, while
+                booster pack cards show "Booster".
               </Typography>
             </Alert>
-            
+
             {/* Source Filter */}
-            <Stack 
-              direction={{ xs: 'column', sm: 'row' }} 
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
               spacing={{ xs: 2, sm: 3 }}
               alignItems={{ xs: 'stretch', sm: 'center' }}
               sx={{ mb: 3 }}
@@ -461,7 +499,11 @@ export default function CreateListingPage() {
                 select
                 size="small"
                 value={sourceFilter}
-                onChange={(e) => setSourceFilter(e.target.value as 'all' | 'booster' | 'custom')}
+                onChange={e =>
+                  setSourceFilter(
+                    e.target.value as 'all' | 'booster' | 'custom',
+                  )
+                }
                 sx={{ minWidth: 120 }}
               >
                 <MenuItem value="all">All Cards</MenuItem>
@@ -469,13 +511,13 @@ export default function CreateListingPage() {
                 <MenuItem value="custom">Creator-Made Only</MenuItem>
               </TextField>
             </Stack>
-            
+
             {/* Bulk Actions Row */}
             {filteredCards.length > 0 && (
               <>
                 {!isSmallMobile && <Divider />}
-                <Stack 
-                  direction={{ xs: 'column', sm: 'row' }} 
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
                   spacing={{ xs: 2, sm: 1 }}
                   alignItems={{ xs: 'stretch', sm: 'center' }}
                   sx={{ flexWrap: 'wrap' }}
@@ -483,45 +525,60 @@ export default function CreateListingPage() {
                   <FormControlLabel
                     control={
                       <Checkbox
-                        checked={filteredCards.every(c => selectedCards.includes(c.id))}
-                        indeterminate={selectedCards.length > 0 && selectedCards.length < filteredCards.length}
+                        checked={filteredCards.every(c =>
+                          selectedCards.includes(c.id),
+                        )}
+                        indeterminate={
+                          selectedCards.length > 0 &&
+                          selectedCards.length < filteredCards.length
+                        }
                         onChange={handleSelectAll}
                         size={isSmallMobile ? 'medium' : 'small'}
                       />
                     }
                     label="Select All"
-                    sx={{ 
+                    sx={{
                       mr: { xs: 0, sm: 2 },
                       '& .MuiFormControlLabel-label': {
-                        fontSize: { xs: '0.9rem', sm: '0.875rem' }
-                      }
+                        fontSize: { xs: '0.9rem', sm: '0.875rem' },
+                      },
                     }}
                   />
-                  
+
                   {selectedCards.length > 0 && (
-                    <Stack 
-                      direction={{ xs: 'column', sm: 'row' }} 
+                    <Stack
+                      direction={{ xs: 'column', sm: 'row' }}
                       spacing={1}
-                      sx={{ 
-                        flex: 1, 
+                      sx={{
+                        flex: 1,
                         alignItems: { xs: 'stretch', sm: 'center' },
                         p: { xs: 2, sm: 0 },
-                        backgroundColor: { xs: alpha(theme.palette.primary.main, 0.05), sm: 'transparent' },
+                        backgroundColor: {
+                          xs: alpha(theme.palette.primary.main, 0.05),
+                          sm: 'transparent',
+                        },
                         borderRadius: { xs: 2, sm: 0 },
-                        border: { xs: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`, sm: 'none' }
+                        border: {
+                          xs: `1px solid ${alpha(
+                            theme.palette.primary.main,
+                            0.1,
+                          )}`,
+                          sm: 'none',
+                        },
                       }}
                     >
                       {isMobile && (
-                        <Typography 
-                          variant="body2" 
-                          color="primary" 
-                          sx={{ 
+                        <Typography
+                          variant="body2"
+                          color="primary"
+                          sx={{
                             textAlign: 'center',
                             fontWeight: 600,
-                            mb: { xs: 1, sm: 0 }
+                            mb: { xs: 1, sm: 0 },
                           }}
                         >
-                          {selectedCards.length} card{selectedCards.length !== 1 ? 's' : ''} selected
+                          {selectedCards.length} card
+                          {selectedCards.length !== 1 ? 's' : ''} selected
                         </Typography>
                       )}
                       <TextField
@@ -529,28 +586,35 @@ export default function CreateListingPage() {
                         label="Bulk Price (Credits)"
                         type="number"
                         value={bulkPrice}
-                        onChange={(e) => setBulkPrice(e.target.value)}
-                        sx={{ 
+                        onChange={e => setBulkPrice(e.target.value)}
+                        sx={{
                           width: { xs: '100%', sm: 140 },
-                          minWidth: { sm: 120 }
+                          minWidth: { sm: 120 },
                         }}
                       />
-                                             <Button
-                         variant="contained"
-                         startIcon={<AddIcon />}
-                         onClick={() => {
-                           const selectedCardData = filteredCards.filter(card => selectedCards.includes(card.id));
-                           startMobileListingFlow(selectedCardData, bulkPrice || '1.00');
-                         }}
-                         disabled={!bulkPrice || parseFloat(bulkPrice) <= 0}
-                         size={isMobile ? "medium" : "small"}
-                         sx={{ 
-                           minWidth: isMobile ? '100%' : { sm: 160 },
-                           py: isMobile ? 1 : { sm: 0.75 }
-                         }}
-                       >
-                         {isMobile ? `List ${selectedCards.length} Cards` : `Bulk List (${selectedCards.length})`}
-                       </Button>
+                      <Button
+                        variant="contained"
+                        startIcon={<AddIcon />}
+                        onClick={() => {
+                          const selectedCardData = filteredCards.filter(card =>
+                            selectedCards.includes(card.id),
+                          );
+                          startMobileListingFlow(
+                            selectedCardData,
+                            bulkPrice || '1.00',
+                          );
+                        }}
+                        disabled={!bulkPrice || parseFloat(bulkPrice) <= 0}
+                        size={isMobile ? 'medium' : 'small'}
+                        sx={{
+                          minWidth: isMobile ? '100%' : { sm: 160 },
+                          py: isMobile ? 1 : { sm: 0.75 },
+                        }}
+                      >
+                        {isMobile
+                          ? `List ${selectedCards.length} Cards`
+                          : `Bulk List (${selectedCards.length})`}
+                      </Button>
                     </Stack>
                   )}
                 </Stack>
@@ -562,14 +626,14 @@ export default function CreateListingPage() {
 
       {/* Instructions Banner - Mobile Only */}
       {isMobile && showInstructions && (
-        <Alert 
-          severity="info" 
-          sx={{ mb: { xs: 2, md: 3 } }} 
+        <Alert
+          severity="info"
+          sx={{ mb: { xs: 2, md: 3 } }}
           onClose={() => setShowInstructions(false)}
           action={
-            <Button 
-              color="inherit" 
-              size="small" 
+            <Button
+              color="inherit"
+              size="small"
               onClick={() => setShowInstructions(false)}
             >
               Got it
@@ -580,7 +644,8 @@ export default function CreateListingPage() {
             <strong>How to create listings:</strong>
           </Typography>
           <Typography variant="body2" component="div">
-            1. Select cards using the checkboxes OR tap "List" on individual cards
+            1. Select cards using the checkboxes OR tap "List" on individual
+            cards
             <br />
             2. Set a bulk price or individual prices
             <br />
@@ -593,15 +658,19 @@ export default function CreateListingPage() {
 
       {/* Error Display */}
       {error && (
-        <Alert severity="error" sx={{ mb: { xs: 2, md: 3 } }} onClose={() => setError(null)}>
+        <Alert
+          severity="error"
+          sx={{ mb: { xs: 2, md: 3 } }}
+          onClose={() => setError(null)}
+        >
           {error}
         </Alert>
       )}
 
       {/* Cards Grid */}
       <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }}>
-          {loading && cards.length === 0 ? (
-            Array.from({ length: 8 }).map((_, idx) => (
+        {loading && cards.length === 0
+          ? Array.from({ length: 8 }).map((_, idx) => (
               <Grid item xs={6} sm={6} md={4} lg={3} key={`skeleton-${idx}`}>
                 <Card>
                   <Box
@@ -611,165 +680,188 @@ export default function CreateListingPage() {
                       justifyContent: 'center',
                       alignItems: 'center',
                       minHeight: { xs: 200, sm: 250, md: 300 },
-                      backgroundColor: '#f8f9fa'
+                      backgroundColor: '#f8f9fa',
                     }}
                   >
-                    <Skeleton 
-                      variant="rectangular" 
+                    <Skeleton
+                      variant="rectangular"
                       sx={{
                         borderRadius: 2,
                         width: { xs: 120, sm: 160, md: 200 },
-                        height: { xs: 160, sm: 220, md: 278 }
+                        height: { xs: 160, sm: 220, md: 278 },
                       }}
                     />
                   </Box>
                   <CardContent sx={{ p: { xs: 1, sm: 2 } }}>
-                    <Skeleton width="80%" sx={{ height: { xs: 20, sm: 24 }, mb: 1 }} />
+                    <Skeleton
+                      width="80%"
+                      sx={{ height: { xs: 20, sm: 24 }, mb: 1 }}
+                    />
                     <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-                      <Skeleton width={60} sx={{ height: { xs: 20, sm: 24 } }} />
-                      <Skeleton width={60} sx={{ height: { xs: 20, sm: 24 } }} />
+                      <Skeleton
+                        width={60}
+                        sx={{ height: { xs: 20, sm: 24 } }}
+                      />
+                      <Skeleton
+                        width={60}
+                        sx={{ height: { xs: 20, sm: 24 } }}
+                      />
                     </Stack>
                     <Stack direction="row" spacing={1}>
-                      <Skeleton width="45%" sx={{ height: { xs: 32, sm: 36 } }} />
-                      <Skeleton width="45%" sx={{ height: { xs: 32, sm: 36 } }} />
+                      <Skeleton
+                        width="45%"
+                        sx={{ height: { xs: 32, sm: 36 } }}
+                      />
+                      <Skeleton
+                        width="45%"
+                        sx={{ height: { xs: 32, sm: 36 } }}
+                      />
                     </Stack>
                   </CardContent>
                 </Card>
               </Grid>
             ))
-          ) : (
-          filteredCards.map((card) => (
-            <Grid item xs={6} sm={6} md={4} lg={3} key={card.id}>
-              <LazyCardRenderer
-                card={card}
-                isLoaded={isCardLoaded(card.id)}
-                onLoad={() => handleCardLoad(card.id)}
-              >
-                <Card sx={{ position: 'relative', height: '100%' }}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={selectedCards.includes(card.id)}
-                        onChange={(e) => handleCardSelect(card.id, e.target.checked)}
-                        size={isSmallMobile ? 'medium' : 'small'}
-                      />
-                    }
-                    label=""
-                    sx={{ 
-                      position: 'absolute', 
-                      top: { xs: 4, sm: 8 }, 
-                      left: { xs: 4, sm: 8 }, 
-                      zIndex: 1,
-                      '& .MuiCheckbox-root': {
-                        p: { xs: 0.5, sm: 1 }
+          : filteredCards.map(card => (
+              <Grid item xs={6} sm={6} md={4} lg={3} key={card.id}>
+                <LazyCardRenderer
+                  card={card}
+                  isLoaded={isCardLoaded(card.id)}
+                  onLoad={() => handleCardLoad(card.id)}
+                >
+                  <Card sx={{ position: 'relative', height: '100%' }}>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={selectedCards.includes(card.id)}
+                          onChange={e =>
+                            handleCardSelect(card.id, e.target.checked)
+                          }
+                          size={isSmallMobile ? 'medium' : 'small'}
+                        />
                       }
-                    }}
-                  />
-                  
-                  <Box
-                    sx={{
-                      p: { xs: 0.5, sm: 1 },
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      minHeight: { xs: 200, sm: 250, md: 300 },
-                      backgroundColor: '#f8f9fa'
-                    }}
-                  >
-                    <CardDisplayWrapper 
-                      card={card} 
-                      width={isSmallMobile ? 'constrained' : 'responsive'}
+                      label=""
+                      sx={{
+                        position: 'absolute',
+                        top: { xs: 4, sm: 8 },
+                        left: { xs: 4, sm: 8 },
+                        zIndex: 1,
+                        '& .MuiCheckbox-root': {
+                          p: { xs: 0.5, sm: 1 },
+                        },
+                      }}
                     />
-                  </Box>
-                  
-                  <CardContent sx={{ 
-                    p: { xs: 1, sm: 2 },
-                    '&:last-child': { pb: { xs: 1, sm: 2 } }
-                  }}>
-                    <Stack spacing={{ xs: 0.5, sm: 1 }}>
-                      <Typography 
-                        variant={isSmallMobile ? 'subtitle2' : 'h6'} 
-                        noWrap 
-                        title={card.name}
-                        sx={{ fontSize: { xs: '0.9rem', sm: '1.25rem' } }}
-                      >
-                        {card.name}
-                      </Typography>
-                      
-                      <Stack 
-                        direction={{ xs: 'column', sm: 'row' }} 
-                        spacing={{ xs: 0.5, sm: 1 }} 
-                        alignItems={{ xs: 'flex-start', sm: 'center' }}
-                      >
-                        <Chip 
-                          size="small" 
-                          label={card.type} 
-                          sx={{ 
-                            fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                            height: { xs: 24, sm: 32 }
-                          }}
-                        />
-                        <Chip 
-                          size="small" 
-                          color="default" 
-                          label="Available" 
-                          sx={{ 
-                            fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                            height: { xs: 24, sm: 32 }
-                          }}
-                        />
-                        {/* Source indicator to show card origin */}
-                        <Chip 
-                          size="small" 
-                          color={card.source === 'custom' ? 'secondary' : 'primary'} 
-                          label={card.source === 'custom' ? 'Creator' : 'Booster'} 
-                          sx={{ 
-                            fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                            height: { xs: 24, sm: 32 }
-                          }}
-                        />
-                      </Stack>
-                      
-                      <Stack 
-                        direction={{ xs: 'column', sm: 'row' }} 
-                        spacing={{ xs: 0.5, sm: 1 }}
-                        sx={{ mt: { xs: 0.5, sm: 1 } }}
-                      >
-                        <Button
-                          component={Link}
-                          href={`/gallery/${card.id}`}
-                          variant="outlined"
-                          size={isSmallMobile ? 'small' : 'medium'}
-                          fullWidth
-                          sx={{ 
-                            fontSize: { xs: '0.8rem', sm: '0.875rem' },
-                            py: { xs: 0.5, sm: 0.75 }
-                          }}
+
+                    <Box
+                      sx={{
+                        p: { xs: 0.5, sm: 1 },
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        minHeight: { xs: 200, sm: 250, md: 300 },
+                        backgroundColor: '#f8f9fa',
+                      }}
+                    >
+                      <CardDisplayWrapper
+                        card={card}
+                        width={isSmallMobile ? 'constrained' : 'responsive'}
+                      />
+                    </Box>
+
+                    <CardContent
+                      sx={{
+                        p: { xs: 1, sm: 2 },
+                        '&:last-child': { pb: { xs: 1, sm: 2 } },
+                      }}
+                    >
+                      <Stack spacing={{ xs: 0.5, sm: 1 }}>
+                        <Typography
+                          variant={isSmallMobile ? 'subtitle2' : 'h6'}
+                          noWrap
+                          title={card.name}
+                          sx={{ fontSize: { xs: '0.9rem', sm: '1.25rem' } }}
                         >
-                          View
-                        </Button>
-                        
-                        <Button
-                          variant="contained"
-                          size={isSmallMobile ? 'small' : 'medium'}
-                          fullWidth
-                          onClick={() => startMobileListingFlow([card], '1.00')}
-                          sx={{ 
-                            fontSize: { xs: '0.8rem', sm: '0.875rem' },
-                            py: { xs: 0.5, sm: 0.75 }
-                          }}
+                          {card.name}
+                        </Typography>
+
+                        <Stack
+                          direction={{ xs: 'column', sm: 'row' }}
+                          spacing={{ xs: 0.5, sm: 1 }}
+                          alignItems={{ xs: 'flex-start', sm: 'center' }}
                         >
-                          List
-                        </Button>
+                          <Chip
+                            size="small"
+                            label={card.type}
+                            sx={{
+                              fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                              height: { xs: 24, sm: 32 },
+                            }}
+                          />
+                          <Chip
+                            size="small"
+                            color="default"
+                            label="Available"
+                            sx={{
+                              fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                              height: { xs: 24, sm: 32 },
+                            }}
+                          />
+                          {/* Source indicator to show card origin */}
+                          <Chip
+                            size="small"
+                            color={
+                              card.source === 'custom' ? 'secondary' : 'primary'
+                            }
+                            label={
+                              card.source === 'custom' ? 'Creator' : 'Booster'
+                            }
+                            sx={{
+                              fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                              height: { xs: 24, sm: 32 },
+                            }}
+                          />
+                        </Stack>
+
+                        <Stack
+                          direction={{ xs: 'column', sm: 'row' }}
+                          spacing={{ xs: 0.5, sm: 1 }}
+                          sx={{ mt: { xs: 0.5, sm: 1 } }}
+                        >
+                          <Button
+                            component={Link}
+                            href={`/gallery/${card.id}`}
+                            variant="outlined"
+                            size={isSmallMobile ? 'small' : 'medium'}
+                            fullWidth
+                            sx={{
+                              fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                              py: { xs: 0.5, sm: 0.75 },
+                            }}
+                          >
+                            View
+                          </Button>
+
+                          <Button
+                            variant="contained"
+                            size={isSmallMobile ? 'small' : 'medium'}
+                            fullWidth
+                            onClick={() =>
+                              startMobileListingFlow([card], '1.00')
+                            }
+                            sx={{
+                              fontSize: { xs: '0.8rem', sm: '0.875rem' },
+                              py: { xs: 0.5, sm: 0.75 },
+                            }}
+                          >
+                            List
+                          </Button>
+                        </Stack>
                       </Stack>
-                    </Stack>
-                  </CardContent>
-                </Card>
-              </LazyCardRenderer>
-            </Grid>
-          ))
-        )}
-        </Grid>
+                    </CardContent>
+                  </Card>
+                </LazyCardRenderer>
+              </Grid>
+            ))}
+      </Grid>
 
       {/* Pagination */}
       {total > itemsPerPage && (
@@ -785,53 +877,58 @@ export default function CreateListingPage() {
             siblingCount={isSmallMobile ? 0 : 1}
             boundaryCount={1}
           />
-          <Typography 
-            variant="body2" 
-            color="text.secondary" 
-            sx={{ 
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
               mt: 1,
               fontSize: { xs: '0.8rem', sm: '0.875rem' },
-              textAlign: 'center'
+              textAlign: 'center',
             }}
           >
-            Showing {((page - 1) * itemsPerPage) + 1} - {Math.min(page * itemsPerPage, total)} of {total} cards
+            Showing {(page - 1) * itemsPerPage + 1} -{' '}
+            {Math.min(page * itemsPerPage, total)} of {total} cards
           </Typography>
         </Stack>
       )}
 
       {/* Empty State */}
       {!loading && filteredCards.length === 0 && (
-        <Paper sx={{ 
-          p: { xs: 3, sm: 4 }, 
-          textAlign: 'center',
-          mx: { xs: 0, sm: 2 }
-        }}>
-          <Typography 
-            variant={isSmallMobile ? 'subtitle1' : 'h6'} 
-            color="text.secondary" 
+        <Paper
+          sx={{
+            p: { xs: 3, sm: 4 },
+            textAlign: 'center',
+            mx: { xs: 0, sm: 2 },
+          }}
+        >
+          <Typography
+            variant={isSmallMobile ? 'subtitle1' : 'h6'}
+            color="text.secondary"
             gutterBottom
             sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
           >
             No cards available to list
           </Typography>
-          <Typography 
-            variant="body2" 
-            color="text.secondary" 
-            sx={{ 
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
               mb: { xs: 2, sm: 3 },
-              fontSize: { xs: '0.9rem', sm: '0.875rem' }
+              fontSize: { xs: '0.9rem', sm: '0.875rem' },
             }}
           >
-            {searchTerm ? 'No cards match your search. Try adjusting your search terms.' : 'All your cards are already listed or you need to create some new cards first.'}
+            {searchTerm
+              ? 'No cards match your search. Try adjusting your search terms.'
+              : 'All your cards are already listed or you need to create some new cards first.'}
           </Typography>
           <Button
             component={Link}
             href="/creator"
             variant="contained"
             size={isSmallMobile ? 'medium' : 'large'}
-            sx={{ 
+            sx={{
               fontSize: { xs: '0.9rem', sm: '1rem' },
-              px: { xs: 3, sm: 4 }
+              px: { xs: 3, sm: 4 },
             }}
           >
             Create New Card
@@ -851,8 +948,8 @@ export default function CreateListingPage() {
             maxHeight: '100vh',
             display: 'flex',
             flexDirection: 'column',
-            background: theme.palette.background.default
-          }
+            background: theme.palette.background.default,
+          },
         }}
       >
         {/* Enhanced Header with Better Visual Hierarchy */}
@@ -863,72 +960,82 @@ export default function CreateListingPage() {
             background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
             color: 'white',
             position: 'relative',
-            boxShadow: `0 4px 20px ${alpha(theme.palette.primary.main, 0.3)}`
+            boxShadow: `0 4px 20px ${alpha(theme.palette.primary.main, 0.3)}`,
           }}
         >
           <Stack direction="row" alignItems="center" spacing={2}>
             <IconButton
               onClick={closeMobileListingFlow}
               disabled={mobileListingBusy}
-              sx={{ 
+              sx={{
                 color: 'white',
                 backgroundColor: alpha(theme.palette.common.white, 0.1),
                 '&:hover': {
-                  backgroundColor: alpha(theme.palette.common.white, 0.2)
+                  backgroundColor: alpha(theme.palette.common.white, 0.2),
                 },
-                transition: 'all 0.2s ease-in-out'
+                transition: 'all 0.2s ease-in-out',
               }}
             >
               <CloseIcon />
             </IconButton>
             <Box sx={{ flex: 1 }}>
-              <Typography 
-                variant="h5" 
+              <Typography
+                variant="h5"
                 fontWeight={700}
-                sx={{ 
+                sx={{
                   fontSize: { xs: '1.25rem', sm: '1.5rem' },
                   lineHeight: 1.2,
-                  mb: 0.5
+                  mb: 0.5,
                 }}
               >
                 Price Your Cards
               </Typography>
-              <Typography 
-                variant="body2" 
-                sx={{ 
+              <Typography
+                variant="body2"
+                sx={{
                   opacity: 0.9,
                   fontSize: { xs: '0.875rem', sm: '1rem' },
-                  fontWeight: 500
+                  fontWeight: 500,
                 }}
               >
-                {listingSteps.length} card{listingSteps.length !== 1 ? 's' : ''} • Step {currentStepIndex + 1} of {listingSteps.length}
+                {listingSteps.length} card{listingSteps.length !== 1 ? 's' : ''}{' '}
+                • Step {currentStepIndex + 1} of {listingSteps.length}
               </Typography>
             </Box>
           </Stack>
         </Box>
 
         {/* Enhanced Progress Bar */}
-        <Box sx={{ 
-          p: { xs: 2, sm: 3 }, 
-          pb: { xs: 1, sm: 2 },
-          background: theme.palette.background.paper,
-          borderBottom: `1px solid ${alpha(theme.palette.divider, 0.08)}`
-        }}>
+        <Box
+          sx={{
+            p: { xs: 2, sm: 3 },
+            pb: { xs: 1, sm: 2 },
+            background: theme.palette.background.paper,
+            borderBottom: `1px solid ${alpha(theme.palette.divider, 0.08)}`,
+          }}
+        >
           <Stack spacing={1}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Typography 
-                variant="body2" 
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <Typography
+                variant="body2"
                 color="text.secondary"
                 sx={{ fontWeight: 500 }}
               >
                 Progress
               </Typography>
-              <Typography 
-                variant="body2" 
+              <Typography
+                variant="body2"
                 color="primary"
                 sx={{ fontWeight: 600 }}
               >
-                {Math.round(((currentStepIndex + 1) / listingSteps.length) * 100)}%
+                {Math.round(
+                  ((currentStepIndex + 1) / listingSteps.length) * 100,
+                )}
+                %
               </Typography>
             </Stack>
             <MobileStepper
@@ -936,17 +1043,17 @@ export default function CreateListingPage() {
               steps={listingSteps.length}
               position="static"
               activeStep={currentStepIndex}
-              sx={{ 
+              sx={{
                 background: 'transparent',
                 '& .MuiLinearProgress-root': {
                   height: 6,
                   borderRadius: 3,
-                  backgroundColor: alpha(theme.palette.primary.main, 0.12)
+                  backgroundColor: alpha(theme.palette.primary.main, 0.12),
                 },
                 '& .MuiLinearProgress-bar': {
                   borderRadius: 3,
-                  background: `linear-gradient(90deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.light} 100%)`
-                }
+                  background: `linear-gradient(90deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.light} 100%)`,
+                },
               }}
               nextButton={null}
               backButton={null}
@@ -955,12 +1062,14 @@ export default function CreateListingPage() {
         </Box>
 
         {/* Enhanced Content with Better Visual Hierarchy */}
-        <Box sx={{ 
-          flex: 1, 
-          overflow: 'auto', 
-          p: { xs: 2, sm: 3 },
-          background: `linear-gradient(180deg, ${theme.palette.background.default} 0%, ${theme.palette.background.paper} 100%)`
-        }}>
+        <Box
+          sx={{
+            flex: 1,
+            overflow: 'auto',
+            p: { xs: 2, sm: 3 },
+            background: `linear-gradient(180deg, ${theme.palette.background.default} 0%, ${theme.palette.background.paper} 100%)`,
+          }}
+        >
           {listingSteps[currentStepIndex] && (
             <Stack spacing={4}>
               {/* Enhanced Card Display Section */}
@@ -972,18 +1081,21 @@ export default function CreateListingPage() {
                   p: { xs: 2, sm: 3 },
                   backgroundColor: theme.palette.background.paper,
                   borderRadius: 3,
-                  boxShadow: `0 2px 12px ${alpha(theme.palette.common.black, 0.08)}`,
-                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`
+                  boxShadow: `0 2px 12px ${alpha(
+                    theme.palette.common.black,
+                    0.08,
+                  )}`,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`,
                 }}
               >
-                <Typography 
-                  variant="overline" 
+                <Typography
+                  variant="overline"
                   color="text.secondary"
-                  sx={{ 
+                  sx={{
                     mb: 2,
                     fontWeight: 600,
                     letterSpacing: 1,
-                    textTransform: 'uppercase'
+                    textTransform: 'uppercase',
                   }}
                 >
                   Card Preview
@@ -998,11 +1110,14 @@ export default function CreateListingPage() {
                     backgroundColor: alpha(theme.palette.primary.main, 0.03),
                     borderRadius: 2,
                     p: 2,
-                    border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`
+                    border: `1px solid ${alpha(
+                      theme.palette.primary.main,
+                      0.1,
+                    )}`,
                   }}
                 >
-                  <CardDisplayWrapper 
-                    card={listingSteps[currentStepIndex].card} 
+                  <CardDisplayWrapper
+                    card={listingSteps[currentStepIndex].card}
                     width="constrained"
                   />
                 </Box>
@@ -1014,45 +1129,50 @@ export default function CreateListingPage() {
                   p: { xs: 2, sm: 3 },
                   backgroundColor: theme.palette.background.paper,
                   borderRadius: 3,
-                  boxShadow: `0 2px 12px ${alpha(theme.palette.common.black, 0.08)}`,
-                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`
+                  boxShadow: `0 2px 12px ${alpha(
+                    theme.palette.common.black,
+                    0.08,
+                  )}`,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`,
                 }}
               >
-                <Typography 
-                  variant="overline" 
+                <Typography
+                  variant="overline"
                   color="text.secondary"
-                  sx={{ 
+                  sx={{
                     mb: 2,
                     fontWeight: 600,
                     letterSpacing: 1,
-                    textTransform: 'uppercase'
+                    textTransform: 'uppercase',
                   }}
                 >
                   Card Details
                 </Typography>
                 <Stack spacing={2}>
-                  <Typography 
-                    variant="h5" 
+                  <Typography
+                    variant="h5"
                     fontWeight={700}
-                    sx={{ 
+                    sx={{
                       fontSize: { xs: '1.25rem', sm: '1.5rem' },
                       lineHeight: 1.2,
-                      color: theme.palette.text.primary
+                      color: theme.palette.text.primary,
                     }}
                   >
                     {listingSteps[currentStepIndex].card.name}
                   </Typography>
                   <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-                    <Chip 
-                      size="medium" 
+                    <Chip
+                      size="medium"
                       label={listingSteps[currentStepIndex].card.type}
                       color="primary"
                       variant="filled"
                       sx={{ fontWeight: 600 }}
                     />
-                    <Chip 
-                      size="medium" 
-                      label={listingSteps[currentStepIndex].card.rarity || 'Common'}
+                    <Chip
+                      size="medium"
+                      label={
+                        listingSteps[currentStepIndex].card.rarity || 'Common'
+                      }
                       variant="outlined"
                       sx={{ fontWeight: 500 }}
                     />
@@ -1066,60 +1186,68 @@ export default function CreateListingPage() {
                   p: { xs: 2, sm: 3 },
                   backgroundColor: theme.palette.background.paper,
                   borderRadius: 3,
-                  boxShadow: `0 2px 12px ${alpha(theme.palette.common.black, 0.08)}`,
-                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`
+                  boxShadow: `0 2px 12px ${alpha(
+                    theme.palette.common.black,
+                    0.08,
+                  )}`,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`,
                 }}
               >
-                <Typography 
-                  variant="overline" 
+                <Typography
+                  variant="overline"
                   color="text.secondary"
-                  sx={{ 
+                  sx={{
                     mb: 2,
                     fontWeight: 600,
                     letterSpacing: 1,
-                    textTransform: 'uppercase'
+                    textTransform: 'uppercase',
                   }}
                 >
                   Pricing
                 </Typography>
                 <Stack spacing={3}>
                   <Stack spacing={2}>
-                    <Typography 
-                      variant="h6" 
+                    <Typography
+                      variant="h6"
                       fontWeight={600}
                       sx={{ color: theme.palette.text.primary }}
                     >
                       Set your price
                     </Typography>
-                    <Typography 
-                      variant="body2" 
+                    <Typography
+                      variant="body2"
                       color="text.secondary"
                       sx={{ lineHeight: 1.5 }}
                     >
-                      Choose a competitive price that reflects your card's value and rarity
+                      Choose a competitive price that reflects your card's value
+                      and rarity
                     </Typography>
                   </Stack>
-                  
+
                   <TextField
                     fullWidth
                     label="Price (Credits)"
                     type="number"
                     value={listingSteps[currentStepIndex].price}
-                    onChange={(e) => updateStepPrice(currentStepIndex, e.target.value)}
+                    onChange={e =>
+                      updateStepPrice(currentStepIndex, e.target.value)
+                    }
                     placeholder="e.g. 500"
                     helperText="Enter the price in credits you want to sell this card for"
-                                         size="medium"
+                    size="medium"
                     InputProps={{
                       startAdornment: (
-                        <Box sx={{ 
-                          display: 'flex', 
-                          alignItems: 'center', 
-                          mr: 1,
-                          color: 'text.secondary'
-                        }}>
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            mr: 1,
+                            color: 'text.secondary',
+                          }}
+                        >
                           <CreditIcon />
                         </Box>
-                      )
+                      ),
                     }}
                     sx={{
                       '& .MuiInputBase-root': {
@@ -1127,21 +1255,36 @@ export default function CreateListingPage() {
                         py: 1.5,
                         px: 2,
                         borderRadius: 2,
-                        backgroundColor: alpha(theme.palette.primary.main, 0.02),
-                        border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
+                        backgroundColor: alpha(
+                          theme.palette.primary.main,
+                          0.02,
+                        ),
+                        border: `1px solid ${alpha(
+                          theme.palette.primary.main,
+                          0.1,
+                        )}`,
                         '&:hover': {
-                          backgroundColor: alpha(theme.palette.primary.main, 0.04),
-                          borderColor: alpha(theme.palette.primary.main, 0.2)
+                          backgroundColor: alpha(
+                            theme.palette.primary.main,
+                            0.04,
+                          ),
+                          borderColor: alpha(theme.palette.primary.main, 0.2),
                         },
                         '&.Mui-focused': {
-                          backgroundColor: alpha(theme.palette.primary.main, 0.06),
+                          backgroundColor: alpha(
+                            theme.palette.primary.main,
+                            0.06,
+                          ),
                           borderColor: theme.palette.primary.main,
-                          boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.1)}`
-                        }
+                          boxShadow: `0 0 0 3px ${alpha(
+                            theme.palette.primary.main,
+                            0.1,
+                          )}`,
+                        },
                       },
                       '& .MuiInputLabel-root': {
-                        fontWeight: 500
-                      }
+                        fontWeight: 500,
+                      },
                     }}
                   />
                 </Stack>
@@ -1153,39 +1296,54 @@ export default function CreateListingPage() {
                   p: { xs: 2, sm: 3 },
                   backgroundColor: theme.palette.background.paper,
                   borderRadius: 3,
-                  boxShadow: `0 2px 12px ${alpha(theme.palette.common.black, 0.08)}`,
-                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`
+                  boxShadow: `0 2px 12px ${alpha(
+                    theme.palette.common.black,
+                    0.08,
+                  )}`,
+                  border: `1px solid ${alpha(theme.palette.divider, 0.12)}`,
                 }}
               >
-                <Typography 
-                  variant="overline" 
+                <Typography
+                  variant="overline"
                   color="text.secondary"
-                  sx={{ 
+                  sx={{
                     mb: 2,
                     fontWeight: 600,
                     letterSpacing: 1,
-                    textTransform: 'uppercase'
+                    textTransform: 'uppercase',
                   }}
                 >
                   Quick Options
                 </Typography>
                 <Stack spacing={2}>
-                  <Typography 
-                    variant="body2" 
+                  <Typography
+                    variant="body2"
                     color="text.secondary"
                     sx={{ fontWeight: 500 }}
                   >
                     Popular price points:
                   </Typography>
-                  <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
-                    {['100', '500', '1000', '2000'].map((price) => (
+                  <Stack
+                    direction="row"
+                    spacing={1.5}
+                    sx={{ flexWrap: 'wrap' }}
+                  >
+                    {['100', '500', '1000', '2000'].map(price => (
                       <Chip
                         key={price}
                         label={`${price} credits`}
                         onClick={() => updateStepPrice(currentStepIndex, price)}
-                        variant={listingSteps[currentStepIndex].price === price ? 'filled' : 'outlined'}
-                        color={listingSteps[currentStepIndex].price === price ? 'primary' : 'default'}
-                        sx={{ 
+                        variant={
+                          listingSteps[currentStepIndex].price === price
+                            ? 'filled'
+                            : 'outlined'
+                        }
+                        color={
+                          listingSteps[currentStepIndex].price === price
+                            ? 'primary'
+                            : 'default'
+                        }
+                        sx={{
                           mb: 1,
                           fontWeight: 600,
                           fontSize: '0.9rem',
@@ -1195,8 +1353,11 @@ export default function CreateListingPage() {
                           transition: 'all 0.2s ease-in-out',
                           '&:hover': {
                             transform: 'translateY(-1px)',
-                            boxShadow: `0 4px 12px ${alpha(theme.palette.primary.main, 0.2)}`
-                          }
+                            boxShadow: `0 4px 12px ${alpha(
+                              theme.palette.primary.main,
+                              0.2,
+                            )}`,
+                          },
                         }}
                       />
                     ))}
@@ -1213,22 +1374,26 @@ export default function CreateListingPage() {
             p: { xs: 2, sm: 3 },
             borderTop: `1px solid ${alpha(theme.palette.divider, 0.12)}`,
             background: theme.palette.background.paper,
-            boxShadow: `0 -4px 20px ${alpha(theme.palette.common.black, 0.08)}`
+            boxShadow: `0 -4px 20px ${alpha(theme.palette.common.black, 0.08)}`,
           }}
         >
           <Stack spacing={2}>
             {/* Step Indicator */}
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Typography 
-                variant="body2" 
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <Typography
+                variant="body2"
                 color="text.secondary"
                 sx={{ fontWeight: 500 }}
               >
                 {currentStepIndex + 1} of {listingSteps.length} cards
               </Typography>
               {currentStepIndex < listingSteps.length - 1 && (
-                <Typography 
-                  variant="body2" 
+                <Typography
+                  variant="body2"
                   color="primary"
                   sx={{ fontWeight: 600 }}
                 >
@@ -1236,7 +1401,7 @@ export default function CreateListingPage() {
                 </Typography>
               )}
             </Stack>
-            
+
             {/* Navigation Buttons */}
             <Stack direction="row" spacing={2}>
               <Button
@@ -1244,44 +1409,53 @@ export default function CreateListingPage() {
                 onClick={goToPreviousStep}
                 disabled={currentStepIndex === 0 || mobileListingBusy}
                 startIcon={<ArrowBackIcon />}
-                sx={{ 
+                sx={{
                   flex: 1,
                   py: 1.5,
                   borderRadius: 2,
                   fontWeight: 600,
                   borderWidth: 2,
                   '&:hover': {
-                    borderWidth: 2
-                  }
+                    borderWidth: 2,
+                  },
                 }}
               >
                 Previous
               </Button>
-              
+
               {currentStepIndex < listingSteps.length - 1 ? (
                 <Button
                   variant="contained"
                   onClick={goToNextStep}
-                  disabled={!listingSteps[currentStepIndex]?.isValid || mobileListingBusy}
+                  disabled={
+                    !listingSteps[currentStepIndex]?.isValid ||
+                    mobileListingBusy
+                  }
                   endIcon={<ArrowForwardIcon />}
-                  sx={{ 
+                  sx={{
                     flex: 1,
                     py: 1.5,
                     borderRadius: 2,
                     fontWeight: 600,
                     background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-                    boxShadow: `0 4px 16px ${alpha(theme.palette.primary.main, 0.3)}`,
+                    boxShadow: `0 4px 16px ${alpha(
+                      theme.palette.primary.main,
+                      0.3,
+                    )}`,
                     '&:hover': {
                       background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
-                      boxShadow: `0 6px 20px ${alpha(theme.palette.primary.main, 0.4)}`,
-                      transform: 'translateY(-1px)'
+                      boxShadow: `0 6px 20px ${alpha(
+                        theme.palette.primary.main,
+                        0.4,
+                      )}`,
+                      transform: 'translateY(-1px)',
                     },
                     '&:disabled': {
                       background: theme.palette.action.disabledBackground,
                       boxShadow: 'none',
-                      transform: 'none'
+                      transform: 'none',
                     },
-                    transition: 'all 0.2s ease-in-out'
+                    transition: 'all 0.2s ease-in-out',
                   }}
                 >
                   Next
@@ -1290,25 +1464,34 @@ export default function CreateListingPage() {
                 <Button
                   variant="contained"
                   onClick={handleMobileListingCreate}
-                  disabled={!listingSteps.every(step => step.isValid) || mobileListingBusy}
-                  sx={{ 
+                  disabled={
+                    !listingSteps.every(step => step.isValid) ||
+                    mobileListingBusy
+                  }
+                  sx={{
                     flex: 1,
                     py: 1.5,
                     borderRadius: 2,
                     fontWeight: 600,
                     background: `linear-gradient(135deg, ${theme.palette.success.main} 0%, ${theme.palette.success.dark} 100%)`,
-                    boxShadow: `0 4px 16px ${alpha(theme.palette.success.main, 0.3)}`,
+                    boxShadow: `0 4px 16px ${alpha(
+                      theme.palette.success.main,
+                      0.3,
+                    )}`,
                     '&:hover': {
                       background: `linear-gradient(135deg, ${theme.palette.success.dark} 0%, ${theme.palette.success.main} 100%)`,
-                      boxShadow: `0 6px 20px ${alpha(theme.palette.success.main, 0.4)}`,
-                      transform: 'translateY(-1px)'
+                      boxShadow: `0 6px 20px ${alpha(
+                        theme.palette.success.main,
+                        0.4,
+                      )}`,
+                      transform: 'translateY(-1px)',
                     },
                     '&:disabled': {
                       background: theme.palette.action.disabledBackground,
                       boxShadow: 'none',
-                      transform: 'none'
+                      transform: 'none',
                     },
-                    transition: 'all 0.2s ease-in-out'
+                    transition: 'all 0.2s ease-in-out',
                   }}
                 >
                   {mobileListingBusy ? (
@@ -1317,14 +1500,17 @@ export default function CreateListingPage() {
                         sx={{
                           width: 16,
                           height: 16,
-                          border: `2px solid ${alpha(theme.palette.common.white, 0.3)}`,
+                          border: `2px solid ${alpha(
+                            theme.palette.common.white,
+                            0.3,
+                          )}`,
                           borderTop: `2px solid ${theme.palette.common.white}`,
                           borderRadius: '50%',
                           animation: 'spin 1s linear infinite',
                           '@keyframes spin': {
                             '0%': { transform: 'rotate(0deg)' },
-                            '100%': { transform: 'rotate(360deg)' }
-                          }
+                            '100%': { transform: 'rotate(360deg)' },
+                          },
                         }}
                       />
                       <span>Creating...</span>
@@ -1338,10 +1524,6 @@ export default function CreateListingPage() {
           </Stack>
         </Box>
       </Dialog>
-
-
-
-
     </Container>
   );
 }

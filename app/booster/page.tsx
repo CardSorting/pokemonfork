@@ -6,5 +6,3 @@ import BoosterClientPage from './ClientPage';
 export default function BoosterPage() {
   return <BoosterClientPage />;
 }
-
-

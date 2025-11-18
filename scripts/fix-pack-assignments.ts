@@ -11,7 +11,10 @@ async function fixPackAssignments() {
   console.log('==========================');
 
   if (PACKS.length !== 1) {
-    console.error('❌ This script expects exactly 1 available pack. Found:', PACKS.length);
+    console.error(
+      '❌ This script expects exactly 1 available pack. Found:',
+      PACKS.length,
+    );
     process.exit(1);
   }
 
@@ -27,8 +30,8 @@ async function fixPackAssignments() {
         and(
           eq(cards.pregenerated, true),
           isNull(cards.userId),
-          isNull(cards.packSlug)
-        )
+          isNull(cards.packSlug),
+        ),
       );
 
     console.log(`\n📊 Found ${nullPackCards.length} cards with NULL packSlug`);
@@ -40,7 +43,7 @@ async function fixPackAssignments() {
 
     // Update all cards to assign them to the target pack
     console.log(`\n🔄 Assigning all cards to pack: ${targetPack.slug}`);
-    
+
     const updateResult = await db
       .update(cards)
       .set({
@@ -51,8 +54,8 @@ async function fixPackAssignments() {
         and(
           eq(cards.pregenerated, true),
           isNull(cards.userId),
-          isNull(cards.packSlug)
-        )
+          isNull(cards.packSlug),
+        ),
       );
 
     console.log(`✅ Updated ${updateResult.rowCount || 0} cards`);
@@ -65,12 +68,7 @@ async function fixPackAssignments() {
         raritySlot: cards.raritySlot,
       })
       .from(cards)
-      .where(
-        and(
-          eq(cards.pregenerated, true),
-          isNull(cards.userId)
-        )
-      );
+      .where(and(eq(cards.pregenerated, true), isNull(cards.userId)));
 
     const packGroups: { [pack: string]: any[] } = {};
     for (const card of verifyCards) {
@@ -82,14 +80,15 @@ async function fixPackAssignments() {
     }
 
     for (const [pack, cardList] of Object.entries(packGroups)) {
-      console.log(`   ${pack === 'NULL' ? '❌' : '✅'} ${pack}: ${cardList.length} cards`);
+      console.log(
+        `   ${pack === 'NULL' ? '❌' : '✅'} ${pack}: ${cardList.length} cards`,
+      );
     }
 
     console.log('\n🎮 Pack-Specific Pool System Ready!');
     console.log('   ✅ All pregenerated cards assigned to specific pack');
     console.log('   ✅ drawCard() will now work with pack-specific filtering');
     console.log('   ✅ Users will only get cards from the selected pack');
-
   } catch (error) {
     console.error('❌ Failed to fix pack assignments:', error);
     process.exit(1);

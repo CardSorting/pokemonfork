@@ -1,6 +1,12 @@
 #!/usr/bin/env tsx
 
-import { addImageGenerationJob, addImageEditJob, getJobStatus, getQueueStats, closeQueues } from '../src/lib/queues';
+import {
+  addImageGenerationJob,
+  addImageEditJob,
+  getJobStatus,
+  getQueueStats,
+  closeQueues,
+} from '../src/lib/queues';
 import { v4 as uuidv4 } from 'uuid';
 
 async function testFullQueueSystem() {
@@ -11,12 +17,15 @@ async function testFullQueueSystem() {
     console.log('1️⃣ Testing Redis connection...');
     const initialStats = await getQueueStats();
     console.log('✅ Redis connection successful');
-    console.log('📊 Initial queue stats:', JSON.stringify(initialStats, null, 2));
+    console.log(
+      '📊 Initial queue stats:',
+      JSON.stringify(initialStats, null, 2),
+    );
     console.log('');
 
     // Test 2: Add multiple test jobs
     console.log('2️⃣ Adding test jobs to queues...');
-    
+
     const jobs = [];
     for (let i = 1; i <= 3; i++) {
       const generationJobId = uuidv4();
@@ -26,7 +35,11 @@ async function testFullQueueSystem() {
         sessionId: 'test-session',
         jobId: generationJobId,
       });
-      jobs.push({ id: generationJob.id, type: 'generation', jobId: generationJobId });
+      jobs.push({
+        id: generationJob.id,
+        type: 'generation',
+        jobId: generationJobId,
+      });
       console.log(`   ✅ Generation job ${i} added: ${generationJob.id}`);
     }
 
@@ -46,14 +59,24 @@ async function testFullQueueSystem() {
     // Test 3: Check queue stats after adding jobs
     console.log('3️⃣ Checking queue stats after adding jobs...');
     const statsAfterAdding = await getQueueStats();
-    console.log('📊 Queue stats after adding jobs:', JSON.stringify(statsAfterAdding, null, 2));
+    console.log(
+      '📊 Queue stats after adding jobs:',
+      JSON.stringify(statsAfterAdding, null, 2),
+    );
     console.log('');
 
     // Test 4: Check individual job statuses
     console.log('4️⃣ Checking individual job statuses...');
     for (const job of jobs) {
-      const status = await getJobStatus(job.jobId, job.type === 'generation' ? 'image-generation' : 'image-editing');
-      console.log(`   📋 ${job.type} job ${job.jobId}: ${status ? `State: ${status.state}` : 'Not found'}`);
+      const status = await getJobStatus(
+        job.jobId,
+        job.type === 'generation' ? 'image-generation' : 'image-editing',
+      );
+      console.log(
+        `   📋 ${job.type} job ${job.jobId}: ${
+          status ? `State: ${status.state}` : 'Not found'
+        }`,
+      );
     }
     console.log('');
 
@@ -61,14 +84,17 @@ async function testFullQueueSystem() {
     console.log('5️⃣ Testing job data retrieval...');
     if (jobs.length > 0) {
       const firstJob = jobs[0];
-      const jobStatus = await getJobStatus(firstJob.jobId, firstJob.type === 'generation' ? 'image-generation' : 'image-editing');
+      const jobStatus = await getJobStatus(
+        firstJob.jobId,
+        firstJob.type === 'generation' ? 'image-generation' : 'image-editing',
+      );
       if (jobStatus) {
         console.log('   📄 Job data sample:', {
           id: jobStatus.id,
           name: jobStatus.name,
           state: jobStatus.state,
           progress: jobStatus.progress,
-          hasData: !!jobStatus.data
+          hasData: !!jobStatus.data,
         });
       }
     }
@@ -76,8 +102,12 @@ async function testFullQueueSystem() {
 
     // Test 6: Verify queue lengths directly with Redis
     console.log('6️⃣ Verifying queue lengths with Redis CLI...');
-    console.log('   📊 This would require Redis CLI commands to verify queue lengths');
-    console.log('   📊 Expected: 3 generation jobs, 2 edit jobs in waiting state');
+    console.log(
+      '   📊 This would require Redis CLI commands to verify queue lengths',
+    );
+    console.log(
+      '   📊 Expected: 3 generation jobs, 2 edit jobs in waiting state',
+    );
     console.log('');
 
     console.log('🎉 Full Redis queue system test completed!');
@@ -95,7 +125,6 @@ async function testFullQueueSystem() {
     console.log('   1. Start workers: npm run workers:image:dev');
     console.log('   2. Start the app: npm run dev');
     console.log('   3. Test the full workflow through the UI');
-
   } catch (error) {
     console.error('❌ Test failed:', error);
     process.exit(1);

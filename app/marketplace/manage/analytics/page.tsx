@@ -2,7 +2,31 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Container, Grid, Card, CardContent, Typography, Stack, Skeleton, TextField, MenuItem, Button, Box, Divider, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Alert, Chip, useMediaQuery, Breadcrumbs, Link as MUILink, Paper } from '@mui/material';
+import {
+  Container,
+  Grid,
+  Card,
+  CardContent,
+  Typography,
+  Stack,
+  Skeleton,
+  TextField,
+  MenuItem,
+  Button,
+  Box,
+  Divider,
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Alert,
+  Chip,
+  useMediaQuery,
+  Breadcrumbs,
+  Link as MUILink,
+  Paper,
+} from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { formatUsd } from '../../../../src/utils/currency';
 
@@ -24,24 +48,40 @@ export default function SellerAnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [soldRows, setSoldRows] = useState<Listing[]>([]);
   const [credits, setCredits] = useState<number | null>(null);
-  const [windowPreset, setWindowPreset] = useState<'7' | '30' | '90' | 'custom'>('30');
+  const [windowPreset, setWindowPreset] = useState<
+    '7' | '30' | '90' | 'custom'
+  >('30');
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
   const [activeCount, setActiveCount] = useState<number | null>(null);
-  
+
   // Seller balance states
   const [sellerBalance, setSellerBalance] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [withdrawals, setWithdrawals] = useState<any[]>([]);
-  const [withdrawDialog, setWithdrawDialog] = useState({ open: false, amount: '', paypalEmail: '', busy: false });
+  const [withdrawDialog, setWithdrawDialog] = useState({
+    open: false,
+    amount: '',
+    paypalEmail: '',
+    busy: false,
+  });
 
   useEffect(() => {
     let mounted = true;
     async function load() {
-      if (!user?.id) { setLoading(false); setSoldRows([]); return; }
+      if (!user?.id) {
+        setLoading(false);
+        setSoldRows([]);
+        return;
+      }
       setLoading(true);
       try {
-        const params = new URLSearchParams({ limit: '500', seller: user.id, status: 'sold', sort: 'new' });
+        const params = new URLSearchParams({
+          limit: '500',
+          seller: user.id,
+          status: 'sold',
+          sort: 'new',
+        });
         const res = await fetch(`/api/marketplace?${params.toString()}`);
         const data = await res.json();
         const rows: Listing[] = Array.isArray(data?.data) ? data.data : [];
@@ -62,9 +102,16 @@ export default function SellerAnalyticsPage() {
       }
     }
     async function loadActiveCount() {
-      if (!user?.id) { setActiveCount(null); return; }
+      if (!user?.id) {
+        setActiveCount(null);
+        return;
+      }
       try {
-        const params = new URLSearchParams({ limit: '1', seller: user.id, status: 'active' });
+        const params = new URLSearchParams({
+          limit: '1',
+          seller: user.id,
+          status: 'active',
+        });
         const res = await fetch(`/api/marketplace?${params.toString()}`);
         const data = await res.json();
         setActiveCount(Number(data?.total || 0));
@@ -77,9 +124,9 @@ export default function SellerAnalyticsPage() {
       try {
         const [balanceRes, withdrawalsRes] = await Promise.all([
           fetch('/api/seller/balance'),
-          fetch('/api/seller/withdraw')
+          fetch('/api/seller/withdraw'),
         ]);
-        
+
         if (balanceRes.ok) {
           const balanceData = await balanceRes.json();
           if (mounted) {
@@ -87,7 +134,7 @@ export default function SellerAnalyticsPage() {
             setTransactions(balanceData.transactions);
           }
         }
-        
+
         if (withdrawalsRes.ok) {
           const withdrawalsData = await withdrawalsRes.json();
           if (mounted) setWithdrawals(withdrawalsData.withdrawals);
@@ -105,10 +152,23 @@ export default function SellerAnalyticsPage() {
       load();
       loadSellerBalance();
     }, 30000);
-    return () => { mounted = false; clearInterval(t); };
+    return () => {
+      mounted = false;
+      clearInterval(t);
+    };
   }, [user?.id]);
 
-  const { rowsInWindow, soldCount, gross, net, avg, avgDaysToSell, dailySeries, maxDailyGross, topTypes } = useMemo(() => {
+  const {
+    rowsInWindow,
+    soldCount,
+    gross,
+    net,
+    avg,
+    avgDaysToSell,
+    dailySeries,
+    maxDailyGross,
+    topTypes,
+  } = useMemo(() => {
     let startMs: number;
     let endMs: number;
     const now = new Date();
@@ -120,26 +180,45 @@ export default function SellerAnalyticsPage() {
       startMs = now.getTime() - days * 24 * 60 * 60 * 1000;
       endMs = now.getTime();
     }
-    const within = soldRows.filter(r => r.soldAt && (() => { const t = new Date(r.soldAt!).getTime(); return t >= startMs && t <= endMs; })());
+    const within = soldRows.filter(
+      r =>
+        r.soldAt &&
+        (() => {
+          const t = new Date(r.soldAt!).getTime();
+          return t >= startMs && t <= endMs;
+        })(),
+    );
     const soldCount = within.length;
     const gross = within.reduce((sum, r) => sum + r.priceCredits, 0);
-    const fee = Math.floor(gross * 0.10);
+    const fee = Math.floor(gross * 0.1);
     const net = gross - fee;
     const avg = soldCount ? Math.round(gross / soldCount) : 0;
     const avgDaysToSell = (() => {
       const withCreated = within.filter(r => r.createdAt && r.soldAt);
       if (withCreated.length === 0) return 0;
-      const totalDays = withCreated.reduce((sum, r) => sum + Math.max(0, (new Date(r.soldAt!).getTime() - new Date(r.createdAt!).getTime()) / (24 * 60 * 60 * 1000)), 0);
+      const totalDays = withCreated.reduce(
+        (sum, r) =>
+          sum +
+          Math.max(
+            0,
+            (new Date(r.soldAt!).getTime() - new Date(r.createdAt!).getTime()) /
+              (24 * 60 * 60 * 1000),
+          ),
+        0,
+      );
       return Math.round(totalDays / withCreated.length);
     })();
     const byDay: Record<string, number> = {};
     within.forEach(r => {
       const d = new Date(r.soldAt!);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
+        2,
+        '0',
+      )}-${String(d.getDate()).padStart(2, '0')}`;
       byDay[key] = (byDay[key] || 0) + r.priceCredits;
     });
     const series = Object.entries(byDay)
-      .sort((a, b) => a[0] < b[0] ? -1 : 1)
+      .sort((a, b) => (a[0] < b[0] ? -1 : 1))
       .map(([date, total]) => ({ date, total }));
     const maxDailyGross = series.reduce((m, s) => Math.max(m, s.total), 0) || 1;
     const typeMap: Record<string, { revenue: number; count: number }> = {};
@@ -153,12 +232,24 @@ export default function SellerAnalyticsPage() {
       .sort((a, b) => b[1].revenue - a[1].revenue)
       .slice(0, 5)
       .map(([type, v]) => ({ type, ...v }));
-    return { rowsInWindow: within, soldCount, gross, net, avg, avgDaysToSell, dailySeries: series, maxDailyGross, topTypes };
+    return {
+      rowsInWindow: within,
+      soldCount,
+      gross,
+      net,
+      avg,
+      avgDaysToSell,
+      dailySeries: series,
+      maxDailyGross,
+      topTypes,
+    };
   }, [soldRows, windowPreset, startDate, endDate]);
 
   function exportCsv() {
     const headers = ['id', 'soldAt', 'priceCredits', 'cardType'];
-    const body = rowsInWindow.map(r => [r.id, r.soldAt || '', r.priceCredits, r.cardType || ''].join(','));
+    const body = rowsInWindow.map(r =>
+      [r.id, r.soldAt || '', r.priceCredits, r.cardType || ''].join(','),
+    );
     const csv = [headers.join(','), ...body].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -171,38 +262,43 @@ export default function SellerAnalyticsPage() {
 
   const handleWithdrawRequest = async () => {
     if (!withdrawDialog.amount || !withdrawDialog.paypalEmail) return;
-    
+
     setWithdrawDialog(prev => ({ ...prev, busy: true }));
-    
+
     try {
       const response = await fetch('/api/seller/withdraw', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount: withdrawDialog.amount,
-          paypalEmail: withdrawDialog.paypalEmail
-        })
+          paypalEmail: withdrawDialog.paypalEmail,
+        }),
       });
-      
+
       const data = await response.json();
-      
+
       if (response.ok) {
         // Refresh balance data
         const balanceRes = await fetch('/api/seller/balance');
         const withdrawalsRes = await fetch('/api/seller/withdraw');
-        
+
         if (balanceRes.ok) {
           const balanceData = await balanceRes.json();
           setSellerBalance(balanceData.balance);
           setTransactions(balanceData.transactions);
         }
-        
+
         if (withdrawalsRes.ok) {
           const withdrawalsData = await withdrawalsRes.json();
           setWithdrawals(withdrawalsData.withdrawals);
         }
-        
-        setWithdrawDialog({ open: false, amount: '', paypalEmail: '', busy: false });
+
+        setWithdrawDialog({
+          open: false,
+          amount: '',
+          paypalEmail: '',
+          busy: false,
+        });
       } else {
         alert(data.error || 'Withdrawal request failed');
       }
@@ -215,45 +311,59 @@ export default function SellerAnalyticsPage() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}>
+    <Container
+      maxWidth="lg"
+      sx={{ py: { xs: 2, sm: 3, md: 4 }, px: { xs: 1, sm: 2 } }}
+    >
       {/* Breadcrumbs */}
       <Breadcrumbs aria-label="breadcrumb" sx={{ mb: 2 }}>
-        <MUILink component={Link} href="/">Home</MUILink>
-        <MUILink component={Link} href="/marketplace">Marketplace</MUILink>
-        <MUILink component={Link} href="/marketplace/manage">Manage</MUILink>
+        <MUILink component={Link} href="/">
+          Home
+        </MUILink>
+        <MUILink component={Link} href="/marketplace">
+          Marketplace
+        </MUILink>
+        <MUILink component={Link} href="/marketplace/manage">
+          Manage
+        </MUILink>
         <Typography color="text.primary">Analytics</Typography>
       </Breadcrumbs>
 
       {/* Header */}
-      <Stack 
-        direction={{ xs: 'column', sm: 'row' }} 
-        alignItems={{ xs: 'flex-start', sm: 'center' }} 
-        justifyContent="space-between" 
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        justifyContent="space-between"
         spacing={{ xs: 2, sm: 0 }}
         sx={{ mb: { xs: 2, md: 3 } }}
       >
-        <Typography 
-          variant={isSmallMobile ? 'h5' : 'h4'} 
+        <Typography
+          variant={isSmallMobile ? 'h5' : 'h4'}
           fontWeight={800}
           sx={{ fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' } }}
         >
           Dashboard Analytics
         </Typography>
-        
+
         {/* Filters Card */}
         <Card sx={{ width: { xs: '100%', sm: 'auto' } }}>
-          <CardContent sx={{ p: { xs: 2, sm: 3 }, '&:last-child': { pb: { xs: 2, sm: 3 } } }}>
-            <Stack 
-              direction={{ xs: 'column', sm: 'row' }} 
-              alignItems={{ xs: 'stretch', sm: 'center' }} 
+          <CardContent
+            sx={{
+              p: { xs: 2, sm: 3 },
+              '&:last-child': { pb: { xs: 2, sm: 3 } },
+            }}
+          >
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              alignItems={{ xs: 'stretch', sm: 'center' }}
               spacing={{ xs: 1.5, sm: 1 }}
             >
-              <TextField 
-                size={isSmallMobile ? 'medium' : 'small'} 
-                select 
-                label="Window" 
-                value={windowPreset} 
-                onChange={(e) => setWindowPreset(e.target.value as any)} 
+              <TextField
+                size={isSmallMobile ? 'medium' : 'small'}
+                select
+                label="Window"
+                value={windowPreset}
+                onChange={e => setWindowPreset(e.target.value as any)}
                 sx={{ minWidth: { xs: '100%', sm: 160 } }}
               >
                 <MenuItem value={'7'}>Last 7 days</MenuItem>
@@ -262,33 +372,33 @@ export default function SellerAnalyticsPage() {
                 <MenuItem value={'custom'}>Custom</MenuItem>
               </TextField>
               {windowPreset === 'custom' && (
-                <Stack 
-                  direction={{ xs: 'column', sm: 'row' }} 
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
                   spacing={{ xs: 1, sm: 1 }}
                   sx={{ width: { xs: '100%', sm: 'auto' } }}
                 >
-                  <TextField 
-                    size={isSmallMobile ? 'medium' : 'small'} 
-                    type="date" 
-                    label="Start" 
-                    InputLabelProps={{ shrink: true }} 
-                    value={startDate} 
-                    onChange={(e) => setStartDate(e.target.value)}
+                  <TextField
+                    size={isSmallMobile ? 'medium' : 'small'}
+                    type="date"
+                    label="Start"
+                    InputLabelProps={{ shrink: true }}
+                    value={startDate}
+                    onChange={e => setStartDate(e.target.value)}
                     sx={{ flex: { xs: 1, sm: 'none' } }}
                   />
-                  <TextField 
-                    size={isSmallMobile ? 'medium' : 'small'} 
-                    type="date" 
-                    label="End" 
-                    InputLabelProps={{ shrink: true }} 
-                    value={endDate} 
-                    onChange={(e) => setEndDate(e.target.value)}
+                  <TextField
+                    size={isSmallMobile ? 'medium' : 'small'}
+                    type="date"
+                    label="End"
+                    InputLabelProps={{ shrink: true }}
+                    value={endDate}
+                    onChange={e => setEndDate(e.target.value)}
                     sx={{ flex: { xs: 1, sm: 'none' } }}
                   />
                 </Stack>
               )}
-              <Button 
-                variant="outlined" 
+              <Button
+                variant="outlined"
                 onClick={exportCsv}
                 size={isSmallMobile ? 'medium' : 'small'}
                 sx={{ width: { xs: '100%', sm: 'auto' } }}
@@ -311,14 +421,18 @@ export default function SellerAnalyticsPage() {
       )}
 
       {/* Seller Balance Section */}
-      <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }} sx={{ mb: { xs: 2, md: 3 } }}>
+      <Grid
+        container
+        spacing={{ xs: 1.5, sm: 2, md: 3 }}
+        sx={{ mb: { xs: 2, md: 3 } }}
+      >
         <Grid item xs={12}>
-          <Typography 
-            variant={isSmallMobile ? 'subtitle1' : 'h6'} 
-            fontWeight={700} 
-            sx={{ 
+          <Typography
+            variant={isSmallMobile ? 'subtitle1' : 'h6'}
+            fontWeight={700}
+            sx={{
               mb: { xs: 1, sm: 2 },
-              fontSize: { xs: '1.1rem', sm: '1.25rem' }
+              fontSize: { xs: '1.1rem', sm: '1.25rem' },
             }}
           >
             Seller Balance
@@ -327,32 +441,39 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={12} sm={6} md={3}>
           <Card sx={{ bgcolor: 'success.main', color: 'success.contrastText' }}>
             <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="inherit"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Available Balance
               </Typography>
-              <Typography 
-                variant={isSmallMobile ? 'h6' : 'h5'} 
+              <Typography
+                variant={isSmallMobile ? 'h6' : 'h5'}
                 fontWeight={700}
                 sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}
               >
-                {sellerBalance ? formatUsd(parseFloat(sellerBalance.availableBalance)) : '—'}
+                {sellerBalance
+                  ? formatUsd(parseFloat(sellerBalance.availableBalance))
+                  : '—'}
               </Typography>
-              <Button 
-                variant="contained" 
-                color="inherit" 
+              <Button
+                variant="contained"
+                color="inherit"
                 size={isSmallMobile ? 'medium' : 'small'}
-                sx={{ 
-                  mt: { xs: 1, sm: 1 }, 
-                  bgcolor: 'rgba(255,255,255,0.2)', 
+                sx={{
+                  mt: { xs: 1, sm: 1 },
+                  bgcolor: 'rgba(255,255,255,0.2)',
                   '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' },
-                  fontSize: { xs: '0.8rem', sm: '0.875rem' }
+                  fontSize: { xs: '0.8rem', sm: '0.875rem' },
                 }}
-                onClick={() => setWithdrawDialog({ ...withdrawDialog, open: true })}
-                disabled={!sellerBalance || parseFloat(sellerBalance.availableBalance) < 1.00}
+                onClick={() =>
+                  setWithdrawDialog({ ...withdrawDialog, open: true })
+                }
+                disabled={
+                  !sellerBalance ||
+                  parseFloat(sellerBalance.availableBalance) < 1.0
+                }
               >
                 Withdraw
               </Button>
@@ -362,18 +483,20 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={12} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Pending Balance
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
-                {sellerBalance ? formatUsd(parseFloat(sellerBalance.pendingBalance)) : '—'}
+                {sellerBalance
+                  ? formatUsd(parseFloat(sellerBalance.pendingBalance))
+                  : '—'}
               </Typography>
             </CardContent>
           </Card>
@@ -381,18 +504,20 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={12} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Total Earnings
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
-                {sellerBalance ? formatUsd(parseFloat(sellerBalance.totalEarnings)) : '—'}
+                {sellerBalance
+                  ? formatUsd(parseFloat(sellerBalance.totalEarnings))
+                  : '—'}
               </Typography>
             </CardContent>
           </Card>
@@ -400,18 +525,22 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={12} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Pending Withdrawals
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
-                {withdrawals.filter(w => w.status === 'pending' || w.status === 'processing').length}
+                {
+                  withdrawals.filter(
+                    w => w.status === 'pending' || w.status === 'processing',
+                  ).length
+                }
               </Typography>
             </CardContent>
           </Card>
@@ -419,14 +548,18 @@ export default function SellerAnalyticsPage() {
       </Grid>
 
       {/* Analytics Section */}
-      <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }} sx={{ mb: { xs: 2, md: 3 } }}>
+      <Grid
+        container
+        spacing={{ xs: 1.5, sm: 2, md: 3 }}
+        sx={{ mb: { xs: 2, md: 3 } }}
+      >
         <Grid item xs={12}>
-          <Typography 
-            variant={isSmallMobile ? 'subtitle1' : 'h6'} 
-            fontWeight={700} 
-            sx={{ 
+          <Typography
+            variant={isSmallMobile ? 'subtitle1' : 'h6'}
+            fontWeight={700}
+            sx={{
               mb: { xs: 1, sm: 2 },
-              fontSize: { xs: '1.1rem', sm: '1.25rem' }
+              fontSize: { xs: '1.1rem', sm: '1.25rem' },
             }}
           >
             Sales Analytics
@@ -435,14 +568,14 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={6} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Available Credits
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
@@ -454,14 +587,14 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={6} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Units Sold
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
@@ -473,14 +606,14 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={6} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Gross Sales
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
@@ -492,14 +625,14 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={6} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Estimated Net
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
@@ -511,14 +644,14 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={6} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Average Sale
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
@@ -530,14 +663,14 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={6} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Avg Days to Sell
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
@@ -549,14 +682,14 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={6} sm={6} md={3}>
           <Card>
             <CardContent sx={{ p: { xs: 1.5, sm: 3 } }}>
-              <Typography 
-                variant="overline" 
+              <Typography
+                variant="overline"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
               >
                 Active Listings
               </Typography>
-              <Typography 
+              <Typography
                 variant={isSmallMobile ? 'subtitle1' : 'h6'}
                 sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
               >
@@ -571,12 +704,12 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={12} md={8}>
           <Card>
             <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-              <Typography 
-                variant="subtitle2" 
-                color="text.secondary" 
-                sx={{ 
+              <Typography
+                variant="subtitle2"
+                color="text.secondary"
+                sx={{
                   mb: { xs: 1, sm: 2 },
-                  fontSize: { xs: '0.8rem', sm: '0.875rem' }
+                  fontSize: { xs: '0.8rem', sm: '0.875rem' },
                 }}
               >
                 Revenue by Day
@@ -584,31 +717,41 @@ export default function SellerAnalyticsPage() {
               {loading ? (
                 <Skeleton height={120} />
               ) : dailySeries.length === 0 ? (
-                <Typography 
-                  variant="body2" 
+                <Typography
+                  variant="body2"
                   color="text.secondary"
                   sx={{ fontSize: { xs: '0.9rem', sm: '0.875rem' } }}
                 >
                   No sales in the selected window.
                 </Typography>
               ) : (
-                <Box sx={{ 
-                  display: 'flex', 
-                  alignItems: 'flex-end', 
-                  gap: { xs: 0.5, sm: 0.75 }, 
-                  height: { xs: 120, sm: 180 }, 
-                  px: { xs: 0.5, sm: 1 },
-                  overflowX: 'auto'
-                }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    gap: { xs: 0.5, sm: 0.75 },
+                    height: { xs: 120, sm: 180 },
+                    px: { xs: 0.5, sm: 1 },
+                    overflowX: 'auto',
+                  }}
+                >
                   {dailySeries.map(s => (
-                    <Tooltip key={s.date} title={`${s.date}: ${s.total} credits`}>
-                      <Box sx={{ 
-                        width: { xs: 8, sm: 10 }, 
-                        bgcolor: 'primary.main', 
-                        borderRadius: 0.5, 
-                        height: `${Math.max(4, Math.round((s.total / maxDailyGross) * 100))}%`,
-                        minWidth: { xs: 6, sm: 8 }
-                      }} />
+                    <Tooltip
+                      key={s.date}
+                      title={`${s.date}: ${s.total} credits`}
+                    >
+                      <Box
+                        sx={{
+                          width: { xs: 8, sm: 10 },
+                          bgcolor: 'primary.main',
+                          borderRadius: 0.5,
+                          height: `${Math.max(
+                            4,
+                            Math.round((s.total / maxDailyGross) * 100),
+                          )}%`,
+                          minWidth: { xs: 6, sm: 8 },
+                        }}
+                      />
                     </Tooltip>
                   ))}
                 </Box>
@@ -619,12 +762,12 @@ export default function SellerAnalyticsPage() {
         <Grid item xs={12} md={4}>
           <Card>
             <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-              <Typography 
-                variant="subtitle2" 
-                color="text.secondary" 
-                sx={{ 
+              <Typography
+                variant="subtitle2"
+                color="text.secondary"
+                sx={{
                   mb: { xs: 1, sm: 2 },
-                  fontSize: { xs: '0.8rem', sm: '0.875rem' }
+                  fontSize: { xs: '0.8rem', sm: '0.875rem' },
                 }}
               >
                 Top Types
@@ -632,34 +775,37 @@ export default function SellerAnalyticsPage() {
               {loading ? (
                 <Skeleton height={120} />
               ) : topTypes.length === 0 ? (
-                <Typography 
-                  variant="body2" 
+                <Typography
+                  variant="body2"
                   color="text.secondary"
                   sx={{ fontSize: { xs: '0.9rem', sm: '0.875rem' } }}
                 >
                   No data.
                 </Typography>
               ) : (
-                <Stack divider={<Divider flexItem />} spacing={{ xs: 0.5, sm: 1 }}>
+                <Stack
+                  divider={<Divider flexItem />}
+                  spacing={{ xs: 0.5, sm: 1 }}
+                >
                   {topTypes.map(t => (
-                    <Stack 
-                      key={t.type} 
-                      direction={{ xs: 'column', sm: 'row' }} 
-                      justifyContent="space-between" 
+                    <Stack
+                      key={t.type}
+                      direction={{ xs: 'column', sm: 'row' }}
+                      justifyContent="space-between"
                       alignItems={{ xs: 'flex-start', sm: 'center' }}
                       spacing={{ xs: 0.25, sm: 0 }}
                     >
-                      <Typography 
+                      <Typography
                         variant="body2"
                         sx={{ fontSize: { xs: '0.85rem', sm: '0.875rem' } }}
                       >
                         {t.type}
                       </Typography>
-                      <Typography 
+                      <Typography
                         variant="body2"
-                        sx={{ 
+                        sx={{
                           fontSize: { xs: '0.8rem', sm: '0.875rem' },
-                          color: { xs: 'text.secondary', sm: 'text.primary' }
+                          color: { xs: 'text.secondary', sm: 'text.primary' },
                         }}
                       >
                         {t.count} sold · {t.revenue} credits
@@ -674,73 +820,108 @@ export default function SellerAnalyticsPage() {
       </Grid>
 
       {/* Withdrawal Dialog */}
-      <Dialog 
-        open={withdrawDialog.open} 
-        onClose={() => !withdrawDialog.busy && setWithdrawDialog({ open: false, amount: '', paypalEmail: '', busy: false })} 
-        maxWidth="sm" 
+      <Dialog
+        open={withdrawDialog.open}
+        onClose={() =>
+          !withdrawDialog.busy &&
+          setWithdrawDialog({
+            open: false,
+            amount: '',
+            paypalEmail: '',
+            busy: false,
+          })
+        }
+        maxWidth="sm"
         fullWidth
         fullScreen={isMobile}
         PaperProps={{
           sx: {
             margin: { xs: 0, sm: 2 },
-            maxHeight: { xs: '100vh', sm: 'calc(100vh - 64px)' }
-          }
+            maxHeight: { xs: '100vh', sm: 'calc(100vh - 64px)' },
+          },
         }}
       >
-        <DialogTitle sx={{ 
-          pb: { xs: 1, sm: 2 },
-          fontSize: { xs: '1.1rem', sm: '1.25rem' }
-        }}>
+        <DialogTitle
+          sx={{
+            pb: { xs: 1, sm: 2 },
+            fontSize: { xs: '1.1rem', sm: '1.25rem' },
+          }}
+        >
           Request Withdrawal
         </DialogTitle>
         <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
           <Stack spacing={{ xs: 2, sm: 3 }} sx={{ mt: 1 }}>
-            <Alert severity="info" sx={{ fontSize: { xs: '0.85rem', sm: '0.875rem' } }}>
-              Minimum withdrawal amount is $1.00. Processing takes 1-3 business days.
+            <Alert
+              severity="info"
+              sx={{ fontSize: { xs: '0.85rem', sm: '0.875rem' } }}
+            >
+              Minimum withdrawal amount is $1.00. Processing takes 1-3 business
+              days.
             </Alert>
-            
+
             <TextField
               label="Withdrawal Amount (USD)"
               type="number"
               fullWidth
               size={isSmallMobile ? 'medium' : 'small'}
               value={withdrawDialog.amount}
-              onChange={(e) => setWithdrawDialog({ ...withdrawDialog, amount: e.target.value })}
-              inputProps={{ min: 1, max: sellerBalance ? parseFloat(sellerBalance.availableBalance) : 0, step: 0.01 }}
-              helperText={sellerBalance ? `Available: ${formatUsd(parseFloat(sellerBalance.availableBalance))}` : ''}
+              onChange={e =>
+                setWithdrawDialog({ ...withdrawDialog, amount: e.target.value })
+              }
+              inputProps={{
+                min: 1,
+                max: sellerBalance
+                  ? parseFloat(sellerBalance.availableBalance)
+                  : 0,
+                step: 0.01,
+              }}
+              helperText={
+                sellerBalance
+                  ? `Available: ${formatUsd(
+                      parseFloat(sellerBalance.availableBalance),
+                    )}`
+                  : ''
+              }
             />
-            
+
             <TextField
               label="PayPal Email"
               type="email"
               fullWidth
               size={isSmallMobile ? 'medium' : 'small'}
               value={withdrawDialog.paypalEmail}
-              onChange={(e) => setWithdrawDialog({ ...withdrawDialog, paypalEmail: e.target.value })}
+              onChange={e =>
+                setWithdrawDialog({
+                  ...withdrawDialog,
+                  paypalEmail: e.target.value,
+                })
+              }
               helperText="Enter the email address associated with your PayPal account"
             />
-            
-            <Box sx={{ 
-              bgcolor: 'background.default', 
-              p: { xs: 1.5, sm: 2 }, 
-              borderRadius: 1 
-            }}>
-              <Typography 
-                variant="body2" 
+
+            <Box
+              sx={{
+                bgcolor: 'background.default',
+                p: { xs: 1.5, sm: 2 },
+                borderRadius: 1,
+              }}
+            >
+              <Typography
+                variant="body2"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
               >
                 • Withdrawals are processed via PayPal
               </Typography>
-              <Typography 
-                variant="body2" 
+              <Typography
+                variant="body2"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
               >
                 • 10% platform fee has already been deducted
               </Typography>
-              <Typography 
-                variant="body2" 
+              <Typography
+                variant="body2"
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
               >
@@ -749,24 +930,38 @@ export default function SellerAnalyticsPage() {
             </Box>
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ 
-          px: { xs: 2, sm: 3 },
-          py: { xs: 2, sm: 1 },
-          flexDirection: { xs: 'column', sm: 'row' },
-          gap: { xs: 1, sm: 0 }
-        }}>
-          <Button 
-            onClick={() => setWithdrawDialog({ open: false, amount: '', paypalEmail: '', busy: false })} 
+        <DialogActions
+          sx={{
+            px: { xs: 2, sm: 3 },
+            py: { xs: 2, sm: 1 },
+            flexDirection: { xs: 'column', sm: 'row' },
+            gap: { xs: 1, sm: 0 },
+          }}
+        >
+          <Button
+            onClick={() =>
+              setWithdrawDialog({
+                open: false,
+                amount: '',
+                paypalEmail: '',
+                busy: false,
+              })
+            }
             disabled={withdrawDialog.busy}
             fullWidth={isMobile}
             size={isSmallMobile ? 'medium' : 'small'}
           >
             Cancel
           </Button>
-          <Button 
-            variant="contained" 
+          <Button
+            variant="contained"
             onClick={handleWithdrawRequest}
-            disabled={withdrawDialog.busy || !withdrawDialog.amount || !withdrawDialog.paypalEmail || parseFloat(withdrawDialog.amount) < 1}
+            disabled={
+              withdrawDialog.busy ||
+              !withdrawDialog.amount ||
+              !withdrawDialog.paypalEmail ||
+              parseFloat(withdrawDialog.amount) < 1
+            }
             fullWidth={isMobile}
             size={isSmallMobile ? 'medium' : 'small'}
             sx={{ ml: { xs: 0, sm: 1 } }}
@@ -779,12 +974,12 @@ export default function SellerAnalyticsPage() {
       {/* Recent Withdrawals */}
       {withdrawals.length > 0 && (
         <Box sx={{ mt: { xs: 3, md: 4 } }}>
-          <Typography 
-            variant={isSmallMobile ? 'subtitle1' : 'h6'} 
-            fontWeight={700} 
-            sx={{ 
+          <Typography
+            variant={isSmallMobile ? 'subtitle1' : 'h6'}
+            fontWeight={700}
+            sx={{
               mb: { xs: 1, sm: 2 },
-              fontSize: { xs: '1.1rem', sm: '1.25rem' }
+              fontSize: { xs: '1.1rem', sm: '1.25rem' },
             }}
           >
             Recent Withdrawal Requests
@@ -793,44 +988,49 @@ export default function SellerAnalyticsPage() {
             <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <Stack spacing={{ xs: 1.5, sm: 2 }}>
                 {withdrawals.slice(0, 5).map((withdrawal: any) => (
-                  <Box 
-                    key={withdrawal.id} 
-                    sx={{ 
-                      display: 'flex', 
+                  <Box
+                    key={withdrawal.id}
+                    sx={{
+                      display: 'flex',
                       flexDirection: { xs: 'column', sm: 'row' },
-                      justifyContent: 'space-between', 
-                      alignItems: { xs: 'flex-start', sm: 'center' }, 
+                      justifyContent: 'space-between',
+                      alignItems: { xs: 'flex-start', sm: 'center' },
                       py: { xs: 1, sm: 1 },
-                      gap: { xs: 1, sm: 0 }
+                      gap: { xs: 1, sm: 0 },
                     }}
                   >
                     <Box>
-                      <Typography 
-                        variant="body2" 
+                      <Typography
+                        variant="body2"
                         fontWeight={600}
                         sx={{ fontSize: { xs: '0.9rem', sm: '0.875rem' } }}
                       >
-                        {formatUsd(parseFloat(withdrawal.amount))} → {withdrawal.paypalEmail}
+                        {formatUsd(parseFloat(withdrawal.amount))} →{' '}
+                        {withdrawal.paypalEmail}
                       </Typography>
-                      <Typography 
-                        variant="caption" 
+                      <Typography
+                        variant="caption"
                         color="text.secondary"
                         sx={{ fontSize: { xs: '0.75rem', sm: '0.75rem' } }}
                       >
                         {new Date(withdrawal.requestedAt).toLocaleDateString()}
                       </Typography>
                     </Box>
-                    <Chip 
-                      label={withdrawal.status} 
+                    <Chip
+                      label={withdrawal.status}
                       size="small"
                       color={
-                        withdrawal.status === 'completed' ? 'success' :
-                        withdrawal.status === 'processing' ? 'warning' :
-                        withdrawal.status === 'failed' ? 'error' : 'default'
+                        withdrawal.status === 'completed'
+                          ? 'success'
+                          : withdrawal.status === 'processing'
+                          ? 'warning'
+                          : withdrawal.status === 'failed'
+                          ? 'error'
+                          : 'default'
                       }
-                      sx={{ 
+                      sx={{
                         fontSize: { xs: '0.7rem', sm: '0.75rem' },
-                        height: { xs: 24, sm: 32 }
+                        height: { xs: 24, sm: 32 },
                       }}
                     />
                   </Box>
@@ -843,5 +1043,3 @@ export default function SellerAnalyticsPage() {
     </Container>
   );
 }
-
-

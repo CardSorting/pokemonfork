@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { 
-  Container, 
-  Typography, 
-  Card, 
-  CardContent, 
+import {
+  Container,
+  Typography,
+  Card,
+  CardContent,
   Table,
   TableBody,
   TableCell,
@@ -25,7 +25,7 @@ import {
   Tabs,
   Tab,
   TextField,
-  Paper
+  Paper,
 } from '@mui/material';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -62,11 +62,13 @@ export default function AdminWithdrawalsPage() {
     withdrawal: null,
     action: null,
     notes: '',
-    busy: false
+    busy: false,
   });
 
   // Check if user is admin (you can implement your own admin check logic)
-  const isAdmin = user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  const isAdmin =
+    user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
+    user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
   useEffect(() => {
     if (!user) return;
@@ -104,8 +106,8 @@ export default function AdminWithdrawalsPage() {
         body: JSON.stringify({
           withdrawalId: reviewDialog.withdrawal.id,
           action: reviewDialog.action,
-          notes: reviewDialog.notes
-        })
+          notes: reviewDialog.notes,
+        }),
       });
 
       const data = await response.json();
@@ -117,7 +119,7 @@ export default function AdminWithdrawalsPage() {
           withdrawal: null,
           action: null,
           notes: '',
-          busy: false
+          busy: false,
         });
       } else {
         alert(data.error || 'Failed to process withdrawal');
@@ -132,12 +134,18 @@ export default function AdminWithdrawalsPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'warning';
-      case 'processing': return 'info';
-      case 'completed': return 'success';
-      case 'failed': return 'error';
-      case 'cancelled': return 'default';
-      default: return 'default';
+      case 'pending':
+        return 'warning';
+      case 'processing':
+        return 'info';
+      case 'completed':
+        return 'success';
+      case 'failed':
+        return 'error';
+      case 'cancelled':
+        return 'default';
+      default:
+        return 'default';
     }
   };
 
@@ -148,19 +156,27 @@ export default function AdminWithdrawalsPage() {
 
   const getTabWithdrawals = () => {
     switch (selectedTab) {
-      case 0: return filterWithdrawals('pending');
-      case 1: return filterWithdrawals('processing');
-      case 2: return filterWithdrawals('completed');
-      case 3: return filterWithdrawals('failed');
-      case 4: return withdrawals; // All
-      default: return withdrawals;
+      case 0:
+        return filterWithdrawals('pending');
+      case 1:
+        return filterWithdrawals('processing');
+      case 2:
+        return filterWithdrawals('completed');
+      case 3:
+        return filterWithdrawals('failed');
+      case 4:
+        return withdrawals; // All
+      default:
+        return withdrawals;
     }
   };
 
   if (!user) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="info">Please sign in to access the admin dashboard.</Alert>
+        <Alert severity="info">
+          Please sign in to access the admin dashboard.
+        </Alert>
       </Container>
     );
   }
@@ -168,7 +184,9 @@ export default function AdminWithdrawalsPage() {
   if (!isAdmin) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">Access denied. Admin privileges required.</Alert>
+        <Alert severity="error">
+          Access denied. Admin privileges required.
+        </Alert>
       </Container>
     );
   }
@@ -196,18 +214,24 @@ export default function AdminWithdrawalsPage() {
         {/* Summary Cards */}
         <Stack direction="row" spacing={2} sx={{ overflowX: 'auto' }}>
           {tabData.map((tab, index) => (
-            <Card 
+            <Card
               key={tab.label}
-              sx={{ 
+              sx={{
                 minWidth: 120,
-                bgcolor: selectedTab === index ? 'primary.main' : 'background.paper',
-                color: selectedTab === index ? 'primary.contrastText' : 'text.primary',
-                cursor: 'pointer'
+                bgcolor:
+                  selectedTab === index ? 'primary.main' : 'background.paper',
+                color:
+                  selectedTab === index
+                    ? 'primary.contrastText'
+                    : 'text.primary',
+                cursor: 'pointer',
               }}
               onClick={() => setSelectedTab(index)}
             >
               <CardContent sx={{ textAlign: 'center', py: 2 }}>
-                <Typography variant="h6" fontWeight={700}>{tab.count}</Typography>
+                <Typography variant="h6" fontWeight={700}>
+                  {tab.count}
+                </Typography>
                 <Typography variant="caption">{tab.label}</Typography>
               </CardContent>
             </Card>
@@ -217,12 +241,13 @@ export default function AdminWithdrawalsPage() {
         {/* Withdrawals Table */}
         <Card>
           <CardContent>
-            <Tabs value={selectedTab} onChange={(_, newValue) => setSelectedTab(newValue)} sx={{ mb: 2 }}>
+            <Tabs
+              value={selectedTab}
+              onChange={(_, newValue) => setSelectedTab(newValue)}
+              sx={{ mb: 2 }}
+            >
               {tabData.map((tab, index) => (
-                <Tab 
-                  key={tab.label}
-                  label={`${tab.label} (${tab.count})`}
-                />
+                <Tab key={tab.label} label={`${tab.label} (${tab.count})`} />
               ))}
             </Tabs>
 
@@ -245,10 +270,12 @@ export default function AdminWithdrawalsPage() {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {getTabWithdrawals().map((withdrawal) => (
+                    {getTabWithdrawals().map(withdrawal => (
                       <TableRow key={withdrawal.id} hover>
                         <TableCell>{withdrawal.id}</TableCell>
-                        <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.875rem' }}>
+                        <TableCell
+                          sx={{ fontFamily: 'monospace', fontSize: '0.875rem' }}
+                        >
                           {withdrawal.userId.slice(0, 8)}...
                         </TableCell>
                         <TableCell>
@@ -258,14 +285,16 @@ export default function AdminWithdrawalsPage() {
                         </TableCell>
                         <TableCell>{withdrawal.paypalEmail}</TableCell>
                         <TableCell>
-                          <Chip 
-                            label={withdrawal.status} 
+                          <Chip
+                            label={withdrawal.status}
                             color={getStatusColor(withdrawal.status) as any}
                             size="small"
                           />
                         </TableCell>
                         <TableCell>
-                          {new Date(withdrawal.requestedAt).toLocaleDateString()}
+                          {new Date(
+                            withdrawal.requestedAt,
+                          ).toLocaleDateString()}
                         </TableCell>
                         <TableCell>
                           <Stack direction="row" spacing={1}>
@@ -275,13 +304,15 @@ export default function AdminWithdrawalsPage() {
                                   size="small"
                                   variant="contained"
                                   color="success"
-                                  onClick={() => setReviewDialog({
-                                    open: true,
-                                    withdrawal,
-                                    action: 'approve',
-                                    notes: '',
-                                    busy: false
-                                  })}
+                                  onClick={() =>
+                                    setReviewDialog({
+                                      open: true,
+                                      withdrawal,
+                                      action: 'approve',
+                                      notes: '',
+                                      busy: false,
+                                    })
+                                  }
                                 >
                                   Approve
                                 </Button>
@@ -289,21 +320,27 @@ export default function AdminWithdrawalsPage() {
                                   size="small"
                                   variant="outlined"
                                   color="error"
-                                  onClick={() => setReviewDialog({
-                                    open: true,
-                                    withdrawal,
-                                    action: 'reject',
-                                    notes: '',
-                                    busy: false
-                                  })}
+                                  onClick={() =>
+                                    setReviewDialog({
+                                      open: true,
+                                      withdrawal,
+                                      action: 'reject',
+                                      notes: '',
+                                      busy: false,
+                                    })
+                                  }
                                 >
                                   Reject
                                 </Button>
                               </>
                             )}
                             {withdrawal.paypalPayoutId && (
-                              <Typography variant="caption" color="text.secondary">
-                                Payout: {withdrawal.paypalPayoutId.slice(0, 8)}...
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                              >
+                                Payout: {withdrawal.paypalPayoutId.slice(0, 8)}
+                                ...
                               </Typography>
                             )}
                           </Stack>
@@ -312,7 +349,10 @@ export default function AdminWithdrawalsPage() {
                     ))}
                     {getTabWithdrawals().length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={7} sx={{ textAlign: 'center', py: 4 }}>
+                        <TableCell
+                          colSpan={7}
+                          sx={{ textAlign: 'center', py: 4 }}
+                        >
                           <Typography color="text.secondary">
                             No withdrawals found for this category
                           </Typography>
@@ -328,31 +368,54 @@ export default function AdminWithdrawalsPage() {
       </Stack>
 
       {/* Review Dialog */}
-      <Dialog 
-        open={reviewDialog.open} 
-        onClose={() => !reviewDialog.busy && setReviewDialog({ open: false, withdrawal: null, action: null, notes: '', busy: false })}
+      <Dialog
+        open={reviewDialog.open}
+        onClose={() =>
+          !reviewDialog.busy &&
+          setReviewDialog({
+            open: false,
+            withdrawal: null,
+            action: null,
+            notes: '',
+            busy: false,
+          })
+        }
         maxWidth="sm"
         fullWidth
       >
         <DialogTitle>
-          {reviewDialog.action === 'approve' ? 'Approve Withdrawal' : 'Reject Withdrawal'}
+          {reviewDialog.action === 'approve'
+            ? 'Approve Withdrawal'
+            : 'Reject Withdrawal'}
         </DialogTitle>
         <DialogContent>
           {reviewDialog.withdrawal && (
             <Stack spacing={3} sx={{ mt: 1 }}>
-              <Alert severity={reviewDialog.action === 'approve' ? 'success' : 'warning'}>
-                {reviewDialog.action === 'approve' 
-                  ? 'This will automatically process the PayPal payout to the seller.'
-                  : 'This will reject the withdrawal and return funds to the seller\'s available balance.'
+              <Alert
+                severity={
+                  reviewDialog.action === 'approve' ? 'success' : 'warning'
                 }
+              >
+                {reviewDialog.action === 'approve'
+                  ? 'This will automatically process the PayPal payout to the seller.'
+                  : "This will reject the withdrawal and return funds to the seller's available balance."}
               </Alert>
 
               <Box>
                 <Typography variant="subtitle2">Withdrawal Details:</Typography>
-                <Typography variant="body2">ID: {reviewDialog.withdrawal.id}</Typography>
-                <Typography variant="body2">Amount: {formatUsd(parseFloat(reviewDialog.withdrawal.amount))}</Typography>
-                <Typography variant="body2">PayPal Email: {reviewDialog.withdrawal.paypalEmail}</Typography>
-                <Typography variant="body2">User: {reviewDialog.withdrawal.userId}</Typography>
+                <Typography variant="body2">
+                  ID: {reviewDialog.withdrawal.id}
+                </Typography>
+                <Typography variant="body2">
+                  Amount:{' '}
+                  {formatUsd(parseFloat(reviewDialog.withdrawal.amount))}
+                </Typography>
+                <Typography variant="body2">
+                  PayPal Email: {reviewDialog.withdrawal.paypalEmail}
+                </Typography>
+                <Typography variant="body2">
+                  User: {reviewDialog.withdrawal.userId}
+                </Typography>
               </Box>
 
               <TextField
@@ -361,26 +424,40 @@ export default function AdminWithdrawalsPage() {
                 rows={3}
                 fullWidth
                 value={reviewDialog.notes}
-                onChange={(e) => setReviewDialog({ ...reviewDialog, notes: e.target.value })}
+                onChange={e =>
+                  setReviewDialog({ ...reviewDialog, notes: e.target.value })
+                }
                 placeholder="Add any notes about this decision..."
               />
             </Stack>
           )}
         </DialogContent>
         <DialogActions>
-          <Button 
-            onClick={() => setReviewDialog({ open: false, withdrawal: null, action: null, notes: '', busy: false })}
+          <Button
+            onClick={() =>
+              setReviewDialog({
+                open: false,
+                withdrawal: null,
+                action: null,
+                notes: '',
+                busy: false,
+              })
+            }
             disabled={reviewDialog.busy}
           >
             Cancel
           </Button>
-          <Button 
+          <Button
             variant="contained"
             color={reviewDialog.action === 'approve' ? 'success' : 'error'}
             onClick={handleReviewWithdrawal}
             disabled={reviewDialog.busy}
           >
-            {reviewDialog.busy ? 'Processing...' : (reviewDialog.action === 'approve' ? 'Approve & Payout' : 'Reject')}
+            {reviewDialog.busy
+              ? 'Processing...'
+              : reviewDialog.action === 'approve'
+              ? 'Approve & Payout'
+              : 'Reject'}
           </Button>
         </DialogActions>
       </Dialog>

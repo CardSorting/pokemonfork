@@ -25,45 +25,13 @@ import {
   Visibility as VisibilityIcon,
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
-import { CardOptionsProvider } from '@cardEditor/cardOptions';
-import { CardStylesProvider } from '@cardEditor/cardStyles/Context';
-import { useSession } from 'next-auth/react';
-import CardDisplay from '@cardEditor/cardStyles/components/CardDisplay';
-import { CardAbility, CardMove } from '@components/CardDisplayWrapper/types';
-import { CardInterface } from '@features/cardEditor/types';
-
-interface UserCard {
-  id: number;
-  name: string;
-  type: string;
-  subtype?: string;
-  supertype: string;
-  rarity?: string;
-  hitpoints?: number;
-  isPublic: boolean;
-  imageData?: {
-    dataUrl?: string;
-    width?: number;
-    height?: number;
-    generated?: string[];
-    thumbs?: string[];
-  };
-  cardEditorState?: CardInterface;
-  createdAt: string;
-  // Additional optional properties that may exist in database
-  illustrator?: string;
-  description?: string;
-  dexStats?: string;
-
-  ability?: CardAbility;
-  moves?: CardMove[] | { move1?: CardMove; move2?: CardMove };
-}
+import { CardData } from '@components/CardDisplayWrapper';
 
 interface GalleryCardProps {
-  card: UserCard;
-  onShare?: (card: UserCard) => void;
+  card: CardData;
+  onShare?: (card: CardData) => void;
   socialMode?: boolean;
-  onCardClick?: (card: UserCard) => void;
+  onCardClick?: (card: CardData) => void;
   detailsHrefOverride?: string;
 }
 
@@ -76,9 +44,8 @@ const GalleryCard: FC<GalleryCardProps> = ({
 }) => {
   const theme = useTheme();
   const router = useRouter();
-  const { data: session } = useSession();
-  const user = session?.user;
-  const [cardState, setCardState] = useState<CardInterface | null>(null);
+  const user = null; // For now, we'll assume no user session
+
   const [likesCount, setLikesCount] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [commentsOpen, setCommentsOpen] = useState<boolean>(false);
@@ -87,178 +54,6 @@ const GalleryCard: FC<GalleryCardProps> = ({
     Array<{ id: number; userId: string; content: string; createdAt: string }>
   >([]);
   const [newComment, setNewComment] = useState<string>('');
-
-  // Card state generation logic
-  useEffect(() => {
-    if (card.cardEditorState) {
-      console.log(
-        `[${card.name}] Using cardEditorState - Rarity: ${card.rarity} (ID: ${card.cardEditorState.rarityId}), Type: ${card.type} (ID: ${card.cardEditorState.typeId})`,
-      );
-
-      // Check if the cardEditorState has incorrect rarity or type data
-      const isCharacterRare = card.rarity === 'Character Rare';
-      const hasWrongRarity =
-        isCharacterRare && card.cardEditorState.rarityId !== 8;
-      const hasWrongType =
-        card.cardEditorState.typeId === 11 && card.type !== 'Colorless'; // typeId 11 is Colorless
-
-      if (hasWrongRarity || hasWrongType) {
-        console.log('Fixing incorrect cardEditorState for:', card.name);
-
-        // Map type string to ID
-        const getTypeIdFromName = (typeName: string): number => {
-          const typeMap: Record<string, number> = {
-            Grass: 1,
-            Fire: 2,
-            Water: 3,
-            Lightning: 4,
-            Psychic: 5,
-            Fighting: 6,
-            Dark: 7,
-            Metal: 8,
-            Dragon: 9,
-            Fairy: 10,
-            Colorless: 11,
-          };
-          return typeMap[typeName] || 1;
-        };
-
-        const correctedTypeId = getTypeIdFromName(card.type);
-
-        // Create corrected state
-        const correctedState = {
-          ...card.cardEditorState,
-          rarityId: isCharacterRare ? 8 : card.cardEditorState.rarityId,
-          typeId: correctedTypeId,
-          typeImgId: correctedTypeId, // Fix type image as well
-          rarityIconId: isCharacterRare ? 8 : card.cardEditorState.rarityIconId,
-          subtypeId: 1, // Force Basic subtype which supports Character Rare for most types
-        };
-
-        console.log(
-          `[${card.name}] CORRECTED: Rarity ${card.cardEditorState.rarityId} → ${correctedState.rarityId}, Type ${card.cardEditorState.typeId} → ${correctedState.typeId}, Subtype: ${correctedState.subtypeId}`,
-        );
-
-        setCardState(correctedState);
-      } else {
-        setCardState(card.cardEditorState);
-      }
-    } else {
-      console.log(
-        'Using fallback state for:',
-        card.name,
-        'rarity:',
-        card.rarity,
-      );
-      // Fallback for older cards - map type strings to IDs
-      const getTypeIdFromName = (typeName: string): number => {
-        const typeMap: Record<string, number> = {
-          Grass: 1,
-          Fire: 2,
-          Water: 3,
-          Lightning: 4,
-          Psychic: 5,
-          Fighting: 6,
-          Dark: 7,
-          Metal: 8,
-          Dragon: 9,
-          Fairy: 10,
-          Colorless: 11,
-        };
-        return typeMap[typeName] || 11; // Default to Colorless
-      };
-
-      const getSupertypeIdFromName = (supertypeName: string): number => {
-        return supertypeName === 'Trainer'
-          ? 2
-          : supertypeName === 'Energy'
-          ? 3
-          : 1; // Default to Pokemon
-      };
-
-      const mappedState = {
-        name: card.name || '',
-        subname: '',
-        backgroundImg: card.imageData?.generated?.[0]
-          ? { src: card.imageData.generated[0] }
-          : undefined,
-        imgLayer1: undefined,
-        imgLayer2: undefined,
-        customSetIconSrc: undefined,
-        prevolveImgSrc: undefined,
-        customTypeImgSrc: undefined,
-        typeImgAmount: 1,
-        cardNumber: '001',
-        totalInSet: '150',
-        hitpoints: card.hitpoints || 100,
-        illustrator: card.illustrator || 'PlayMore TCG',
-        weaknessAmount: 2,
-        resistanceAmount: 30,
-        retreatCost: 1,
-        prevolveName: undefined,
-        dexStats: card.dexStats || '',
-
-        description: card.description || '',
-        hasAbility: !!card.ability,
-        ability: {
-          name: card.ability?.name || '',
-          description: card.ability?.description || '',
-        },
-        move1: {
-          name: (card.moves as { move1?: CardMove })?.move1?.name || '',
-          description:
-            (card.moves as { move1?: CardMove })?.move1?.description || '',
-          damageAmount: (() => {
-            const damage =
-              (card.moves as { move1?: CardMove })?.move1?.damageAmount ||
-              (card.moves as { move1?: CardMove })?.move1?.damage;
-            return typeof damage === 'number' ? damage : '';
-          })() as number | '',
-          damageModifier:
-            ((card.moves as { move1?: CardMove })?.move1?.damageModifier as
-              | '×'
-              | '+'
-              | undefined) || undefined,
-          energyCost:
-            (card.moves as { move1?: CardMove })?.move1?.energyCost || [],
-        },
-        hasMove2: !!(card.moves as { move2?: CardMove })?.move2,
-        move2: {
-          name: (card.moves as { move2?: CardMove })?.move2?.name || '',
-          description:
-            (card.moves as { move2?: CardMove })?.move2?.description || '',
-          damageAmount: (() => {
-            const damage =
-              (card.moves as { move2?: CardMove })?.move2?.damageAmount ||
-              (card.moves as { move2?: CardMove })?.move2?.damage;
-            return typeof damage === 'number' ? damage : '';
-          })() as number | '',
-          damageModifier:
-            ((card.moves as { move2?: CardMove })?.move2?.damageModifier as
-              | '×'
-              | '+'
-              | undefined) || undefined,
-          energyCost:
-            (card.moves as { move2?: CardMove })?.move2?.energyCost || [],
-        },
-        // Map actual card data to IDs - ensure compatibility
-        baseSetId: 1,
-        supertypeId: getSupertypeIdFromName(card.supertype),
-        typeId: getTypeIdFromName(card.type),
-        subtypeId: 1, // Force Basic subtype for compatibility
-        rarityId: card.rarity === 'Character Rare' ? 8 : 1, // Only set Character Rare for exact match
-        variationId: undefined,
-        weaknessTypeId: undefined,
-        resistanceTypeId: undefined,
-        setIconId: 1,
-        rotationIconId: 1,
-        rarityIconId: 1, // Set to common rarity icon ID for now to avoid conflicts
-        typeImgId: getTypeIdFromName(card.type),
-      };
-
-      setCardState(mappedState);
-    }
-  }, [card]);
 
   // Load likes when social mode
   useEffect(() => {
@@ -303,6 +98,7 @@ const GalleryCard: FC<GalleryCardProps> = ({
 
   const toggleLike = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (!user) return; // Don't allow liking without authentication
     try {
       const action = isLiked ? 'unlike' : 'like';
       const res = await fetch(`/api/cards/${card.id}/likes`, {
@@ -344,7 +140,7 @@ const GalleryCard: FC<GalleryCardProps> = ({
 
   const submitComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newComment.trim()) return;
+    if (!newComment.trim() || !user) return;
     try {
       const res = await fetch(`/api/cards/${card.id}/comments`, {
         method: 'POST',
@@ -358,25 +154,6 @@ const GalleryCard: FC<GalleryCardProps> = ({
       console.error('Failed to submit comment:', error);
     }
   };
-
-  if (!cardState) {
-    return (
-      <Card
-        sx={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: 500,
-        }}
-      >
-        <Typography variant="body2" color="text.secondary">
-          Loading card...
-        </Typography>
-      </Card>
-    );
-  }
 
   return (
     <Card
@@ -413,14 +190,24 @@ const GalleryCard: FC<GalleryCardProps> = ({
             position: 'relative',
           }}
         >
-          <CardOptionsProvider
-            key={`${card.id}-${cardState.rarityId}-${cardState.typeId}`}
-            initialState={cardState}
+          {/* Placeholder for card image */}
+          <Box
+            sx={{
+              width: '100%',
+              height: '100%',
+              backgroundColor: 'grey.300',
+              borderRadius: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              border: '2px solid',
+              borderColor: 'primary.main',
+            }}
           >
-            <CardStylesProvider>
-              <CardDisplay showFrame={true} disableParallax={true} />
-            </CardStylesProvider>
-          </CardOptionsProvider>
+            <Typography variant="body2" color="text.secondary">
+              {card.name}
+            </Typography>
+          </Box>
         </Box>
       </Box>
 
@@ -468,18 +255,15 @@ const GalleryCard: FC<GalleryCardProps> = ({
           </Typography>
         )}
 
-        {card.rarity && (
-          <Typography variant="body2" color="text.secondary">
-            Rarity: {card.rarity}
-          </Typography>
-        )}
-
         <Typography
           variant="caption"
           color="text.secondary"
           sx={{ display: 'block', mt: 1 }}
         >
-          Created: {new Date(card.createdAt).toLocaleDateString()}
+          Created:{' '}
+          {card.createdAt
+            ? new Date(card.createdAt).toLocaleDateString()
+            : 'N/A'}
         </Typography>
       </CardContent>
 

@@ -11,7 +11,9 @@ async function main() {
   console.log('[reset-booster-drops] Truncating booster tables...');
   try {
     await sql`TRUNCATE TABLE booster_jobs, booster_drops RESTART IDENTITY CASCADE;`;
-    console.log('[reset-booster-drops] Done. All drops and related jobs have been cleared.');
+    console.log(
+      '[reset-booster-drops] Done. All drops and related jobs have been cleared.',
+    );
   } catch (e) {
     console.error('[reset-booster-drops] Failed to truncate tables:', e);
     process.exit(1);
@@ -19,5 +21,3 @@ async function main() {
 }
 
 main().then(() => process.exit(0));
-
-

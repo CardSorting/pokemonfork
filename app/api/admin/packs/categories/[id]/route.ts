@@ -6,12 +6,15 @@ export const dynamic = 'force-dynamic';
 
 // Check if user is admin using same logic as admin layout
 async function isAdmin(user: any): Promise<boolean> {
-  return user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  return (
+    user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
+    user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID
+  );
 }
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const session = await auth();
@@ -20,13 +23,19 @@ export async function PATCH(
     }
 
     if (!(await isAdmin(session.user))) {
-      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'Admin access required' },
+        { status: 403 },
+      );
     }
 
     const resolvedParams = await params;
     const categoryId = parseInt(resolvedParams.id);
     if (isNaN(categoryId)) {
-      return NextResponse.json({ error: 'Invalid category ID' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid category ID' },
+        { status: 400 },
+      );
     }
 
     const body = await request.json();
@@ -45,13 +54,16 @@ export async function PATCH(
     }
   } catch (error) {
     console.error('[Admin Pack Categories] PATCH error:', error);
-    return NextResponse.json({ error: 'Failed to update category' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to update category' },
+      { status: 500 },
+    );
   }
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const session = await auth();
@@ -60,24 +72,35 @@ export async function DELETE(
     }
 
     if (!(await isAdmin(session.user))) {
-      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'Admin access required' },
+        { status: 403 },
+      );
     }
 
     const resolvedParams = await params;
     const categoryId = parseInt(resolvedParams.id);
     if (isNaN(categoryId)) {
-      return NextResponse.json({ error: 'Invalid category ID' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid category ID' },
+        { status: 400 },
+      );
     }
 
     const result = await AdminPackService.deactivateCategory(categoryId);
 
     if (result.success) {
-      return NextResponse.json({ message: 'Category deactivated successfully' });
+      return NextResponse.json({
+        message: 'Category deactivated successfully',
+      });
     } else {
       return NextResponse.json({ error: result.error }, { status: 400 });
     }
   } catch (error) {
     console.error('[Admin Pack Categories] DELETE error:', error);
-    return NextResponse.json({ error: 'Failed to deactivate category' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to deactivate category' },
+      { status: 500 },
+    );
   }
 }

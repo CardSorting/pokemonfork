@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '../../../../src/db';
-import { printOrders, cards, paypalTransactions, claimedSpecialCards } from '../../../../src/db/schema';
+import {
+  printOrders,
+  cards,
+  paypalTransactions,
+  claimedSpecialCards,
+} from '../../../../src/db/schema';
 import { eq, desc, and, sql } from 'drizzle-orm';
 import { requireAdmin } from '../../../../src/utils/adminAuth';
 
@@ -43,8 +48,14 @@ export async function GET(request: NextRequest) {
       })
       .from(printOrders)
       .leftJoin(cards, eq(printOrders.cardId, cards.id))
-      .leftJoin(claimedSpecialCards, eq(printOrders.specialCardId, claimedSpecialCards.id))
-      .leftJoin(paypalTransactions, eq(printOrders.paypalTransactionId, paypalTransactions.id));
+      .leftJoin(
+        claimedSpecialCards,
+        eq(printOrders.specialCardId, claimedSpecialCards.id),
+      )
+      .leftJoin(
+        paypalTransactions,
+        eq(printOrders.paypalTransactionId, paypalTransactions.id),
+      );
 
     // Apply filters
     const whereConditions = [];
@@ -52,9 +63,10 @@ export async function GET(request: NextRequest) {
       whereConditions.push(eq(printOrders.status, status));
     }
 
-    const query = whereConditions.length > 0 
-      ? baseQuery.where(and(...whereConditions))
-      : baseQuery;
+    const query =
+      whereConditions.length > 0
+        ? baseQuery.where(and(...whereConditions))
+        : baseQuery;
 
     const orders = await query
       .orderBy(desc(printOrders.createdAt))
@@ -62,9 +74,13 @@ export async function GET(request: NextRequest) {
       .offset(offset);
 
     // Get total count for pagination
-    const countQuery = whereConditions.length > 0
-      ? db.select({ count: sql<number>`count(*)` }).from(printOrders).where(and(...whereConditions))
-      : db.select({ count: sql<number>`count(*)` }).from(printOrders);
+    const countQuery =
+      whereConditions.length > 0
+        ? db
+            .select({ count: sql<number>`count(*)` })
+            .from(printOrders)
+            .where(and(...whereConditions))
+        : db.select({ count: sql<number>`count(*)` }).from(printOrders);
 
     const [{ count }] = await countQuery;
 
@@ -76,6 +92,9 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('Error fetching print orders:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
   }
 }

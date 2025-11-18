@@ -55,7 +55,9 @@ const AdvancedBoosterPack: FC<AdvancedBoosterPackProps> = ({
           boxShadow: hovered
             ? '0 20px 40px rgba(0,0,0,0.3), 0 8px 20px rgba(0,0,0,0.2)'
             : '0 15px 30px rgba(0,0,0,0.2), 0 5px 15px rgba(0,0,0,0.1)',
-          transform: hovered ? 'translateY(-5px) scale(1.02)' : 'translateY(0) scale(1)',
+          transform: hovered
+            ? 'translateY(-5px) scale(1.02)'
+            : 'translateY(0) scale(1)',
           transition: 'all 0.3s ease',
           zIndex: 1,
         }}
@@ -66,7 +68,8 @@ const AdvancedBoosterPack: FC<AdvancedBoosterPackProps> = ({
             sx={{
               position: 'absolute',
               inset: 0,
-              background: 'linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%)',
+              background:
+                'linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%)',
               backgroundSize: '200% 200%',
               opacity: 0.6,
               zIndex: 2,
@@ -109,8 +112,10 @@ const AdvancedBoosterPack: FC<AdvancedBoosterPackProps> = ({
             width: { xs: 140, md: 180 },
             height: { xs: 140, md: 180 },
             borderRadius: '50%',
-            background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.3) 45%, rgba(255,255,255,0.1) 60%, rgba(0,0,0,0.2) 100%)',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.2), inset 0 2px 8px rgba(255,255,255,0.4)',
+            background:
+              'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.3) 45%, rgba(255,255,255,0.1) 60%, rgba(0,0,0,0.2) 100%)',
+            boxShadow:
+              '0 8px 24px rgba(0,0,0,0.2), inset 0 2px 8px rgba(255,255,255,0.4)',
             border: '2px solid rgba(255,255,255,0.4)',
             display: 'flex',
             alignItems: 'center',

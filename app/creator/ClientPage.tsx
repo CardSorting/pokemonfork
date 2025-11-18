@@ -22,5 +22,3 @@ const CreatorClient: FC = () => (
 );
 
 export default CreatorClient;
-
-

@@ -3,11 +3,11 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 import { FC, useEffect, useState, useCallback, memo, useMemo } from 'react';
-import { 
-  Box, 
-  Container, 
-  Typography, 
-  Grid, 
+import {
+  Box,
+  Container,
+  Typography,
+  Grid,
   Button,
   CircularProgress,
   Alert,
@@ -20,13 +20,13 @@ import {
   CardContent,
   CardActions,
   IconButton,
-  Tooltip
+  Tooltip,
 } from '@mui/material';
-import { 
-  Share as ShareIcon, 
-  Visibility as VisibilityIcon, 
-  FavoriteBorder as FavoriteBorderIcon, 
-  Favorite as FavoriteIcon
+import {
+  Share as ShareIcon,
+  Visibility as VisibilityIcon,
+  FavoriteBorder as FavoriteBorderIcon,
+  Favorite as FavoriteIcon,
 } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { SEO } from '@layout';
@@ -34,13 +34,13 @@ import Link from 'next/link';
 import OpenPackButton from '../../src/components/OpenPackButton';
 import BoosterCardBackSkeleton from '../../src/components/BoosterCardBack/Skeleton';
 import Routes from '@routes';
-import { 
-  CardDisplayWrapper, 
-  LazyCardRenderer, 
-  useCardLoadingState, 
+import {
+  CardDisplayWrapper,
+  LazyCardRenderer,
+  useCardLoadingState,
   usePagination,
   normalizeCardData,
-  CardData 
+  CardData,
 } from '@components/CardDisplayWrapper';
 import { useRouter } from 'next/navigation';
 import { GalleryHeader, GalleryControls, GalleryFilters } from './components';
@@ -52,7 +52,13 @@ interface UserCard extends CardData {
 }
 
 // Gallery card component using the new CardDisplayWrapper
-const GalleryCardComponent = ({ card, onShare }: { card: UserCard; onShare: (card: UserCard) => void }) => {
+const GalleryCardComponent = ({
+  card,
+  onShare,
+}: {
+  card: UserCard;
+  onShare: (card: UserCard) => void;
+}) => {
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
@@ -75,16 +81,16 @@ const GalleryCardComponent = ({ card, onShare }: { card: UserCard; onShare: (car
 
   const handleLike = async () => {
     if (!user?.id) return;
-    
+
     try {
       const res = await fetch(`/api/cards/${card.id}/likes`, {
         method: isLiked ? 'DELETE' : 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
-      
+
       if (res.ok) {
         setIsLiked(!isLiked);
-        setLikesCount(prev => isLiked ? prev - 1 : prev + 1);
+        setLikesCount(prev => (isLiked ? prev - 1 : prev + 1));
       }
     } catch (err) {
       console.error('Failed to update like:', err);
@@ -96,54 +102,58 @@ const GalleryCardComponent = ({ card, onShare }: { card: UserCard; onShare: (car
   };
 
   return (
-    <Card sx={{ 
-      height: '100%', 
-      display: 'flex', 
-      flexDirection: 'column',
-      transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
-      '&:hover': {
-        transform: 'translateY(-4px)',
-        boxShadow: 4,
-      }
-    }}>
-      <Box 
-        sx={{ 
-          p: 1, 
-          backgroundColor: '#f8f9fa', 
-          display: 'flex', 
+    <Card
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+        '&:hover': {
+          transform: 'translateY(-4px)',
+          boxShadow: 4,
+        },
+      }}
+    >
+      <Box
+        sx={{
+          p: 1,
+          backgroundColor: '#f8f9fa',
+          display: 'flex',
           justifyContent: 'center',
-          cursor: 'pointer'
+          cursor: 'pointer',
         }}
         onClick={handleCardClick}
       >
-        <CardDisplayWrapper 
-          card={card} 
+        <CardDisplayWrapper
+          card={card}
           width="responsive"
           showFrame={true}
           disableParallax={true}
         />
       </Box>
-      
+
       <CardContent sx={{ flexGrow: 1 }}>
         <Typography variant="h6" component="h3" gutterBottom>
           {card.name}
         </Typography>
         <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
           <Chip label={card.type} size="small" />
-          {card.rarity && <Chip label={card.rarity} size="small" variant="outlined" />}
+          {card.rarity && (
+            <Chip label={card.rarity} size="small" variant="outlined" />
+          )}
         </Stack>
         <Typography variant="body2" color="text.secondary">
           Created {new Date(card.createdAt).toLocaleDateString()}
         </Typography>
       </CardContent>
-      
+
       <CardActions sx={{ justifyContent: 'space-between', px: 2, pb: 2 }}>
         <Stack direction="row" spacing={1}>
-          <Tooltip title={isLiked ? "Unlike" : "Like"}>
-            <IconButton 
-              size="small" 
+          <Tooltip title={isLiked ? 'Unlike' : 'Like'}>
+            <IconButton
+              size="small"
               onClick={handleLike}
-              color={isLiked ? "error" : "default"}
+              color={isLiked ? 'error' : 'default'}
               disabled={!user?.id}
             >
               {isLiked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
@@ -153,21 +163,15 @@ const GalleryCardComponent = ({ card, onShare }: { card: UserCard; onShare: (car
             {likesCount}
           </Typography>
         </Stack>
-        
+
         <Stack direction="row" spacing={1}>
           <Tooltip title="View Details">
-            <IconButton 
-              size="small" 
-              onClick={handleCardClick}
-            >
+            <IconButton size="small" onClick={handleCardClick}>
               <VisibilityIcon />
             </IconButton>
           </Tooltip>
           <Tooltip title="Share Card">
-            <IconButton 
-              size="small" 
-              onClick={() => onShare(card)}
-            >
+            <IconButton size="small" onClick={() => onShare(card)}>
               <ShareIcon />
             </IconButton>
           </Tooltip>
@@ -186,7 +190,7 @@ const ClientGalleryPage: FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [initialRender, setInitialRender] = useState(true);
   const [isClient, setIsClient] = useState(false);
-  
+
   // Search and Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'name' | 'date' | 'likes'>('date');
@@ -195,40 +199,43 @@ const ClientGalleryPage: FC = () => {
   const [filterRarity, setFilterRarity] = useState<string>('all');
   const [showFilters, setShowFilters] = useState(false);
   const [showEditMenu, setShowEditMenu] = useState(false);
-  
+
   // Use the new hooks from CardDisplayWrapper
   const { handleCardLoad, isCardLoaded } = useCardLoadingState();
-  const { page, setPage, total, setTotal, itemsPerPage, offset } = usePagination(20);
+  const { page, setPage, total, setTotal, itemsPerPage, offset } =
+    usePagination(20);
 
   const fetchUserCards = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     setError(null);
-    
+
     try {
       // Fetch all cards at once for better client-side filtering
       // Add cache-busting parameter to ensure fresh data after pack openings
       const cacheBuster = Date.now();
-      const response = await fetch(`/api/cards?userId=${user.id}&isPublic=true&limit=1000&view=summary&_t=${cacheBuster}`, {
-        cache: 'no-store'
-      });
+      const response = await fetch(
+        `/api/cards?userId=${user.id}&isPublic=true&limit=1000&view=summary&_t=${cacheBuster}`,
+        {
+          cache: 'no-store',
+        },
+      );
       if (!response.ok) {
         throw new Error('Failed to fetch cards');
       }
       const data = await response.json();
-      
+
       // Normalize card data
-      const normalizedCards = Array.isArray(data.data) 
+      const normalizedCards = Array.isArray(data.data)
         ? data.data.map((card: any) => ({
             ...normalizeCardData(card),
             isPublic: card.isPublic,
             createdAt: card.createdAt,
-            likes: card.likes || 0 // Add likes count for sorting
+            likes: card.likes || 0, // Add likes count for sorting
           }))
         : [];
-      
+
       setAllCards(normalizedCards);
-      
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load cards');
     } finally {
@@ -246,10 +253,11 @@ const ClientGalleryPage: FC = () => {
     // Apply search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(card => 
-        card.name?.toLowerCase().includes(query) ||
-        card.type?.toLowerCase().includes(query) ||
-        card.rarity?.toLowerCase().includes(query)
+      filtered = filtered.filter(
+        card =>
+          card.name?.toLowerCase().includes(query) ||
+          card.type?.toLowerCase().includes(query) ||
+          card.rarity?.toLowerCase().includes(query),
       );
     }
 
@@ -266,13 +274,14 @@ const ClientGalleryPage: FC = () => {
     // Apply sorting
     filtered.sort((a, b) => {
       let compareResult = 0;
-      
+
       switch (sortBy) {
         case 'name':
           compareResult = (a.name || '').localeCompare(b.name || '');
           break;
         case 'date':
-          compareResult = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          compareResult =
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
           break;
         case 'likes':
           compareResult = (a.likes || 0) - (b.likes || 0);
@@ -297,20 +306,38 @@ const ClientGalleryPage: FC = () => {
     setCards(paginatedCards);
     setTotal(filteredAndSortedCards.length);
     // Reset to first page when filters change
-    if (page > 1 && paginatedCards.length === 0 && filteredAndSortedCards.length > 0) {
+    if (
+      page > 1 &&
+      paginatedCards.length === 0 &&
+      filteredAndSortedCards.length > 0
+    ) {
       setPage(1);
     }
   }, [paginatedCards, filteredAndSortedCards.length, page, setPage]);
 
   // Get unique values for filter options
-  const uniqueTypes = useMemo(() => 
-    [...new Set(allCards.map(card => card.type).filter((type): type is string => Boolean(type)))].sort(),
-    [allCards]
+  const uniqueTypes = useMemo(
+    () =>
+      [
+        ...new Set(
+          allCards
+            .map(card => card.type)
+            .filter((type): type is string => Boolean(type)),
+        ),
+      ].sort(),
+    [allCards],
   );
 
-  const uniqueRarities = useMemo(() => 
-    [...new Set(allCards.map(card => card.rarity).filter((rarity): rarity is string => Boolean(rarity)))].sort(),
-    [allCards]
+  const uniqueRarities = useMemo(
+    () =>
+      [
+        ...new Set(
+          allCards
+            .map(card => card.rarity)
+            .filter((rarity): rarity is string => Boolean(rarity)),
+        ),
+      ].sort(),
+    [allCards],
   );
 
   // Collection stats
@@ -318,18 +345,21 @@ const ClientGalleryPage: FC = () => {
     const thisMonth = allCards.filter(card => {
       const cardDate = new Date(card.createdAt);
       const now = new Date();
-      return cardDate.getMonth() === now.getMonth() && cardDate.getFullYear() === now.getFullYear();
+      return (
+        cardDate.getMonth() === now.getMonth() &&
+        cardDate.getFullYear() === now.getFullYear()
+      );
     }).length;
 
-    const mostLikedCard = allCards.reduce((max, card) => 
-      (card.likes || 0) > (max.likes || 0) ? card : max, 
-      allCards[0] || { likes: 0, name: 'None' }
+    const mostLikedCard = allCards.reduce(
+      (max, card) => ((card.likes || 0) > (max.likes || 0) ? card : max),
+      allCards[0] || { likes: 0, name: 'None' },
     );
 
     return {
       total: allCards.length,
       thisMonth,
-      mostLiked: mostLikedCard.name || 'None'
+      mostLiked: mostLikedCard.name || 'None',
     };
   }, [allCards]);
 
@@ -351,15 +381,19 @@ const ClientGalleryPage: FC = () => {
 
   const handleShareCard = (card: UserCard) => {
     const anyCard: any = card as any;
-    const primaryImage = (anyCard.primaryImage as string | undefined) ||
-                        card.imageData?.dataUrl || 
-                        (Array.isArray(card.imageData?.generated) && card.imageData!.generated![0]);
-    
+    const primaryImage =
+      (anyCard.primaryImage as string | undefined) ||
+      card.imageData?.dataUrl ||
+      (Array.isArray(card.imageData?.generated) &&
+        card.imageData!.generated![0]);
+
     if (navigator.share && primaryImage) {
       fetch(primaryImage)
         .then(res => res.blob())
         .then(blob => {
-          const file = new File([blob], `${card.name || 'Card'}.png`, { type: 'image/png' });
+          const file = new File([blob], `${card.name || 'Card'}.png`, {
+            type: 'image/png',
+          });
           navigator.share({
             title: `Check out my ${card.name} card!`,
             text: `I created this ${card.name} tradingcard using PlayMore TCG`,
@@ -372,15 +406,15 @@ const ClientGalleryPage: FC = () => {
         });
     } else {
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(`Check out my ${card.name} trading card created with PlayMore TCG!`);
+        navigator.clipboard.writeText(
+          `Check out my ${card.name} trading card created with PlayMore TCG!`,
+        );
         alert('Card description copied to clipboard!');
       } else {
         alert('Sharing is not supported on this device');
       }
     }
   };
-
-
 
   const totalPublic = filteredAndSortedCards.length;
 
@@ -423,12 +457,12 @@ const ClientGalleryPage: FC = () => {
           <GalleryHeader stats={stats} showStats={allCards.length > 0} />
 
           {/* Control Panel */}
-          <Paper 
-            elevation={1} 
-            sx={{ 
-              p: 3, 
+          <Paper
+            elevation={1}
+            sx={{
+              p: 3,
               borderRadius: 3,
-              border: '1px solid rgba(0,0,0,0.08)'
+              border: '1px solid rgba(0,0,0,0.08)',
             }}
           >
             <GalleryControls
@@ -443,7 +477,7 @@ const ClientGalleryPage: FC = () => {
               showEditMenu={showEditMenu}
               setShowEditMenu={setShowEditMenu}
             />
-            
+
             <GalleryFilters
               showFilters={showFilters}
               showEditMenu={showEditMenu}
@@ -478,29 +512,70 @@ const ClientGalleryPage: FC = () => {
                       justifyContent: 'center',
                       alignItems: 'center',
                       minHeight: 300,
-                      backgroundColor: '#f8f9fa'
+                      backgroundColor: '#f8f9fa',
                     }}
                   >
-                    <Box 
+                    <Box
                       component="div"
                       sx={{
                         width: 200,
                         height: 278,
                         borderRadius: 2,
                         backgroundColor: '#e0e0e0',
-                        animation: 'pulse 1.5s ease-in-out infinite'
+                        animation: 'pulse 1.5s ease-in-out infinite',
                       }}
                     />
                   </Box>
                   <CardContent>
-                    <Box sx={{ width: '80%', height: 24, backgroundColor: '#e0e0e0', borderRadius: 1, mb: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
+                    <Box
+                      sx={{
+                        width: '80%',
+                        height: 24,
+                        backgroundColor: '#e0e0e0',
+                        borderRadius: 1,
+                        mb: 1,
+                        animation: 'pulse 1.5s ease-in-out infinite',
+                      }}
+                    />
                     <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-                      <Box sx={{ width: 60, height: 24, backgroundColor: '#e0e0e0', borderRadius: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
-                      <Box sx={{ width: 60, height: 24, backgroundColor: '#e0e0e0', borderRadius: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
+                      <Box
+                        sx={{
+                          width: 60,
+                          height: 24,
+                          backgroundColor: '#e0e0e0',
+                          borderRadius: 1,
+                          animation: 'pulse 1.5s ease-in-out infinite',
+                        }}
+                      />
+                      <Box
+                        sx={{
+                          width: 60,
+                          height: 24,
+                          backgroundColor: '#e0e0e0',
+                          borderRadius: 1,
+                          animation: 'pulse 1.5s ease-in-out infinite',
+                        }}
+                      />
                     </Stack>
                     <Stack direction="row" spacing={1}>
-                      <Box sx={{ width: '45%', height: 36, backgroundColor: '#e0e0e0', borderRadius: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
-                      <Box sx={{ width: '45%', height: 36, backgroundColor: '#e0e0e0', borderRadius: 1, animation: 'pulse 1.5s ease-in-out infinite' }} />
+                      <Box
+                        sx={{
+                          width: '45%',
+                          height: 36,
+                          backgroundColor: '#e0e0e0',
+                          borderRadius: 1,
+                          animation: 'pulse 1.5s ease-in-out infinite',
+                        }}
+                      />
+                      <Box
+                        sx={{
+                          width: '45%',
+                          height: 36,
+                          backgroundColor: '#e0e0e0',
+                          borderRadius: 1,
+                          animation: 'pulse 1.5s ease-in-out infinite',
+                        }}
+                      />
                     </Stack>
                   </CardContent>
                 </Card>
@@ -517,10 +592,18 @@ const ClientGalleryPage: FC = () => {
                 p: { xs: 4, md: 6 },
                 borderStyle: 'dashed',
                 borderColor: 'divider',
-                bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : 'grey.50'),
+                bgcolor: theme =>
+                  theme.palette.mode === 'dark'
+                    ? 'background.default'
+                    : 'grey.50',
               }}
             >
-              <Grid container spacing={4} alignItems="center" justifyContent="center">
+              <Grid
+                container
+                spacing={4}
+                alignItems="center"
+                justifyContent="center"
+              >
                 <Grid item xs={12} md={5}>
                   <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                     <BoosterCardBackSkeleton />
@@ -534,15 +617,41 @@ const ClientGalleryPage: FC = () => {
                     <Typography variant="h4" component="h2" gutterBottom>
                       Start your collection
                     </Typography>
-                    <Typography variant="body1" color="text.secondary" sx={{ mb: 3, maxWidth: 700 }}>
-                      Open a booster pack to reveal a set of randomized cards and begin building your personal gallery.
+                    <Typography
+                      variant="body1"
+                      color="text.secondary"
+                      sx={{ mb: 3, maxWidth: 700 }}
+                    >
+                      Open a booster pack to reveal a set of randomized cards
+                      and begin building your personal gallery.
                     </Typography>
-                    <Stack direction="row" spacing={1} sx={{ mb: 3, flexWrap: 'wrap' }} justifyContent={{ xs: 'center', md: 'flex-start' }}>
-                      <Chip label="Randomized pulls" size="small" variant="outlined" />
-                      <Chip label="Collect & share" size="small" variant="outlined" />
-                      <Chip label="Fast & fun" size="small" variant="outlined" />
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{ mb: 3, flexWrap: 'wrap' }}
+                      justifyContent={{ xs: 'center', md: 'flex-start' }}
+                    >
+                      <Chip
+                        label="Randomized pulls"
+                        size="small"
+                        variant="outlined"
+                      />
+                      <Chip
+                        label="Collect & share"
+                        size="small"
+                        variant="outlined"
+                      />
+                      <Chip
+                        label="Fast & fun"
+                        size="small"
+                        variant="outlined"
+                      />
                     </Stack>
-                    <OpenPackButton label="Open a Booster Pack" variant="contained" size="large" />
+                    <OpenPackButton
+                      label="Open a Booster Pack"
+                      variant="contained"
+                      size="large"
+                    />
                   </Box>
                 </Grid>
               </Grid>
@@ -552,7 +661,7 @@ const ClientGalleryPage: FC = () => {
 
         {cards.length > 0 && (
           <Grid container spacing={3}>
-            {cards.map((card) => (
+            {cards.map(card => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={card.id}>
                 <LazyCardRenderer
                   card={card}
@@ -582,33 +691,40 @@ const ClientGalleryPage: FC = () => {
               showLastButton
             />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              Showing {((page - 1) * itemsPerPage) + 1} - {Math.min(page * itemsPerPage, total)} of {total} cards
+              Showing {(page - 1) * itemsPerPage + 1} -{' '}
+              {Math.min(page * itemsPerPage, total)} of {total} cards
             </Typography>
           </Stack>
         )}
 
-        {!loading && allCards.length > 0 && filteredAndSortedCards.length === 0 && (
-          <Fade in={true}>
-            <Box textAlign="center" py={8}>
-              <Typography variant="h6" gutterBottom color="text.secondary">
-                No cards match your filters
-              </Typography>
-              <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
-                Try adjusting your search or filter criteria.
-              </Typography>
-              <Button
-                variant="outlined"
-                onClick={() => {
-                  setFilterType('all');
-                  setFilterRarity('all');
-                  setSearchQuery('');
-                }}
-              >
-                Clear All Filters
-              </Button>
-            </Box>
-          </Fade>
-        )}
+        {!loading &&
+          allCards.length > 0 &&
+          filteredAndSortedCards.length === 0 && (
+            <Fade in={true}>
+              <Box textAlign="center" py={8}>
+                <Typography variant="h6" gutterBottom color="text.secondary">
+                  No cards match your filters
+                </Typography>
+                <Typography
+                  variant="body1"
+                  color="text.secondary"
+                  sx={{ mb: 2 }}
+                >
+                  Try adjusting your search or filter criteria.
+                </Typography>
+                <Button
+                  variant="outlined"
+                  onClick={() => {
+                    setFilterType('all');
+                    setFilterRarity('all');
+                    setSearchQuery('');
+                  }}
+                >
+                  Clear All Filters
+                </Button>
+              </Box>
+            </Fade>
+          )}
 
         {!loading && allCards.length === 0 && (
           <Fade in={true}>
@@ -628,5 +744,3 @@ const ClientGalleryPage: FC = () => {
 };
 
 export default ClientGalleryPage;
-
-

@@ -17,15 +17,18 @@ The welcome system provides a seamless onboarding experience with multiple fallb
 ### Core Components
 
 1. **Constants** (`src/constants.ts`)
+
    - `WELCOME_CREDITS`: Configurable via environment variable (default: 24)
    - `BOOSTER_COST_CREDITS`: Cost for opening booster packs (6)
 
 2. **User Service** (`src/services/user-service.ts`)
+
    - `ensureUserExists()`: Main entry point for user creation
    - `atomicUpsertWithWelcomeCredits()`: Preferred atomic method
    - `safeUserCreation()`: Fallback method with multiple safety checks
 
 3. **Notification Service** (`src/services/notification-service.ts`)
+
    - Welcome message generation
    - Onboarding tips and guidance
    - Credit formatting utilities
@@ -105,6 +108,7 @@ WELCOME_CREDITS=24
 ### Constants
 
 Located in `src/constants.ts`:
+
 - `WELCOME_CREDITS`: Welcome credits amount
 - `BOOSTER_COST_CREDITS`: Cost per booster pack
 
@@ -128,6 +132,7 @@ The system includes multiple layers of error handling:
 ### Database Tracking
 
 All welcome credits are recorded in `credit_transactions` table:
+
 - `reason`: 'welcome_bonus'
 - `delta`: Positive credit amount
 - `user_id`: User identifier
@@ -150,6 +155,7 @@ const result = await userService.ensureUserExists(userData);
 ### Database Schema
 
 No database schema changes are required. The system uses existing tables:
+
 - `users`: User records with credits
 - `credit_transactions`: Transaction history
 
@@ -175,6 +181,7 @@ psql -c "SELECT * FROM credit_transactions WHERE reason = 'welcome_bonus';"
 ## Future Enhancements
 
 Potential improvements:
+
 - **Frontend welcome modal** showing onboarding tips
 - **Progressive onboarding** with step-by-step guidance
 - **Achievement system** for first actions
@@ -186,11 +193,13 @@ Potential improvements:
 ### Common Issues
 
 1. **User not receiving credits**
+
    - Check `WELCOME_CREDITS` environment variable
    - Verify user is truly new (check `credit_transactions`)
    - Check logs for error messages
 
 2. **Database errors**
+
    - Ensure proper database permissions
    - Check connection stability
    - Verify schema matches expectations

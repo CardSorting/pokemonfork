@@ -18,28 +18,33 @@ The migration `0005_fat_the_executioner.sql` adds a unique constraint to the `us
 ## Pre-Migration Steps
 
 ### 1. Backup Database
+
 ```bash
 # Create a backup before running the migration
 pg_dump $DATABASE_URL > backup_before_username_migration.sql
 ```
 
 ### 2. Check Current State (Optional)
+
 ```bash
 # Run the duplicate check script (requires DATABASE_URL)
 npx tsx scripts/check-username-duplicates.ts
 ```
 
 ### 3. Review Migration
+
 The migration file is located at: `drizzle/0005_fat_the_executioner.sql`
 
 ## Running the Migration
 
 ### Option 1: Using Drizzle Kit (Recommended)
+
 ```bash
 npm run db:migrate
 ```
 
 ### Option 2: Manual SQL Execution
+
 ```bash
 # Connect to your database and run the migration SQL directly
 psql $DATABASE_URL -f drizzle/0005_fat_the_executioner.sql
@@ -48,29 +53,32 @@ psql $DATABASE_URL -f drizzle/0005_fat_the_executioner.sql
 ## Post-Migration Verification
 
 ### 1. Run Verification Script
+
 ```bash
 npx tsx scripts/verify-username-migration.ts
 ```
 
 ### 2. Manual Verification
+
 Check that the constraint was applied:
+
 ```sql
 -- Check constraint exists
 SELECT constraint_name, constraint_type
-FROM information_schema.table_constraints 
-WHERE table_name = 'users' 
+FROM information_schema.table_constraints
+WHERE table_name = 'users'
 AND constraint_type = 'UNIQUE'
 AND constraint_name LIKE '%username%';
 
 -- Verify no duplicates remain
 SELECT username, COUNT(*) as count
-FROM users 
-WHERE username IS NOT NULL 
-GROUP BY username 
+FROM users
+WHERE username IS NOT NULL
+GROUP BY username
 HAVING COUNT(*) > 1;
 
 -- Test constraint enforcement
-INSERT INTO users (user_id, username, credits, is_active) 
+INSERT INTO users (user_id, username, credits, is_active)
 VALUES ('test-user', 'existing-username', 0, true);
 -- This should fail with a unique constraint violation
 ```
@@ -89,12 +97,14 @@ Note: Rolling back will not undo the username deduplication changes made during 
 ## Impact on Application
 
 ### Immediate Changes
+
 - Username updates now use atomic operations to prevent collisions
 - Case-insensitive duplicate prevention
 - Reserved username validation
 - Enhanced error handling
 
 ### User Experience
+
 - Users with deduplicated usernames will see their modified usernames
 - New username validation includes reserved word checking
 - More specific error messages for username conflicts
@@ -109,6 +119,7 @@ Note: Rolling back will not undo the username deduplication changes made during 
 ## Monitoring
 
 After migration, monitor for:
+
 - Users reporting username change issues
 - Failed username update attempts
 - Application errors related to username constraints
@@ -116,6 +127,7 @@ After migration, monitor for:
 ## Support
 
 If users have issues with their modified usernames:
+
 1. Explain that duplicates were automatically resolved
 2. Offer to help them choose a new preferred username
 3. Use the secure username update API to make changes

@@ -1,15 +1,15 @@
 'use client';
 
-import { 
-  Container, 
-  Typography, 
-  Grid, 
-  Card, 
-  CardContent, 
+import {
+  Container,
+  Typography,
+  Grid,
+  Card,
+  CardContent,
   CardActionArea,
   Box,
   Chip,
-  Stack
+  Stack,
 } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
@@ -30,7 +30,7 @@ export default function AdminDashboard() {
       icon: <StyleIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
       path: '/admin/manual-packs',
       status: 'Active',
-      statusColor: 'success' as const
+      statusColor: 'success' as const,
     },
     {
       title: 'Print Orders',
@@ -38,7 +38,7 @@ export default function AdminDashboard() {
       icon: <PrintIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
       path: '/admin/print-orders',
       status: 'Active',
-      statusColor: 'success' as const
+      statusColor: 'success' as const,
     },
     {
       title: 'Withdrawal Management',
@@ -46,7 +46,7 @@ export default function AdminDashboard() {
       icon: <AccountBalanceIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
       path: '/admin/withdrawals',
       status: 'Active',
-      statusColor: 'success' as const
+      statusColor: 'success' as const,
     },
     {
       title: 'Listings Management',
@@ -54,7 +54,7 @@ export default function AdminDashboard() {
       icon: <InventoryIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
       path: '/admin/listings',
       status: 'Active',
-      statusColor: 'success' as const
+      statusColor: 'success' as const,
     },
     {
       title: 'Marketplace Moderation',
@@ -62,7 +62,7 @@ export default function AdminDashboard() {
       icon: <GavelIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
       path: '/admin/marketplace-moderations',
       status: 'Active',
-      statusColor: 'success' as const
+      statusColor: 'success' as const,
     },
     {
       title: 'Analytics Dashboard',
@@ -70,7 +70,7 @@ export default function AdminDashboard() {
       icon: <TrendingUpIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
       path: '/admin/analytics',
       status: 'Coming Soon',
-      statusColor: 'warning' as const
+      statusColor: 'warning' as const,
     },
     {
       title: 'User Management',
@@ -78,7 +78,7 @@ export default function AdminDashboard() {
       icon: <PeopleIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
       path: '/admin/users',
       status: 'Coming Soon',
-      statusColor: 'warning' as const
+      statusColor: 'warning' as const,
     },
     {
       title: 'Content Management',
@@ -86,8 +86,8 @@ export default function AdminDashboard() {
       icon: <InventoryIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
       path: '/admin/content',
       status: 'Coming Soon',
-      statusColor: 'warning' as const
-    }
+      statusColor: 'warning' as const,
+    },
   ];
 
   const handleSectionClick = (path: string, status: string) => {
@@ -104,43 +104,55 @@ export default function AdminDashboard() {
             Admin Dashboard
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Welcome to the PlayMore TCG administration panel. Select a section below to get started.
+            Welcome to the PlayMore TCG administration panel. Select a section
+            below to get started.
           </Typography>
         </Box>
 
         <Grid container spacing={3}>
-          {adminSections.map((section) => (
+          {adminSections.map(section => (
             <Grid item xs={12} sm={6} md={6} key={section.title}>
-              <Card 
-                sx={{ 
+              <Card
+                sx={{
                   height: '100%',
                   transition: 'all 0.2s ease-in-out',
-                  '&:hover': section.status === 'Active' ? {
-                    transform: 'translateY(-2px)',
-                    boxShadow: 3,
-                    cursor: 'pointer'
-                  } : {
-                    cursor: 'not-allowed',
-                    opacity: 0.7
-                  }
+                  '&:hover':
+                    section.status === 'Active'
+                      ? {
+                          transform: 'translateY(-2px)',
+                          boxShadow: 3,
+                          cursor: 'pointer',
+                        }
+                      : {
+                          cursor: 'not-allowed',
+                          opacity: 0.7,
+                        },
                 }}
               >
-                <CardActionArea 
-                  onClick={() => handleSectionClick(section.path, section.status)}
+                <CardActionArea
+                  onClick={() =>
+                    handleSectionClick(section.path, section.status)
+                  }
                   disabled={section.status !== 'Active'}
                   sx={{ height: '100%', p: 0 }}
                 >
                   <CardContent sx={{ p: 3, height: '100%' }}>
                     <Stack spacing={2} sx={{ height: '100%' }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                        }}
+                      >
                         {section.icon}
-                        <Chip 
-                          label={section.status} 
+                        <Chip
+                          label={section.status}
                           color={section.statusColor}
                           size="small"
                         />
                       </Box>
-                      
+
                       <Box sx={{ flexGrow: 1 }}>
                         <Typography variant="h6" fontWeight={700} gutterBottom>
                           {section.title}
@@ -157,7 +169,16 @@ export default function AdminDashboard() {
           ))}
         </Grid>
 
-        <Box sx={{ mt: 4, p: 3, bgcolor: 'background.paper', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+        <Box
+          sx={{
+            mt: 4,
+            p: 3,
+            bgcolor: 'background.paper',
+            borderRadius: 2,
+            border: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
           <Typography variant="h6" fontWeight={600} gutterBottom>
             Quick Stats
           </Typography>
@@ -193,7 +214,11 @@ export default function AdminDashboard() {
               </Box>
             </Grid>
           </Grid>
-          <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: 'block' }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ mt: 2, display: 'block' }}
+          >
             * Statistics will be implemented in future updates
           </Typography>
         </Box>

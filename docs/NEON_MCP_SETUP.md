@@ -33,6 +33,7 @@ The MCP server has been configured in `.cursor/mcp.json`:
 After adding the MCP configuration:
 
 1. **Restart Cursor** or reload the window:
+
    - Open Command Palette (`Cmd+Shift+P` on Mac, `Ctrl+Shift+P` on Windows)
    - Run `Developer: Reload Window`
 
@@ -44,6 +45,7 @@ After adding the MCP configuration:
 ### 3. Verify MCP Integration
 
 1. **Check MCP Settings**:
+
    - Go to Cursor Settings
    - Navigate to Features > MCP
    - Verify the Neon MCP server is listed and enabled
@@ -59,17 +61,20 @@ After adding the MCP configuration:
 Once configured, you can use these commands in Cursor Chat:
 
 ### Database Management
+
 - `Tell me about my Neon projects`
 - `Show me the schema for my database`
 - `List all tables in my database`
 - `Query my database: SELECT * FROM users LIMIT 10`
 
 ### Stack Auth Integration
+
 - `provision_neon_auth` - Set up Stack Auth integration
 - `Check authentication setup for my project`
 - `Show me user authentication tables`
 
 ### Project-Specific Commands
+
 - `Tell me about my Neon project ep-muddy-lab-ae2qlvo6` (your project ID)
 - `Show me database metrics for the Pokemon card maker`
 - `List all tables related to cards and users`
@@ -77,6 +82,7 @@ Once configured, you can use these commands in Cursor Chat:
 ## Environment Variables
 
 Your current Neon database connection:
+
 ```bash
 DATABASE_URL="REDACTED_SECRET"
 ```
@@ -86,6 +92,7 @@ DATABASE_URL="REDACTED_SECRET"
 Once the MCP server is working, you can provision Stack Auth:
 
 1. In Cursor Chat, type:
+
    ```
    provision_neon_auth for my Pokemon card maker project
    ```
@@ -99,17 +106,20 @@ Once the MCP server is working, you can provision Stack Auth:
 ## Troubleshooting
 
 ### MCP Server Not Working
+
 1. Ensure Node.js 18+ is installed
 2. Check internet connection
 3. Verify Neon account access
 4. Restart Cursor completely
 
 ### OAuth Issues
+
 1. Clear browser cache and cookies
 2. Try incognito/private browsing mode
 3. Check if pop-ups are blocked
 
 ### Database Connection Issues
+
 1. Verify DATABASE_URL in `.env.local`
 2. Check Neon project status
 3. Ensure database isn't suspended

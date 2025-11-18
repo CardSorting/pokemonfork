@@ -23,4 +23,3 @@ fly deploy --image registry.fly.io/pokecardmaker-net:latest
 ## Better Solution: Move Assets to CDN
 
 Long-term, move your 785MB of assets to a CDN like Cloudflare R2 (free tier: 10GB).
-

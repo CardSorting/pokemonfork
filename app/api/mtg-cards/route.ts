@@ -3,17 +3,24 @@ import { auth } from '../../../auth';
 import { db } from '../../../src/db';
 import { mtgCards } from '../../../src/db/schema/mtg-cards';
 import { eq, desc } from 'drizzle-orm';
-import { backblazeStorage, validateBackblazeConfig, generateMTGCardFileName } from '../../../src/utils/backblaze';
-import { withSpamPrevention, defaultSpamConfig } from '../../../src/middleware/spam-prevention-new';
+import {
+  backblazeStorage,
+  validateBackblazeConfig,
+  generateMTGCardFileName,
+} from '../../../src/utils/backblaze';
+import {
+  withSpamPrevention,
+  defaultSpamConfig,
+} from '../../../src/middleware/spam-prevention-new';
 
 // Custom spam configuration for MTG card creation
 const mtgCardSpamConfig = {
   ...defaultSpamConfig,
   maxRequestsPerMinute: 5, // 5 cards per minute
-  maxRequestsPerHour: 30,  // 30 cards per hour
-  maxRequestsPerDay: 200,  // 200 cards per day
-  minContentLength: 5,     // Minimum name length
-  maxContentLength: 5000,  // Maximum total content length
+  maxRequestsPerHour: 30, // 30 cards per hour
+  maxRequestsPerDay: 200, // 200 cards per day
+  minContentLength: 5, // Minimum name length
+  maxContentLength: 5000, // Maximum total content length
   // Enable intelligent features
   enableAdaptiveThresholds: true,
   enableUserReputation: true,
@@ -29,7 +36,10 @@ const mtgCardSpamConfig = {
 /**
  * Validate MTG card content for spam prevention
  */
-function validateMTGCardContent(cardData: any): { isValid: boolean; errors: string[] } {
+function validateMTGCardContent(cardData: any): {
+  isValid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
 
   // Validate card name
@@ -50,12 +60,12 @@ function validateMTGCardContent(cardData: any): { isValid: boolean; errors: stri
     if (cardData.text.length > 1000) {
       errors.push('Card text must be 1000 characters or less');
     }
-    
+
     // Check for repetitive content
     const words = cardData.text.trim().split(/\s+/);
     const uniqueWords = new Set(words.map((w: string) => w.toLowerCase()));
     const uniqueRatio = words.length > 0 ? uniqueWords.size / words.length : 1;
-    
+
     if (words.length > 10 && uniqueRatio < 0.3) {
       errors.push('Card text appears to contain repetitive content');
     }
@@ -91,13 +101,17 @@ function sanitizeMTGCardData(cardData: any): any {
   const sanitized = {
     name: cardData.name?.toString().trim().slice(0, 100) || '',
     manaCost: cardData.manaCost?.toString().trim().slice(0, 50) || '',
-    convertedManaCost: cardData.convertedManaCost ? parseInt(cardData.convertedManaCost) : 0,
+    convertedManaCost: cardData.convertedManaCost
+      ? parseInt(cardData.convertedManaCost)
+      : 0,
     type: cardData.type?.toString().trim().slice(0, 200) || '',
-    subTypes: Array.isArray(cardData.subTypes) 
-      ? cardData.subTypes.slice(0, 10).map((s: any) => s.toString().trim().slice(0, 50))
+    subTypes: Array.isArray(cardData.subTypes)
+      ? cardData.subTypes
+          .slice(0, 10)
+          .map((s: any) => s.toString().trim().slice(0, 50))
       : [],
-    rarity: ['common', 'uncommon', 'rare', 'mythic'].includes(cardData.rarity) 
-      ? cardData.rarity 
+    rarity: ['common', 'uncommon', 'rare', 'mythic'].includes(cardData.rarity)
+      ? cardData.rarity
       : 'common',
     set: cardData.set?.toString().trim().slice(0, 10) || 'Custom',
     artist: cardData.artist?.toString().trim().slice(0, 100) || '',
@@ -106,14 +120,31 @@ function sanitizeMTGCardData(cardData: any): any {
     toughness: cardData.toughness?.toString().trim().slice(0, 10) || '',
     loyalty: cardData.loyalty?.toString().trim().slice(0, 10) || '',
     text: cardData.text?.toString().trim().slice(0, 1000) || '',
-    layout: ['normal', 'full_art', 'split', 'flip', 'transform', 'modal_dfc', 'meld', 'leveler', 'saga', 'adventure', 'planeswalker', 'battle'].includes(cardData.layout)
+    layout: [
+      'normal',
+      'full_art',
+      'split',
+      'flip',
+      'transform',
+      'modal_dfc',
+      'meld',
+      'leveler',
+      'saga',
+      'adventure',
+      'planeswalker',
+      'battle',
+    ].includes(cardData.layout)
       ? cardData.layout
       : 'normal',
     colors: Array.isArray(cardData.colors)
-      ? cardData.colors.filter((c: any) => ['W', 'U', 'B', 'R', 'G'].includes(c)).slice(0, 5)
+      ? cardData.colors
+          .filter((c: any) => ['W', 'U', 'B', 'R', 'G'].includes(c))
+          .slice(0, 5)
       : [],
     colorIdentity: Array.isArray(cardData.colorIdentity)
-      ? cardData.colorIdentity.filter((c: any) => ['W', 'U', 'B', 'R', 'G'].includes(c)).slice(0, 5)
+      ? cardData.colorIdentity
+          .filter((c: any) => ['W', 'U', 'B', 'R', 'G'].includes(c))
+          .slice(0, 5)
       : [],
     isToken: Boolean(cardData.isToken),
   };
@@ -122,15 +153,18 @@ function sanitizeMTGCardData(cardData: any): any {
 }
 
 // MTG card creation handler wrapped with intelligent spam prevention
-async function handleMTGCardCreation(request: NextRequest, user: any): Promise<NextResponse> {
+async function handleMTGCardCreation(
+  request: NextRequest,
+  user: any,
+): Promise<NextResponse> {
   try {
     const body = await request.json();
     const { cardData, renderedImageUrl } = body;
 
     if (!cardData) {
       return NextResponse.json(
-        { error: 'Card data is required' }, 
-        { status: 400 }
+        { error: 'Card data is required' },
+        { status: 400 },
       );
     }
 
@@ -142,7 +176,7 @@ async function handleMTGCardCreation(request: NextRequest, user: any): Promise<N
           error: 'Content validation failed',
           details: contentValidation.errors,
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -160,7 +194,10 @@ async function handleMTGCardCreation(request: NextRequest, user: any): Promise<N
         manaCost: sanitizedCardData.manaCost || null,
         convertedManaCost: sanitizedCardData.convertedManaCost || null,
         type: sanitizedCardData.type,
-        subTypes: sanitizedCardData.subTypes.length > 0 ? sanitizedCardData.subTypes : null,
+        subTypes:
+          sanitizedCardData.subTypes.length > 0
+            ? sanitizedCardData.subTypes
+            : null,
         rarity: sanitizedCardData.rarity,
         set: sanitizedCardData.set,
         artist: sanitizedCardData.artist || null,
@@ -171,8 +208,12 @@ async function handleMTGCardCreation(request: NextRequest, user: any): Promise<N
         text: sanitizedCardData.text || null,
         imageUrl: imageUrl,
         layout: sanitizedCardData.layout,
-        colors: sanitizedCardData.colors.length > 0 ? sanitizedCardData.colors : null,
-        colorIdentity: sanitizedCardData.colorIdentity.length > 0 ? sanitizedCardData.colorIdentity : null,
+        colors:
+          sanitizedCardData.colors.length > 0 ? sanitizedCardData.colors : null,
+        colorIdentity:
+          sanitizedCardData.colorIdentity.length > 0
+            ? sanitizedCardData.colorIdentity
+            : null,
         isToken: sanitizedCardData.isToken,
         isPublic: true, // Default to public
         userId: user.id,
@@ -190,9 +231,8 @@ async function handleMTGCardCreation(request: NextRequest, user: any): Promise<N
         card: savedCard,
         imageUrl,
       },
-      { status: 201 }
+      { status: 201 },
     );
-
   } catch (error) {
     console.error('Error creating MTG card:', error);
 
@@ -200,7 +240,7 @@ async function handleMTGCardCreation(request: NextRequest, user: any): Promise<N
     if (error instanceof Error && error.message.includes('duplicate key')) {
       return NextResponse.json(
         { error: 'A card with similar properties already exists' },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -209,14 +249,17 @@ async function handleMTGCardCreation(request: NextRequest, user: any): Promise<N
         error: 'Failed to create MTG card',
         message: error instanceof Error ? error.message : 'Unknown error',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function POST(request: NextRequest) {
   // Apply intelligent spam prevention to the handler
-  const protectedHandler = await withSpamPrevention(handleMTGCardCreation, mtgCardSpamConfig);
+  const protectedHandler = await withSpamPrevention(
+    handleMTGCardCreation,
+    mtgCardSpamConfig,
+  );
   return await protectedHandler(request);
 }
 
@@ -234,7 +277,6 @@ export async function GET() {
       success: true,
       cards,
     });
-
   } catch (error) {
     console.error('Error fetching MTG cards:', error);
     return NextResponse.json(
@@ -242,7 +284,7 @@ export async function GET() {
         error: 'Failed to fetch MTG cards',
         message: error instanceof Error ? error.message : 'Unknown error',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

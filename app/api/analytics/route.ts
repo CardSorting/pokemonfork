@@ -33,7 +33,8 @@ export async function POST(req: Request): Promise<Response> {
 
     const component = sanitize(data.component);
     const label = sanitize(data.label, 160);
-    const meta = typeof data.meta === 'object' && data.meta ? data.meta : undefined;
+    const meta =
+      typeof data.meta === 'object' && data.meta ? data.meta : undefined;
 
     // Minimal, non-blocking sink. Replace with real analytics pipeline if desired.
     if (process.env.NODE_ENV !== 'production') {

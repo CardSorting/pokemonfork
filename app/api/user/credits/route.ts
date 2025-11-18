@@ -8,35 +8,32 @@ export async function GET() {
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: 'Authentication required' },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
     const balance = await CreditService.getBalance(session.user.id);
-    
+
     if (!balance) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
     if (!balance.isActive) {
       return NextResponse.json(
         { error: 'Account is inactive' },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
     return NextResponse.json({
       credits: balance.balance,
-      isActive: balance.isActive
+      isActive: balance.isActive,
     });
   } catch (error) {
     console.error('[UserCreditsAPI] Error:', error);
     return NextResponse.json(
       { error: 'Failed to fetch credits' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

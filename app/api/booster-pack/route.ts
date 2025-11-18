@@ -59,15 +59,18 @@ export async function GET(request: NextRequest) {
       {
         headers: {
           // Allow short-lived caching for anonymous; keep private for authed because of credits
-          'Cache-Control': currentUser ? 'private, max-age=15, stale-while-revalidate=60' : 'public, max-age=60, s-maxage=120, stale-while-revalidate=300',
-          'Vary': currentUser ? 'Cookie' : 'Accept-Encoding',
+          'Cache-Control': currentUser
+            ? 'private, max-age=15, stale-while-revalidate=60'
+            : 'public, max-age=60, s-maxage=120, stale-while-revalidate=300',
+          Vary: currentUser ? 'Cookie' : 'Accept-Encoding',
         },
       },
     );
   } catch (e) {
     console.error('[booster-pack] GET error', e);
-    return NextResponse.json({ error: 'Failed to fetch drop info' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch drop info' },
+      { status: 500 },
+    );
   }
 }
-
-

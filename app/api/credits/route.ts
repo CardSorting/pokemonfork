@@ -20,16 +20,23 @@ export async function GET() {
     if (!currentUser) {
       return NextResponse.json(
         { credits: null },
-        { status: 200, headers: { 'Cache-Control': 'private, max-age=30', 'Vary': 'Cookie' } }
+        {
+          status: 200,
+          headers: { 'Cache-Control': 'private, max-age=30', Vary: 'Cookie' },
+        },
       );
     }
 
     // Ensure user exists in local database with welcome credits if new
     let welcomeData: any = {};
     try {
-      const email = (currentUser as any)?.email ?? (currentUser as any)?.email ?? undefined;
-      const username = (currentUser as any)?.username ?? (currentUser as any)?.name ?? undefined;
-      
+      const email =
+        (currentUser as any)?.email ?? (currentUser as any)?.email ?? undefined;
+      const username =
+        (currentUser as any)?.username ??
+        (currentUser as any)?.name ??
+        undefined;
+
       const result = await userService.ensureUserExists({
         userId: currentUser.id!,
         email,
@@ -40,8 +47,12 @@ export async function GET() {
       if (result.isNewUser && result.creditsAwarded) {
         welcomeData = {
           isNewUser: true,
-          welcomeMessage: notificationService.getWelcomeMessage(result.creditsAwarded),
-          boosterInfo: notificationService.getBoosterUnlockMessage(result.creditsAwarded),
+          welcomeMessage: notificationService.getWelcomeMessage(
+            result.creditsAwarded,
+          ),
+          boosterInfo: notificationService.getBoosterUnlockMessage(
+            result.creditsAwarded,
+          ),
           onboardingTips: notificationService.getOnboardingTips(),
           creditsAwarded: result.creditsAwarded,
         };
@@ -54,25 +65,28 @@ export async function GET() {
     // Use the enhanced credit service for balance retrieval
     const balance = await CreditService.getBalance(currentUser.id!);
     const credits = balance?.balance ?? 0;
-    
+
     let response = NextResponse.json(
-      { 
+      {
         credits,
         isActive: balance?.isActive ?? false,
-        ...welcomeData
+        ...welcomeData,
       },
-      { headers: { 'Cache-Control': 'private, max-age=15, stale-while-revalidate=60', 'Vary': 'Cookie' } }
+      {
+        headers: {
+          'Cache-Control': 'private, max-age=15, stale-while-revalidate=60',
+          Vary: 'Cookie',
+        },
+      },
     );
-    
+
     return addSecurityHeaders(response);
   } catch (e) {
     console.error('[credits] GET error', e);
     let response = NextResponse.json(
       { credits: null },
-      { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      { status: 200, headers: { 'Cache-Control': 'no-store' } },
     );
     return addSecurityHeaders(response);
   }
 }
-
-

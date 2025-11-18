@@ -4,7 +4,9 @@ import { generateBreadcrumbStructuredData } from '../../../src/utils/seo';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://playmoretcg.com';
 
-export default async function Head(context: { params: Promise<{ username: string }> }) {
+export default async function Head(context: {
+  params: Promise<{ username: string }>;
+}) {
   const params = await context.params;
   const username = params.username;
   let title = 'User Profile | PlayMore TCG';
@@ -30,7 +32,7 @@ export default async function Head(context: { params: Promise<{ username: string
         image: image,
         description: `Monster card creator and collector on PlayMore TCG`,
         ...(user.createdAt && { birthDate: user.createdAt }),
-        ...(user.avatarUrl && { image: user.avatarUrl })
+        ...(user.avatarUrl && { image: user.avatarUrl }),
       };
 
       // Generate breadcrumb structured data
@@ -38,8 +40,8 @@ export default async function Head(context: { params: Promise<{ username: string
         items: [
           { name: 'Home', url: SITE_URL },
           { name: 'Users', url: `${SITE_URL}/gallery` },
-          { name: user.username, url: `${SITE_URL}/u/${username}` }
-        ]
+          { name: user.username, url: `${SITE_URL}/u/${username}` },
+        ],
       });
 
       structuredData = [structuredData, breadcrumbData];
@@ -50,15 +52,19 @@ export default async function Head(context: { params: Promise<{ username: string
   const ogImage = image || `${SITE_URL}/assets/images/metaImage.png`;
 
   // Enhanced keywords based on user data
-  const keywords = user ? [
-    user.username,
-    'Monster card creator',
-    'custom cards',
-    'trading cards',
-    'card collection',
-    'PlayMore TCG',
-    'user profile'
-  ].filter(Boolean).join(', ') : 'Monster cards, custom cards, trading cards, PlayMore TCG, user profile';
+  const keywords = user
+    ? [
+        user.username,
+        'Monster card creator',
+        'custom cards',
+        'trading cards',
+        'card collection',
+        'PlayMore TCG',
+        'user profile',
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : 'Monster cards, custom cards, trading cards, PlayMore TCG, user profile';
 
   return (
     <>
@@ -68,9 +74,9 @@ export default async function Head(context: { params: Promise<{ username: string
       <meta name="author" content={user?.username || 'PlayMore TCG'} />
       <meta name="robots" content="index, follow" />
       <meta name="language" content="English" />
-      
+
       <link rel="canonical" href={url} />
-      
+
       {/* Open Graph */}
       <meta property="og:type" content="profile" />
       <meta property="og:title" content={title} />
@@ -80,9 +86,12 @@ export default async function Head(context: { params: Promise<{ username: string
       <meta property="og:image" content={ogImage} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content={`${user?.username || 'User'} profile - PlayMore TCG`} />
+      <meta
+        property="og:image:alt"
+        content={`${user?.username || 'User'} profile - PlayMore TCG`}
+      />
       <meta property="og:locale" content="en_US" />
-      
+
       {/* Profile-specific Open Graph tags */}
       {user && (
         <>
@@ -90,16 +99,19 @@ export default async function Head(context: { params: Promise<{ username: string
           <meta property="profile:first_name" content={user.username} />
         </>
       )}
-      
+
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
-      <meta name="twitter:image:alt" content={`${user?.username || 'User'} profile - PlayMore TCG`} />
+      <meta
+        name="twitter:image:alt"
+        content={`${user?.username || 'User'} profile - PlayMore TCG`}
+      />
       <meta name="twitter:site" content="@playmoretcg" />
       <meta name="twitter:creator" content="@playmoretcg" />
-      
+
       {/* Structured Data */}
       {structuredData && (
         <>
@@ -109,7 +121,7 @@ export default async function Head(context: { params: Promise<{ username: string
                 key={index}
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
-                  __html: JSON.stringify(data)
+                  __html: JSON.stringify(data),
                 }}
               />
             ))
@@ -117,7 +129,7 @@ export default async function Head(context: { params: Promise<{ username: string
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{
-                __html: JSON.stringify(structuredData)
+                __html: JSON.stringify(structuredData),
               }}
             />
           )}

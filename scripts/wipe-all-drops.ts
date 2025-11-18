@@ -6,6 +6,9 @@ async function main() {
   console.log('Deleted all rows from booster_drops');
 }
 
-main().then(() => process.exit(0)).catch((e) => { console.error(e); process.exit(1); });
-
-
+main()
+  .then(() => process.exit(0))
+  .catch(e => {
+    console.error(e);
+    process.exit(1);
+  });

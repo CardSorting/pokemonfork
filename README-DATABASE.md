@@ -7,6 +7,7 @@ This project uses Drizzle ORM with Neon PostgreSQL for database management.
 ### Recent Fixes Applied
 
 The database schema had synchronization issues where:
+
 - Collections and collection_cards tables were missing from generated schema.ts
 - Migrations would get "stuck" on interactive prompts
 - Foreign key constraints weren't properly handled in schema files
@@ -23,18 +24,20 @@ The database schema had synchronization issues where:
 
 - `npm run db:migrate:schema` - Complete migration process (generate + migrate + introspect)
 - `npm run db:push:auto` - Automated push with timeout and conflict resolution
-+
-**Use `db:migrate:schema` instead of `db:push` to avoid getting stuck on prompts.**
+
+* **Use `db:migrate:schema` instead of `db:push` to avoid getting stuck on prompts.**
 
 ## 🚀 Quick Start
 
 1. **Set up your database URL**:
+
    ```bash
    cp .env.example .env.local
    # Add your Neon database URL to .env.local
    ```
 
 2. **Push the schema to your database**:
+
    ```bash
    npm run db:push
    ```
@@ -47,6 +50,7 @@ The database schema had synchronization issues where:
 ## 📊 Database Schema
 
 ### Cards Table
+
 - `id` - Primary key
 - `name` - Card name
 - `description` - Card description
@@ -72,6 +76,7 @@ The database schema had synchronization issues where:
 - `updatedAt` - Last update timestamp
 
 ### Users Table
+
 - `id` - Primary key
 - `userId` - Unique user identifier
 - `email` - User email
@@ -90,6 +95,7 @@ The database schema had synchronization issues where:
 ## 📡 API Endpoints
 
 ### Cards
+
 - `GET /api/cards` - List cards with filters
 - `POST /api/cards` - Create new card
 - `GET /api/cards/[id]` - Get specific card
@@ -97,6 +103,7 @@ The database schema had synchronization issues where:
 - `DELETE /api/cards/[id]` - Delete card
 
 ### Database Status
+
 - `GET /api/db/status` - Check database connection
 
 ## 🔍 Query Examples
@@ -111,7 +118,7 @@ const newCard = await cardQueries.create({
   supertype: 'Pokémon',
   hitpoints: 60,
   userId: 'user123',
-  isPublic: true
+  isPublic: true,
 });
 
 // Get public cards
@@ -124,18 +131,20 @@ const searchResults = await cardQueries.searchByName('Pikachu');
 const user = await userQueries.upsert({
   userId: 'user123',
   email: 'user@example.com',
-  username: 'pokefan'
+  username: 'pokefan',
 });
 ```
 
 ## 🔧 Development Tips
 
 1. **Use Drizzle Studio** for visual database management:
+
    ```bash
    npm run db:studio
    ```
 
 2. **Generate migrations** when changing schema:
+
    ```bash
    npm run db:generate
    npm run db:migrate
@@ -151,11 +160,13 @@ const user = await userQueries.upsert({
 ## 🌐 Neon Integration
 
 This setup includes Neon MCP server integration for Claude Code:
+
 - Database management through Claude Code
 - OAuth authentication flow
 - Direct database operations
 
 To authenticate with Neon in Claude Code:
+
 ```bash
 /mcp
 ```
@@ -187,6 +198,7 @@ When configured, `/api/generate-images` will upload generated images and return 
 The database now supports a comprehensive social collection platform with:
 
 #### 🗂️ Enhanced Collections Table (27 Columns)
+
 - **Privacy Controls**: Private, public, shared, unlisted visibility
 - **Advanced Metadata**: Themes, difficulty (1-5), language support
 - **Collaboration**: Multi-user editing with permission controls
@@ -194,6 +206,7 @@ The database now supports a comprehensive social collection platform with:
 - **Templates**: Reusable collection templates with versioning
 
 #### 📊 Social Engagement Tables (7 New Tables)
+
 - `collection_likes` - User likes with deduplication
 - `collection_comments` - Full discussion system with timestamps
 - `collection_ratings` - 1-5 star ratings with written reviews
@@ -203,33 +216,36 @@ The database now supports a comprehensive social collection platform with:
 - `collection_tag_relations` - Many-to-many tag associations
 
 #### 🏷️ Pre-seeded Collection Tags
+
 Pokémon, Strategy, Competitive, Casual, Retro, Artistic, Themed, Draft, Standard, Legacy, EDH, Modern, Pioneer, Pauper, Vintage
 
-## __Next Steps for Your Application:__
+## **Next Steps for Your Application:**
 
-### __Immediate Actions:__
+### **Immediate Actions:**
 
-1. __Update API Routes__ - Add social endpoints to collections API
+1. **Update API Routes** - Add social endpoints to collections API
+
    - POST `/api/collections/[id]/like` - Like/unlike collections
    - POST `/api/collections/[id]/comments` - Add collection comments
    - POST `/api/collections/[id]/ratings` - Rate collections
    - GET `/api/collections/[id]/social` - Get social data
    - POST `/api/collections/[id]/follow` - Follow collections
 
-2. __Build UI Components__ - Likes, comments, ratings, followers components
+2. **Build UI Components** - Likes, comments, ratings, followers components
+
    - Collection social sidebar with engagement stats
    - Comment thread component for discussions
    - Star rating component with review forms
    - Follow/unfollow buttons with follower counts
    - Tag filtering and search interface
 
-3. __Implement Search__ - Tag-based discovery interface
+3. **Implement Search** - Tag-based discovery interface
    - Collection search with tag filters
    - Trending/popular collection feeds
    - Collection recommendations based on user activity
    - Advanced filtering by themes, difficulty, language
 
-### __Optional Enhancements:__
+### **Optional Enhancements:**
 
 - **Template Collections** - Marketplace for reusable collection templates
 - **Collaboration Tools** - Advanced multi-user editing features

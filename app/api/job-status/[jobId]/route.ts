@@ -3,7 +3,7 @@ import { getJobStatus, QUEUE_NAMES } from '../../../../src/lib/queues';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ jobId: string }> }
+  { params }: { params: Promise<{ jobId: string }> },
 ) {
   try {
     const resolvedParams = await params;
@@ -14,32 +14,28 @@ export async function GET(
     if (!jobId) {
       return NextResponse.json(
         { error: 'Job ID is required' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const jobStatus = await getJobStatus(queueName, jobId);
 
     if (!jobStatus) {
-      return NextResponse.json(
-        { error: 'Job not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
     return NextResponse.json({
       success: true,
       job: jobStatus,
     });
-
   } catch (error) {
     console.error('Job status error:', error);
     return NextResponse.json(
-      { 
+      {
         error: 'Failed to get job status',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: error instanceof Error ? error.message : 'Unknown error',
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

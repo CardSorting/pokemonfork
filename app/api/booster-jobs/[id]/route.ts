@@ -6,7 +6,7 @@ import { auth } from '../../../../auth';
 
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const session = await auth();
@@ -35,7 +35,10 @@ export async function GET(
       .limit(1);
 
     if (job.length === 0 || job[0].userId !== currentUser.id!) {
-      return NextResponse.json({ error: 'Job not found or not owned by user' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Job not found or not owned by user' },
+        { status: 404 },
+      );
     }
 
     const { status, result, error } = job[0];
@@ -49,6 +52,9 @@ export async function GET(
     });
   } catch (e) {
     console.error('Error fetching job status:', e);
-    return NextResponse.json({ error: 'Failed to fetch job status' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch job status' },
+      { status: 500 },
+    );
   }
 }

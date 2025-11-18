@@ -72,6 +72,7 @@ flyctl redis attach <database-name>
 ```
 
 The `flyctl redis attach` command will automatically:
+
 - Set the `REDIS_URL` environment variable as a Fly.io secret
 - Configure the connection string for your app
 
@@ -151,6 +152,7 @@ GET https://pokecardmaker-net.fly.dev:3001/health
 ```
 
 Response:
+
 ```json
 {
   "status": "healthy",
@@ -217,40 +219,44 @@ flyctl scale memory 1024 --process workers
 ### Common Issues
 
 1. **Workers not starting**
+
    ```bash
    # Check worker logs
    flyctl logs --app pokecardmaker-net --process workers
-   
+
    # Verify Redis connection
    flyctl secrets list
    ```
 
 2. **Redis connection issues**
+
    ```bash
    # Check if Redis is attached
    flyctl redis list
-   
+
    # Verify Redis URL is set
    flyctl secrets list | grep REDIS_URL
-   
+
    # Check Redis status
    flyctl redis status <database-name>
    ```
 
 3. **Jobs stuck in queue**
+
    ```bash
    # Check queue statistics
    curl https://pokecardmaker-net.fly.dev/api/queue-stats
-   
+
    # Restart workers
    flyctl machines restart --process workers
    ```
 
 4. **Health check failing**
+
    ```bash
    # Test health endpoint
    curl https://pokecardmaker-net.fly.dev:3001/health
-   
+
    # Check worker process status
    flyctl status --process workers
    ```

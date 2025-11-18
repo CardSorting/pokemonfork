@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../auth';
 import { db } from '@db';
-import { 
-  customBoosterPackListings, 
-  customBoosterPacks, 
+import {
+  customBoosterPackListings,
+  customBoosterPacks,
   customBoosterPackCards,
   cards,
-  users 
+  users,
 } from '@db/schema';
 import { eq, and, desc, ilike, sql } from 'drizzle-orm';
 
@@ -33,12 +33,14 @@ export async function GET(request: NextRequest) {
 
     let whereConditions = [
       eq(customBoosterPackListings.status, 'active'),
-      eq(customBoosterPacks.isActive, true)
+      eq(customBoosterPacks.isActive, true),
     ];
 
     // Add search filter if provided
     if (search && search.trim()) {
-      whereConditions.push(ilike(customBoosterPacks.name, `%${search.trim()}%`));
+      whereConditions.push(
+        ilike(customBoosterPacks.name, `%${search.trim()}%`),
+      );
     }
 
     const query = db
@@ -56,7 +58,10 @@ export async function GET(request: NextRequest) {
         createdAt: customBoosterPackListings.createdAt,
       })
       .from(customBoosterPackListings)
-      .innerJoin(customBoosterPacks, eq(customBoosterPackListings.packId, customBoosterPacks.id))
+      .innerJoin(
+        customBoosterPacks,
+        eq(customBoosterPackListings.packId, customBoosterPacks.id),
+      )
       .leftJoin(users, eq(customBoosterPackListings.sellerUserId, users.userId))
       .where(and(...whereConditions))
       .orderBy(orderBy)
@@ -69,7 +74,10 @@ export async function GET(request: NextRequest) {
     const countQuery = db
       .select({ count: sql<number>`count(*)` })
       .from(customBoosterPackListings)
-      .innerJoin(customBoosterPacks, eq(customBoosterPackListings.packId, customBoosterPacks.id))
+      .innerJoin(
+        customBoosterPacks,
+        eq(customBoosterPackListings.packId, customBoosterPacks.id),
+      )
       .where(and(...whereConditions));
 
     const [{ count: total }] = await countQuery;
@@ -78,14 +86,13 @@ export async function GET(request: NextRequest) {
       data: listings,
       total,
       limit,
-      offset
+      offset,
     });
-
   } catch (error) {
     console.error('Error fetching marketplace booster packs:', error);
     return NextResponse.json(
       { error: 'Failed to fetch marketplace booster packs' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

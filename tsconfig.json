@@ -1,64 +1,25 @@
 {
   "compilerOptions": {
     "baseUrl": ".",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "es2020",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "es2020", "esnext"],
     "paths": {
-      "@cardEditor": [
-        "src/features/cardEditor"
-      ],
-      "@cardEditor/*": [
-        "src/features/cardEditor/*"
-      ],
-      "@features/*": [
-        "src/features/*"
-      ],
-      "@components/*": [
-        "src/components/*"
-      ],
-      "@hooks/*": [
-        "src/hooks/*"
-      ],
-      "@utils/*": [
-        "src/utils/*"
-      ],
-      "@css": [
-        "src/css"
-      ],
-      "@routes": [
-        "src/routes"
-      ],
-      "@interfaces/*": [
-        "src/interfaces/*"
-      ],
-      "@services/*": [
-        "src/services/*"
-      ],
-      "@db": [
-        "src/db"
-      ],
-      "@db/*": [
-        "src/db/*"
-      ],
-      "@auth": [
-        "auth"
-      ],
-      "@layout": [
-        "src/layout"
-      ],
-      "@lib": [
-        "src/lib"
-      ],
-      "@lib/*": [
-        "src/lib/*"
-      ],
-      "@assets/*": [
-        "public/assets/*"
-      ]
+      "@cardEditor": ["src/features/cardEditor"],
+      "@cardEditor/*": ["src/features/cardEditor/*"],
+      "@features/*": ["src/features/*"],
+      "@components/*": ["src/components/*"],
+      "@hooks/*": ["src/hooks/*"],
+      "@utils/*": ["src/utils/*"],
+      "@css": ["src/css"],
+      "@routes": ["src/routes"],
+      "@interfaces/*": ["src/interfaces/*"],
+      "@services/*": ["src/services/*"],
+      "@db": ["src/db"],
+      "@db/*": ["src/db/*"],
+      "@auth": ["auth"],
+      "@layout": ["src/layout"],
+      "@lib": ["src/lib"],
+      "@lib/*": ["src/lib/*"],
+      "@assets/*": ["public/assets/*"]
     },
     "allowJs": true,
     "skipLibCheck": true,
@@ -91,8 +52,5 @@
     "**/*.js",
     ".next/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "exclude": ["node_modules", "dist"]
 }

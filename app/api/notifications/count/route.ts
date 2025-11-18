@@ -6,7 +6,7 @@ import { dbUtils } from '../../../../src/db/utils';
 export async function GET(_request: NextRequest) {
   try {
     dbUtils.validateEnv();
-    
+
     const session = await auth();
     const user = session?.user;
     if (!user) {
@@ -14,9 +14,12 @@ export async function GET(_request: NextRequest) {
     }
 
     const unreadCount = await notificationService.getUnreadCount(user.id!);
-    
+
     // Ensure unreadCount is always a valid number
-    const safeUnreadCount = typeof unreadCount === 'number' && !isNaN(unreadCount) ? Math.max(0, Math.floor(unreadCount)) : 0;
+    const safeUnreadCount =
+      typeof unreadCount === 'number' && !isNaN(unreadCount)
+        ? Math.max(0, Math.floor(unreadCount))
+        : 0;
 
     return NextResponse.json({
       success: true,
@@ -24,6 +27,9 @@ export async function GET(_request: NextRequest) {
     });
   } catch (error) {
     console.error('[notifications/count] GET error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 },
+    );
   }
 }

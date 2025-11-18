@@ -33,8 +33,8 @@ async function runSecurityTests() {
     authSecret && authSecret.length >= 32
       ? 'AUTH_SECRET is properly configured (32+ characters)'
       : authSecret
-        ? `AUTH_SECRET is too short (${authSecret.length} chars, need 32+)`
-        : 'AUTH_SECRET is missing - this is required for production'
+      ? `AUTH_SECRET is too short (${authSecret.length} chars, need 32+)`
+      : 'AUTH_SECRET is missing - this is required for production',
   );
 
   // Test 2: Admin Configuration Security
@@ -43,18 +43,18 @@ async function runSecurityTests() {
     !!(process.env.ADMIN_USER_ID || process.env.ADMIN_EMAIL),
     process.env.ADMIN_USER_ID || process.env.ADMIN_EMAIL
       ? 'Admin user/email is configured'
-      : 'Admin configuration is missing'
+      : 'Admin configuration is missing',
   );
 
   // Test 3: OAuth Security
   test(
     'Google OAuth Configuration',
     !!(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) ||
-    !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+      !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
     (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) ||
-    (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
+      (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
       ? 'Google OAuth credentials are configured'
-      : 'Google OAuth credentials are missing'
+      : 'Google OAuth credentials are missing',
   );
 
   // Test 4: Database Security
@@ -63,23 +63,30 @@ async function runSecurityTests() {
     !!process.env.POSTGRES_URL,
     process.env.POSTGRES_URL
       ? 'Database URL is configured'
-      : 'Database URL is missing'
+      : 'Database URL is missing',
   );
 
   // Test 5: Payment Security
   test(
     'PayPal Configuration',
-    !!(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && process.env.PAYPAL_WEBHOOK_ID),
-    (process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && process.env.PAYPAL_WEBHOOK_ID)
+    !!(
+      process.env.PAYPAL_CLIENT_ID &&
+      process.env.PAYPAL_CLIENT_SECRET &&
+      process.env.PAYPAL_WEBHOOK_ID
+    ),
+    process.env.PAYPAL_CLIENT_ID &&
+      process.env.PAYPAL_CLIENT_SECRET &&
+      process.env.PAYPAL_WEBHOOK_ID
       ? 'PayPal credentials and webhook are configured'
-      : 'PayPal configuration incomplete (missing credentials or webhook ID)'
+      : 'PayPal configuration incomplete (missing credentials or webhook ID)',
   );
 
   // Test 6: Environment Security
   test(
     'Development Environment',
-    process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'production',
-    `Environment is set to: ${process.env.NODE_ENV || 'undefined'}`
+    process.env.NODE_ENV === 'development' ||
+      process.env.NODE_ENV === 'production',
+    `Environment is set to: ${process.env.NODE_ENV || 'undefined'}`,
   );
 
   // Test 7: Security Headers Implementation
@@ -90,23 +97,26 @@ async function runSecurityTests() {
     'Referrer-Policy',
     'Strict-Transport-Security',
     'Content-Security-Policy',
-    'Permissions-Policy'
+    'Permissions-Policy',
   ];
 
   test(
     'Security Headers Implementation',
     requiredSecurityHeaders.length === 7,
-    `${requiredSecurityHeaders.length} security headers configured in middleware`
+    `${requiredSecurityHeaders.length} security headers configured in middleware`,
   );
 
   // Test 8: Session Security Configuration
   test(
     'Session Security',
-    process.env.NODE_ENV === 'production' ?
-      process.env.AUTH_TRUST_HOST === 'true' : true,
-    process.env.NODE_ENV === 'production' ?
-      (process.env.AUTH_TRUST_HOST === 'true' ? 'trustHost is enabled for production' : 'trustHost should be enabled for production') :
-      'Session configuration looks good for development'
+    process.env.NODE_ENV === 'production'
+      ? process.env.AUTH_TRUST_HOST === 'true'
+      : true,
+    process.env.NODE_ENV === 'production'
+      ? process.env.AUTH_TRUST_HOST === 'true'
+        ? 'trustHost is enabled for production'
+        : 'trustHost should be enabled for production'
+      : 'Session configuration looks good for development',
   );
 
   // Test 9: Rate Limiting Configuration
@@ -115,7 +125,7 @@ async function runSecurityTests() {
     process.env.RATE_LIMIT_ENABLED !== 'false',
     process.env.RATE_LIMIT_ENABLED !== 'false'
       ? 'Rate limiting is enabled'
-      : 'Rate limiting is disabled - should be enabled for production'
+      : 'Rate limiting is disabled - should be enabled for production',
   );
 
   // Test 10: Cron Security
@@ -124,7 +134,7 @@ async function runSecurityTests() {
     !!process.env.CRON_SECRET,
     process.env.CRON_SECRET
       ? 'Cron secret is configured'
-      : 'Cron secret is missing - required for scheduled tasks'
+      : 'Cron secret is missing - required for scheduled tasks',
   );
 
   // Test 11: File Upload Security
@@ -132,7 +142,7 @@ async function runSecurityTests() {
   test(
     'File Upload Security',
     maxUploadSize > 0 && maxUploadSize <= 50,
-    `Upload size limit set to ${maxUploadSize}MB (recommended: 1-10MB)`
+    `Upload size limit set to ${maxUploadSize}MB (recommended: 1-10MB)`,
   );
 
   // Test 12: API Key Security (Gemini)
@@ -141,7 +151,7 @@ async function runSecurityTests() {
     !!process.env.GEMINI_API_KEY,
     process.env.GEMINI_API_KEY
       ? 'External API keys are configured'
-      : 'External API keys missing (required for AI features)'
+      : 'External API keys missing (required for AI features)',
   );
 
   // Test 13: Logging Security
@@ -150,7 +160,7 @@ async function runSecurityTests() {
     process.env.SECURITY_LOGGING_ENABLED !== 'false',
     process.env.SECURITY_LOGGING_ENABLED !== 'false'
       ? 'Security logging is enabled'
-      : 'Security logging is disabled'
+      : 'Security logging is disabled',
   );
 
   // Test 14: Content Security Policy
@@ -159,18 +169,20 @@ async function runSecurityTests() {
     process.env.CONTENT_SECURITY_POLICY_ENABLED !== 'false',
     process.env.CONTENT_SECURITY_POLICY_ENABLED !== 'false'
       ? 'Content Security Policy is enabled'
-      : 'Content Security Policy is disabled'
+      : 'Content Security Policy is disabled',
   );
 
   // Test 15: Production Security Hardening
   if (process.env.NODE_ENV === 'production') {
     test(
       'Production Security Hardening',
-      !!(process.env.AUTH_SECRET &&
-         process.env.CRON_SECRET &&
-         process.env.PAYPAL_WEBHOOK_ID &&
-         process.env.AUTH_TRUST_HOST === 'true'),
-      'All production security requirements are met'
+      !!(
+        process.env.AUTH_SECRET &&
+        process.env.CRON_SECRET &&
+        process.env.PAYPAL_WEBHOOK_ID &&
+        process.env.AUTH_TRUST_HOST === 'true'
+      ),
+      'All production security requirements are met',
     );
   }
 

@@ -15,7 +15,6 @@ function isValidCronRequest(request: NextRequest): boolean {
 
   // In development, allow requests without auth
   if (process.env.NODE_ENV === 'development') {
-    console.log('[Cron] Development mode - skipping auth');
     return true;
   }
 
@@ -54,14 +53,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    console.log('[Cron] Starting automated job processing cycle...');
 
     // Build the base URL for internal API calls
     const baseUrl = process.env.NEXTAUTH_URL
       ? process.env.NEXTAUTH_URL
       : 'http://localhost:3000';
 
-    console.log(`[Cron] Using base URL: ${baseUrl}`);
 
     // First, check if there are any pending jobs
     const healthResponse = await fetch(`${baseUrl}/api/workers/trigger`, {
@@ -78,10 +75,8 @@ export async function GET(request: NextRequest) {
     const healthData = await healthResponse.json();
     const pendingJobs = healthData.totalPendingJobs || 0;
 
-    console.log(`[Cron] Found ${pendingJobs} pending jobs across all queues`);
 
     if (pendingJobs === 0) {
-      console.log('[Cron] No pending jobs - skipping processing');
       return NextResponse.json({
         success: true,
         message: 'No pending jobs to process (daily cleanup run)',
@@ -120,11 +115,9 @@ export async function GET(request: NextRequest) {
     const result = await processingResponse.json();
     const duration = Date.now() - startTime;
 
-    console.log(`[Cron] ✅ Processing completed in ${duration}ms:`);
     console.log(
       `[Cron]   - Jobs processed: ${result.summary?.totalProcessed || 0}`,
     );
-    console.log(`[Cron]   - Errors: ${result.summary?.totalErrors || 0}`);
     console.log(
       `[Cron]   - Queues processed: ${result.summary?.queuesProcessed || 0}`,
     );

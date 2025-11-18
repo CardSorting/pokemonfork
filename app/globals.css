@@ -1,9 +1,9 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @plugin "tailwindcss-animate";
 
 /* MTG Card Editor Custom Animations */
-@import "../src/features/mtgCardEditor/styles/animations.css";
+@import '../src/features/mtgCardEditor/styles/animations.css';
 
 @custom-variant dark (&:is(.dark *));
 

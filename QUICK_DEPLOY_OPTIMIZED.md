@@ -34,16 +34,19 @@ fly logs -f
 ## 🆘 If Build Still Times Out
 
 ### Option 1: Use More Powerful Build Machine
+
 ```bash
 fly deploy --vm-size performance-2x
 ```
 
 ### Option 2: Clear Build Cache
+
 ```bash
 fly deploy --no-cache
 ```
 
 ### Option 3: Check Your public/ Directory Size
+
 ```bash
 # Check size
 du -sh public/
@@ -64,10 +67,13 @@ After deploying, verify:
 ## 🐛 Troubleshooting
 
 ### Build Fails with "Missing files"
+
 Check that necessary files are copied in the Dockerfile's final stage.
 
 ### App Crashes on Startup
+
 You may need to run postbuild scripts at startup:
+
 ```bash
 # SSH into the container
 fly ssh console
@@ -77,7 +83,9 @@ ls -la
 ```
 
 ### Slow Startup Time
+
 The `create:data` script runs on startup. If this is slow:
+
 1. Pre-generate the data file and commit it to repo
 2. Remove the `prestart` script from package.json
 
@@ -85,12 +93,12 @@ The `create:data` script runs on startup. If this is slow:
 
 Track these after deployment:
 
-| Metric | Target |
-|--------|--------|
-| Build Time | < 10 minutes |
-| Image Size | < 1 GB |
+| Metric       | Target       |
+| ------------ | ------------ |
+| Build Time   | < 10 minutes |
+| Image Size   | < 1 GB       |
 | Startup Time | < 30 seconds |
-| Memory Usage | < 1 GB |
+| Memory Usage | < 1 GB       |
 
 ## 📚 Additional Documentation
 
@@ -113,13 +121,13 @@ Your deployment is successful if:
 ✅ No timeout errors  
 ✅ App status shows "running"  
 ✅ Health checks pass  
-✅ Website is accessible  
+✅ Website is accessible
 
 ---
 
 **Need Help?** Check the detailed guides in:
+
 - `FLY_BUILD_OPTIMIZATION.md`
 - `BUILD_OPTIMIZATION_SUMMARY.md`
 
 **Last Updated**: October 26, 2025
-

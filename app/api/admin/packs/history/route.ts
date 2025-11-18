@@ -6,7 +6,10 @@ export const dynamic = 'force-dynamic';
 
 // Check if user is admin using same logic as admin layout
 async function isAdmin(user: any): Promise<boolean> {
-  return user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL || user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  return (
+    user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
+    user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID
+  );
 }
 
 export async function GET(request: NextRequest) {
@@ -17,7 +20,10 @@ export async function GET(request: NextRequest) {
     }
 
     if (!(await isAdmin(session.user))) {
-      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'Admin access required' },
+        { status: 403 },
+      );
     }
 
     const { searchParams } = new URL(request.url);
@@ -27,12 +33,15 @@ export async function GET(request: NextRequest) {
     const history = await AdminPackService.getPackHistory(
       session.user.id, // adminUserId filter
       recipientUserId || undefined,
-      Math.min(limit, 100) // Cap at 100
+      Math.min(limit, 100), // Cap at 100
     );
 
     return NextResponse.json({ history });
   } catch (error) {
     console.error('[Admin Packs] GET history error:', error);
-    return NextResponse.json({ error: 'Failed to fetch pack history' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch pack history' },
+      { status: 500 },
+    );
   }
 }

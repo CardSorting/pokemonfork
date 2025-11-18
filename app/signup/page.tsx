@@ -3,17 +3,17 @@
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { 
-  Container, 
-  Paper, 
-  Typography, 
-  Button, 
-  Box, 
+import {
+  Container,
+  Paper,
+  Typography,
+  Button,
+  Box,
   Stack,
   Alert,
   CircularProgress,
   TextField,
-  Link as MuiLink
+  Link as MuiLink,
 } from '@mui/material';
 import Link from 'next/link';
 
@@ -28,7 +28,7 @@ export default function SignUpPage() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -42,7 +42,7 @@ export default function SignUpPage() {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Register the user
       const registerResponse = await fetch('/api/auth/register', {
         method: 'POST',
@@ -60,12 +60,12 @@ export default function SignUpPage() {
       }
 
       // Automatically sign in after registration
-      const result = await signIn('credentials', { 
+      const result = await signIn('credentials', {
         email,
         password,
-        redirect: false 
+        redirect: false,
       });
-      
+
       if (result?.error) {
         setError('Account created but sign in failed. Please try signing in.');
       } else if (result?.ok) {
@@ -83,10 +83,15 @@ export default function SignUpPage() {
     <Container maxWidth="sm" sx={{ py: 8 }}>
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
         <Stack spacing={3} alignItems="center">
-          <Typography variant="h4" component="h1" fontWeight={700} textAlign="center">
+          <Typography
+            variant="h4"
+            component="h1"
+            fontWeight={700}
+            textAlign="center"
+          >
             Sign Up
           </Typography>
-          
+
           <Typography variant="body1" color="text.secondary" textAlign="center">
             Create a new account to get started.
           </Typography>
@@ -97,13 +102,17 @@ export default function SignUpPage() {
             </Alert>
           )}
 
-          <Box component="form" onSubmit={handleSignUp} sx={{ width: '100%', maxWidth: 400 }}>
+          <Box
+            component="form"
+            onSubmit={handleSignUp}
+            sx={{ width: '100%', maxWidth: 400 }}
+          >
             <Stack spacing={2}>
               <TextField
                 label="Name (optional)"
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={e => setName(e.target.value)}
                 fullWidth
                 autoComplete="name"
               />
@@ -111,7 +120,7 @@ export default function SignUpPage() {
                 label="Email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={e => setEmail(e.target.value)}
                 required
                 fullWidth
                 autoComplete="email"
@@ -120,7 +129,7 @@ export default function SignUpPage() {
                 label="Password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={e => setPassword(e.target.value)}
                 required
                 fullWidth
                 autoComplete="new-password"
@@ -130,7 +139,7 @@ export default function SignUpPage() {
                 label="Confirm Password"
                 type="password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={e => setConfirmPassword(e.target.value)}
                 required
                 fullWidth
                 autoComplete="new-password"
@@ -150,12 +159,21 @@ export default function SignUpPage() {
 
           <Typography variant="body2" color="text.secondary" textAlign="center">
             Already have an account?{' '}
-            <MuiLink component={Link} href="/signin" sx={{ textDecoration: 'none' }}>
+            <MuiLink
+              component={Link}
+              href="/signin"
+              sx={{ textDecoration: 'none' }}
+            >
               Sign in
             </MuiLink>
           </Typography>
 
-          <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mt: 2 }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            textAlign="center"
+            sx={{ mt: 2 }}
+          >
             By signing up, you agree to our Terms of Service and Privacy Policy.
           </Typography>
         </Stack>
@@ -163,4 +181,3 @@ export default function SignUpPage() {
     </Container>
   );
 }
-

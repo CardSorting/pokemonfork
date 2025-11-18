@@ -3,17 +3,17 @@
 import { useEffect, useState } from 'react';
 import { signIn, getSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { 
-  Container, 
-  Paper, 
-  Typography, 
-  Button, 
-  Box, 
+import {
+  Container,
+  Paper,
+  Typography,
+  Button,
+  Box,
   Stack,
   Alert,
   CircularProgress,
   TextField,
-  Link as MuiLink
+  Link as MuiLink,
 } from '@mui/material';
 import Link from 'next/link';
 
@@ -25,7 +25,7 @@ export default function SignInPage() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  
+
   const callbackUrl = searchParams?.get('callbackUrl') || '/';
   const errorParam = searchParams?.get('error');
 
@@ -43,13 +43,17 @@ export default function SignInPage() {
     if (errorParam) {
       switch (errorParam) {
         case 'CredentialsSignin':
-          setError('Sign in failed. Check the details you provided are correct.');
+          setError(
+            'Sign in failed. Check the details you provided are correct.',
+          );
           break;
         case 'SessionRequired':
           setError('Please sign in to access this page.');
           break;
         case 'Configuration':
-          setError('There is a problem with the server configuration. Please contact support.');
+          setError(
+            'There is a problem with the server configuration. Please contact support.',
+          );
           break;
         case 'AccessDenied':
           setError('Access denied. Please try signing in again.');
@@ -65,14 +69,14 @@ export default function SignInPage() {
     try {
       setSignInLoading(true);
       setError(null);
-      
-      const result = await signIn('credentials', { 
+
+      const result = await signIn('credentials', {
         email,
         password,
         callbackUrl,
-        redirect: false 
+        redirect: false,
       });
-      
+
       if (result?.error) {
         console.error('Sign in error:', result.error);
         setError('Sign in failed. Check the details you provided are correct.');
@@ -102,10 +106,15 @@ export default function SignInPage() {
     <Container maxWidth="sm" sx={{ py: 8 }}>
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
         <Stack spacing={3} alignItems="center">
-          <Typography variant="h4" component="h1" fontWeight={700} textAlign="center">
+          <Typography
+            variant="h4"
+            component="h1"
+            fontWeight={700}
+            textAlign="center"
+          >
             Sign In
           </Typography>
-          
+
           <Typography variant="body1" color="text.secondary" textAlign="center">
             Welcome back! Please sign in to your account.
           </Typography>
@@ -116,13 +125,17 @@ export default function SignInPage() {
             </Alert>
           )}
 
-          <Box component="form" onSubmit={handleSignIn} sx={{ width: '100%', maxWidth: 400 }}>
+          <Box
+            component="form"
+            onSubmit={handleSignIn}
+            sx={{ width: '100%', maxWidth: 400 }}
+          >
             <Stack spacing={2}>
               <TextField
                 label="Email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={e => setEmail(e.target.value)}
                 required
                 fullWidth
                 autoComplete="email"
@@ -131,7 +144,7 @@ export default function SignInPage() {
                 label="Password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={e => setPassword(e.target.value)}
                 required
                 fullWidth
                 autoComplete="current-password"
@@ -151,12 +164,21 @@ export default function SignInPage() {
 
           <Typography variant="body2" color="text.secondary" textAlign="center">
             Don't have an account?{' '}
-            <MuiLink component={Link} href="/signup" sx={{ textDecoration: 'none' }}>
+            <MuiLink
+              component={Link}
+              href="/signup"
+              sx={{ textDecoration: 'none' }}
+            >
               Sign up
             </MuiLink>
           </Typography>
 
-          <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mt: 2 }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            textAlign="center"
+            sx={{ mt: 2 }}
+          >
             By signing in, you agree to our Terms of Service and Privacy Policy.
           </Typography>
         </Stack>

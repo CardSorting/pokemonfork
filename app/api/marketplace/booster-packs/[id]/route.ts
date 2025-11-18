@@ -1,25 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../../auth';
 import { db } from '@db';
-import { 
-  customBoosterPackListings, 
-  customBoosterPacks, 
+import {
+  customBoosterPackListings,
+  customBoosterPacks,
   customBoosterPackCards,
   cards,
-  users 
+  users,
 } from '@db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { normalizeCardData } from '@components/CardDisplayWrapper/utils';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await params;
     const listingId = parseInt(id);
     if (isNaN(listingId)) {
-      return NextResponse.json({ error: 'Invalid listing ID' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid listing ID' },
+        { status: 400 },
+      );
     }
 
     // Get the listing with pack details
@@ -38,18 +41,24 @@ export async function GET(
         createdAt: customBoosterPackListings.createdAt,
       })
       .from(customBoosterPackListings)
-      .innerJoin(customBoosterPacks, eq(customBoosterPackListings.packId, customBoosterPacks.id))
+      .innerJoin(
+        customBoosterPacks,
+        eq(customBoosterPackListings.packId, customBoosterPacks.id),
+      )
       .leftJoin(users, eq(customBoosterPackListings.sellerUserId, users.userId))
       .where(
         and(
           eq(customBoosterPackListings.id, listingId),
           eq(customBoosterPackListings.status, 'active'),
-          eq(customBoosterPacks.isActive, true)
-        )
+          eq(customBoosterPacks.isActive, true),
+        ),
       );
 
     if (!listing) {
-      return NextResponse.json({ error: 'Booster pack not found' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Booster pack not found' },
+        { status: 404 },
+      );
     }
 
     // Get preview cards from the pack (limit to 8 for preview)
@@ -60,7 +69,7 @@ export async function GET(
         type: cards.type,
         rarity: cards.rarity,
         imageData: cards.imageData,
-        userId: cards.userId
+        userId: cards.userId,
       })
       .from(customBoosterPackCards)
       .innerJoin(cards, eq(customBoosterPackCards.cardId, cards.id))
@@ -69,8 +78,8 @@ export async function GET(
 
     // Get total card count
     const [{ totalCards }] = await db
-      .select({ 
-        totalCards: sql<number>`count(*)` 
+      .select({
+        totalCards: sql<number>`count(*)`,
       })
       .from(customBoosterPackCards)
       .where(eq(customBoosterPackCards.packId, listing.packId));
@@ -81,16 +90,15 @@ export async function GET(
     const result = {
       ...listing,
       previewCards,
-      totalCards
+      totalCards,
     };
 
     return NextResponse.json(result);
-
   } catch (error) {
     console.error('Error fetching booster pack details:', error);
     return NextResponse.json(
       { error: 'Failed to fetch booster pack details' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

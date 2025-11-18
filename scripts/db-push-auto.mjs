@@ -6,7 +6,7 @@ console.log('🚀 Starting database push with conflict resolution...');
 
 // Run drizzle-kit push with automatic yes responses for safe changes
 const child = spawn('npx', ['drizzle-kit', 'push'], {
-  stdio: ['pipe', 'inherit', 'inherit']
+  stdio: ['pipe', 'inherit', 'inherit'],
 });
 
 // Predefined responses for common prompts - focus on safe operations
@@ -21,11 +21,15 @@ let responseIndex = 0;
 let hasPrompt = false;
 
 // Monitor for prompt indicators and respond accordingly
-child.stdout.on('data', (data) => {
+child.stdout.on('data', data => {
   const output = data.toString();
 
   // Check if there's a prompt asking for input
-  if (output.includes('?') || output.includes('y/n') || output.includes('Continue?')) {
+  if (
+    output.includes('?') ||
+    output.includes('y/n') ||
+    output.includes('Continue?')
+  ) {
     hasPrompt = true;
     if (responseIndex < responses.length) {
       console.log(`🔄 Sending response: ${responses[responseIndex].trim()}`);
@@ -33,7 +37,9 @@ child.stdout.on('data', (data) => {
       responseIndex++;
     } else {
       // Default to 'n' for safety if we run out of responses
-      console.log('⚠️  Ran out of predefined responses, defaulting to "n" for safety');
+      console.log(
+        '⚠️  Ran out of predefined responses, defaulting to "n" for safety',
+      );
       child.stdin.write('n\n');
     }
   }
@@ -44,23 +50,29 @@ child.stdout.on('data', (data) => {
   }
 });
 
-child.stderr.on('data', (data) => {
+child.stderr.on('data', data => {
   const output = data.toString();
   console.error('⚠️  stderr:', output.trim());
 });
 
-child.on('close', (code) => {
+child.on('close', code => {
   if (code === 0) {
     console.log('✅ Database push completed successfully!');
   } else if (code === 1 && !hasPrompt) {
     console.log('ℹ️  No schema changes needed or dry run mode.');
   } else {
-    console.error(`❌ Database push failed with exit code ${code}. Check the output above for details.`);
+    console.error(
+      `❌ Database push failed with exit code ${code}. Check the output above for details.`,
+    );
     console.log('\n💡 Troubleshooting tips:');
     console.log('   - Check if DATABASE_URL is set correctly');
     console.log('   - Ensure database is accessible and reachable');
-    console.log('   - Verify no conflicting schema changes from other processes');
-    console.log('   - Consider running with migrations instead of direct push for complex changes');
+    console.log(
+      '   - Verify no conflicting schema changes from other processes',
+    );
+    console.log(
+      '   - Consider running with migrations instead of direct push for complex changes',
+    );
   }
   process.exit(code);
 });

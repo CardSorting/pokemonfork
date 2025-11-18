@@ -68,14 +68,19 @@ async function main() {
         console.log(`Optimized ${optimizedCount}/${files.length}...`);
       }
     } catch (err) {
-      console.warn(`Failed to optimize ${file}:`, err && err.message ? err.message : err);
+      console.warn(
+        `Failed to optimize ${file}:`,
+        err && err.message ? err.message : err,
+      );
     }
   }
 
-  console.log(`Optimization complete. Optimized ${optimizedCount}/${files.length} files.`);
+  console.log(
+    `Optimization complete. Optimized ${optimizedCount}/${files.length} files.`,
+  );
 }
 
-main().catch((err) => {
+main().catch(err => {
   console.error(err);
   process.exit(1);
 });

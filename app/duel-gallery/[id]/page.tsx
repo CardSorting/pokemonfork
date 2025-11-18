@@ -474,9 +474,7 @@ const YugiohCardDetailPage: FC = () => {
         title={`${card.name} - Duel Card Collection`}
         description={`Explore ${card.name}, a custom ${
           card.cardType
-        } duel card${
-          card.atk !== undefined ? ` with ${card.atk} ATK` : ''
-        }${
+        } duel card${card.atk !== undefined ? ` with ${card.atk} ATK` : ''}${
           card.def !== undefined ? ` and ${card.def} DEF` : ''
         }. Created with PlayMore TCG.`}
       />
@@ -972,8 +970,8 @@ const YugiohCardDetailPage: FC = () => {
                         }}
                         onClose={() => setShowAnimationSuccess(false)}
                       >
-                        🎉 Animation completed successfully! Your duel card
-                        is now animated.
+                        🎉 Animation completed successfully! Your duel card is
+                        now animated.
                       </Alert>
                     )}
                   </Stack>

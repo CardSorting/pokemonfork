@@ -17,44 +17,45 @@ function validateFlyConfig() {
 
     // Read and parse fly.toml
     const flyTomlContent = fs.readFileSync(flyTomlPath, 'utf8');
-    
+
     // Check for required configurations
     const checks = [
       {
         name: 'Processes defined',
         test: () => flyTomlContent.includes('[[processes]]'),
-        required: true
+        required: true,
       },
       {
         name: 'App process defined',
         test: () => flyTomlContent.includes('app = "npm start"'),
-        required: true
+        required: true,
       },
       {
         name: 'Workers process defined',
-        test: () => flyTomlContent.includes('workers = "npm run workers:image"'),
-        required: true
+        test: () =>
+          flyTomlContent.includes('workers = "npm run workers:image"'),
+        required: true,
       },
       {
         name: 'App VM configuration',
-        test: () => flyTomlContent.includes('processes = [\'app\']'),
-        required: true
+        test: () => flyTomlContent.includes("processes = ['app']"),
+        required: true,
       },
       {
         name: 'Workers VM configuration',
-        test: () => flyTomlContent.includes('processes = [\'workers\']'),
-        required: true
+        test: () => flyTomlContent.includes("processes = ['workers']"),
+        required: true,
       },
       {
         name: 'Workers service configuration',
         test: () => flyTomlContent.includes('internal_port = 3001'),
-        required: true
+        required: true,
       },
       {
         name: 'Health check port',
         test: () => flyTomlContent.includes('port = 3001'),
-        required: true
-      }
+        required: true,
+      },
     ];
 
     let allPassed = true;
@@ -87,7 +88,7 @@ function validateFlyConfig() {
       'src/workers/imageGenerationWorker.ts',
       'src/workers/imageEditWorker.ts',
       'src/lib/redis.ts',
-      'src/lib/queues.ts'
+      'src/lib/queues.ts',
     ];
 
     for (const file of workerFiles) {
@@ -102,15 +103,18 @@ function validateFlyConfig() {
 
     console.log('\n📊 Validation Summary:');
     if (allPassed) {
-      console.log('🎉 All checks passed! Fly.io configuration is ready for deployment.');
+      console.log(
+        '🎉 All checks passed! Fly.io configuration is ready for deployment.',
+      );
       console.log('\n🚀 Ready to deploy:');
       console.log('   npm run deploy:workers');
     } else {
-      console.log('❌ Some checks failed. Please fix the issues before deploying.');
+      console.log(
+        '❌ Some checks failed. Please fix the issues before deploying.',
+      );
     }
 
     return allPassed;
-
   } catch (error) {
     console.error('❌ Error validating configuration:', error);
     return false;
@@ -118,7 +122,9 @@ function validateFlyConfig() {
 }
 
 console.log('🔧 Fly.io Configuration Validator');
-console.log('   This script validates the Fly.io configuration for Redis workers\n');
+console.log(
+  '   This script validates the Fly.io configuration for Redis workers\n',
+);
 
 const isValid = validateFlyConfig();
 

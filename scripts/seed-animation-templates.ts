@@ -125,11 +125,16 @@ async function seedAnimationTemplates() {
       .values(defaultTemplates)
       .returning();
 
-    console.log(`✅ Successfully seeded ${inserted.length} animation templates:`);
+    console.log(
+      `✅ Successfully seeded ${inserted.length} animation templates:`,
+    );
     inserted.forEach((template, index) => {
-      console.log(`  ${index + 1}. ${template.name} (${template.animationType}) - ${template.creditCost} credits`);
+      console.log(
+        `  ${index + 1}. ${template.name} (${template.animationType}) - ${
+          template.creditCost
+        } credits`,
+      );
     });
-
   } catch (error) {
     console.error('❌ Failed to seed animation templates:', error);
     process.exit(1);
@@ -145,7 +150,7 @@ if (require.main === module) {
       console.log('Script completed successfully');
       process.exit(0);
     })
-    .catch((error) => {
+    .catch(error => {
       console.error('Script failed:', error);
       process.exit(1);
     });

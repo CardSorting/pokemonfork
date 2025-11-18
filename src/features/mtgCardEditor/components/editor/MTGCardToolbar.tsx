@@ -70,12 +70,10 @@ export function MTGCardToolbar() {
 
   const handleDownload = () => {
     // TODO: Implement download functionality
-    console.log('Download card as image');
   };
 
   const handleShare = () => {
     // TODO: Implement share functionality
-    console.log('Share card');
   };
 
   const handleReset = () => {
