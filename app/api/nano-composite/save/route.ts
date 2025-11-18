@@ -4,7 +4,9 @@ import {
   generateImageFileName,
   validateBackblazeConfig,
 } from '../../../../src/utils/backblaze';
-
+import { db } from '../../../../src/db';
+import { collectionCards, collections } from '../../../../src/db/schema';
+import { and, eq } from 'drizzle-orm';
 import { auth } from '../../../../auth';
 
 export async function POST(request: NextRequest) {
@@ -74,6 +76,8 @@ export async function POST(request: NextRequest) {
         backgroundImageUrl: imageUrl,
         isPublic: false,
         userId: session.user.id,
+        source: 'nano_composite',
+        collectionType: 'nano_composite',
       };
 
       // Call the cards API to create the card
@@ -99,10 +103,67 @@ export async function POST(request: NextRequest) {
       }
 
       const cardResult = await cardsResponse.json();
+      const savedCard = cardResult.data;
+
+      // Create or get default nano collection and add the card to it
+      try {
+        // Check if user has a default nano composite collection
+        const existingCollections = await db
+          .select()
+          .from(collections)
+          .where(
+            and(
+              eq(collections.userId, session.user.id),
+              eq(collections.type, 'nano_composite'),
+            ),
+          )
+          .limit(1);
+
+        let nanoCollection;
+        if (existingCollections.length > 0) {
+          nanoCollection = existingCollections[0];
+        } else {
+          // Create default nano collection
+          const newCollection = await db
+            .insert(collections)
+            .values({
+              name: 'My Nano Composites',
+              description:
+                'AI-generated image composites created with Nano Studio',
+              type: 'nano_composite',
+              userId: session.user.id,
+              isPrivate: true,
+              tags: ['nano', 'ai-generated', 'composites'],
+            })
+            .returning();
+          nanoCollection = newCollection[0];
+        }
+
+        // Add the card to the nano collection
+        await db.insert(collectionCards).values({
+          collectionId: nanoCollection.id,
+          cardId: savedCard.id,
+          userId: session.user.id,
+          position: 0, // Will be updated based on existing cards count
+        });
+
+        // Update collection card count
+        await db
+          .update(collections)
+          .set({
+            totalCards: (nanoCollection.totalCards || 0) + 1,
+            updatedAt: new Date(),
+          })
+          .where(eq(collections.id, nanoCollection.id));
+      } catch (collectionError) {
+        console.warn('Failed to add card to nano collection:', collectionError);
+        // Don't fail the entire operation if collection management fails
+        // The card was successfully created and saved
+      }
 
       return NextResponse.json({
         success: true,
-        card: cardResult.data,
+        card: savedCard,
         imageUrl,
       });
     } catch (uploadError) {

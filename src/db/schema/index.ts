@@ -17,5 +17,6 @@ export * from './custom-booster-packs';
 export * from './animation-jobs';
 export * from './admin-packs';
 export * from './special-collection';
+export * from './collections';
 export * from './yugioh-cards';
 export * from './mtg-cards';

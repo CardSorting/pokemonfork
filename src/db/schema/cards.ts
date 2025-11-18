@@ -42,6 +42,8 @@ export const cards = pgTable(
     isPublic: boolean('is_public').default(false),
     userId: varchar('user_id', { length: 255 }),
     source: varchar('source', { length: 20 }).default('booster'),
+    collectionId: integer('collection_id'), // Reference to a collection if this card belongs to one
+    collectionType: varchar('collection_type', { length: 30 }), // Type of collection: 'user_generated', 'special_pack', 'nano_composite', etc.
     pregenerated: boolean('pregenerated').default(false),
     packSlug: varchar('pack_slug', { length: 50 }),
     raritySlot: varchar('rarity_slot', { length: 20 }),
