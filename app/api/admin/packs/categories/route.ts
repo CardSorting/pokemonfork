@@ -1,18 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../../auth';
-import { AdminPackService } from '../../../../../src/features/admin-packs/service';
+import { CommunityPackService } from '../../../../../src/features/admin-packs/service';
 
 export const dynamic = 'force-dynamic';
 
 // Check if user is admin using same logic as admin layout
-async function isAdmin(user: any): Promise<boolean> {
+async function isAdmin(user: {
+  email?: string | null;
+  id?: string;
+}): Promise<boolean> {
   return (
     user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
     user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID
   );
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -26,7 +29,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const categories = await AdminPackService.getCategories();
+    const categories = await CommunityPackService.getCategoriesWithStats();
     return NextResponse.json({ categories });
   } catch (error) {
     console.error('[Admin Pack Categories] GET error:', error);
@@ -63,16 +66,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await AdminPackService.createCategory(session.user.id, {
+    const result = await CommunityPackService.createCategory(session.user.id, {
       name,
       description,
-      color,
+      longDescription: '',
+      color: color || '#1976d2',
+      displayOrder: 0,
+      isCommunityCurated: false,
+      requiresApproval: false,
+      tags: [],
     });
 
-    if (result.success) {
+    if (result.success && result.data) {
       return NextResponse.json({
         message: 'Category created successfully',
-        categoryId: result.categoryId,
+        categoryId: result.data.categoryId,
       });
     } else {
       return NextResponse.json({ error: result.error }, { status: 400 });

@@ -1,18 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '../../../../../auth';
-import { AdminPackService } from '../../../../../src/features/admin-packs/service';
+import { CommunityPackService } from '../../../../../src/features/admin-packs/service';
 
 export const dynamic = 'force-dynamic';
 
 // Check if user is admin using same logic as admin layout
-async function isAdmin(user: any): Promise<boolean> {
+async function isAdmin(user: {
+  email?: string | null;
+  id?: string;
+}): Promise<boolean> {
   return (
     user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
     user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID
   );
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -26,7 +29,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const templates = await AdminPackService.getTemplates();
+    const templates = await CommunityPackService.getTemplatesWithStats();
     return NextResponse.json({ templates });
   } catch (error) {
     console.error('[Admin Packs] GET templates error:', error);
@@ -79,19 +82,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await AdminPackService.createTemplate(session.user.id, {
+    const result = await CommunityPackService.createTemplate(session.user.id, {
       name,
       description,
+      packType: packType || 'manual',
       cardCount,
-      rarityDistribution,
-      packType,
+      rarityDistribution: rarityDistribution.common
+        ? {
+            common: rarityDistribution.common,
+            uncommon: rarityDistribution.uncommon,
+            rare: rarityDistribution.rare,
+            epic: rarityDistribution.epic,
+            legendary: rarityDistribution.legendary,
+          }
+        : {
+            common: { weight: 2, minCount: 0, maxCount: 2 },
+            uncommon: { weight: 1, minCount: 0, maxCount: 1 },
+            rare: { weight: 1, minCount: 0, maxCount: 1 },
+          },
       themeConfig,
     });
 
-    if (result.success) {
+    if (result.success && result.data) {
       return NextResponse.json({
         message: 'Template created successfully',
-        templateId: result.templateId,
+        templateId: result.data.templateId,
       });
     } else {
       return NextResponse.json({ error: result.error }, { status: 400 });

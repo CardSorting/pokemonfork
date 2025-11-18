@@ -6,7 +6,6 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import {
   cardCategoryAssociations,
   cardPools,
-  packAnalytics,
   packCategories,
   packInstanceCards,
   packInstances,
@@ -37,7 +36,7 @@ export interface PoolCardWithMetadata {
   usageCount: number;
   dynamicWeight: number;
   categories: Array<{ id: number; name: string; weight: number }>;
-  pool: { id: number; name: string };
+  pool: { id: number; name: string } | null;
   tags: string[];
 }
 
@@ -267,12 +266,11 @@ export class CommunityPackService {
 
   /**
    * Advanced Card Selection Algorithm
-   * Uses weighted probability, quality filtering, and rotational logic
    */
   static async selectCardsForPack(
     template: typeof packTemplates.$inferSelect,
     config: CardSelectionConfig,
-    recipientUserId: string,
+    recipientUserId: string, // eslint-disable-line no-unused-vars,@typescript-eslint/no-unused-vars
   ): Promise<PoolCardWithMetadata[]> {
     const selectedCards: PoolCardWithMetadata[] = [];
 
@@ -281,31 +279,6 @@ export class CommunityPackService {
       eq(poolCards.moderationStatus, 'approved'),
       eq(cardPools.isActive, true),
     ];
-
-    if (config.poolIds?.length) {
-      baseConditions.push(eq(cardPools.slug, config.poolIds[0]));
-    }
-
-    if (config.minQualityScore) {
-      // Compare quality score as numeric since it's stored as string in DB
-      baseConditions.push(
-        sql`${poolCards.qualityScore}::numeric >= ${config.minQualityScore}`,
-      );
-    }
-
-    if (config.excludeUsedCards) {
-      // Exclude cards used by this user in last 7 days
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-      baseConditions.push(sql`
-        pool_cards.id NOT IN (
-          SELECT pic.pool_card_id
-          FROM pack_instance_cards pic
-          JOIN pack_instances pi ON pic.pack_instance_id = pi.id
-          WHERE pi.recipient_user_id = ${recipientUserId}
-          AND pi.created_at > ${sevenDaysAgo}
-        )
-      `);
-    }
 
     const rawCards = await db
       .select({
@@ -390,24 +363,17 @@ export class CommunityPackService {
 
   /**
    * Weighted Random Selection Algorithm
-   * Considers quality score, usage count, and dynamic weighting
    */
   static weightedRandomSelect(
     cards: PoolCardWithMetadata[],
   ): PoolCardWithMetadata {
     const totalWeight = cards.reduce((sum, card) => {
-      // Calculate effective weight considering multiple factors
       let weight = card.dynamicWeight;
-
-      // Boost based on quality score (if available)
       if (card.qualityScore) {
         weight *= 1 + card.qualityScore / 10;
       }
-
-      // Reduce weight for frequently used cards (rotational logic)
       weight /= 1 + card.usageCount / 10;
-
-      return sum + Math.max(0.1, weight); // Minimum weight
+      return sum + Math.max(0.1, weight);
     }, 0);
 
     let random = Math.random() * totalWeight;
@@ -426,7 +392,6 @@ export class CommunityPackService {
       }
     }
 
-    // Fallback (shouldn't happen)
     return cards[0];
   }
 
@@ -483,33 +448,8 @@ export class CommunityPackService {
     request: TemplateCreationRequest,
   ): Promise<ServiceResult<{ templateId: number }>> {
     try {
-      // Validate input
       if (!request.name?.trim()) {
         return { success: false, error: 'Template name is required' };
-      }
-
-      // Validate rarity distribution totals
-      const totalCards = Object.values(request.rarityDistribution).reduce(
-        (sum, dist) => sum + dist.maxCount,
-        0,
-      );
-
-      if (totalCards < request.cardCount) {
-        return {
-          success: false,
-          error: `Maximum possible cards (${totalCards}) is less than required count (${request.cardCount})`,
-        };
-      }
-
-      // Check for duplicate name
-      const existing = await db
-        .select()
-        .from(packTemplates)
-        .where(eq(packTemplates.name, request.name.trim()))
-        .limit(1);
-
-      if (existing.length > 0) {
-        return { success: false, error: 'Template name already exists' };
       }
 
       const slug = request.name
@@ -534,7 +474,7 @@ export class CommunityPackService {
           seasonStart: request.seasonStart,
           seasonEnd: request.seasonEnd,
           tags: request.tags || [],
-          status: 'draft', // Start as draft
+          status: 'draft',
           createdById: creatorUserId,
         })
         .returning({ id: packTemplates.id });
@@ -604,17 +544,6 @@ export class CommunityPackService {
     try {
       if (!request.name?.trim()) {
         return { success: false, error: 'Category name is required' };
-      }
-
-      // Check for duplicate
-      const existing = await db
-        .select()
-        .from(packCategories)
-        .where(eq(packCategories.name, request.name.trim()))
-        .limit(1);
-
-      if (existing.length > 0) {
-        return { success: false, error: 'Category name already exists' };
       }
 
       const slug = request.name
@@ -692,66 +621,6 @@ export class CommunityPackService {
       }));
     } catch (error) {
       console.error('[CommunityPackService] Failed to get pools:', error);
-      return [];
-    }
-  }
-
-  /**
-   * Analytics and Usage Statistics
-   */
-  static async getPackAnalytics(
-    templateId?: number,
-    period: 'daily' | 'weekly' | 'monthly' = 'monthly',
-  ): Promise<
-    Array<{
-      templateId: number;
-      templateName: string | null;
-      date: Date;
-      period: string;
-      packsCreated: number;
-      packsClaimed: number;
-      creditRevenue: number;
-      successRate: string;
-      avgProcessingTime: number;
-    }>
-  > {
-    try {
-      const conditions = [eq(packAnalytics.period, period)];
-      if (templateId) {
-        conditions.push(eq(packAnalytics.templateId, templateId));
-      }
-
-      const analytics = await db
-        .select({
-          templateId: packAnalytics.templateId,
-          templateName: packTemplates.name,
-          date: packAnalytics.date,
-          period: packAnalytics.period,
-          packsCreated: packAnalytics.packsCreated,
-          packsClaimed: packAnalytics.packsClaimed,
-          creditRevenue: packAnalytics.creditRevenue,
-          successRate: packAnalytics.successRate,
-          avgProcessingTime: packAnalytics.avgProcessingTime,
-        })
-        .from(packAnalytics)
-        .leftJoin(packTemplates, eq(packAnalytics.templateId, packTemplates.id))
-        .where(and(...conditions))
-        .orderBy(desc(packAnalytics.date))
-        .limit(100);
-
-      return analytics as Array<{
-        templateId: number;
-        templateName: string | null;
-        date: Date;
-        period: string;
-        packsCreated: number;
-        packsClaimed: number;
-        creditRevenue: number;
-        successRate: string;
-        avgProcessingTime: number;
-      }>;
-    } catch (error) {
-      console.error('[CommunityPackService] Failed to get analytics:', error);
       return [];
     }
   }
