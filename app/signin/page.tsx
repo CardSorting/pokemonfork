@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { signIn, getProviders, getSession } from 'next-auth/react';
+import { signIn, getSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   Container, 
@@ -11,23 +11,20 @@ import {
   Box, 
   Stack,
   Alert,
-  CircularProgress
+  CircularProgress,
+  TextField,
+  Link as MuiLink
 } from '@mui/material';
-import GoogleIcon from '@mui/icons-material/Google';
-
-interface Provider {
-  id: string;
-  name: string;
-  type: string;
-}
+import Link from 'next/link';
 
 export default function SignInPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [providers, setProviders] = useState<Record<string, Provider> | null>(null);
   const [loading, setLoading] = useState(true);
-  const [signInLoading, setSignInLoading] = useState<string | null>(null);
+  const [signInLoading, setSignInLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   
   const callbackUrl = searchParams?.get('callbackUrl') || '/';
   const errorParam = searchParams?.get('error');
@@ -39,34 +36,12 @@ export default function SignInPage() {
         router.push(callbackUrl);
         return;
       }
-    });
-
-    // Get available providers
-    getProviders().then(providers => {
-      setProviders(providers);
-      setLoading(false);
-    }).catch(err => {
-      console.error('Error getting providers:', err);
-      setError('Unable to load sign-in options. Please refresh the page.');
       setLoading(false);
     });
 
     // Handle error parameter
     if (errorParam) {
       switch (errorParam) {
-        case 'OAuthSignin':
-        case 'OAuthCallback':
-        case 'OAuthCreateAccount':
-        case 'EmailCreateAccount':
-        case 'Callback':
-          setError('There was an error signing in. Please try again.');
-          break;
-        case 'OAuthAccountNotLinked':
-          setError('This account is already linked to another sign-in method.');
-          break;
-        case 'EmailSignin':
-          setError('Check your email for a sign-in link.');
-          break;
         case 'CredentialsSignin':
           setError('Sign in failed. Check the details you provided are correct.');
           break;
@@ -79,59 +54,37 @@ export default function SignInPage() {
         case 'AccessDenied':
           setError('Access denied. Please try signing in again.');
           break;
-        case 'Verification':
-          setError('The verification token has expired or has already been used.');
-          break;
         default:
           setError('An error occurred during sign in. Please try again.');
       }
     }
   }, [router, callbackUrl, errorParam]);
 
-  const handleSignIn = async (providerId: string) => {
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
     try {
-      setSignInLoading(providerId);
+      setSignInLoading(true);
       setError(null);
       
-      const result = await signIn(providerId, { 
+      const result = await signIn('credentials', { 
+        email,
+        password,
         callbackUrl,
         redirect: false 
       });
       
       if (result?.error) {
         console.error('Sign in error:', result.error);
-        if (result.error === 'OAuthSignin' || result.error === 'OAuthCallback') {
-          setError('Authentication service error. Please try again.');
-        } else {
-          setError('Sign in failed. Please try again.');
-        }
-      } else if (result?.url) {
+        setError('Sign in failed. Check the details you provided are correct.');
+      } else if (result?.ok) {
         // Redirect to the callback URL
-        window.location.href = result.url;
+        router.push(callbackUrl);
       }
     } catch (error) {
       console.error('Sign in error:', error);
       setError('An error occurred during sign in. Please try again.');
     } finally {
-      setSignInLoading(null);
-    }
-  };
-
-  const getProviderIcon = (providerId: string) => {
-    switch (providerId.toLowerCase()) {
-      case 'google':
-        return <GoogleIcon />;
-      default:
-        return null;
-    }
-  };
-
-  const getProviderColor = (providerId: string) => {
-    switch (providerId.toLowerCase()) {
-      case 'google':
-        return '#4285F4';
-      default:
-        return 'primary';
+      setSignInLoading(false);
     }
   };
 
@@ -163,34 +116,45 @@ export default function SignInPage() {
             </Alert>
           )}
 
-          <Stack spacing={2} sx={{ width: '100%', maxWidth: 300 }}>
-            {providers && Object.values(providers).map((provider) => (
+          <Box component="form" onSubmit={handleSignIn} sx={{ width: '100%', maxWidth: 400 }}>
+            <Stack spacing={2}>
+              <TextField
+                label="Email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                fullWidth
+                autoComplete="email"
+              />
+              <TextField
+                label="Password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                fullWidth
+                autoComplete="current-password"
+              />
               <Button
-                key={provider.id}
-                variant="outlined"
+                type="submit"
+                variant="contained"
                 size="large"
-                startIcon={getProviderIcon(provider.id)}
-                onClick={() => handleSignIn(provider.id)}
-                disabled={signInLoading !== null}
-                sx={{
-                  py: 1.5,
-                  borderColor: getProviderColor(provider.id),
-                  color: getProviderColor(provider.id),
-                  '&:hover': {
-                    borderColor: getProviderColor(provider.id),
-                    backgroundColor: `${getProviderColor(provider.id)}08`,
-                  },
-                  position: 'relative',
-                }}
+                disabled={signInLoading}
+                fullWidth
+                sx={{ py: 1.5 }}
               >
-                {signInLoading === provider.id ? (
-                  <CircularProgress size={20} />
-                ) : (
-                  `Continue with ${provider.name}`
-                )}
+                {signInLoading ? <CircularProgress size={20} /> : 'Sign In'}
               </Button>
-            ))}
-          </Stack>
+            </Stack>
+          </Box>
+
+          <Typography variant="body2" color="text.secondary" textAlign="center">
+            Don't have an account?{' '}
+            <MuiLink component={Link} href="/signup" sx={{ textDecoration: 'none' }}>
+              Sign up
+            </MuiLink>
+          </Typography>
 
           <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ mt: 2 }}>
             By signing in, you agree to our Terms of Service and Privacy Policy.

@@ -3,6 +3,7 @@ import {
   integer,
   pgTable,
   serial,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -51,3 +52,27 @@ export const cardComments = pgTable(
 
 export type CardComment = typeof cardComments.$inferSelect;
 export type NewCardComment = typeof cardComments.$inferInsert;
+
+// Per-card star ratings (1-5 stars)
+export const cardRatings = pgTable(
+  'card_ratings',
+  {
+    id: serial('id').primaryKey(),
+    cardId: integer('card_id').notNull(),
+    userId: varchar('user_id', { length: 255 }).notNull(),
+    rating: smallint('rating').notNull(),
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow(),
+  },
+  table => ({
+    uniqCardUser: uniqueIndex('card_ratings_card_user_uidx').on(
+      table.cardId,
+      table.userId,
+    ),
+    idxCard: index('card_ratings_card_idx').on(table.cardId),
+    idxUser: index('card_ratings_user_idx').on(table.userId),
+  }),
+);
+
+export type CardRating = typeof cardRatings.$inferSelect;
+export type NewCardRating = typeof cardRatings.$inferInsert;

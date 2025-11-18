@@ -28,7 +28,6 @@ const Routes = {
   Home: '/',
   Create: '/create',
   Creator: '/creator',
-  Generate: '/generate',
   Booster: '/booster',
   BoosterPacks: '/',
   Gallery: '/gallery',

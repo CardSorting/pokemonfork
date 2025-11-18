@@ -54,7 +54,8 @@ import {
   Public as PublicIcon,
   Lock as LockIcon,
   Print as PrintIcon,
-  PlayArrow as PlayArrowIcon
+  PlayArrow as PlayArrowIcon,
+  GroupWork as GroupWorkIcon
 } from '@mui/icons-material';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -86,6 +87,7 @@ interface UserCard extends CardData {
   animationKey?: string;
   animationPrompt?: string;
   animatedAt?: string;
+  pregenerated?: boolean;
 }
 
 const CardDetailPage: FC = () => {
@@ -943,6 +945,50 @@ const CardDetailPage: FC = () => {
                       </Alert>
                     )}
                   </Stack>
+
+                  {isOwner && !card.pregenerated && (
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      size="large"
+                      startIcon={<GroupWorkIcon />}
+                      onClick={async () => {
+                        if (window.confirm(`Submit "${card.name}" to the community pool? This will make your card available for others to collect.`)) {
+                          try {
+                            const response = await fetch('/api/community/submit-card', {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json',
+                              },
+                              body: JSON.stringify({ cardId: card.id }),
+                            });
+
+                            const data = await response.json();
+
+                            if (!response.ok) {
+                              throw new Error(data.error || 'Failed to submit card');
+                            }
+
+                            alert(`Successfully submitted "${card.name}" to the community pool!`);
+                            // Refresh the page to update the card state
+                            window.location.reload();
+                          } catch (err) {
+                            alert(err instanceof Error ? err.message : 'Failed to submit card');
+                          }
+                        }
+                      }}
+                      sx={{
+                        borderColor: '#10b981',
+                        color: '#10b981',
+                        '&:hover': {
+                          borderColor: '#059669',
+                          backgroundColor: '#10b98110'
+                        }
+                      }}
+                    >
+                      Submit to Community
+                    </Button>
+                  )}
 
                   {isOwner && (
                     <Button

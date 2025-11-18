@@ -60,7 +60,9 @@ export interface SecurityEvent {
  */
 export class SecurityLogger {
   private static eventQueue: SecurityEvent[] = [];
-  private static alertThresholds: Partial<Record<SecurityEventType, { count: number; window: number }>> = {
+  private static alertThresholds: Partial<
+    Record<SecurityEventType, { count: number; window: number }>
+  > = {
     [SecurityEventType.LOGIN_FAILURE]: { count: 5, window: 15 * 60 * 1000 }, // 5 failures in 15 min
     [SecurityEventType.RATE_LIMIT_EXCEEDED]: {
       count: 3,

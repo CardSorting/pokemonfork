@@ -13,6 +13,11 @@ export const authUsers = pgTable('auth_user', {
   email: text('email').notNull(),
   emailVerified: timestamp('emailVerified', { mode: 'date' }),
   image: text('image'),
+  password: text('password'), // For credentials provider
+  failedLoginAttempts: integer('failedLoginAttempts').default(0), // Account lockout
+  lockedUntil: timestamp('lockedUntil', { mode: 'date' }), // Account lockout expiration
+  lastLoginAt: timestamp('lastLoginAt', { mode: 'date' }), // Security tracking
+  createdAt: timestamp('createdAt', { mode: 'date' }).defaultNow(),
 });
 
 export const accounts = pgTable(

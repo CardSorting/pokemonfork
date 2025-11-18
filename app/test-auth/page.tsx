@@ -99,15 +99,11 @@ export default function TestAuthPage() {
         </Typography>
         <Typography variant="body2" color="text.secondary">
           <strong>NextAuth Configured:</strong> {Boolean(
-            process.env.GOOGLE_CLIENT_ID && 
-            process.env.GOOGLE_CLIENT_SECRET
+            process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
           ).toString()}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          <strong>Google Client ID:</strong> {process.env.GOOGLE_CLIENT_ID ? 'Set' : 'Not set'}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          <strong>Google Client Secret:</strong> {process.env.GOOGLE_CLIENT_SECRET ? 'Set' : 'Not set'}
+          <strong>Auth Secret:</strong> {(process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET) ? 'Set' : 'Not set'}
         </Typography>
       </Paper>
     </Box>

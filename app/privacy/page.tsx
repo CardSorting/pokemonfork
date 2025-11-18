@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
               When you use our Pokémon card creator service, we collect the following information:
             </Typography>
             <Typography variant="body1" component="div" sx={{ ml: 2 }}>
-              • <strong>Account Information:</strong> When you sign in with Google, we collect your name, email address, and profile picture from your Google account
+              • <strong>Account Information:</strong> When you create an account, we collect your name, email address, and password (stored securely using bcrypt hashing)
               <br />
               • <strong>Created Content:</strong> Pokémon cards you create, including images, text, and card configurations
               <br />
@@ -73,7 +73,7 @@ export default function PrivacyPolicyPage() {
             <Typography variant="body1" component="div" sx={{ ml: 2 }}>
               • <strong>Public Content:</strong> Cards you choose to make public or list on the marketplace are visible to other users
               <br />
-              • <strong>Service Providers:</strong> With trusted third parties who help us operate our service (Google for authentication, payment processors, hosting providers)
+              • <strong>Service Providers:</strong> With trusted third parties who help us operate our service (payment processors, hosting providers)
               <br />
               • <strong>Legal Requirements:</strong> When required by law or to protect our rights and users' safety
             </Typography>
@@ -131,8 +131,6 @@ export default function PrivacyPolicyPage() {
               Our service integrates with the following third-party providers:
             </Typography>
             <Typography variant="body1" component="div" sx={{ ml: 2 }}>
-              • <strong>Google:</strong> For authentication and account management
-              <br />
               • <strong>PayPal:</strong> For payment processing and credit purchases
               <br />
               • <strong>AI Image Services:</strong> For generating Pokémon card artwork

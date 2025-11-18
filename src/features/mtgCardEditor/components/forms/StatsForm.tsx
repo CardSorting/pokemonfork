@@ -18,7 +18,8 @@ export function StatsForm() {
         <Typography variant="body2" color="text.secondary">
           Stats are only available for creatures and planeswalkers.
           <br />
-          Select &quot;Creature&quot; or &quot;Planeswalker&quot; in Card Type to see stat options.
+          Select &quot;Creature&quot; or &quot;Planeswalker&quot; in Card Type
+          to see stat options.
         </Typography>
       </Box>
     );

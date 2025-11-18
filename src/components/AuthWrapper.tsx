@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Container, Alert, CircularProgress, Box } from '@mui/material';
+import { Alert, Box, CircularProgress, Container } from '@mui/material';
 
 interface AuthWrapperProps {
   children: React.ReactNode;
@@ -11,10 +11,10 @@ interface AuthWrapperProps {
   redirectTo?: string;
 }
 
-export default function AuthWrapper({ 
-  children, 
-  fallbackMessage = "Please sign in to access this page.",
-  redirectTo = "/signin"
+export default function AuthWrapper({
+  children,
+  fallbackMessage = 'Please sign in to access this page.',
+  redirectTo = '/signin',
 }: AuthWrapperProps) {
   const { data: session, status } = useSession();
   const user = session?.user;
@@ -22,12 +22,14 @@ export default function AuthWrapper({
 
   useEffect(() => {
     if (status === 'loading') return; // Still loading
-    
+
     if (!user) {
       // Redirect to sign in page with the current page as callback
       const currentPath = window.location.pathname;
       const callbackUrl = currentPath !== '/signin' ? currentPath : '/';
-      router.push(`${redirectTo}?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+      router.push(
+        `${redirectTo}?callbackUrl=${encodeURIComponent(callbackUrl)}`,
+      );
       return;
     }
   }, [user, router, status, redirectTo]);
@@ -35,7 +37,14 @@ export default function AuthWrapper({
   if (status === 'loading') {
     return (
       <Container maxWidth="lg" sx={{ py: 4, textAlign: 'center' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 2,
+          }}
+        >
           <CircularProgress />
           <span>Loading...</span>
         </Box>
