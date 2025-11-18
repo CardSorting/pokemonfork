@@ -190,24 +190,77 @@ const GalleryCard: FC<GalleryCardProps> = ({
             position: 'relative',
           }}
         >
-          {/* Placeholder for card image */}
-          <Box
-            sx={{
-              width: '100%',
-              height: '100%',
-              backgroundColor: 'grey.300',
-              borderRadius: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              border: '2px solid',
-              borderColor: 'primary.main',
-            }}
-          >
-            <Typography variant="body2" color="text.secondary">
-              {card.name}
-            </Typography>
-          </Box>
+          {/* Card image display */}
+          {(() => {
+            // Determine the best image source for this card
+            const imageSrc =
+              (card as any).primaryImage ||
+              card.imageData?.dataUrl ||
+              (card.imageData?.generated &&
+                Array.isArray(card.imageData.generated) &&
+                card.imageData.generated[0]) ||
+              (card.imageData?.thumbs &&
+                Array.isArray(card.imageData.thumbs) &&
+                card.imageData.thumbs[0]);
+
+            if (imageSrc) {
+              return (
+                <Box
+                  component="img"
+                  src={imageSrc}
+                  alt={`${card.name} card`}
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                    borderRadius: 1,
+                    border: '2px solid',
+                    borderColor: 'primary.main',
+                  }}
+                  onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+                    // Fallback to placeholder if image fails to load
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    const parent = target.parentElement;
+                    if (parent) {
+                      const fallback = document.createElement('div');
+                      fallback.style.width = '100%';
+                      fallback.style.height = '100%';
+                      fallback.style.backgroundColor = '#f5f5f5';
+                      fallback.style.borderRadius = '4px';
+                      fallback.style.display = 'flex';
+                      fallback.style.alignItems = 'center';
+                      fallback.style.justifyContent = 'center';
+                      fallback.style.border = '2px solid #1976d2';
+                      fallback.innerHTML = `<span style="font-size: 0.875rem; color: #666;">${card.name}</span>`;
+                      parent.appendChild(fallback);
+                    }
+                  }}
+                />
+              );
+            }
+
+            // Fallback placeholder when no image is available
+            return (
+              <Box
+                sx={{
+                  width: '100%',
+                  height: '100%',
+                  backgroundColor: 'grey.100',
+                  borderRadius: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  border: '2px solid',
+                  borderColor: 'primary.main',
+                }}
+              >
+                <Typography variant="body2" color="text.secondary">
+                  {card.name}
+                </Typography>
+              </Box>
+            );
+          })()}
         </Box>
       </Box>
 
