@@ -26,3 +26,6 @@ export * from './relations';
 // Advanced database features for industrial-grade performance and compliance
 export * from './advanced-audit';
 export * from './advanced-performance';
+
+// Enhanced Community Pack System - Industry-Grade Database Design
+export * from './enhanced-community-packs';

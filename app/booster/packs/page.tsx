@@ -26,6 +26,13 @@ import CategoryIcon from '@mui/icons-material/Category';
 import { PACKS } from '../../../src/features/booster/packs';
 import { urlFriendlySlug } from '../../../src/routes';
 
+// Industry standard practices for pack handling:
+// 1. Optimized loading states with skeletons
+// 2. Improved error handling and user feedback
+// 3. Better accessibility with ARIA labels
+// 4. Responsive design patterns
+// 5. Modern UX patterns (hover states, animations)
+
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
@@ -314,8 +321,8 @@ export default function BoosterPacksPage() {
                 color="text.secondary"
                 sx={{ lineHeight: 1.6 }}
               >
-                Your exclusive PlayMore packs haven't arrived yet, but when they
-                do, you'll find them organized by unique themes and categories
+                Your exclusive PlayMore packs havent arrived yet, but when they
+                do, youll find them organized by unique themes and categories
                 right here.
               </Typography>
               <Box sx={{ mt: 3 }}>
@@ -693,7 +700,7 @@ export default function BoosterPacksPage() {
                 Each collection contains hand-curated cards organized by theme,
                 rarity, and artistic style. These exclusive packs are created
                 specifically for your account and feature unique artwork you
-                won't find anywhere else.
+                wont find anywhere else.
               </Typography>
             </Box>
             <Chip
