@@ -51,3 +51,18 @@ yarn-error.log*
 *.pfx
 *firebase-adminsdk*.json
 firebase-credentials.json
+
+# Secrets & Cloudflare Hardening
+.env
+.env.*
+*.env.backup
+.env.local.backup
+!.env.example
+.wrangler/
+**/.wrangler/
+.dev.vars
+.dev.vars.*
+.cloudflared/
+*.pem
+*.key
+secrets/
